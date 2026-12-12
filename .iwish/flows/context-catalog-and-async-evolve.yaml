@@ -1,0 +1,150 @@
+schema_version: "2.8"
+flow_id: "context-catalog-and-async-evolve"
+title: "Flow 4: Dynamic Skill Self-Evaluation, 8-Dimension Memory Admission & Async Self-Evolution"
+description: "Declarative GL-4 capability evolution flow governing Dual-Track SkillEvaluatorBridge telemetry & VI/EN routing benchmark checks, 8-dimension memory & reasoning-lesson admission scoring, triple-bounded skill refinement loop, and RubricShield-verified capability evolution."
+default_hitl_profile: "autonomous"
+rubric_pack: "skill_lineage"
+rubric_scope: "outcome_only"
+forensics_trigger:
+  mode: "off"
+leaf_artifacts:
+  - ".iwish/state/skill-telemetry-ledger.json"
+  - ".iwish/memory/experiences.jsonl"
+  - ".iwish/memory/heuristics.jsonl"
+  - ".iwish/state/scratch/generated-skills/**"
+composite_outcome_artifact: ".iwish/skill-registry.yaml"
+adaptive_wave_skip: true
+primitives_supported:
+  - "skill_node"
+  - "parallel_wave"
+  - "bounded_loop"
+  - "council_and_hitl_gate"
+
+nodes:
+  - node_id: "dynamic_skill_telemetry_and_routing_audit"
+    primitive: "skill_node"
+    title: "Dual-Track SkillEvaluatorBridge Compliance, Unslop Hygiene & Bilingual VI/EN Router Audit (eval-skill)"
+    skill_id: "eval-skill"
+    role: "auditor"
+    adaptive_wave_skip: true
+    capability_route:
+      model_tier: "auditor"
+      role: "auditor"
+      cognitive_posture: "INDEPENDENT_VERIFIER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "fresh_subagent"
+      allow_weaker_fallback: false
+    depends_on: []
+    consumes:
+      required:
+        - ".iwish/skill-registry.yaml"
+      optional:
+        - ".iwish/state/skill-telemetry-ledger.json"
+        - ".iwish/state/forensics/latest-rca-report.json"
+      fallback_policy: "AUTO_BOOTSTRAP_MINIMUM"
+    provides:
+      artifacts:
+        - ".iwish/state/skill-telemetry-ledger.json"
+      anchors: []
+    acceptance_checks:
+      - "verify_static_pass"
+      - "cleanroom_scope_valid"
+
+  - node_id: "memory_admission_scoring"
+    primitive: "skill_node"
+    title: "8-Dimension Memory & Reasoning-Lesson Admission Persistence (reflect)"
+    skill_id: "reflect"
+    role: "scout"
+    capability_route:
+      model_tier: "scout"
+      role: "scout"
+      cognitive_posture: "READ_ONLY_SCOUT"
+      effort: "auto"
+      independence_policy: "fresh_subagent"
+    depends_on:
+      - "dynamic_skill_telemetry_and_routing_audit"
+    consumes:
+      required:
+        - ".iwish/memory/experiences.jsonl"
+      optional:
+        - ".iwish/memory/heuristics.jsonl"
+      fallback_policy: "AUTO_BOOTSTRAP_MINIMUM"
+    provides:
+      artifacts:
+        - ".iwish/memory/experiences.jsonl"
+        - ".iwish/memory/heuristics.jsonl"
+      anchors: []
+    acceptance_checks:
+      - "memory_jsonl_redacted_and_valid"
+      - "cleanroom_scope_valid"
+
+  - node_id: "self_evolve_refinement_loop"
+    primitive: "bounded_loop"
+    title: "Bounded 8-Phase Skill & Capability Refinement Loop (RubricShield SLPR >= 0.95)"
+    skill_id: "self-evolve"
+    role: "builder"
+    capability_route:
+      model_tier: "builder"
+      role: "builder"
+      cognitive_posture: "GENERATOR"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "same_context"
+    depends_on:
+      - "memory_admission_scoring"
+    consumes:
+      required:
+        - ".iwish/memory/experiences.jsonl"
+      optional:
+        - ".iwish/memory/heuristics.jsonl"
+      fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
+    provides:
+      artifacts:
+        - ".iwish/state/scratch/generated-skills/**"
+      anchors: []
+    loop_config:
+      preset: "skill_evolution_loop"
+      max_iterations: 5
+      stall_streak_limit: 2
+      stall_limit: 2
+      exit_predicate: "lpr_score >= 1.0 and guard_regressions == 0"
+    acceptance_checks:
+      - "loop_predicate_satisfied"
+      - "cleanroom_scope_valid"
+
+  - node_id: "self_evolve_bounty_gate"
+    primitive: "council_and_hitl_gate"
+    title: "7-Target Capability Evolution, RubricShield Lineage & Bounty Promotion Gate"
+    skill_id: "self-evolve"
+    role: "builder"
+    rubric_pack: "skill_lineage"
+    rubric_scope: "outcome_only"
+    capability_route:
+      model_tier: "builder"
+      role: "builder"
+      cognitive_posture: "GENERATOR"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "same_context"
+    depends_on:
+      - "self_evolve_refinement_loop"
+    consumes:
+      required:
+        - ".iwish/memory/experiences.jsonl"
+      optional:
+        - ".iwish/memory/heuristics.jsonl"
+      fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
+    provides:
+      artifacts:
+        - ".iwish/skill-registry.yaml"
+      anchors: []
+    gate_config:
+      hitl_flag: "evolve.on_bounty_promotion"
+      party_gate: "evolution.capability_bounty_socratic_gate"
+      milestone_pause: false
+      autonomous_behavior: "auto_continue_if_clean"
+    acceptance_checks:
+      - "rubricshield_lineage_pass"
+      - "verify_static_pass"
+      - "cleanroom_scope_valid"

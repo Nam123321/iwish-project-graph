@@ -1,0 +1,142 @@
+schema_version: "2.9"
+flow_id: "fast-patch"
+title: "Flow: Bounded CS<=2 Quick-Dev Lane (Triage, RED->GREEN TDD, Code Review & 4-Axis Sync)"
+description: "Declarative 4-node GL-4 quick-dev flow for unambiguous CS<=2 changes (<=2 files, zero schema/auth delta): scope eligibility triage & specialist escalation router, bounded code-tdd RED->GREEN execution, independent code-review + 4-axis SSOT sync, and reflect receipt closeout."
+default_hitl_profile: "milestone"
+execution_profile: "causal_phase_gated"
+rubric_scope: "outcome_only"
+forensics_trigger:
+  mode: "off"
+primitives_supported:
+  - "skill_node"
+  - "bounded_loop"
+  - "council_and_hitl_gate"
+leaf_artifacts:
+  - ".iwish/state/fast-patch-triage.json"
+  - ".iwish/state/static-verification-report.json"
+composite_outcome_artifact: ".iwish/receipts/latest.fast-patch.json"
+
+nodes:
+  - node_id: "fast_patch_mode_triage"
+    primitive: "skill_node"
+    title: "Node 0: CS<=2 Eligibility Triage, Impact Scan & Day-2 Specialist Escalation Guard"
+    skill_id: "fast-patch"
+    role: "planner"
+    capability_route:
+      model_tier: "planner"
+      role: "planner"
+      cognitive_posture: "SYNTHESIZER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "same_context"
+    depends_on: []
+    consumes:
+      required:
+        - "iwish.config.yaml"
+        - "specs/index.yaml"
+      optional:
+        - "specs/ROADMAP.md"
+        - "specs/DATA_AND_API.md"
+        - "specs/DESIGN.md"
+      fallback_policy: "AUTO_BOOTSTRAP_MINIMUM"
+    provides:
+      artifacts:
+        - ".iwish/state/fast-patch-triage.json"
+      anchors: []
+    acceptance_checks:
+      - "cs_tier1_eligibility_verified"
+      - "cleanroom_scope_valid"
+
+  - node_id: "patch_execution_and_red_green"
+    primitive: "bounded_loop"
+    title: "Node 1: Minimal RED->GREEN TDD Patch Execution (code-tdd)"
+    skill_id: "code-tdd"
+    role: "builder"
+    capability_route:
+      model_tier: "builder"
+      role: "builder"
+      cognitive_posture: "GENERATOR"
+      effort: "auto"
+      independence_policy: "same_context"
+    depends_on:
+      - "fast_patch_mode_triage"
+    consumes:
+      required:
+        - ".iwish/state/fast-patch-triage.json"
+      optional:
+        - "specs/index.yaml"
+      fallback_policy: "HARD_BLOCK"
+    provides:
+      artifacts: []
+      anchors: []
+    loop_config:
+      preset: "tdd_red_green_refactor"
+      max_iterations: 5
+      stall_streak_limit: 2
+      stall_limit: 2
+      exit_predicate: "tests_passed == true and guard_regressions == 0"
+    acceptance_checks:
+      - "loop_predicate_satisfied"
+      - "regression_test_red_to_green_verified"
+      - "cleanroom_scope_valid"
+
+  - node_id: "static_and_ssot_reconciliation"
+    primitive: "skill_node"
+    title: "Node 2: Independent Diff Code Review (code-review), Static Check & 4-Axis SSOT Sync"
+    skill_id: "code-review"
+    role: "auditor"
+    capability_route:
+      model_tier: "auditor"
+      role: "auditor"
+      cognitive_posture: "INDEPENDENT_VERIFIER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "cross_model_or_cli"
+      allow_weaker_fallback: false
+    depends_on:
+      - "patch_execution_and_red_green"
+    consumes:
+      required:
+        - ".iwish/state/fast-patch-triage.json"
+      optional:
+        - "specs/index.yaml"
+      fallback_policy: "HARD_BLOCK"
+    provides:
+      artifacts:
+        - ".iwish/state/static-verification-report.json"
+      anchors: []
+    acceptance_checks:
+      - "verify_static_pass"
+      - "cleanroom_scope_valid"
+
+  - node_id: "memory_admission_and_closeout"
+    primitive: "council_and_hitl_gate"
+    title: "Node 3: Durable Lesson Admission (reflect), Hub Conflict Guard & Fast-Patch Receipt Closeout"
+    skill_id: "reflect"
+    role: "scout"
+    capability_route:
+      model_tier: "scout"
+      role: "scout"
+      cognitive_posture: "READ_ONLY_SCOUT"
+      effort: "auto"
+      independence_policy: "fresh_subagent"
+    depends_on:
+      - "static_and_ssot_reconciliation"
+    consumes:
+      required:
+        - ".iwish/state/static-verification-report.json"
+      optional:
+        - ".iwish/memory/experiences.jsonl"
+      fallback_policy: "AUTO_BOOTSTRAP_MINIMUM"
+    provides:
+      artifacts:
+        - ".iwish/receipts/latest.fast-patch.json"
+      anchors: []
+    gate_config:
+      hitl_flag: "hub_sync.on_hub_conflict"
+      milestone_pause: false
+      autonomous_behavior: "auto_continue_if_clean"
+    acceptance_checks:
+      - "memory_jsonl_redacted_and_valid"
+      - "acceptance_receipt_v2_emitted"
+      - "cleanroom_scope_valid"

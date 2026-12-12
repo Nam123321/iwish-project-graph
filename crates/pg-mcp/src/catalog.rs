@@ -1,0 +1,260 @@
+use serde::Serialize;
+use serde_json::{json, Value};
+use sha2::{Digest, Sha256};
+use std::fmt::Write as _;
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ToolAnnotations {
+    pub read_only_hint: bool,
+    pub destructive_hint: bool,
+    pub idempotent_hint: bool,
+    pub open_world_hint: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ToolDefinition {
+    pub name: &'static str,
+    pub description: &'static str,
+    pub input_schema: Value,
+    pub annotations: ToolAnnotations,
+}
+
+pub fn is_mutating_tool(name: &str) -> bool {
+    matches!(name, "pg_index" | "pg_vault_publish" | "pg_ingest")
+}
+
+pub fn full_tool_catalog() -> Vec<ToolDefinition> {
+    vec![
+        ToolDefinition {
+            name: "pg_search",
+            description: "FTS5 + label + file-glob search across merged Base+Delta graph nodes with staleness flags.",
+            input_schema: json!({
+                "type": "object",
+                "properties": {
+                    "query": { "type": "string", "description": "Search query across node names, qualified names, paths, or docs." },
+                    "limit": { "type": "integer", "minimum": 1, "maximum": 50, "default": 20 },
+                    "label": { "type": "string", "description": "Optional node label filter (e.g., Function, Class, Route, Table)." },
+                    "file_glob": { "type": "string", "description": "Optional repo-relative glob filter (e.g., src/*.rs)." }
+                },
+                "required": ["query"],
+                "additionalProperties": false
+            }),
+            annotations: ToolAnnotations {
+                read_only_hint: true,
+                destructive_hint: false,
+                idempotent_hint: true,
+                open_world_hint: false,
+            },
+        },
+        ToolDefinition {
+            name: "pg_callers",
+            description: "1-hop inbound and outbound neighbors (CALLS, HTTP_CALLS, READS_TABLE, IMPORTS, TESTS) with provenance.",
+            input_schema: json!({
+                "type": "object",
+                "properties": {
+                    "qualified_name": { "type": "string", "description": "Canonical repo-relative symbol qualified_name." },
+                    "direction": { "type": "string", "enum": ["inbound", "outbound", "both"], "default": "both" },
+                    "edge_type": { "type": "string", "description": "Optional edge type filter." },
+                    "limit": { "type": "integer", "minimum": 1, "maximum": 100, "default": 50 }
+                },
+                "required": ["qualified_name"],
+                "additionalProperties": false
+            }),
+            annotations: ToolAnnotations {
+                read_only_hint: true,
+                destructive_hint: false,
+                idempotent_hint: true,
+                open_world_hint: false,
+            },
+        },
+        ToolDefinition {
+            name: "pg_trace",
+            description: "Bounded BFS call/data path (max_depth <= 6) from source symbol to optional target sink, overlaying observed_calls hit counts.",
+            input_schema: json!({
+                "type": "object",
+                "properties": {
+                    "from": { "type": "string", "description": "Starting symbol qualified_name." },
+                    "to": { "type": "string", "description": "Optional target sink qualified_name." },
+                    "max_depth": { "type": "integer", "minimum": 1, "maximum": 6, "default": 4 },
+                    "edge_types": { "type": "array", "items": { "type": "string" } }
+                },
+                "required": ["from"],
+                "additionalProperties": false
+            }),
+            annotations: ToolAnnotations {
+                read_only_hint: true,
+                destructive_hint: false,
+                idempotent_hint: true,
+                open_world_hint: false,
+            },
+        },
+        ToolDefinition {
+            name: "pg_impact",
+            description: "Transitive blast radius for modified symbols or files returning impacted symbols, tests, routes, and annotations.",
+            input_schema: json!({
+                "type": "object",
+                "properties": {
+                    "symbols": { "type": "array", "items": { "type": "string" } },
+                    "files": { "type": "array", "items": { "type": "string" } },
+                    "max_depth": { "type": "integer", "minimum": 1, "maximum": 6, "default": 4 }
+                },
+                "additionalProperties": false
+            }),
+            annotations: ToolAnnotations {
+                read_only_hint: true,
+                destructive_hint: false,
+                idempotent_hint: true,
+                open_world_hint: false,
+            },
+        },
+        ToolDefinition {
+            name: "pg_compare",
+            description: "Repo-relative semantic diff between sealed base snapshot and current worktree delta (or another worktree).",
+            input_schema: json!({
+                "type": "object",
+                "properties": {
+                    "other_worktree_root": { "type": "string", "description": "Optional secondary worktree root path to compare against." }
+                },
+                "additionalProperties": false
+            }),
+            annotations: ToolAnnotations {
+                read_only_hint: true,
+                destructive_hint: false,
+                idempotent_hint: true,
+                open_world_hint: false,
+            },
+        },
+        ToolDefinition {
+            name: "pg_export",
+            description: "Deterministic scoped subgraph export in Canonical Graph JSON IR v1, Mermaid, or Graphviz DOT (<= 150 nodes).",
+            input_schema: json!({
+                "type": "object",
+                "properties": {
+                    "format": { "type": "string", "enum": ["json", "mermaid", "dot"], "default": "json" },
+                    "root_qn": { "type": "string", "description": "Optional root symbol qualified_name for BFS slice." },
+                    "file_prefix": { "type": "string", "description": "Optional repo-relative file prefix filter." },
+                    "max_nodes": { "type": "integer", "minimum": 1, "maximum": 150, "default": 100 }
+                },
+                "additionalProperties": false
+            }),
+            annotations: ToolAnnotations {
+                read_only_hint: true,
+                destructive_hint: false,
+                idempotent_hint: true,
+                open_world_hint: false,
+            },
+        },
+        ToolDefinition {
+            name: "pg_vault_search",
+            description: "FTS5 BM25 + Layer 1 fallback search across federated vault capsules and handoffs with IDPI provenance fences.",
+            input_schema: json!({
+                "type": "object",
+                "properties": {
+                    "query": { "type": "string" },
+                    "harness_id": { "type": "string" },
+                    "kind": { "type": "string" },
+                    "branch": { "type": "string" },
+                    "worktree_id": { "type": "string" },
+                    "limit": { "type": "integer", "minimum": 1, "maximum": 20, "default": 10 }
+                },
+                "required": ["query"],
+                "additionalProperties": false
+            }),
+            annotations: ToolAnnotations {
+                read_only_hint: true,
+                destructive_hint: false,
+                idempotent_hint: true,
+                open_world_hint: false,
+            },
+        },
+        ToolDefinition {
+            name: "pg_index",
+            description: "Build sealed base.db or incremental worktree delta overlay (wt-<id>.delta.db). Rejected under --read-only.",
+            input_schema: json!({
+                "type": "object",
+                "properties": {
+                    "only_delta": { "type": "boolean", "description": "When true, index into worktree delta.db without overwriting base.db." },
+                    "files": { "type": "array", "items": { "type": "string" }, "description": "Explicit repo-relative files to index into delta.db." }
+                },
+                "additionalProperties": false
+            }),
+            annotations: ToolAnnotations {
+                read_only_hint: false,
+                destructive_hint: false,
+                idempotent_hint: true,
+                open_world_hint: false,
+            },
+        },
+        ToolDefinition {
+            name: "pg_vault_publish",
+            description: "Secret-redact and publish a session capsule into Layer 1 Markdown + Layer 2 vault-index.sqlite. Rejected under --read-only.",
+            input_schema: json!({
+                "type": "object",
+                "properties": {
+                    "harness_id": { "type": "string" },
+                    "session_id": { "type": "string" },
+                    "summary": { "type": "string" },
+                    "body": { "type": "string" },
+                    "branch": { "type": "string" },
+                    "worktree_id": { "type": "string" },
+                    "story_id": { "type": "string" },
+                    "touched_files": { "type": "array", "items": { "type": "string" } },
+                    "touched_symbols": { "type": "array", "items": { "type": "string" } },
+                    "annotations": { "type": "array", "items": { "type": "string" } },
+                    "updated_at": { "type": "string" },
+                    "sync_index": { "type": "boolean", "default": true }
+                },
+                "required": ["harness_id", "session_id", "summary"],
+                "additionalProperties": false
+            }),
+            annotations: ToolAnnotations {
+                read_only_hint: false,
+                destructive_hint: false,
+                idempotent_hint: false,
+                open_world_hint: false,
+            },
+        },
+        ToolDefinition {
+            name: "pg_ingest",
+            description: "Idempotently ingest observed_calls, SARIF 2.1.0 diagnostics, and external annotations/links. Rejected under --read-only.",
+            input_schema: json!({
+                "type": "object",
+                "properties": {
+                    "observed_calls": { "type": "array", "items": { "type": "object" } },
+                    "sarif": { "type": "object" },
+                    "diagnostics": { "type": "array", "items": { "type": "object" } },
+                    "annotations": { "type": "array", "items": { "type": "object" } },
+                    "links": { "type": "array", "items": { "type": "object" } },
+                    "idempotency_key": { "type": "string" },
+                    "target_db": { "type": "string", "enum": ["auto", "base", "delta"], "default": "auto" }
+                },
+                "additionalProperties": false
+            }),
+            annotations: ToolAnnotations {
+                read_only_hint: false,
+                destructive_hint: false,
+                idempotent_hint: true,
+                open_world_hint: false,
+            },
+        },
+    ]
+}
+
+pub fn tools_for_session(read_only: bool) -> Vec<ToolDefinition> {
+    full_tool_catalog()
+        .into_iter()
+        .filter(|t| !read_only || !is_mutating_tool(t.name))
+        .collect()
+}
+
+pub fn catalog_sha256() -> String {
+    let bytes = serde_json::to_vec(&full_tool_catalog()).unwrap_or_default();
+    let digest = Sha256::digest(&bytes);
+    let mut out = String::with_capacity(digest.len() * 2);
+    for b in digest {
+        let _ = write!(&mut out, "{b:02x}");
+    }
+    out
+}

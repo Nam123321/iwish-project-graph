@@ -1,0 +1,127 @@
+schema_version: "2.9"
+flow_id: "viz-spec"
+title: "Flow: Cross-Hub Project Spec Aggregation, Compact Bundle Summary & Bespoke 7-Domain Architecture Phasing Workbench"
+description: "Declarative 3-node GL-4 flow orchestrating cross-hub PROJECT_OVERVIEW.md and Hub #2 ADR/capacity phasing bundle + compact <3KB summary export (architect), zero-template-bias agent-authored multi-view 7-domain HTML workbench compilation (viz-spec builder leveraging system-atlas for Runtime Phasing, Floorplan & focused interactive diagrams), and read-only SemanticRenderHealthVerifier & zero-leak verification (viz-spec auditor)."
+default_hitl_profile: "milestone"
+rubric_scope: "outcome_only"
+forensics_trigger:
+  mode: "anomaly_only"
+  standalone_only: true
+  defer_when_nested: true
+  skill_id: "trace-rca"
+primitives_supported:
+  - "skill_node"
+leaf_artifacts:
+  - "specs/architecture/visuals/iwish-ssot-bundle.json"
+  - "specs/architecture/visuals/iwish-ssot-bundle.js"
+  - "specs/architecture/visuals/iwish-ssot-summary.json"
+composite_outcome_artifact: "specs/architecture/visuals/architecture-phasing-simulator.html"
+
+nodes:
+  - node_id: "align_architecture_phasing_and_ssot_bundle"
+    primitive: "skill_node"
+    title: "Node 1: Cross-Hub Spec Context, Hub #2 ADR/Capacity Phasing Alignment & SSOT Bundle + Summary Export (architect)"
+    skill_id: "architect"
+    role: "planner"
+    capability_route:
+      model_tier: "planner"
+      role: "architect"
+      cognitive_posture: "SYNTHESIZER"
+      effort: "auto"
+      independence_policy: "same_context"
+    depends_on: []
+    consumes:
+      required:
+        - "iwish.config.yaml"
+        - "specs/index.yaml"
+      optional:
+        - "specs/PROJECT_OVERVIEW.md"
+        - "specs/PRODUCT.md"
+        - "specs/DATA_AND_API.md"
+        - "specs/DESIGN.md"
+        - "specs/AI_AND_AGENTS.md"
+        - "specs/ARCHITECTURE.md"
+        - "specs/ROADMAP.md"
+        - "specs/product/feature-hierarchy-dag.md"
+        - "specs/product/user-journeys.md"
+        - "specs/architecture/tech-stack-phasing.yaml"
+        - "specs/architecture/colocation-profile.yaml"
+      fallback_policy: "AUTO_BOOTSTRAP_MINIMUM"
+    provides:
+      artifacts:
+        - "specs/architecture/visuals/iwish-ssot-bundle.json"
+        - "specs/architecture/visuals/iwish-ssot-bundle.js"
+        - "specs/architecture/visuals/iwish-ssot-summary.json"
+      anchors:
+        - "[@adr:ADR-001]"
+    acceptance_checks:
+      - "spec_context_extracted"
+      - "degraded_inputs_recorded"
+      - "adr_tradeoffs_aligned"
+      - "capacity_triggers_verified"
+
+  - node_id: "compile_derived_project_spec_workbench"
+    primitive: "skill_node"
+    title: "Node 2: Author Bespoke Zero-Template-Bias Multi-View 7-Domain Project Spec & Phasing Workbench (viz-spec)"
+    skill_id: "viz-spec"
+    role: "builder"
+    capability_route:
+      model_tier: "builder"
+      role: "builder"
+      cognitive_posture: "GENERATOR"
+      effort: "auto"
+      independence_policy: "same_context"
+    depends_on:
+      - "align_architecture_phasing_and_ssot_bundle"
+    consumes:
+      required:
+        - "specs/architecture/visuals/iwish-ssot-bundle.js"
+        - "specs/architecture/visuals/iwish-ssot-summary.json"
+      optional:
+        - "specs/architecture/visuals/iwish-ssot-bundle.json"
+        - "specs/PROJECT_OVERVIEW.md"
+        - "specs/PRODUCT.md"
+        - "specs/DATA_AND_API.md"
+        - "specs/DESIGN.md"
+        - "specs/AI_AND_AGENTS.md"
+        - "specs/ARCHITECTURE.md"
+        - "specs/ROADMAP.md"
+        - "specs/product/feature-hierarchy-dag.md"
+        - "specs/product/user-journeys.md"
+      fallback_policy: "AUTO_BOOTSTRAP_MINIMUM"
+    provides:
+      artifacts:
+        - "specs/architecture/visuals/architecture-phasing-simulator.html"
+      anchors: []
+    acceptance_checks:
+      - "seven_layer_workbench_compiled"
+      - "derived_artifact_badge_present"
+
+  - node_id: "verify_workbench_floors_and_zero_leak"
+    primitive: "skill_node"
+    title: "Node 3: Read-Only SemanticRenderHealthVerifier (Stage-1/Stage-2) & 7-Domain Substance Audit"
+    skill_id: "viz-spec"
+    role: "auditor"
+    capability_route:
+      model_tier: "auditor"
+      role: "auditor"
+      cognitive_posture: "INDEPENDENT_VERIFIER"
+      effort: "auto"
+      independence_policy: "cross_model_or_cli"
+      allow_weaker_fallback: false
+      target_write_allowed: false
+    depends_on:
+      - "compile_derived_project_spec_workbench"
+    consumes:
+      required:
+        - "specs/architecture/visuals/architecture-phasing-simulator.html"
+      optional:
+        - "specs/architecture/visuals/iwish-ssot-summary.json"
+      fallback_policy: "HARD_BLOCK"
+    provides:
+      artifacts: []
+      anchors: []
+    acceptance_checks:
+      - "arch_simulator_floors_10_of_10"
+      - "stage1_js_behavioral_integrity_passed"
+      - "zero_path_or_domain_leak"

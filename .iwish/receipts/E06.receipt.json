@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "epic_id": "E06",
+  "title": "Optional Lazy Semantic Vectors (P1), Dual-Corpus Benchmarks & Release",
+  "status": "COMPLETED",
+  "verified_at": "2026-12-08T07:39:44Z",
+  "stories": ["E06-S01", "E06-S02"],
+  "fr_refs": ["FR-12"],
+  "verification": {
+    "cargo_test": "cargo test --workspace --offline -- --nocapture",
+    "workspace_tests_passed": 47,
+    "workspace_tests_failed": 0,
+    "crate_tests_passed": {
+      "pg-extract_semantic": 5,
+      "pg-cli_benchmarks": 4
+    },
+    "clippy": "cargo clippy --workspace --all-targets --offline -- -D warnings -> 0 warnings",
+    "release_binary": "target/release/project-graph -> 9562720 bytes (9.1 MiB < 30 MiB ceiling)",
+    "static_gate": "./bin/iwish verify static --changed --summary -> PASS (0 blockers)",
+    "codex_delegated_receipt": ".iwish/receipts/delegated-6e8a128a880ef8a6.receipt.json",
+    "independent_auditor": "PASS (0 blockers; macos-15-intel CI fix verified)",
+    "benchmarks_observed": {
+      "medium_corpus": "250 files, 1753 nodes, 2252 edges, cold_query_ms=20.12, export_ms=175.00",
+      "delta_canary_bytes": 151552,
+      "concurrent_16_agent": "400 reads, 0 errors, query_p95_ms=8.719 (< 15ms)"
+    }
+  }
+}

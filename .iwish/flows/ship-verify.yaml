@@ -1,0 +1,187 @@
+schema_version: "2.9"
+flow_id: "ship-verify"
+title: "Flow: Tool-Neutral Live Browser/API QA, Causal Scenario Blocking, Read-Only Workbench Parity, Hub Promotion & devops-ci Handoff"
+description: "Declarative GL-4 acceptance flow combining 0-token Plane B port bundle and 7-day MediaEvidenceJanitor preflight, Stage 5A read-only live QA across 4 neutral adapters with PENDING_BLOCKED causal scenario blocking and G-QA-01..05 forensic gates, Stage 5B QA sign-off with Plane B Reasoning Lessons capture and Macro Hub promotion, and subflow_ref handoff to devops-ci."
+default_hitl_profile: "milestone"
+execution_profile: "causal_phase_gated"
+rubric_scope: "outcome_only"
+adaptive_wave_skip: true
+forensics_trigger:
+  mode: "anomaly_only"
+  standalone_only: true
+  defer_when_nested: true
+  skill_id: "trace-rca"
+primitives_supported:
+  - "deterministic_gate"
+  - "skill_node"
+  - "parallel_wave"
+  - "council_and_hitl_gate"
+  - "subflow_ref"
+leaf_artifacts:
+  - ".iwish/state/worktree.env"
+  - ".iwish/state/qa-evidence/latest/qa-acceptance-report.md"
+  - ".iwish/state/qa-evidence/latest/qa-defects-ledger.json"
+  - ".iwish/state/qa-evidence/latest/media-manifest.json"
+composite_outcome_artifact: ".iwish/receipts/latest.acceptance.json"
+
+nodes:
+  - node_id: "worktree_env_and_doctor_preflight"
+    primitive: "deterministic_gate"
+    title: "Node 0 (0-Token Plane B Preflight): Port Bundle Check, Worktree-Owner qa-doctor & 7-Day MediaEvidenceJanitor Sweep"
+    skill_id: "ship-verify"
+    role: "auditor"
+    capability_route:
+      model_tier: "auditor"
+      role: "sentinel"
+      cognitive_posture: "DETERMINISTIC_GUARD"
+      effort: "auto"
+      independence_policy: "same_context"
+    depends_on: []
+    consumes:
+      required:
+        - "iwish.config.yaml"
+        - "specs/index.yaml"
+      optional:
+        - ".iwish/bindings.yaml"
+        - ".iwish/state/worktree.env"
+      fallback_policy: "AUTO_BOOTSTRAP_MINIMUM"
+    provides:
+      artifacts:
+        - ".iwish/state/worktree.env"
+      anchors: []
+    acceptance_checks:
+      - "worktree_port_bundle_verified"
+      - "cleanroom_scope_valid"
+
+  - node_id: "adapter_neutral_browser_qa"
+    primitive: "parallel_wave"
+    title: "Node 1 (Stage 5A): Read-Only Live QA Capture (G-QA-06 Recursive Button Crawl + .webm Only), Causal PENDING_BLOCKED DAG & G-QA-01..06 Forensic Gates"
+    skill_id: "ship-verify"
+    role: "auditor"
+    topology: "parallel_scouts"
+    isolation: "shared_disjoint"
+    capability_route:
+      model_tier: "auditor"
+      role: "auditor"
+      cognitive_posture: "INDEPENDENT_VERIFIER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "cross_model_or_cli"
+      allow_weaker_fallback: false
+    depends_on:
+      - "worktree_env_and_doctor_preflight"
+    parallel_members:
+      - member_id: "stage_gate_eval_and_oracle_runner"
+        skill_id: "run-eval-suite"
+        role: "auditor"
+        scoped_write_globs:
+          - ".iwish/state/eval-report.json"
+        capability_route:
+          model_tier: "auditor"
+          role: "auditor"
+          cognitive_posture: "INDEPENDENT_VERIFIER"
+          effort: "auto"
+          min_effort: "high"
+          independence_policy: "fresh_subagent"
+          allow_weaker_fallback: false
+      - member_id: "exploratory_persona_journey_scout"
+        skill_id: "simulate-user"
+        role: "scout"
+        scoped_write_globs:
+          - ".iwish/state/qa-evidence/**"
+        capability_route:
+          model_tier: "scout"
+          role: "scout"
+          cognitive_posture: "READ_ONLY_SCOUT"
+          effort: "auto"
+          min_effort: "high"
+          independence_policy: "fresh_subagent"
+    consumes:
+      required:
+        - ".iwish/state/worktree.env"
+        - "specs/index.yaml"
+      optional:
+        - "specs/DESIGN.md"
+        - "specs/DATA_AND_API.md"
+        - "specs/QUALITY_AND_RELEASE.md"
+      fallback_policy: "HARD_BLOCK"
+    provides:
+      artifacts:
+        - ".iwish/state/qa-evidence/latest/qa-acceptance-report.md"
+        - ".iwish/state/qa-evidence/latest/qa-defects-ledger.json"
+        - ".iwish/state/qa-evidence/latest/media-manifest.json"
+      anchors: []
+    acceptance_checks:
+      - "qa_readonly_workspace_verified"
+      - "anti_mock_browser_gates_verified"
+      - "sentinel_boundaries_clean"
+      - "cleanroom_scope_valid"
+
+  - node_id: "qa_decision_pr_gate_and_ssot_closeout"
+    primitive: "council_and_hitl_gate"
+    title: "Node 2 (Stage 5B): QA Sign-Off (/approve-qa vs /reject-qa), Read-Only Visual Parity, Plane B Lessons Hook & Hub Delta Promotion"
+    description: "Executes Stage 5B QA sign-off, verifies Derived Visual Artifacts (viz-spec & preview-fe) read-only via SemanticRenderHealthVerifier + src_merkle_sha256, persists Reasoning Lessons via Plane B MemoryAdmissionEngine, promotes Story deltas to Macro Hubs, and seals the Single Audit Receipt."
+    skill_id: "ship-verify"
+    role: "auditor"
+    capability_route:
+      model_tier: "auditor"
+      role: "auditor"
+      cognitive_posture: "INDEPENDENT_VERIFIER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "cross_model_or_cli"
+      allow_weaker_fallback: false
+    depends_on:
+      - "adapter_neutral_browser_qa"
+    consumes:
+      required:
+        - ".iwish/state/qa-evidence/latest/qa-acceptance-report.md"
+      optional:
+        - ".iwish/state/qa-evidence/latest/qa-defects-ledger.json"
+        - ".iwish/state/qa-evidence/latest/media-manifest.json"
+        - "specs/ROADMAP.md"
+        - "specs/architecture/visuals/architecture-phasing-simulator.html"
+        - "specs/design/visuals/design-system-and-portals.html"
+        - "specs/design/mounted-stories.json"
+      fallback_policy: "HARD_BLOCK"
+    provides:
+      artifacts:
+        - ".iwish/receipts/latest.acceptance.json"
+      anchors: []
+    visual_parity_checks:
+      read_only: true
+      verifier: "SemanticRenderHealthVerifier"
+      artifact_nature: "derived_visual_artifact"
+      ssot_source_of_truth: false
+      forbid_per_story_html_previews: true
+      skills:
+        - "viz-spec"
+        - "preview-fe"
+      inspected_artifacts:
+        - "specs/architecture/visuals/architecture-phasing-simulator.html"
+        - "specs/design/visuals/design-system-and-portals.html"
+        - "specs/design/mounted-stories.json"
+    gate_config:
+      hitl_flag: "qa.accept_or_reject"
+      milestone_pause: true
+      autonomous_behavior: "auto_continue_if_clean"
+    acceptance_checks:
+      - "acceptance_receipt_v2_emitted"
+      - "derived_visual_workbench_parity_verified"
+      - "cleanroom_scope_valid"
+
+  - node_id: "pr_delivery_subflow_handoff"
+    primitive: "subflow_ref"
+    title: "Node 3 (Conditional Subflow: devops-ci): Delegate 6-Level PR Gate & Tier-Major 2-Strike watch-pr to devops-ci"
+    subflow_id: "devops-ci"
+    skill_id: "devops-ci"
+    role: "builder"
+    adaptive_wave_skip: true
+    capability_route:
+      model_tier: "builder"
+      role: "builder"
+      cognitive_posture: "GENERATOR"
+      effort: "auto"
+      independence_policy: "same_context"
+    depends_on:
+      - "qa_decision_pr_gate_and_ssot_closeout"

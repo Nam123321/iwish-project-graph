@@ -1,0 +1,8 @@
+---
+description: "Executes empirical falsification probes against candidate findings into verified evidence reports. Use when proving defects with failing repro commands. For diff coverage use code-review; for councils use party-mode."
+alwaysApply: false
+---
+
+# I-Wish 2.0 Skill: `interrogate`
+- Playbook: `../Iwish-2.0/skills/interrogate/SKILL.md`
+- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

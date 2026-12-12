@@ -1,0 +1,105 @@
+schema_version: "2.9"
+flow_id: "radar"
+title: "Flow: Plane A Cognitive 5-Dimension Horizon Radar, Anti-Bias Evaluation & E2E Decision Gate"
+description: "Declarative GL-4 flow governing /radar v4: Wave 1 Plane A Topic & Project-Selective Modular Watchpack Synthesis (3-ring competitors + disruption/assumption-expiry watch + Unified Inline Ask), Wave 2 Dual-Mode Collection (0-token Plane B Lockfile OSV/REST GHSA/CISA KEV, GitHub Atom/Orgs/Authors/Trending, HuggingFace Hub + domain-allocated Plane A web/MCP with Zero-Novelty honesty), and Wave 3 2-Axis Anti-Bias Evaluation, Anti-Fatigue Proposal Funnel, Differential DIGEST.md, 1-Click R&D Handoff & Compaction."
+default_hitl_profile: "interactive"
+rubric_pack: "deep_research"
+rubric_scope: "outcome_only"
+primitives_supported:
+  - "skill_node"
+  - "council_and_hitl_gate"
+adaptive_wave_skip: false
+leaf_artifacts:
+  - ".iwish/radar/subscriptions.yaml"
+  - ".iwish/radar/signals.jsonl"
+  - ".iwish/radar/pending-proposals.jsonl"
+composite_outcome_artifact: "specs/library/radar/DIGEST.md"
+
+nodes:
+  - node_id: "radar_init_and_topic_confirmation"
+    primitive: "skill_node"
+    title: "Wave 1: Plane A 5-Dimension Topic & Project-Selective Watchpack Synthesis + HITL Confirmation"
+    description: "Run `iwish radar seed` to inspect deterministic project facts, `upcoming_roadmap_epics`, and `available_watchpacks`, read active Hubs directly in Plane A to select matching modular watchpacks and synthesize D1..D5 topics covering 3 competitor rings, >=1 Pre-Epic Capability Hunt (`github_niche_queries` + `github_rfcs` + low-threshold HN), and >=1 disruption watch with `invalidates_assumption` (zero empty-source topics), confirm via Unified Inline Ask, persist via `iwish radar apply-pack` and `iwish radar upsert-topic --init-mode user_confirmed`, and output a single-line optional `/schedule` suggestion."
+    skill_id: "radar"
+    role: "scout"
+    capability_route:
+      model_tier: "scout"
+      role: "scout"
+      cognitive_posture: "GENERATOR"
+      effort: "auto"
+      independence_policy: "same_context"
+    depends_on: []
+    consumes:
+      required:
+        - "iwish.config.yaml"
+      optional:
+        - "specs/PRODUCT.md"
+        - "specs/research/competitor-teardown.md"
+        - "specs/ARCHITECTURE.md"
+        - "specs/AI_AND_AGENTS.md"
+        - "specs/SECURITY_AND_OPS.md"
+        - "specs/ROADMAP.md"
+        - "specs/index.yaml"
+      fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
+    provides:
+      artifacts:
+        - ".iwish/radar/subscriptions.yaml"
+      anchors: []
+    acceptance_checks:
+      - "cleanroom_scope_valid"
+
+  - node_id: "radar_active_scan_and_ingest"
+    primitive: "skill_node"
+    title: "Wave 2: Dual-Mode Collection (Plane B OSV/GHSA/KEV + GitHub/HF/RSS + Domain-Allocated Plane A Web/MCP)"
+    description: "Run `iwish radar collect --due-only` (0-token collector with ETag cache, lockfile OSV/REST GHSA/CISA KEV, GitHub Atom/Changelog/Orgs/Authors/Trending, HuggingFace Hub, star-delta snapshots, empty-source guard & mutex lock), execute domain-allocated Plane A `search_web`/MCP queries, enforce Zero-Novelty (`NO_NEW_SIGNALS_DETECTED`) and `SCAN_FAILED` honesty, ingest signals with 2-axis `alignment`/`strategic_stance`, and call `iwish radar mark-scanned` for every topic."
+    skill_id: "radar"
+    role: "scout"
+    capability_route:
+      model_tier: "scout"
+      role: "scout"
+      cognitive_posture: "GENERATOR"
+      effort: "auto"
+      independence_policy: "same_context"
+    depends_on:
+      - "radar_init_and_topic_confirmation"
+    consumes:
+      required:
+        - ".iwish/radar/subscriptions.yaml"
+      optional:
+        - ".iwish/radar/signals.jsonl"
+      fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
+    provides:
+      artifacts:
+        - ".iwish/radar/signals.jsonl"
+      anchors: []
+    acceptance_checks:
+      - "cleanroom_scope_valid"
+
+  - node_id: "radar_adjudicate_route_and_compact"
+    primitive: "skill_node"
+    title: "Wave 3: Differential DIGEST.md, Anti-Fatigue Decision Gate (Resolve/Promote) & Compaction"
+    description: "Render Differential `specs/library/radar/DIGEST.md` (30s Executive Delta + Horizon Reference Pulse + Empty-Source Guard) via `iwish radar digest`, enforce 5 Compaction Laws + 90-day rejection TTL via `iwish radar compact`, present actionable proposals (`ACT_NOW`/`CHALLENGE_ASSUMPTIONS`/`TRIAL_OR_EVALUATE`) + Horizon references via Unified Inline Ask, and execute `iwish radar resolve` or `iwish radar promote` (emitting concrete R&D `handoff_plan` including `/absorb-repo` & `/tech-solution-research`, zero silent SSOT mutation)."
+    skill_id: "radar"
+    role: "scout"
+    capability_route:
+      model_tier: "scout"
+      role: "scout"
+      cognitive_posture: "SYNTHESIZER"
+      effort: "auto"
+      independence_policy: "same_context"
+    depends_on:
+      - "radar_active_scan_and_ingest"
+    consumes:
+      required:
+        - ".iwish/radar/subscriptions.yaml"
+      optional:
+        - ".iwish/radar/signals.jsonl"
+        - "specs/index.yaml"
+      fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
+    provides:
+      artifacts:
+        - ".iwish/radar/pending-proposals.jsonl"
+        - "specs/library/radar/DIGEST.md"
+      anchors: []
+    acceptance_checks:
+      - "cleanroom_scope_valid"

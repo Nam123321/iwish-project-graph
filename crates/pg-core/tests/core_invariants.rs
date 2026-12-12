@@ -1,0 +1,141 @@
+use pg_core::{
+    redact_secrets_and_paths, resolve_repo_identity, resolve_storage_paths, walk_workspace,
+    CoreError, CoverageKind, ProjectGraphConfig, WorkspaceJail,
+};
+use std::fs;
+use std::os::unix::fs::symlink;
+use std::path::Path;
+use std::process::Command;
+use tempfile::TempDir;
+
+fn git(cwd: &Path, args: &[&str]) {
+    let out = Command::new("git")
+        .arg("-C")
+        .arg(cwd)
+        .args(args)
+        .output()
+        .expect("git execution failed");
+    assert!(
+        out.status.success(),
+        "git {:?} failed: {}",
+        args,
+        String::from_utf8_lossy(&out.stderr)
+    );
+}
+
+#[test]
+fn test_linked_worktrees_share_repo_id_with_distinct_worktree_ids() {
+    let tmp = TempDir::new().expect("tempdir");
+    let main_repo = tmp.path().join("repo-main");
+    let wt_repo = tmp.path().join("repo-wtb");
+    fs::create_dir_all(&main_repo).unwrap();
+
+    git(&main_repo, &["init", "-b", "main"]);
+    git(&main_repo, &["config", "user.email", "test@example.com"]);
+    git(&main_repo, &["config", "user.name", "Test User"]);
+    fs::write(main_repo.join("lib.rs"), "pub fn hello() {}\n").unwrap();
+    git(&main_repo, &["add", "."]);
+    git(&main_repo, &["commit", "-m", "init"]);
+    git(
+        &main_repo,
+        &["worktree", "add", "-b", "feat/wtb", wt_repo.to_str().unwrap()],
+    );
+
+    let id_main = resolve_repo_identity(&main_repo).expect("main id");
+    let id_wtb = resolve_repo_identity(&wt_repo).expect("wtb id");
+
+    assert_eq!(id_main.repo_id, id_wtb.repo_id);
+    assert!(!id_main.is_linked_worktree);
+    assert!(id_wtb.is_linked_worktree);
+    assert_ne!(id_main.worktree_id, id_wtb.worktree_id);
+
+    let custom_cache = tmp.path().join("cache");
+    let p_main = resolve_storage_paths(&id_main, "abc123", Some(&custom_cache), None);
+    let p_wtb = resolve_storage_paths(&id_wtb, "abc123", Some(&custom_cache), None);
+    assert_eq!(p_main.base_db_path, p_wtb.base_db_path);
+    assert_ne!(p_main.delta_db_path, p_wtb.delta_db_path);
+    assert_eq!(p_main.vault_root, p_wtb.vault_root);
+}
+
+#[test]
+fn test_nongit_dirs_with_identical_basenames_never_collide() {
+    let tmp = TempDir::new().expect("tempdir");
+    let app_a = tmp.path().join("work").join("app");
+    let app_b = tmp.path().join("personal").join("app");
+    fs::create_dir_all(&app_a).unwrap();
+    fs::create_dir_all(&app_b).unwrap();
+
+    let id_a = resolve_repo_identity(&app_a).expect("app a");
+    let id_b = resolve_repo_identity(&app_b).expect("app b");
+    assert_ne!(id_a.repo_id, id_b.repo_id);
+}
+
+#[test]
+fn test_workspace_jail_blocks_parent_traversal_and_symlink_escapes() {
+    let tmp = TempDir::new().expect("tempdir");
+    let root = tmp.path().join("sandbox");
+    let outside = tmp.path().join("outside-secret.txt");
+    fs::create_dir_all(&root).unwrap();
+    fs::write(&outside, "secret-data").unwrap();
+    symlink(&outside, root.join("escape-link.txt")).unwrap();
+
+    let jail = WorkspaceJail::new(&root).expect("jail");
+    let err_trav = jail.resolve(Path::new("../outside-secret.txt")).unwrap_err();
+    assert!(matches!(err_trav, CoreError::PathEscape(_)));
+
+    let err_sym = jail.resolve(Path::new("escape-link.txt")).unwrap_err();
+    assert!(matches!(err_sym, CoreError::PathEscape(_)));
+
+    fs::write(root.join("ok.rs"), "fn ok() {}").unwrap();
+    assert!(jail.resolve(Path::new("ok.rs")).is_ok());
+}
+
+#[test]
+fn test_walker_skips_sensitive_files_and_large_json_catalogs_with_coverage() {
+    let tmp = TempDir::new().expect("tempdir");
+    let root = tmp.path().join("ws");
+    fs::create_dir_all(root.join("src")).unwrap();
+    fs::create_dir_all(root.join("data")).unwrap();
+
+    fs::write(root.join("src/main.rs"), "fn main() {}\n").unwrap();
+    fs::write(root.join(".env"), "API_KEY=secret\n").unwrap();
+    let big_json = format!("{{\"items\":[{}]}}", "\"x\",".repeat(60_000));
+    fs::write(root.join("data/catalog.json"), big_json).unwrap();
+    fs::write(root.join("data/small.json"), "{\"ok\":true}\n").unwrap();
+
+    let res = walk_workspace(&root, &ProjectGraphConfig::default()).expect("walk");
+    let rels: Vec<&str> = res.files.iter().map(|f| f.rel_path.as_str()).collect();
+    assert_eq!(rels, vec!["data/small.json", "src/main.rs"]);
+
+    assert!(res
+        .skipped
+        .iter()
+        .any(|s| s.rel_path == ".env" && s.kind == CoverageKind::SkippedSensitive));
+    assert!(res
+        .skipped
+        .iter()
+        .any(|s| s.rel_path == "data/catalog.json" && s.kind == CoverageKind::SkippedCatalog));
+}
+
+#[test]
+fn test_redactor_scrubs_secrets_and_workstation_home_paths() {
+    let raw = "Authorization: Bearer super_secret_token_999 path=/Users/alice/dev/repo sk-proj-1234567890abcdefghij";
+    let clean = redact_secrets_and_paths(raw);
+    assert!(!clean.contains("super_secret_token_999"));
+    assert!(!clean.contains("alice"));
+    assert!(!clean.contains("sk-proj-1234567890"));
+    assert!(clean.contains("/Users/[REDACTED_USER]/dev/repo"));
+}
+
+#[test]
+fn test_redactor_scrubs_high_entropy_secret_but_keeps_sha256_and_symbols() {
+    let secret = "Z9xQ7mKp3vLw8RtY2bNc6HdF4sGj0AeU";
+    let sha = "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90";
+    let sym = "OrderRepositoryServiceHandler";
+    let raw = format!("key={secret} commit={sha} fn={sym}");
+    let clean = redact_secrets_and_paths(&raw);
+    assert!(!clean.contains(secret), "high-entropy token leaked: {clean}");
+    assert!(clean.contains("[REDACTED_HIGH_ENTROPY]"));
+    assert!(clean.contains(sha), "hex SHA should not be scrubbed: {clean}");
+    assert!(clean.contains(sym), "code symbol should not be scrubbed: {clean}");
+}

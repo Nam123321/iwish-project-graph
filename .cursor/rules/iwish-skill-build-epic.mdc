@@ -1,0 +1,9 @@
+---
+description: "Orchestrates multi-story epic waves, merge convergence, and retro into receipt artifacts. Use when delivering an epic. For one story use build-story."
+globs: "specs/**"
+alwaysApply: false
+---
+
+# I-Wish 2.0 Skill: `build-epic`
+- Playbook: `../Iwish-2.0/skills/build-epic/SKILL.md`
+- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

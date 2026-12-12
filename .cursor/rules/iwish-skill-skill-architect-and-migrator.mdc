@@ -1,0 +1,9 @@
+---
+description: "Authors, audits, and migrates modular I-Wish 2.0 domain skill capsules and composite flow bindings into validated `SKILL.md` artifacts. Use when creating or refactoring skills. For repo cloning use absorb-repo."
+globs: "specs/**"
+alwaysApply: false
+---
+
+# I-Wish 2.0 Skill: `skill-architect-and-migrator`
+- Playbook: `../Iwish-2.0/skills/skill-architect-and-migrator/SKILL.md`
+- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

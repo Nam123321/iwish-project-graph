@@ -1,0 +1,8 @@
+---
+description: "Tracks multi-hop caller, wire, and schema impacts outside a diff via five-rung probes into evidence artifacts. Use when assessing shared-module changes. For diff coverage use code-review; for repro attacks use interrogate."
+alwaysApply: false
+---
+
+# I-Wish 2.0 Skill: `blast-radius`
+- Playbook: `../Iwish-2.0/skills/blast-radius/SKILL.md`
+- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "epic_id": "E02",
+  "title": "Polyglot Tiered AST Extractors & Two-Pass Graph Resolver",
+  "status": "COMPLETED",
+  "verified_at": "2026-12-08T06:28:09Z",
+  "stories": ["E02-S01", "E02-S02", "E02-S03", "E02-S04"],
+  "fr_refs": ["FR-02", "FR-03"],
+  "verification": {
+    "cargo_test": "cargo test --workspace --offline -- --nocapture",
+    "workspace_tests_passed": 27,
+    "workspace_tests_failed": 0,
+    "crate_tests_passed": 4,
+    "clippy": "cargo clippy --workspace --all-targets --offline -- -D warnings -> 0 warnings",
+    "independent_auditor": "PASS (0 blockers)",
+    "offline_notes": "Built offline using cached oxc_parser 0.157.0 (TS/TSX/JS/JSX) + syn 2.0.119 (Rust) + structured extractors for Python/SQL/Prisma/Markdown/Go/Java/C++/YAML/TOML/JSON/Shell; tree-sitter* crates deferred until online cargo fetch."
+  }
+}

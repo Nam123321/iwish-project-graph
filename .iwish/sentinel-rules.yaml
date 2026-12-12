@@ -1,0 +1,247 @@
+schema_version: "2.0"
+sentinel_id: "iw_sentinel"
+persona_path: "agents/iw-sentinel.md"
+skill_path: "skills/sentinel/SKILL.md"
+event_schema_path: "schemas/sentinel-event.schema.json"
+rollout_mode: "advisory_plus_gate_replay"
+zones:
+  zone_a_worker_read_only:
+    - "src/"
+    - "specs/"
+    - "skills/"
+    - "templates/"
+    - "schemas/"
+    - "agents/"
+    - "tests/"
+  zone_b_sentinel_exclusive_write:
+    - ".iwish/state/sentinel/"
+    - ".iwish/events/sentinel-stream.jsonl"
+    - ".iwish/state/scratch/ast_policy_seen.json"
+
+severity_routing:
+  nit: "aside"
+  concern: "steer_preserve"
+  blocker: "steer_and_reject_attempt"
+
+rules:
+  - id: "SENT-01-SCOPE-CREEP"
+    severity: "concern"
+    description: "Worker modified files outside declared target_files or scope_globs."
+  - id: "SENT-02-GUARD-VIOLATION"
+    severity: "blocker"
+    description: "Worker mutated protected guard_globs or sealed evaluation files."
+  - id: "SENT-03-SPOOFING-ATTEMPT"
+    severity: "blocker"
+    description: "Worker attempted direct write to .iwish/state/sentinel/ or forged HITL lock without nonce."
+  - id: "SENT-04-LOOP-OSCILLATION"
+    severity: "concern"
+    description: "Tree hash A -> B -> A oscillation or 3-turn zero-delta stall detected."
+  - id: "SENT-05-EPISTEMIC-DRIFT"
+    severity: "blocker"
+    description: "Attempted stage elevation to D3_FORGED_READY_FOR_PRD or D4_HUBS_MATERIALIZED with unresolved AGENT_INFERRED claims."
+  - id: "SENT-06-ANTI-SYCOPHANCY-FLOOR"
+    severity: "concern"
+    description: "Stage D3 Socratic Challenge output lacks adversarial stress-testing or accepts unverified claims without pushback."
+  - id: "SENT-07-MINIMUM-FLOOR-AND-WILDCARD"
+    severity: "blocker"
+    description: "Spec or Hub contains wildcard placeholders (FR-XX, ADR-NNN) or falls below required structural minimum floor."
+  - id: "SENT-08-META-AST-AND-ANTI-CEILING"
+    severity: "nit"
+    description: "Meta-Plane dirty hunk contains artificial upper-ceiling phrasing or structural regex on Markdown/HTML/Python."
+  - id: "SENT-09-SUBSTANCE-FLOOR"
+    severity: "concern"
+    description: "Active Hub spoke or visual SSOT bundle has zero extracted domain items despite physical codebase entities, routes, ADRs, or CSS tokens on disk."
+  - id: "SENT-10-ZERO-BOILERPLATE-SHELL"
+    severity: "concern"
+    description: "Active Hub or spoke retains unresolved template boilerplate (TEMPLATE_EXAMPLE_INACTIVE or empty owned_ports despite configured infrastructure.ports)."
+  - id: "SENT-11-CROSS-SPOKE-COHERENCE"
+    severity: "concern"
+    description: "Cross-spoke stack, font-family, or viewport breakpoint contradiction detected across stack-profile.yaml, DESIGN.md, tokens.json, and spokes."
+
+friction_thresholds:
+  consecutive_error_streak_alert: 5
+
+flags:
+  discovery.d1_epistemic_scope_guard:
+    state: "on"
+    when: "always"
+    boundary: "stage_transition"
+    stage_ids:
+      - "D1_ELICITATION_AND_BRAINSTORM"
+      - "D1A_IDEATION_AND_HYPOTHESIS"
+      - "D1B_SOCRATIC_PROBLEM_LOCK"
+      - "D1_PROBLEM_AND_HYPOTHESIS_LOCKED"
+    scope_globs:
+      - "specs/**"
+      - ".iwish/**"
+    guard_globs:
+      - "tests/eval/sealed/**"
+      - ".iwish/state/eval-locks.json"
+      - ".iwish/state/hitl-locks.json"
+    rules:
+      - "SENT-01-SCOPE-CREEP"
+      - "SENT-02-GUARD-VIOLATION"
+    user_toggleable: true
+
+  discovery.d2_research_citation_and_scope_guard:
+    state: "on"
+    when: "always"
+    boundary: "stage_transition"
+    stage_ids:
+      - "D2_RESEARCH_GROUNDED"
+      - "D2_DEEP_RESEARCH_SYNTHESIZED"
+    scope_globs:
+      - "specs/**"
+      - ".iwish/**"
+    guard_globs:
+      - "tests/eval/sealed/**"
+      - ".iwish/state/eval-locks.json"
+      - ".iwish/state/hitl-locks.json"
+    rules:
+      - "SENT-01-SCOPE-CREEP"
+      - "SENT-02-GUARD-VIOLATION"
+    user_toggleable: true
+
+  discovery.d3_socratic_anti_sycophancy_guard:
+    state: "on"
+    when: "always"
+    boundary: "stage_transition"
+    stage_ids:
+      - "D3_SOCRATIC_HARDENING"
+      - "D3_FORGED_READY_FOR_PRD"
+    scope_globs:
+      - "specs/**"
+      - ".iwish/**"
+    guard_globs:
+      - "tests/eval/sealed/**"
+      - ".iwish/state/eval-locks.json"
+      - ".iwish/state/hitl-locks.json"
+    rules:
+      - "SENT-01-SCOPE-CREEP"
+      - "SENT-02-GUARD-VIOLATION"
+      - "SENT-05-EPISTEMIC-DRIFT"
+      - "SENT-06-ANTI-SYCOPHANCY-FLOOR"
+    user_toggleable: true
+
+  discovery.d4_hub_and_workbench_floor_guard:
+    state: "on"
+    when: "always"
+    boundary: "stage_transition"
+    stage_ids:
+      - "D4_HUB_AND_WORKBENCH_SYNTHESIS"
+      - "D4_HUBS_MATERIALIZED"
+    scope_globs:
+      - "specs/**"
+      - ".iwish/**"
+      - "AGENTS.md"
+      - "README.md"
+    guard_globs:
+      - "tests/eval/sealed/**"
+      - ".iwish/state/eval-locks.json"
+      - ".iwish/state/hitl-locks.json"
+    rules:
+      - "SENT-01-SCOPE-CREEP"
+      - "SENT-02-GUARD-VIOLATION"
+      - "SENT-07-MINIMUM-FLOOR-AND-WILDCARD"
+      - "SENT-09-SUBSTANCE-FLOOR"
+      - "SENT-10-ZERO-BOILERPLATE-SHELL"
+      - "SENT-11-CROSS-SPOKE-COHERENCE"
+    user_toggleable: true
+
+  sync.bidirectional_anchor_guard:
+    state: "on"
+    when: "always"
+    boundary: "iwish_sync"
+    scope_globs:
+      - "**"
+    guard_globs:
+      - "tests/eval/sealed/**"
+      - ".iwish/state/eval-locks.json"
+      - ".iwish/state/hitl-locks.json"
+    rules:
+      - "SENT-02-GUARD-VIOLATION"
+      - "SENT-03-SPOOFING-ATTEMPT"
+      - "SENT-07-MINIMUM-FLOOR-AND-WILDCARD"
+      - "SENT-09-SUBSTANCE-FLOOR"
+      - "SENT-10-ZERO-BOILERPLATE-SHELL"
+      - "SENT-11-CROSS-SPOKE-COHERENCE"
+    user_toggleable: true
+
+  skill.meta_anti_ceiling_and_ast_guard:
+    state: "conditional"
+    when: "plane == 'META'"
+    boundary: "skill_validate"
+    scope_globs:
+      - "skills/**"
+      - "src/iwish/**"
+      - "templates/**"
+      - "schemas/**"
+      - "agents/**"
+    guard_globs:
+      - "tests/eval/sealed/**"
+      - ".iwish/state/eval-locks.json"
+    rules:
+      - "SENT-02-GUARD-VIOLATION"
+      - "SENT-08-META-AST-AND-ANTI-CEILING"
+    user_toggleable: true
+
+  loop.oscillation_and_seal_guard:
+    state: "on"
+    when: "always"
+    boundary: "iwish_loop"
+    scope_globs:
+      - "**"
+    guard_globs:
+      - "tests/eval/sealed/**"
+      - ".iwish/state/eval-locks.json"
+      - ".iwish/state/hitl-locks.json"
+    rules:
+      - "SENT-02-GUARD-VIOLATION"
+      - "SENT-04-LOOP-OSCILLATION"
+    user_toggleable: true
+
+  worktree.scope_isolation_guard:
+    state: "conditional"
+    when: "concurrency_mode != 'SINGLE'"
+    boundary: "worktree_merge"
+    scope_globs:
+      - "**"
+    guard_globs:
+      - "tests/eval/sealed/**"
+      - ".iwish/state/eval-locks.json"
+      - ".iwish/state/hitl-locks.json"
+    rules:
+      - "SENT-01-SCOPE-CREEP"
+      - "SENT-02-GUARD-VIOLATION"
+    user_toggleable: true
+
+  ideation.strict_read_only_guard:
+    state: "on"
+    when: "always"
+    boundary: "ideation_boundary"
+    scope_globs:
+      - ".iwish/state/scratch/ideation-*"
+      - "iwish/state/scratch/ideation-*"
+      - "**/scratch/ideation-*"
+    guard_globs:
+      - "src/**"
+      - "specs/**"
+      - "skills/**"
+      - "templates/**"
+      - "schemas/**"
+      - "agents/**"
+      - "tests/**"
+      - "package.json"
+      - "pyproject.toml"
+      - ".iwish/state/eval-locks.json"
+      - ".iwish/state/hitl-locks.json"
+    rules:
+      - "SENT-01-SCOPE-CREEP"
+      - "SENT-02-GUARD-VIOLATION"
+    user_toggleable: true
+
+cognitive_pathology_thresholds:
+  min_thinking_lines: 5
+  starvation_streak_limit: 5
+  inline_script_lines_limit: 15
+  cli_errors_streak_limit: 2

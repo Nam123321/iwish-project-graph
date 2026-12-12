@@ -1,0 +1,36 @@
+# Opt-in Configuration for External Standalone ARTEX Verification (`artex-verify`)
+# Copy to `.iwish/artex.yaml` in your project when you have installed BaaRai/ARTEX
+# independently outside I-Wish 2.0 (AGPL-3.0 process & infrastructure isolation).
+
+schema_version: "1.0"
+enabled: false
+
+# Standalone ARTEX instance endpoint (managed externally by user)
+standalone_base_url: "http://127.0.0.1:8080"
+standalone_repo_reference: "https://github.com/BaaRai/ARTEX"
+
+# Safety & Environment Guardrails (Non-Negotiable)
+allowed_environments:
+  - staging
+forbid_production_without_signed_sow: true
+require_hitl_scope_confirmation: true
+require_prove_goal_traffic_evidence: true
+auto_redact_secrets: true
+
+# User-Selectable Trigger Hooks inside I-Wish SDLC
+hook_points:
+  staging: true       # Run before final staging sign-off
+  wave_end: false     # Keep false by default; set true ONLY for high-risk waves with diff_scoped_routes
+  release: true       # Recommended full staging pass before major releases
+  manual: true        # Explicit /artex-verify invocation
+
+# Scope Calibration per Trigger
+wave_end_mode: "diff_scoped_routes"   # Avoid full pentests on every dev wave
+release_mode: "full_staging"          # Comprehensive auth/tenant/API pass before release
+min_finding_severity: "medium"        # info | low | medium | high | critical
+
+# Closed-Loop Remediation inside I-Wish 2.0
+remediation_handoff:
+  - interrogate
+  - fix-bug
+sync_hub_on_remediation: "specs/SECURITY_AND_OPS.md"

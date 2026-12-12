@@ -1,0 +1,118 @@
+schema_version: "2.9"
+flow_id: "devops-ci"
+title: "Flow: M0-M6 Walking-Skeleton CI, Tier-Major 2-Strike watch-pr, Canary SLO & Production HOTL Gate"
+description: "Declarative 3-node GL-4 DevOps and CI/CD flow auditing SHA-pinned zero-fake-green CI workflows, executing 6-level PR gate resolution and bounded 2-strike watch-pr remediation, and governing progressive Canary SLO/FinOps checks with mandatory Production HOTL approval and migration-safe rollback vetoes."
+default_hitl_profile: "milestone"
+execution_profile: "causal_phase_gated"
+rubric_scope: "outcome_only"
+adaptive_wave_skip: true
+forensics_trigger:
+  mode: "anomaly_only"
+  standalone_only: true
+  defer_when_nested: true
+  skill_id: "trace-rca"
+primitives_supported:
+  - "skill_node"
+  - "bounded_loop"
+  - "council_and_hitl_gate"
+leaf_artifacts:
+  - ".iwish/state/static-verification-report.json"
+  - ".iwish/state/devops-ci-report.json"
+composite_outcome_artifact: ".iwish/receipts/latest.devops-ci.receipt.json"
+
+nodes:
+  - node_id: "ci_skeleton_and_supply_chain_audit"
+    primitive: "skill_node"
+    title: "Node 0 (M0-M2): Walking-Skeleton CI Generation, 40-Char Action SHA Pinning & Zero-Fake-Green Audit"
+    skill_id: "audit-codebase-drift"
+    role: "auditor"
+    capability_route:
+      model_tier: "auditor"
+      role: "auditor"
+      cognitive_posture: "INDEPENDENT_VERIFIER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "same_context"
+      allow_weaker_fallback: false
+    depends_on: []
+    consumes:
+      required:
+        - "iwish.config.yaml"
+      optional:
+        - ".github/workflows/ci.yml"
+        - "specs/SECURITY_AND_OPS.md"
+      fallback_policy: "AUTO_BOOTSTRAP_MINIMUM"
+    provides:
+      artifacts:
+        - ".iwish/state/static-verification-report.json"
+      anchors: []
+    acceptance_checks:
+      - "verify_static_pass"
+      - "cleanroom_scope_valid"
+
+  - node_id: "pr_gate_and_2strike_watch_pr_loop"
+    primitive: "bounded_loop"
+    title: "Node 1 (M4): 6-Level PR Gate Resolution, audit-trail (decisions.tsv) & babysit-pr 3-Strike Remediation"
+    skill_id: "babysit-pr"
+    role: "builder"
+    capability_route:
+      model_tier: "builder"
+      role: "builder"
+      cognitive_posture: "GENERATOR"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "same_context"
+    depends_on:
+      - "ci_skeleton_and_supply_chain_audit"
+    consumes:
+      required:
+        - ".iwish/state/static-verification-report.json"
+      optional:
+        - ".iwish/bindings.yaml"
+      fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
+    provides:
+      artifacts:
+        - ".iwish/state/devops-ci-report.json"
+      anchors: []
+    loop_config:
+      preset: "tdd_red_green_refactor"
+      max_iterations: 2
+      stall_streak_limit: 2
+      exit_predicate: "tests_passed == true and guard_regressions == 0"
+    acceptance_checks:
+      - "loop_predicate_satisfied"
+      - "sentinel_boundaries_clean"
+
+  - node_id: "canary_slo_and_prod_hotl_gate"
+    primitive: "council_and_hitl_gate"
+    title: "Node 2 (M5-M6): Canary SLO/FinOps Verification, Migration Rollback Guard & Production HOTL Gate"
+    skill_id: "devops-ci"
+    role: "builder"
+    capability_route:
+      model_tier: "builder"
+      role: "builder"
+      cognitive_posture: "GENERATOR"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "same_context"
+    depends_on:
+      - "pr_gate_and_2strike_watch_pr_loop"
+    consumes:
+      required:
+        - ".iwish/state/devops-ci-report.json"
+      optional:
+        - "specs/SECURITY_AND_OPS.md"
+        - "specs/QUALITY_AND_RELEASE.md"
+      fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
+    provides:
+      artifacts:
+        - ".iwish/receipts/latest.devops-ci.receipt.json"
+      anchors: []
+    gate_config:
+      hitl_flag: "ops.destructive_migration"
+      milestone_pause: true
+      autonomous_behavior: "require_human_confirm"
+    acceptance_checks:
+      - "acceptance_receipt_v2_emitted"
+      - "sentinel_boundaries_clean"
+      - "cleanroom_scope_valid"

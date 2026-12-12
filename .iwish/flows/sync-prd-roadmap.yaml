@@ -1,0 +1,243 @@
+schema_version: "2.8"
+flow_id: "sync-prd-roadmap"
+title: "Flow: Atomic Multi-Portal PRD, Zero-Erasure Horizons, Mechanical CS Breakdown & RoadmapSchedulerEngine"
+description: "Declarative 5-Node GL-4 composite flow governing Pre-PRD Unknowns & FMEA RPN precheck, Atomic FR & Active-Portal parity synthesis, independent adversarial completeness audit, 6-addend Mechanical CS Epic/Story slicing (strictly 1 epic.md per Epic), and deterministic Plane B RoadmapSchedulerEngine Wave x Track & Sprint scheduling."
+default_hitl_profile: "milestone"
+rubric_pack: "spec_prose"
+rubric_scope: "leaf_and_outcome"
+adaptive_wave_skip: true
+forensics_trigger:
+  mode: "anomaly_only"
+  standalone_only: true
+  defer_when_nested: true
+  skill_id: "trace-rca"
+primitives_supported:
+  - "skill_node"
+  - "parallel_wave"
+  - "bounded_loop"
+  - "council_and_hitl_gate"
+  - "deterministic_gate"
+leaf_artifacts:
+  - "specs/product/personas.yaml"
+  - "specs/product/prd-and-functional-reqs.md"
+  - "specs/product/user-journeys.md"
+  - "specs/product/feature-hierarchy-dag.md"
+  - "specs/roadmap/epic-dependency-dag.yaml"
+  - ".iwish/state/roadmap-lock.json"
+composite_outcome_artifact: "specs/ROADMAP.md"
+
+nodes:
+  - node_id: "d0_prd_premise_and_unknowns_precheck"
+    primitive: "skill_node"
+    title: "Node 0: Stage D3 / Brownfield B1-B3 Premise, Macro Boundary Scan & FMEA Unknowns Precheck"
+    skill_id: "unknowns"
+    role: "scout"
+    adaptive_wave_skip: true
+    capability_route:
+      model_tier: "scout"
+      role: "scout"
+      cognitive_posture: "READ_ONLY_SCOUT"
+      effort: "auto"
+      independence_policy: "same_context"
+    depends_on: []
+    consumes:
+      required:
+        - "iwish.config.yaml"
+      optional:
+        - "specs/product/strategy-and-discovery.md"
+        - "specs/research/market-domain-research.md"
+        - "specs/research/competitor-teardown.md"
+        - "specs/research/tech-solution-research.md"
+      fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
+    provides:
+      artifacts:
+        - ".iwish/state/unknowns-ledger.yaml"
+      anchors: []
+    acceptance_checks:
+      - "unknowns_and_fmea_rpn_scanned"
+      - "cleanroom_scope_valid"
+
+  - node_id: "prd_personas_journeys_and_hierarchy_author"
+    primitive: "skill_node"
+    title: "Node 1: Atomic Multi-Portal FR Matrix, Zero-Erasure Now/Next/Later Horizons & Hierarchy Authoring"
+    skill_id: "sync-prd-roadmap"
+    role: "planner"
+    rubric_pack: "spec_prose"
+    capability_route:
+      model_tier: "planner"
+      role: "planner"
+      cognitive_posture: "GENERATOR"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "same_context"
+    depends_on:
+      - "d0_prd_premise_and_unknowns_precheck"
+    consumes:
+      required:
+        - "iwish.config.yaml"
+      optional:
+        - ".iwish/state/unknowns-ledger.yaml"
+        - "specs/product/strategy-and-discovery.md"
+        - "specs/research/market-domain-research.md"
+        - "specs/research/competitor-teardown.md"
+      fallback_policy: "AUTO_BOOTSTRAP_MINIMUM"
+    provides:
+      artifacts:
+        - "specs/PRODUCT.md"
+        - "specs/product/personas.yaml"
+        - "specs/product/prd-and-functional-reqs.md"
+        - "specs/product/user-journeys.md"
+        - "specs/product/feature-hierarchy-dag.md"
+      anchors:
+        - "[@hub:PRODUCT]"
+        - "[@persona:primary-user]"
+        - "[@fr:FR-01]"
+    acceptance_checks:
+      - "atomic_fr_law_verified"
+      - "active_portal_parity_100_pct"
+      - "zero_silent_scope_erasure"
+      - "cleanroom_scope_valid"
+
+  - node_id: "saas_baseline_surface_audit"
+    primitive: "skill_node"
+    title: "Node 1B: Conditional 11-Group SaaS Baseline Surface & Telemetry Audit (`project_archetype == 'saas'`)"
+    skill_id: "saas-baseline"
+    role: "planner"
+    adaptive_wave_skip: true
+    run_when: "is_saas_project == true"
+    capability_route:
+      model_tier: "planner"
+      role: "planner"
+      cognitive_posture: "SYNTHESIZER"
+      effort: "auto"
+      independence_policy: "same_context"
+    depends_on:
+      - "prd_personas_journeys_and_hierarchy_author"
+    consumes:
+      required:
+        - "iwish.config.yaml"
+        - "specs/PRODUCT.md"
+      optional:
+        - "specs/product/prd-and-functional-reqs.md"
+      fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
+    provides:
+      artifacts:
+        - "specs/product/saas-baseline-checklist.md"
+      anchors:
+        - "[@pattern:SAAS-11-GROUP-BASELINE]"
+    acceptance_checks:
+      - "saas_baseline_accounted_when_saas"
+      - "cleanroom_scope_valid"
+
+  - node_id: "prd_adversarial_completeness_gate"
+    primitive: "council_and_hitl_gate"
+    title: "Node 2: Independent PRD Completeness, Anti-Goal & Horizon Preservation Audit Gate"
+    skill_id: "sync-prd-roadmap"
+    role: "auditor"
+    capability_route:
+      model_tier: "auditor"
+      role: "auditor"
+      cognitive_posture: "INDEPENDENT_VERIFIER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "cross_model_or_cli"
+      allow_weaker_fallback: false
+      target_write_allowed: false
+    depends_on:
+      - "prd_personas_journeys_and_hierarchy_author"
+      - "saas_baseline_surface_audit"
+    consumes:
+      required:
+        - "specs/PRODUCT.md"
+        - "specs/product/prd-and-functional-reqs.md"
+        - "specs/product/personas.yaml"
+        - "specs/product/user-journeys.md"
+        - "specs/product/feature-hierarchy-dag.md"
+      optional:
+        - ".iwish/state/unknowns-ledger.yaml"
+        - "specs/product/saas-baseline-checklist.md"
+      fallback_policy: "HARD_BLOCK"
+    provides:
+      artifacts: []
+      anchors: []
+    gate_config:
+      hitl_flag: "roadmap.confirm_epic_readme"
+      party_gate: "roadmap.epic_scope_alignment_council"
+      milestone_pause: true
+      autonomous_behavior: "require_human_confirm"
+    acceptance_checks:
+      - "counter_evidence_documented"
+      - "prd_scope_aligned"
+      - "saas_baseline_accounted_when_saas"
+      - "cleanroom_scope_valid"
+
+  - node_id: "mechanical_cs_epic_and_story_breakdown"
+    primitive: "council_and_hitl_gate"
+    title: "Node 3: Weighted CS (WCS) & Structural Trigger Build-Ready Epic/Story Fan-Out (`epic-sync`)"
+    skill_id: "epic-sync"
+    role: "planner"
+    capability_route:
+      model_tier: "planner"
+      role: "planner"
+      cognitive_posture: "SYNTHESIZER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "same_context"
+    depends_on:
+      - "prd_adversarial_completeness_gate"
+    consumes:
+      required:
+        - "specs/PRODUCT.md"
+        - "specs/product/prd-and-functional-reqs.md"
+      optional:
+        - "specs/DATA_AND_API.md"
+        - "specs/ARCHITECTURE.md"
+      fallback_policy: "HARD_BLOCK"
+    provides:
+      artifacts:
+        - "specs/roadmap/epic-dependency-dag.yaml"
+      anchors:
+        - "[@epic:EPIC-01]"
+    gate_config:
+      hitl_flag: "planning.approve_story_split"
+      party_gate: "roadmap.epic_scope_alignment_council"
+      milestone_pause: true
+      autonomous_behavior: "halt_on_high_risk"
+    acceptance_checks:
+      - "weighted_cs_six_addends_verified"
+      - "structural_split_triggers_checked"
+      - "single_epic_md_per_epic_enforced"
+      - "cleanroom_scope_valid"
+
+  - node_id: "one_pass_roadmap_scheduler_and_readiness_gate"
+    primitive: "deterministic_gate"
+    title: "Node 4: Plane B RoadmapSchedulerEngine (Tarjan SCC, Disjoint DB Tracks, Kahn Waves & Sprint Lanes)"
+    skill_id: "sync-prd-roadmap"
+    role: "planner"
+    capability_route:
+      model_tier: "planner"
+      role: "planner"
+      cognitive_posture: "SYNTHESIZER"
+      effort: "auto"
+      independence_policy: "same_context"
+    depends_on:
+      - "mechanical_cs_epic_and_story_breakdown"
+    consumes:
+      required:
+        - "specs/roadmap/epic-dependency-dag.yaml"
+      optional:
+        - "specs/DATA_AND_API.md"
+      fallback_policy: "HARD_BLOCK"
+    provides:
+      artifacts:
+        - "specs/ROADMAP.md"
+        - "specs/roadmap/epic-dependency-dag.yaml"
+        - ".iwish/state/roadmap-lock.json"
+      anchors:
+        - "[@hub:ROADMAP]"
+        - "[@spoke:epic-dependency-dag]"
+    acceptance_checks:
+      - "zero_macro_and_story_cycles"
+      - "db_write_set_isolated_or_phase0_sealed"
+      - "roadmap_lock_sha256_synced"
+      - "cleanroom_scope_valid"

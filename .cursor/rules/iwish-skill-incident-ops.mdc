@@ -1,0 +1,8 @@
+---
+description: "Triages live outages via log dedup, runtime profile forensics, schema-rollback vetoes, and 5-whys post-mortems into incident artifacts. Use when handling live outages. For bug fixes use fix-bug."
+alwaysApply: false
+---
+
+# I-Wish 2.0 Skill: `incident-ops`
+- Playbook: `../Iwish-2.0/skills/incident-ops/SKILL.md`
+- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

@@ -1,0 +1,25 @@
+schema_version: '2.0'
+domain: architecture
+entries:
+- id: mcp-server-spec
+  title: 2026 Headless MCP Server & Dual-Harness Plugin Specification (`iwish-project-graph`)
+  path: specs/architecture/mcp-server-spec.md
+  hub: ARCHITECTURE.md
+  status: ACTIVE
+  task_status: completed
+  summary: 2026 Headless MCP Server & Dual-Harness Plugin Specification (`iwish-project-graph`)
+    (specs/architecture/mcp-server-spec.md)
+  applies_when: Working on architecture or mcp-server-spec
+  apply_to_globs:
+  - crates/**
+  - src/features/**
+  - specs/architecture/**
+  tags:
+  - architecture
+  - mcp-server-spec
+  token_estimate: 835
+  defines_anchors:
+  - '[@adr:MCP-SERVER-ARCH]'
+  references_anchors: []
+  links_to: []
+  linked_from: []

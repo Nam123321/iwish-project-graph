@@ -1,0 +1,8 @@
+---
+description: "Synthesizes cross-hub specs and SSOT bundles into modular chapters and interactive `architecture-phasing-simulator.html` artifacts. Use when presenting 7-domain architecture and capacity phasing. For FE portals use preview-fe."
+alwaysApply: false
+---
+
+# I-Wish 2.0 Skill: `viz-spec`
+- Playbook: `../Iwish-2.0/skills/viz-spec/SKILL.md`
+- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

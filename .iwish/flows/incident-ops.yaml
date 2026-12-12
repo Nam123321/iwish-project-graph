@@ -1,0 +1,98 @@
+schema_version: "2.8"
+flow_id: "incident-ops"
+title: "Flow: Alert-Storm Log Deduplication, Migration-Safe Rollback Veto & Blameless 5-Whys Post-Mortem"
+description: "Declarative 3-node GL-4 SRE incident response flow executing secret-scrubbed log storm deduplication, enforcing SCHEMA_ROLLBACK_DETECTED hard vetoes on forward database migrations via HITL gate, and writing blameless 5-Whys post-mortems with reasoning-lesson memory admission."
+default_hitl_profile: "milestone"
+execution_profile: "zero_trust_precheck"
+rubric_scope: "outcome_only"
+primitives_supported:
+  - "skill_node"
+  - "council_and_hitl_gate"
+leaf_artifacts:
+  - ".iwish/state/scratch/incident-dedup-summary.json"
+composite_outcome_artifact: ".iwish/state/incidents/latest-postmortem.md"
+
+nodes:
+  - node_id: "alert_storm_log_dedup_and_redaction"
+    primitive: "skill_node"
+    title: "Node 0: Pre-Command Secret Scrubbing, Alert-Storm Dedup & Runtime Profile Forensics"
+    skill_id: "incident-ops"
+    role: "security"
+    capability_route:
+      model_tier: "auditor"
+      role: "security"
+      cognitive_posture: "INDEPENDENT_VERIFIER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "same_context"
+      allow_weaker_fallback: false
+    depends_on: []
+    consumes:
+      required:
+        - "iwish.config.yaml"
+      optional:
+        - "specs/SECURITY_AND_OPS.md"
+      fallback_policy: "AUTO_BOOTSTRAP_MINIMUM"
+    provides:
+      artifacts:
+        - ".iwish/state/scratch/incident-dedup-summary.json"
+      anchors: []
+    acceptance_checks:
+      - "cleanroom_scope_valid"
+
+  - node_id: "migration_safe_rollback_veto_gate"
+    primitive: "council_and_hitl_gate"
+    title: "Node 1: Telemetry Release Correlation & SCHEMA_ROLLBACK_DETECTED Migration Veto Gate"
+    skill_id: "incident-ops"
+    role: "security"
+    capability_route:
+      model_tier: "auditor"
+      role: "security"
+      cognitive_posture: "INDEPENDENT_VERIFIER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "same_context"
+      allow_weaker_fallback: false
+    depends_on:
+      - "alert_storm_log_dedup_and_redaction"
+    consumes:
+      required:
+        - ".iwish/state/scratch/incident-dedup-summary.json"
+      optional:
+        - "specs/DATA_AND_API.md"
+      fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
+    provides:
+      artifacts: []
+      anchors: []
+    gate_config:
+      hitl_flag: "ops.destructive_migration"
+      milestone_pause: true
+      autonomous_behavior: "require_human_confirm"
+    acceptance_checks:
+      - "sentinel_boundaries_clean"
+
+  - node_id: "blameless_5whys_and_lesson_closeout"
+    primitive: "skill_node"
+    title: "Node 2: Blameless 5-Whys Post-Mortem, Reasoning Lesson Admission (reflect) & Hotfix Brief Handoff"
+    skill_id: "reflect"
+    role: "scout"
+    capability_route:
+      model_tier: "scout"
+      role: "scout"
+      cognitive_posture: "READ_ONLY_SCOUT"
+      effort: "auto"
+      independence_policy: "same_context"
+    depends_on:
+      - "migration_safe_rollback_veto_gate"
+    consumes:
+      required:
+        - ".iwish/state/scratch/incident-dedup-summary.json"
+      optional:
+        - ".iwish/memory/heuristics.jsonl"
+      fallback_policy: "AUTO_BOOTSTRAP_MINIMUM"
+    provides:
+      artifacts:
+        - ".iwish/state/incidents/latest-postmortem.md"
+      anchors: []
+    acceptance_checks:
+      - "cleanroom_scope_valid"

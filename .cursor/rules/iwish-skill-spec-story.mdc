@@ -1,0 +1,8 @@
+---
+description: "Authors vertical Story specs (`story.md`, AC Given/When/Then, data/UI deltas) aligned to Hub anchors and Epic contracts. Use when detailing one story before planning. For epics use epic-sync; for hardening use plan-safe."
+alwaysApply: false
+---
+
+# I-Wish 2.0 Skill: `spec-story`
+- Playbook: `../Iwish-2.0/skills/spec-story/SKILL.md`
+- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

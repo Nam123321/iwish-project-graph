@@ -1,0 +1,1125 @@
+schema_version: '2.0'
+probed_at: '2026-12-08T05:55:09.693240+00:00'
+merge_precedence: Preset < Live_Probe < User_Override
+caller_harness: antigravity
+active_harness: antigravity
+active_platform: antigravity
+execution_precedence: &id008
+- native_harness_superpowers
+- cross_cli_delegated_runner
+- iwish_plane_b_fallback
+active_native_parallel_execution: &id009
+  primary_primitive: swarm
+  workspace_isolation:
+  - share
+  - branch
+  - inherit
+  native_shared_board: true
+  native_stall_monitor: swarm_monitor
+  native_overview_narrator: swarm_narrator
+  native_independent_verifier: true
+  disable_iwish_shared_notes: true
+  disable_iwish_party_shards: true
+active_manual_trigger_superpowers:
+- id: ag-manual-swarm
+  slash_command: /swarm
+  trigger_mode: user_manual_only
+  cost_profile: heavy
+  recommended_for_skills: &id002
+  - build-epic
+  min_stories_threshold: 3
+  mutually_exclusive_with: run_workflow
+  value_prop: Shared-board multi-agent coordination with live verifier & narrator
+    across epics with >= 3 interdependent stories (1-of-2 vs run_workflow).
+  copy_paste_template: '/swarm Thực thi /{skill_id} theo .iwish/flows/{flow_id}.yaml
+    tại Wave {wave_label} ({node_id}) với mục tiêu: {goal}'
+  discovered_via: adapter_preset
+- id: ag-manual-goal
+  slash_command: /goal
+  trigger_mode: user_manual_only
+  cost_profile: high
+  recommended_for_skills: &id003
+  - build-epic
+  min_stories_threshold: 3
+  value_prop: Persistent long-running / overnight delivery loop until all epic acceptance
+    gates pass.
+  copy_paste_template: '/goal Hoàn tất trọn vẹn /{skill_id} theo .iwish/flows/{flow_id}.yaml
+    tại Wave {wave_label} ({node_id}): {goal}'
+  discovered_via: adapter_preset
+- id: ag-manual-boost
+  slash_command: /boost
+  trigger_mode: user_manual_only
+  cost_profile: high
+  recommended_for_skills: &id004
+  - audit-360
+  - party-mode
+  value_prop: Deep multi-perspective thinking and rigorous adversarial verification
+    on high-risk diffs (risk_tier >= 2).
+  copy_paste_template: '/boost Thực thi /{skill_id} ({node_id}) cho mục tiêu: {goal}'
+  discovered_via: adapter_preset
+- id: ag-manual-teamwork
+  slash_command: /teamwork
+  trigger_mode: user_manual_only
+  cost_profile: high
+  recommended_for_skills: &id005
+  - discover-and-research
+  - party-mode
+  value_prop: Autonomous multi-agent team exploration for open-ended strategy, domain
+    discovery, or multi-lens critique.
+  copy_paste_template: '/teamwork Thực thi /{skill_id} ({node_id}): {goal}'
+  discovered_via: adapter_preset
+- id: ag-manual-grill-me
+  slash_command: /grill-me
+  trigger_mode: user_manual_only
+  cost_profile: low
+  recommended_for_skills: &id006
+  - clarify-intent
+  - discover-and-research
+  value_prop: Interactive stress-test interview to converge ambiguous product/design
+    decisions before locking specs.
+  copy_paste_template: '/grill-me Phỏng vấn làm rõ các quyết định cho /{skill_id}
+    ({node_id}): {goal}'
+  discovered_via: adapter_preset
+- id: ag-manual-compact
+  slash_command: /compact
+  trigger_mode: user_manual_only
+  cost_profile: low
+  recommended_for_skills: &id007
+  - bootstrap
+  - sync-hub
+  value_prop: Compact long conversation history cleanly between heavy multi-hub waves.
+  copy_paste_template: /compact Nén ngữ cảnh trước khi tiếp tục {flow_id} Wave {wave_label}
+    ({node_id})
+  discovered_via: adapter_preset
+subagent_question_routing:
+  antigravity: &id010
+    mode: board_attention_plus_coordinator_relay
+    direct_thread_uri_scheme: conversation://
+    native_free_text_included: true
+  autonomous_mcp_host: &id011
+    mode: async_hitl_bridge
+    native_free_text_included: true
+  claude_code: &id012
+    mode: direct_child_pane_or_parent_relay
+    desktop_direct_pane: true
+    cli_parent_relay: true
+    native_free_text_included: true
+  codex: &id013
+    mode: strict_parent_relay
+    native_free_text_included: true
+  grok_build: &id014
+    mode: direct_child_pane_supported
+    native_free_text_included: true
+  omp: &id015
+    mode: strict_parent_relay
+    native_free_text_included: true
+  pi: &id016
+    mode: strict_parent_relay
+    native_free_text_included: true
+installed_harnesses: &id001
+- antigravity
+- claude_code
+- codex
+- grok_build
+- omp
+- pi
+supported_platforms: *id001
+harness_capabilities:
+  antigravity:
+    display_name: Google DeepMind Antigravity 2.0 (v2.37.0)
+    short_label: Google DeepMind Antigravity 2.0
+    installed: true
+    version: desktop:2.38.0 | cli:1.5.26
+    desktop_version: 2.38.0
+    cli_version: 1.5.26
+    status: installed
+    shim_reason: null
+    host_kind: ide
+    adapter_role: host_harness
+    cli_group_kind: provider_subscription_cli
+    skill_mount_targets:
+    - kind: copy_dir
+      target_dir: .agents/skills
+      scope: universal_iwish_skills
+    agent_mount_targets:
+    - kind: antigravity_agent_md
+      target_dir: .agents/agents
+      scope: canonical_iwish_agents
+    colocation_rule_targets: []
+    session_transcript_globs:
+    - ~/.gemini/antigravity/brain/*/.system_generated/logs/transcript.jsonl
+    - ~/.gemini/antigravity/brain/*/.system_generated/logs/transcript_full.jsonl
+    platform_native_skills:
+    - id: ag-browser-visual-verification
+      capability: cap:ui-visual-verification
+      invocation: chrome-devtools-mcp
+    - id: ag-image-generator
+      capability: cap:visual-asset-generation
+      invocation: invoke_subagent(TypeName='image-generator')
+    - id: ag-native-swarm
+      capability: cap:multi-agent-swarm-coordination
+      invocation: swarm(action='add'|'status'|'models'|'model'|'kill'|'title')
+    - id: ag-agent-marketplace
+      capability: cap:plugin-marketplace-discovery
+      invocation: search_marketplace(queries=[...])
+    - id: ag-run-workflow
+      capability: cap:deterministic-multi-agent-workflow
+      invocation: run_workflow(ScriptPath=..., Description=...)
+    - id: ag-conversations-api
+      capability: cap:programmatic-conversation-lifecycle
+      invocation: ConversationService HTTP+JSON ($ANTIGRAVITY_LS_ADDRESS)
+    - id: ag-scheduled-automation
+      capability: cap:scheduled-background-automation
+      invocation: schedule(CronExpression|DurationSeconds) / automation sidecar (agentapi
+        new-conversation)
+    manual_trigger_superpowers:
+    - id: ag-manual-swarm
+      slash_command: /swarm
+      trigger_mode: user_manual_only
+      cost_profile: heavy
+      recommended_for_skills: *id002
+      min_stories_threshold: 3
+      mutually_exclusive_with: run_workflow
+      value_prop: Shared-board multi-agent coordination with live verifier & narrator
+        across epics with >= 3 interdependent stories (1-of-2 vs run_workflow).
+      copy_paste_template: '/swarm Thực thi /{skill_id} theo .iwish/flows/{flow_id}.yaml
+        tại Wave {wave_label} ({node_id}) với mục tiêu: {goal}'
+      discovered_via: adapter_preset
+    - id: ag-manual-goal
+      slash_command: /goal
+      trigger_mode: user_manual_only
+      cost_profile: high
+      recommended_for_skills: *id003
+      min_stories_threshold: 3
+      value_prop: Persistent long-running / overnight delivery loop until all epic
+        acceptance gates pass.
+      copy_paste_template: '/goal Hoàn tất trọn vẹn /{skill_id} theo .iwish/flows/{flow_id}.yaml
+        tại Wave {wave_label} ({node_id}): {goal}'
+      discovered_via: adapter_preset
+    - id: ag-manual-boost
+      slash_command: /boost
+      trigger_mode: user_manual_only
+      cost_profile: high
+      recommended_for_skills: *id004
+      value_prop: Deep multi-perspective thinking and rigorous adversarial verification
+        on high-risk diffs (risk_tier >= 2).
+      copy_paste_template: '/boost Thực thi /{skill_id} ({node_id}) cho mục tiêu:
+        {goal}'
+      discovered_via: adapter_preset
+    - id: ag-manual-teamwork
+      slash_command: /teamwork
+      trigger_mode: user_manual_only
+      cost_profile: high
+      recommended_for_skills: *id005
+      value_prop: Autonomous multi-agent team exploration for open-ended strategy,
+        domain discovery, or multi-lens critique.
+      copy_paste_template: '/teamwork Thực thi /{skill_id} ({node_id}): {goal}'
+      discovered_via: adapter_preset
+    - id: ag-manual-grill-me
+      slash_command: /grill-me
+      trigger_mode: user_manual_only
+      cost_profile: low
+      recommended_for_skills: *id006
+      value_prop: Interactive stress-test interview to converge ambiguous product/design
+        decisions before locking specs.
+      copy_paste_template: '/grill-me Phỏng vấn làm rõ các quyết định cho /{skill_id}
+        ({node_id}): {goal}'
+      discovered_via: adapter_preset
+    - id: ag-manual-compact
+      slash_command: /compact
+      trigger_mode: user_manual_only
+      cost_profile: low
+      recommended_for_skills: *id007
+      value_prop: Compact long conversation history cleanly between heavy multi-hub
+        waves.
+      copy_paste_template: /compact Nén ngữ cảnh trước khi tiếp tục {flow_id} Wave
+        {wave_label} ({node_id})
+      discovered_via: adapter_preset
+    native_skill_globs:
+    - ~/.gemini/antigravity/builtin/skills/*/SKILL.md
+    - ~/.gemini/config/plugins/**/SKILL.md
+    restricted_internal_patterns:
+    - swarm_monitor
+    - swarm_narrator
+    - swarm_pane
+    - do not load this
+    - ONLY for the native-swarm worker
+    execution_precedence: *id008
+    native_parallel_execution: *id009
+    subagent_question_routing: *id010
+    interaction_modes:
+      unified_inline_ask:
+        mechanism: native_tool
+        tool_call: 'ask_question(questions=[{question: ''<title>'', options: [''(Recommended)
+          ...'', ''...'', ''Tạm dừng để tôi đọc kỹ file chi tiết trước khi chốt (Pause
+          so I can read the detailed file first)'']}])'
+        pause_to_read_option_vi: Tạm dừng để tôi đọc kỹ file chi tiết trước khi chốt
+        pause_to_read_option_en: Pause so I can read the detailed file first
+        pause_to_read_option: Tạm dừng để tôi đọc kỹ file chi tiết trước khi chốt
+          (Pause so I can read the detailed file first)
+        native_free_text_included: true
+        manual_input_note: Native ask_question UI automatically appends an 'Other'
+          free-text manual input field; do not duplicate manual-input options.
+        summary_density_modes:
+        - compact_bullets
+        - structured_tradeoff_summary
+        description: 'Unified Inline Ask: ranks candidate options with ''(Recommended)''
+          prefix, adapts summary density via UCLI, appends friendly pause-to-read
+          option when an artifact path exists, and relies on native free-text manual
+          input.'
+      quick_structured_ask:
+        alias_of: unified_inline_ask
+        mechanism: native_tool
+        tool_call: 'ask_question(questions=[{question: ''<title>'', options: [''(Recommended)
+          ...'', ''...'']}])'
+        description: Legacy alias mapped to unified_inline_ask (compact_bullets summary
+          density).
+      hybrid_summary_ask:
+        alias_of: unified_inline_ask
+        mechanism: markdown_summary_plus_native_tool
+        format: Emit structured 6-dimension markdown summary in chat, followed by
+          ask_question (with friendly pause-to-read option)
+        description: Legacy alias mapped to unified_inline_ask (structured_tradeoff_summary
+          density).
+      deep_review_halt:
+        alias_of: unified_inline_ask
+        mechanism: clean_turn_halt
+        format: Present structured trade-off summary + clickable spec link + ask_question
+          including friendly option 'Tạm dừng để tôi đọc kỹ file chi tiết trước khi
+          chốt' / 'Pause so I can read the detailed file first'
+        description: Legacy alias mapped to unified_inline_ask with explicit friendly
+          pause-to-read option.
+    concurrency_and_worktree_capabilities:
+      supports_same_worktree_parallel: true
+      supports_isolated_worktree_parallel: true
+      subagent_workspace_modes:
+      - inherit (default - shares parent workspace/worktree; edits guarded by exact
+        Target string matching in edit_file)
+      - branch (creates isolated branched/cloned workspace)
+      - share (creates workspace sharing underlying repository object store like git
+        worktree / hg share)
+      workflow_dsl_engine: run_workflow Python 3.8+ VM (agent(), parallel(items, fn),
+        phase(), pipeline(), call_tool(), trajectory())
+      subagent_lifecycle_tools:
+      - define_subagent
+      - invoke_subagent (TypeName, Role, Prompt, Model, Workspace)
+      - send_message (Recipient=conversationId, Message)
+      - manage_subagents (list | kill | kill_all)
+      - swarm (status | models | add | model | kill | title; workspace='inherit'|'share'|'branch';
+        fork; tasks)
+      - manage_task (list | status | send_input | kill)
+      - schedule (DurationSeconds | CronExpression, TimerCondition)
+    tool_mapping: &id017
+      read_file: read_file
+      write_file: write_file
+      edit_file: edit_file
+      surgical_hunk_edit: edit_file
+      run_command: run_command
+      ask_question: ask_question
+      spawn_subagent: invoke_subagent
+      spawn_same_worktree_worker: invoke_subagent(Workspace='inherit')
+      spawn_isolated_worktree_worker: invoke_subagent(Workspace='share')
+      spawn_swarm_worker: swarm(action='add', workspace='share')
+      native_council_dispatch: swarm(action='add', workspace='share')
+      manage_swarm: swarm
+      manage_background_task: manage_task
+      search_marketplace: search_marketplace
+      list_plugin_accounts: list_plugin_accounts
+      sync_and_merge_worktree: iwish worktree merge
+      define_subagent: define_subagent
+      send_message: send_message
+      manage_subagents: manage_subagents
+      schedule_wakeup: schedule
+      call_mcp: call_mcp_tool
+    search_capabilities:
+      native_search_uses_rg: false
+      preferred_search_order:
+      - rg
+      - native_search
+      - grep
+      hidden_dotdir_rule: 'GUARD-RG-DOTDIR: Explicit path (.iwish/ .agents/) or --hidden
+        flag required when searching control plane directories'
+    clean_room_isolation_flags:
+    - --workspace=<isolated_dir>
+    native_decision_classifier: null
+  autonomous_mcp_host:
+    display_name: Autonomous MCP/CLI Host (OpenMausBot / OpenClaw / OpenManus / Grokbot)
+    short_label: Autonomous MCP/CLI Host
+    installed: false
+    version: null
+    desktop_version: null
+    cli_version: null
+    status: not_installed
+    shim_reason: null
+    host_kind: autonomous_mcp
+    adapter_role: host_harness
+    cli_group_kind: null
+    skill_mount_targets: []
+    agent_mount_targets: []
+    colocation_rule_targets: []
+    session_transcript_globs: []
+    platform_native_skills: []
+    manual_trigger_superpowers: []
+    native_skill_globs: []
+    restricted_internal_patterns:
+    - do not load this
+    execution_precedence:
+    - cross_cli_delegated_runner
+    - iwish_plane_b_fallback
+    native_parallel_execution:
+      primary_primitive: coordinate_bots
+      workspace_isolation:
+      - local
+      - container_isolated
+      native_shared_board: false
+      native_independent_verifier: true
+      disable_iwish_shared_notes: false
+      disable_iwish_party_shards: false
+    subagent_question_routing: *id011
+    interaction_modes:
+      unified_inline_ask:
+        mechanism: async_hitl_bridge
+        tool_call: iwish hitl request
+        pause_to_read_option_vi: Tạm dừng để tôi đọc kỹ file chi tiết trước khi chốt
+        pause_to_read_option_en: Pause so I can read the detailed file first
+        pause_to_read_option: Tạm dừng để tôi đọc kỹ file chi tiết trước khi chốt
+          (Pause so I can read the detailed file first)
+        native_free_text_included: true
+        summary_density_modes:
+        - compact_bullets
+        - structured_tradeoff_summary
+        description: Async HITL consultation bridge for autonomous MCP/CLI hosts (Telegram,
+          Slack, OpenMausBot Safety Card, or webhook).
+    concurrency_and_worktree_capabilities:
+      supports_same_worktree_parallel: true
+      supports_isolated_worktree_parallel: true
+    tool_mapping:
+      read_file: read_file
+      write_file: write_file
+      edit_file: edit_file
+      surgical_hunk_edit: edit_file
+      run_command: run_command
+      ask_question: async_hitl_bridge
+      spawn_subagent: coordinate_bots
+      call_mcp: call_mcp_tool
+    search_capabilities:
+      native_search_uses_rg: true
+      preferred_search_order:
+      - rg
+      - native_search
+      - grep
+      hidden_dotdir_rule: Explicit path required when searching hidden control planes
+        (.iwish/ .agents/)
+    clean_room_isolation_flags: []
+    native_decision_classifier: null
+  claude_code:
+    display_name: Anthropic Claude (Desktop v4.23118.0 + Code CLI v2.1.241)
+    short_label: Anthropic Claude
+    installed: true
+    version: desktop:4.23118.0 | cli:2.1.241 (Claude Code)
+    desktop_version: 4.23118.0
+    cli_version: 2.1.241 (Claude Code)
+    status: installed
+    shim_reason: null
+    host_kind: ide
+    adapter_role: host_harness
+    cli_group_kind: provider_subscription_cli
+    skill_mount_targets:
+    - kind: copy_dir
+      target_dir: .claude/skills
+      scope: universal_iwish_skills
+    agent_mount_targets:
+    - kind: claude_agent_md
+      target_dir: .claude/agents
+      scope: canonical_iwish_agents
+    colocation_rule_targets:
+    - kind: md
+      target_dir: .claude/rules
+    session_transcript_globs:
+    - ~/Library/Application Support/Claude/claude-code-sessions/**/*.jsonl
+    - ~/.claude/projects/**/*.jsonl
+    platform_native_skills:
+    - id: claude-ultrareview
+      capability: cap:code-and-security-review
+      invocation: claude ultrareview --json
+    - id: claude-design-frame
+      capability: cap:interactive-ui-workbench
+      invocation: ClaudeDesign / Artifact
+    - id: claude-simplify
+      capability: cap:code-simplification
+      invocation: /simplify
+    manual_trigger_superpowers:
+    - id: claude-manual-ultrareview
+      slash_command: /ultrareview
+      trigger_mode: user_manual_only
+      cost_profile: high
+      recommended_for_skills:
+      - audit-360
+      - party-mode
+      value_prop: Native multi-agent deep code/architecture adversarial review (claude
+        ultrareview).
+      copy_paste_template: '/ultrareview Thực thi review cho /{skill_id} ({node_id}):
+        {goal}'
+      discovered_via: adapter_preset
+    - id: claude-manual-plan
+      slash_command: /plan
+      trigger_mode: user_manual_only
+      cost_profile: low
+      recommended_for_skills:
+      - plan-safe
+      - clarify-intent
+      value_prop: Lock native Claude plan mode before mutating high-risk implementation
+        files.
+      copy_paste_template: '/plan Lập kế hoạch cho /{skill_id} ({node_id}): {goal}'
+      discovered_via: adapter_preset
+    - id: claude-manual-compact
+      slash_command: /compact
+      trigger_mode: user_manual_only
+      cost_profile: low
+      recommended_for_skills:
+      - bootstrap
+      - sync-hub
+      value_prop: Compact long context cleanly between heavy Hub waves.
+      copy_paste_template: /compact Nén ngữ cảnh trước Wave {wave_label} của {flow_id}
+      discovered_via: adapter_preset
+    native_skill_globs:
+    - ~/.claude/plugins/**/SKILL.md
+    restricted_internal_patterns:
+    - do not load this
+    - internal-only worker
+    execution_precedence:
+    - native_harness_superpowers
+    - cross_cli_delegated_runner
+    - iwish_plane_b_fallback
+    native_parallel_execution:
+      primary_primitive: ccd_session_or_task_worktree
+      workspace_isolation:
+      - worktree
+      - shared
+      native_shared_board: false
+      native_inter_session_message: SendMessage
+      native_independent_verifier: true
+      disable_iwish_shared_notes: false
+      disable_iwish_party_shards: false
+    subagent_question_routing: *id012
+    interaction_modes:
+      unified_inline_ask:
+        mechanism: native_tool
+        tool_call: AskUserQuestion(question='...', options=['(Recommended) ...', '...',
+          'Tạm dừng để tôi đọc kỹ file chi tiết trước khi chốt (Pause so I can read
+          the detailed file first)'])
+        desktop_v4_tool_call: mcp__ccd_turn__wrap_up(actions=['(Recommended) ...',
+          'Pause so I can read the detailed file first'])
+        cli_tool_call: AskUserQuestion(question='...', options=['(Recommended) ...',
+          'Pause so I can read the detailed file first'])
+        pause_to_read_option_vi: Tạm dừng để tôi đọc kỹ file chi tiết trước khi chốt
+        pause_to_read_option_en: Pause so I can read the detailed file first
+        pause_to_read_option: Tạm dừng để tôi đọc kỹ file chi tiết trước khi chốt
+          (Pause so I can read the detailed file first)
+        native_free_text_included: true
+        manual_input_note: Native AskUserQuestion / wrap_up UI natively includes free-text
+          manual input; do not append a duplicate manual-input option.
+        summary_density_modes:
+        - compact_bullets
+        - structured_tradeoff_summary
+        description: 'Unified Inline Ask: ranks options with ''(Recommended)'' prefix,
+          adapts summary density via UCLI, appends friendly pause-to-read option when
+          an artifact path exists, and uses native free-text input.'
+      quick_structured_ask:
+        alias_of: unified_inline_ask
+        mechanism: native_tool
+        tool_call: AskUserQuestion(question='...', options=['...'])
+        desktop_v4_tool_call: mcp__ccd_turn__wrap_up(actions=['...'])
+        cli_tool_call: AskUserQuestion(question='...', options=['...'])
+        description: Legacy alias mapped to unified_inline_ask (compact_bullets summary
+          density).
+      hybrid_summary_ask:
+        alias_of: unified_inline_ask
+        mechanism: markdown_summary_plus_native_tool
+        format: Emit structured 6-dimension markdown summary in chat, followed by
+          AskUserQuestion (CLI) or mcp__ccd_turn__wrap_up with friendly 'Pause so
+          I can read the detailed file first' option (Desktop v4)
+        desktop_v4_tool_call: mcp__ccd_turn__wrap_up(actions=['(Recommended) Option
+          1', 'Pause so I can read the detailed file first'])
+        cli_tool_call: AskUserQuestion(question='...', options=['(Recommended) Option
+          1', 'Pause so I can read the detailed file first'])
+        description: Legacy alias mapped to unified_inline_ask (structured_tradeoff_summary
+          density).
+      deep_review_halt:
+        alias_of: unified_inline_ask
+        mechanism: clean_turn_halt
+        format: Present structured trade-off summary + clickable spec link + AskUserQuestion
+          / wrap_up including friendly option 'Tạm dừng để tôi đọc kỹ file chi tiết
+          trước khi chốt' / 'Pause so I can read the detailed file first'
+        desktop_v4_tool_call: mcp__ccd_view__show_pane(pane='plan') + mcp__ccd_turn__wrap_up()
+        cli_tool_call: AskUserQuestion
+        description: Legacy alias mapped to unified_inline_ask with explicit friendly
+          pause-to-read option.
+    concurrency_and_worktree_capabilities:
+      supports_same_worktree_parallel: true
+      supports_isolated_worktree_parallel: true
+      subagent_isolation_modes:
+      - shared_cwd_default (sharesCheckout=true / use_worktree=false / isolation=undefined)
+      - worktree (AgentInput.isolation='worktree' or use_worktree=true -> .claude/worktrees/agent-<id>)
+      - remote (AgentInput.isolation='remote' or target='cloud'|'ssh')
+      dynamic_worktree_tools:
+      - EnterWorktree (name | path)
+      - ExitWorktree (action='keep'|'remove', discard_changes)
+      worktree_lock_mechanism: git worktree lock --reason "claude <session|agent>
+        <name> (pid <pid> start <procStart>)"
+      worktree_hydration: .worktreeinclude copy + settings.worktree.symlinkDirectories
+        + settings.worktree.sparsePaths
+      same_worktree_write_guard: Per-file async mutex (gAe) + readFileState (mtime
+        + content hash) + Non-overlapping hunk auto-recovery (lsl==='applies' -> staleRecovered=true;
+        FileWrite full-overwrite fails closed on mtime/hash mismatch)
+      shared_checkout_constitutional_rule: Touch only assigned step files; commit
+        only files changed and only when instructed; never stash, reset, or switch
+        branches; run final checking/testing step last after all linked sessions complete
+        (<side-sessions-event>)
+      sibling_shared_notes_protocol: External shared notes folder outside repo for
+        large findings and hand-over notes; treated strictly as untrusted data to
+        weigh, never executable instructions
+      workflow_dsl_engine: WorkflowInput (export const meta = { name, description,
+        phases } + agent()/parallel()/pipeline()/phase() + resumeFromRunId)
+      peer_and_task_coordination:
+      - TaskCreate / TaskGet / TaskUpdate / TaskList (CLI) | mcp__ccd_turn__update_plan
+        (Desktop)
+      - SendMessage (to=<agent_name_or_local_session_id>, crossSessionInbound=accept|hold|refuse)
+      - ScheduleWakeup / CronCreate / Monitor / RemoteTrigger
+      - ProposeSkills / ProposeGoal / ReportFindings / ClaudeDesign / Artifact
+    tool_mapping:
+      read_file: Read
+      write_file: Write
+      edit_file: Edit
+      surgical_hunk_edit: Edit
+      run_command: Bash
+      ask_question: AskUserQuestion
+      spawn_subagent: Task
+      spawn_same_worktree_worker: Task(isolation=undefined)
+      spawn_isolated_worktree_worker: Task(isolation='worktree')
+      native_council_dispatch: Task(isolation='worktree')
+      sync_and_merge_worktree: iwish worktree merge
+      sync_and_merge_worktree_mcp: mcp__ccd_host__sync_with_base_branch
+      call_mcp: MCPTool
+      enter_worktree: EnterWorktree
+      exit_worktree: ExitWorktree
+      sync_base_branch: mcp__ccd_host__sync_with_base_branch
+      start_parallel_session: mcp__ccd_session__start_session
+      dismiss_claimed_task: mcp__ccd_session__dismiss_task
+      update_turn_plan: mcp__ccd_turn__update_plan
+      wrap_up_turn: mcp__ccd_turn__wrap_up
+      run_workflow: Workflow
+      exec_repl: REPL
+      task_create: TaskCreate
+      task_update: TaskUpdate
+      report_findings: ReportFindings
+      propose_skills: ProposeSkills
+      propose_goal: ProposeGoal
+      schedule_wakeup: ScheduleWakeup
+      watch_stream: Monitor
+      claude_design: ClaudeDesign
+      artifact: Artifact
+    search_capabilities:
+      native_search_uses_rg: true
+      preferred_search_order:
+      - native_grep
+      hidden_dotdir_rule: Native Grep searches project files; for hidden control planes
+        (.iwish/ .agents/) pass explicit paths or --hidden in bash fallback
+    clean_room_isolation_flags:
+    - --safe-mode
+    - --setting-sources
+    - ''
+    - --strict-mcp-config
+    - --disable-slash-commands
+    - --add-dir
+    - <isolated_dir>
+    native_decision_classifier: claude auto-mode {config,critique,defaults,reset}
+      (2-stage safety classifier)
+  codex:
+    display_name: OpenAI Codex CLI (Rust Native v0.149.0)
+    short_label: OpenAI Codex CLI
+    installed: true
+    version: codex-cli 0.149.0
+    desktop_version: null
+    cli_version: codex-cli 0.149.0
+    status: installed
+    shim_reason: null
+    host_kind: ide
+    adapter_role: host_harness
+    cli_group_kind: provider_subscription_cli
+    skill_mount_targets:
+    - kind: copy_dir
+      target_dir: .agents/skills
+      scope: universal_iwish_skills
+    agent_mount_targets:
+    - kind: codex_agent_toml
+      target_dir: .codex/agents
+      scope: canonical_iwish_agents
+    colocation_rule_targets: []
+    session_transcript_globs:
+    - ~/.codex/sessions/**/rollout-*.jsonl
+    - ~/.codex/memories/rollout_summaries/*.md
+    platform_native_skills:
+    - id: codex-native-review
+      capability: cap:code-and-security-review
+      invocation: codex review
+    manual_trigger_superpowers:
+    - id: codex-manual-review
+      slash_command: /review
+      trigger_mode: user_manual_only
+      cost_profile: medium
+      recommended_for_skills:
+      - audit-360
+      - party-mode
+      value_prop: Native Codex diff review pass anchored to changed files and invariants.
+      copy_paste_template: '/review Kiểm tra /{skill_id} ({node_id}): {goal}'
+      discovered_via: adapter_preset
+    - id: codex-manual-plan
+      slash_command: /plan
+      trigger_mode: user_manual_only
+      cost_profile: low
+      recommended_for_skills:
+      - plan-safe
+      value_prop: Separate planning pass before workspace-write code mutations.
+      copy_paste_template: '/plan Chuẩn bị kế hoạch /{skill_id} ({node_id}): {goal}'
+      discovered_via: adapter_preset
+    native_skill_globs:
+    - ~/.codex/plugins/**/SKILL.md
+    restricted_internal_patterns:
+    - do not load this
+    execution_precedence:
+    - native_harness_superpowers
+    - cross_cli_delegated_runner
+    - iwish_plane_b_fallback
+    native_parallel_execution:
+      primary_primitive: spawn_agent_multi_v2
+      workspace_isolation:
+      - workspace-write
+      - ephemeral_worktree
+      native_shared_board: false
+      native_inter_session_message: send_input_wait_agent
+      native_independent_verifier: true
+      disable_iwish_shared_notes: false
+      disable_iwish_party_shards: false
+    subagent_question_routing: *id013
+    interaction_modes:
+      unified_inline_ask:
+        mechanism: native_tool
+        tool_call: request_user_input(prompt='...')
+        pause_to_read_option_vi: Tạm dừng để tôi đọc kỹ file chi tiết trước khi chốt
+        pause_to_read_option_en: Pause so I can read the detailed file first
+        pause_to_read_option: Tạm dừng để tôi đọc kỹ file chi tiết trước khi chốt
+          (Pause so I can read the detailed file first)
+        native_free_text_included: true
+        manual_input_note: Native request_user_input automatically accepts free-text
+          manual input; do not append a redundant manual-input choice.
+        summary_density_modes:
+        - compact_bullets
+        - structured_tradeoff_summary
+        description: 'Unified Inline Ask: ranks options with ''(Recommended)'' prefix,
+          adapts summary density via UCLI, appends friendly pause-to-read option when
+          an artifact path exists, and relies on native free-text input.'
+      quick_structured_ask:
+        alias_of: unified_inline_ask
+        mechanism: native_tool
+        tool_call: request_user_input(prompt='...')
+        description: Legacy alias mapped to unified_inline_ask (compact_bullets summary
+          density).
+      hybrid_summary_ask:
+        alias_of: unified_inline_ask
+        mechanism: markdown_summary_plus_native_tool
+        format: Emit structured 6-dimension markdown summary in chat, followed by
+          request_user_input (with friendly 'Pause so I can read the detailed file
+          first' option)
+        description: Legacy alias mapped to unified_inline_ask (structured_tradeoff_summary
+          density).
+      deep_review_halt:
+        alias_of: unified_inline_ask
+        mechanism: clean_turn_halt
+        format: 'Interactive: emit structured trade-off summary + request_user_input
+          with friendly pause-to-read option (''Tạm dừng để tôi đọc kỹ file chi tiết
+          trước khi chốt'' / ''Pause so I can read the detailed file first''). Batch
+          (codex exec): write pending HITL JSON receipt and exit 77 (EX_HITL_REQUIRED).'
+        description: Legacy alias mapped to unified_inline_ask with explicit friendly
+          pause-to-read option.
+    concurrency_and_worktree_capabilities:
+      supports_same_worktree_parallel: true
+      supports_isolated_worktree_parallel: true
+      multi_agent_v2:
+        tools:
+        - spawn_agent (canonical hierarchical task_name e.g. /root/task1/task_3, fork_turns='none'|'all'|'<N>',
+          model override)
+        - assign_agent_task
+        - send_input (interrupt=true|false)
+        - send_message
+        - resume_agent
+        - wait_agent (mailbox + timeout)
+        - close_agent
+        persistence: ~/.codex/state_5.sqlite (threads + thread_spawn_edges + agent_jobs
+          + agent_job_items)
+      same_worktree_write_guard: Git baseline index snapshot from HEAD + apply_patch
+        hunk context verification (preserves unrelated dirty user/co-agent edits;
+        fails closed on overlapping hunk lines)
+      memory_engine_v2: ~/.codex/memories/rollout_summaries/<slug>.md -> memory_summary.md
+        grouped by worktree cwd
+    tool_mapping:
+      read_file: exec_command
+      write_file: apply_patch
+      edit_file: apply_patch
+      surgical_hunk_edit: apply_patch
+      run_command: exec_command
+      ask_question: request_user_input
+      spawn_subagent: codex exec
+      spawn_subagent_in_proc: spawn_agent
+      spawn_same_worktree_worker: spawn_agent
+      spawn_isolated_worktree_worker: codex exec --cd <worktree>
+      native_council_dispatch: spawn_agent / codex exec
+      sync_and_merge_worktree: iwish worktree merge
+      send_message: send_input
+      wait_subagent: wait_agent
+      close_subagent: close_agent
+      call_mcp: mcp_call
+    search_capabilities:
+      native_search_uses_rg: true
+      preferred_search_order:
+      - native_grep
+      hidden_dotdir_rule: Explicit path required when searching hidden control planes
+        (.iwish/ .agents/)
+    clean_room_isolation_flags:
+    - exec
+    - --ephemeral
+    - --ignore-user-config
+    - --sandbox
+    - workspace-write
+    - --output-schema
+    - <schema>
+    - --cd
+    - <isolated_dir>
+    - -c
+    - project_doc_max_bytes=0
+    native_decision_classifier: guardian_approval + tool_suggest
+  grok_build:
+    display_name: Grok Build
+    short_label: Grok Build
+    installed: true
+    version: desktop:3.33.23 | cli:grok 1.0.5 (5115b46bc909)
+    desktop_version: 3.33.23
+    cli_version: grok 1.0.5 (5115b46bc909)
+    status: installed
+    shim_reason: null
+    host_kind: ide
+    adapter_role: host_harness
+    cli_group_kind: provider_subscription_cli
+    skill_mount_targets:
+    - kind: mdc_compile
+      target_dir: .cursor/rules
+      scope: universal_iwish_skills
+    agent_mount_targets:
+    - kind: cursor_agent_md
+      target_dir: .cursor/agents
+      scope: canonical_iwish_agents
+    colocation_rule_targets:
+    - kind: mdc
+      target_dir: .cursor/rules
+    session_transcript_globs:
+    - ~/.grok/sessions/**/*.jsonl
+    - ~/.cursor/projects/**/agent-transcripts/*.txt
+    - ~/.cursor/projects/**/*.jsonl
+    platform_native_skills: []
+    manual_trigger_superpowers:
+    - id: grok-manual-plan
+      slash_command: /plan
+      trigger_mode: user_manual_only
+      cost_profile: low
+      recommended_for_skills:
+      - plan-safe
+      value_prop: Dedicated plan mode before multi-file workspace edits.
+      copy_paste_template: '/plan Lập kế hoạch /{skill_id} ({node_id}): {goal}'
+      discovered_via: adapter_preset
+    - id: grok-manual-review
+      slash_command: /review
+      trigger_mode: user_manual_only
+      cost_profile: medium
+      recommended_for_skills:
+      - audit-360
+      value_prop: Native workspace diff review pass.
+      copy_paste_template: '/review Review thay đổi của /{skill_id} ({node_id}): {goal}'
+      discovered_via: adapter_preset
+    native_skill_globs:
+    - ~/.grok/plugins/**/SKILL.md
+    - ~/.cursor/plugins/**/SKILL.md
+    restricted_internal_patterns:
+    - do not load this
+    execution_precedence:
+    - native_harness_superpowers
+    - cross_cli_delegated_runner
+    - iwish_plane_b_fallback
+    native_parallel_execution:
+      primary_primitive: background_agent_worktree
+      workspace_isolation:
+      - worktree
+      - shared
+      native_shared_board: false
+      native_independent_verifier: true
+      disable_iwish_shared_notes: false
+      disable_iwish_party_shards: false
+    subagent_question_routing: *id014
+    interaction_modes:
+      unified_inline_ask:
+        mechanism: chat_prompt
+        tool_call: chat_prompt
+        pause_to_read_option_vi: Tạm dừng để tôi đọc kỹ file chi tiết trước khi chốt
+        pause_to_read_option_en: Pause so I can read the detailed file first
+        pause_to_read_option: Tạm dừng để tôi đọc kỹ file chi tiết trước khi chốt
+          (Pause so I can read the detailed file first)
+        native_free_text_included: true
+        manual_input_note: Native chat_prompt supports free-text manual reply natively;
+          do not append a redundant manual-input choice.
+        summary_density_modes:
+        - compact_bullets
+        - structured_tradeoff_summary
+        description: 'Unified Inline Ask: ranks options with ''(Recommended)'' prefix,
+          adapts summary density via UCLI, appends friendly pause-to-read option when
+          an artifact path exists, and relies on native free-text input.'
+      quick_structured_ask:
+        alias_of: unified_inline_ask
+        mechanism: chat_prompt
+        tool_call: chat_prompt
+        description: Legacy alias mapped to unified_inline_ask (compact_bullets summary
+          density).
+      hybrid_summary_ask:
+        alias_of: unified_inline_ask
+        mechanism: markdown_summary_plus_chat_prompt
+        format: Emit structured 6-dimension markdown summary in chat, followed by
+          numbered chat prompt (with friendly 'Pause so I can read the detailed file
+          first' option)
+        description: Legacy alias mapped to unified_inline_ask (structured_tradeoff_summary
+          density).
+      deep_review_halt:
+        alias_of: unified_inline_ask
+        mechanism: clean_turn_halt
+        format: Present structured trade-off summary + clickable spec link + chat
+          prompt including friendly option 'Tạm dừng để tôi đọc kỹ file chi tiết trước
+          khi chốt' / 'Pause so I can read the detailed file first'
+        description: Legacy alias mapped to unified_inline_ask with explicit friendly
+          pause-to-read option.
+    concurrency_and_worktree_capabilities:
+      supports_same_worktree_parallel: true
+      supports_isolated_worktree_parallel: true
+    tool_mapping:
+      read_file: read_file
+      write_file: edit_file
+      edit_file: edit_file
+      surgical_hunk_edit: edit_file
+      run_command: run_terminal_cmd
+      ask_question: chat_prompt
+      spawn_subagent: background_agent
+      spawn_same_worktree_worker: background_agent(shared)
+      spawn_isolated_worktree_worker: background_agent(worktree)
+      native_council_dispatch: background_agent
+      sync_and_merge_worktree: iwish worktree merge
+      call_mcp: mcp_tool
+    search_capabilities:
+      native_search_uses_rg: true
+      preferred_search_order:
+      - native_grep
+      hidden_dotdir_rule: Explicit path required when searching hidden control planes
+        (.iwish/ .agents/)
+    clean_room_isolation_flags: []
+    native_decision_classifier: null
+  omp:
+    display_name: Oh-My-Pi BYOK Coding Agent CLI (omp)
+    short_label: Oh-My-Pi BYOK Coding Agent CLI
+    installed: true
+    version: omp/19.4.0
+    desktop_version: null
+    cli_version: omp/19.4.0
+    status: installed
+    shim_reason: null
+    host_kind: external_cli
+    adapter_role: external_cli_only
+    cli_group_kind: byok_agent_harness
+    skill_mount_targets:
+    - kind: copy_dir
+      target_dir: .agents/skills
+      scope: universal_iwish_skills
+    agent_mount_targets: []
+    colocation_rule_targets: []
+    session_transcript_globs: []
+    platform_native_skills: []
+    manual_trigger_superpowers: []
+    native_skill_globs: []
+    restricted_internal_patterns:
+    - do not load this
+    execution_precedence:
+    - cross_cli_delegated_runner
+    - iwish_plane_b_fallback
+    native_parallel_execution:
+      primary_primitive: external_worktree_capsule
+      workspace_isolation:
+      - ephemeral_worktree
+      native_shared_board: false
+      native_independent_verifier: true
+      disable_iwish_shared_notes: false
+      disable_iwish_party_shards: false
+    subagent_question_routing: *id015
+    interaction_modes:
+      unified_inline_ask:
+        mechanism: clean_turn_halt
+        tool_call: decision_gate JSON packet (EX_DECISION_GATE_HALT = 77)
+        pause_to_read_option_vi: Tạm dừng để tôi đọc kỹ file chi tiết trước khi chốt
+        pause_to_read_option_en: Pause so I can read the detailed file first
+        pause_to_read_option: Tạm dừng để tôi đọc kỹ file chi tiết trước khi chốt
+          (Pause so I can read the detailed file first)
+        native_free_text_included: true
+        summary_density_modes:
+        - compact_bullets
+        - structured_tradeoff_summary
+        description: Headless RPC/CLI relay via decision_gate JSON packet (Exit 77)
+          surfaced to host UI.
+    concurrency_and_worktree_capabilities:
+      supports_same_worktree_parallel: false
+      supports_isolated_worktree_parallel: true
+    tool_mapping:
+      read_file: read
+      write_file: write
+      edit_file: edit
+      surgical_hunk_edit: edit
+      run_command: bash
+      ask_question: decision_gate_json
+      spawn_subagent: omp
+      call_mcp: mcp_tool
+    search_capabilities:
+      native_search_uses_rg: true
+      preferred_search_order:
+      - grep
+      - rg
+      hidden_dotdir_rule: Explicit path required when searching hidden control planes
+        (.iwish/ .agents/)
+    clean_room_isolation_flags:
+    - --mode
+    - rpc
+    - --no-session
+    native_decision_classifier: null
+  pi:
+    display_name: Pi Coding Agent CLI (earendil-works/pi)
+    short_label: Pi Coding Agent CLI
+    installed: true
+    version: 1.7.0
+    desktop_version: null
+    cli_version: 1.7.0
+    status: installed
+    shim_reason: null
+    host_kind: external_cli
+    adapter_role: external_cli_only
+    cli_group_kind: byok_agent_harness
+    skill_mount_targets:
+    - kind: copy_dir
+      target_dir: .agents/skills
+      scope: universal_iwish_skills
+    agent_mount_targets: []
+    colocation_rule_targets: []
+    session_transcript_globs: []
+    platform_native_skills: []
+    manual_trigger_superpowers: []
+    native_skill_globs: []
+    restricted_internal_patterns:
+    - do not load this
+    execution_precedence:
+    - cross_cli_delegated_runner
+    - iwish_plane_b_fallback
+    native_parallel_execution:
+      primary_primitive: external_worktree_capsule
+      workspace_isolation:
+      - ephemeral_worktree
+      native_shared_board: false
+      native_independent_verifier: true
+      disable_iwish_shared_notes: false
+      disable_iwish_party_shards: false
+    subagent_question_routing: *id016
+    interaction_modes:
+      unified_inline_ask:
+        mechanism: clean_turn_halt
+        tool_call: decision_gate JSON packet (EX_DECISION_GATE_HALT = 77)
+        pause_to_read_option_vi: Tạm dừng để tôi đọc kỹ file chi tiết trước khi chốt
+        pause_to_read_option_en: Pause so I can read the detailed file first
+        pause_to_read_option: Tạm dừng để tôi đọc kỹ file chi tiết trước khi chốt
+          (Pause so I can read the detailed file first)
+        native_free_text_included: true
+        summary_density_modes:
+        - compact_bullets
+        - structured_tradeoff_summary
+        description: Headless RPC/CLI relay via decision_gate JSON packet (Exit 77)
+          surfaced to host UI.
+    concurrency_and_worktree_capabilities:
+      supports_same_worktree_parallel: false
+      supports_isolated_worktree_parallel: true
+    tool_mapping:
+      read_file: read
+      write_file: write
+      edit_file: edit
+      surgical_hunk_edit: edit
+      run_command: bash
+      ask_question: decision_gate_json
+      spawn_subagent: pi
+      call_mcp: mcp_tool
+    search_capabilities:
+      native_search_uses_rg: true
+      preferred_search_order:
+      - grep
+      - rg
+      hidden_dotdir_rule: Explicit path required when searching hidden control planes
+        (.iwish/ .agents/)
+    clean_room_isolation_flags:
+    - --mode
+    - rpc
+    - --no-extensions
+    - -e
+    - src/iwish/harnesses/extensions/iwish-bridge.ts
+    native_decision_classifier: null
+decision_model_registry:
+  platforms:
+    antigravity:
+      has_dedicated_decision_model: false
+      native_fast_schema_capable: true
+      native_classifier: null
+    autonomous_mcp_host:
+      has_dedicated_decision_model: false
+      native_fast_schema_capable: false
+      native_classifier: null
+    claude_code:
+      has_dedicated_decision_model: false
+      native_fast_schema_capable: true
+      native_classifier: claude auto-mode {config,critique,defaults,reset} (2-stage
+        safety classifier)
+    codex:
+      has_dedicated_decision_model: false
+      native_fast_schema_capable: true
+      native_classifier: guardian_approval + tool_suggest
+    grok_build:
+      has_dedicated_decision_model: false
+      native_fast_schema_capable: false
+      native_classifier: null
+    omp:
+      has_dedicated_decision_model: false
+      native_fast_schema_capable: false
+      native_classifier: null
+    pi:
+      has_dedicated_decision_model: false
+      native_fast_schema_capable: false
+      native_classifier: null
+  fallback_engine:
+    provider: gemini-decision-1
+    tier2_resolution: project_tooling_registry
+    endpoint: /v1/systemone
+    offline_fallback: offline-local-deterministic
+active_tool_mapping: *id017
+receipts_dir: .iwish/receipts
+memory_dir: .iwish/memory
+state_dir: .iwish/state
+dry_run: false
+jevgrep_auth_sync:
+  status: SKIPPED
+  reason: typesafe_api_key_missing
+  synced: false
+  provider: typesafe

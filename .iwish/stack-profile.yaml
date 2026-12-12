@@ -1,0 +1,30 @@
+schema_version: '1.0'
+status: SYNTHESIZED
+manifest_fingerprint_sha256: 2bfcafed36d77301b7c3ea3ab427a4a57db22c7dc7b54ce9e69d82935cec014a
+ecosystems:
+- rust
+source_roots:
+- crates
+toolchains:
+  package_manager: cargo
+  unit_test_cmd: cargo test --workspace
+  static_verify_cmd: iwish verify static --changed
+  gate_cmd: iwish gate
+ui_profile:
+  ui_framework: none
+  styling_system: none
+  testid_attribute: none
+data_api_profile:
+  orm_dialect: rusqlite
+  api_transports:
+  - stdio_mcp
+  - cli
+worktree_cache:
+  strategy: shared_venv_and_store
+  max_backups: 3
+  rust:
+    shared_target_dir_template: ${HOME}/.cache/cargo-target/${PROJECT_SLUG}
+    debug_info: line-tables-only
+    sccache_preferred: true
+    secondary_worker_incremental: false
+    sweep_days: 7

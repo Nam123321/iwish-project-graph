@@ -1,0 +1,160 @@
+schema_version: "2.8"
+flow_id: "architect"
+title: "Flow: End-to-End System Architecture Design, Quantitative Trade-Offs, Socratic Review & Phasing Simulator"
+description: "Declarative GL-4 flow governing prior-art grounding via system-design-primer & DDIA lenses, quantitative trade-off exploration, party-mode Socratic stress-testing for irreversible decisions, human decision alignment, Hub #2 / .iwish/stack-profile.yaml synchronization, and automated compilation of the derived architecture phasing simulator via viz-spec."
+default_hitl_profile: "interactive"
+rubric_scope: "outcome_only"
+primitives_supported:
+  - "skill_node"
+  - "parallel_wave"
+  - "bounded_loop"
+  - "council_and_hitl_gate"
+leaf_artifacts:
+  - "specs/architecture/tradeoff-matrix.md"
+  - "specs/architecture/adr/ADR-001-architecture-baseline.md"
+  - ".iwish/stack-profile.yaml"
+composite_outcome_artifact: "specs/architecture/visuals/architecture-phasing-simulator.html"
+
+nodes:
+  - node_id: "prior_art_and_tradeoff_grounding"
+    primitive: "skill_node"
+    title: "Node 1: Grounding via system-design-primer, DDIA & Quantitative Trade-Off Matrix"
+    skill_id: "architect"
+    role: "planner"
+    capability_route:
+      model_tier: "planner"
+      role: "planner"
+      cognitive_posture: "GENERATOR"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "same_context"
+    depends_on: []
+    consumes:
+      required:
+        - "iwish.config.yaml"
+        - "specs/index.yaml"
+      optional:
+        - "specs/PRODUCT.md"
+        - "specs/research/technical-research.md"
+      fallback_policy: "AUTO_BOOTSTRAP_MINIMUM"
+    provides:
+      artifacts:
+        - "specs/architecture/tradeoff-matrix.md"
+      anchors:
+        - "[@adr:ADR-001]"
+    acceptance_checks:
+      - "tradeoff_matrix_evaluated"
+      - "cleanroom_scope_valid"
+
+  - node_id: "party_mode_socratic_review"
+    primitive: "skill_node"
+    title: "Node 2: Adversarial Party-Mode Socratic Stress-Test Council"
+    skill_id: "party-mode"
+    role: "auditor"
+    adaptive_wave_skip: true
+    capability_route:
+      model_tier: "auditor"
+      role: "auditor"
+      cognitive_posture: "ADVERSARIAL_CHALLENGER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "cross_model_or_cli"
+      allow_weaker_fallback: false
+      target_write_allowed: false
+    depends_on:
+      - "prior_art_and_tradeoff_grounding"
+    consumes:
+      required:
+        - "specs/architecture/tradeoff-matrix.md"
+      optional:
+        - "specs/ARCHITECTURE.md"
+      fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
+    provides:
+      artifacts:
+        - ".iwish/state/scratch/party-mode-arch-review.jsonl"
+      anchors: []
+    acceptance_checks:
+      - "counter_evidence_documented"
+      - "cleanroom_scope_valid"
+
+  - node_id: "user_alignment_inline_ask"
+    primitive: "council_and_hitl_gate"
+    title: "Node 3: Unified Inline Ask Architecture Decision Alignment Gate"
+    skill_id: "architect"
+    role: "planner"
+    capability_route:
+      model_tier: "planner"
+      role: "planner"
+      cognitive_posture: "SYNTHESIZER"
+      effort: "auto"
+      independence_policy: "same_context"
+    depends_on:
+      - "party_mode_socratic_review"
+    consumes:
+      required:
+        - "specs/architecture/tradeoff-matrix.md"
+      optional:
+        - ".iwish/state/scratch/party-mode-arch-review.jsonl"
+      fallback_policy: "HARD_BLOCK"
+    provides:
+      artifacts:
+        - "specs/architecture/adr/ADR-001-architecture-baseline.md"
+      anchors:
+        - "[@adr:ADR-001]"
+    gate_config:
+      hitl_flag: "architecture.tradeoff_decision_checkpoint"
+      party_gate: "architecture.tradeoff_socratic_council"
+      milestone_pause: true
+      autonomous_behavior: "require_human_confirm"
+    acceptance_checks:
+      - "decision_receipt_recorded"
+      - "cleanroom_scope_valid"
+
+  - node_id: "phasing_and_simulator_compilation"
+    primitive: "skill_node"
+    title: "Node 4: Hub #2 Stack/Phasing Sync (architect) & Derived Workbench Compilation (viz-spec)"
+    description: "Synchronizes specs/ARCHITECTURE.md, tech-stack-phasing.yaml, colocation-profile.yaml, .iwish/stack-profile.yaml, and PROJECT_OVERVIEW.md system-topology-and-lifecycle chapter, then triggers composite viz-spec (architect) when invoked standalone to synthesize Derived Visual Artifact specs/architecture/visuals/architecture-phasing-simulator.html from SSOT Hubs/Spokes (never SSOT)."
+    skill_id: "viz-spec"
+    role: "builder"
+    capability_route:
+      model_tier: "builder"
+      role: "builder"
+      cognitive_posture: "GENERATOR"
+      effort: "auto"
+      independence_policy: "same_context"
+    depends_on:
+      - "user_alignment_inline_ask"
+    consumes:
+      required:
+        - "specs/architecture/adr/ADR-001-architecture-baseline.md"
+      optional:
+        - "specs/architecture/tradeoff-matrix.md"
+        - "specs/PROJECT_OVERVIEW.md"
+        - "specs/PRODUCT.md"
+        - "specs/ROADMAP.md"
+        - "specs/DATA_AND_API.md"
+      fallback_policy: "AUTO_BOOTSTRAP_MINIMUM"
+    provides:
+      artifacts:
+        - "specs/ARCHITECTURE.md"
+        - "specs/architecture/tech-stack-phasing.yaml"
+        - "specs/architecture/colocation-profile.yaml"
+        - ".iwish/stack-profile.yaml"
+        - "specs/architecture/visuals/architecture-phasing-simulator.html"
+      anchors:
+        - "[@hub:ARCHITECTURE]"
+        - "[@spoke:tech-stack-phasing]"
+        - "[@spoke:colocation-profile]"
+    visual_triggers:
+      - skill: "viz-spec"
+        composed_from:
+          - "architect"
+        artifact_nature: "derived_visual_artifact"
+        ssot_source_of_truth: false
+        standalone_only: true
+        trigger_stage: "planning_project_architecture"
+        output: "specs/architecture/visuals/architecture-phasing-simulator.html"
+    acceptance_checks:
+      - "simulator_html_compiled"
+      - "derived_visual_artifact_parity_verified"
+      - "cleanroom_scope_valid"

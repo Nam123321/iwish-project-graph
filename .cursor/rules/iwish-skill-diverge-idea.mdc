@@ -1,0 +1,8 @@
+---
+description: "Generates lateral product hypotheses, Six Paths Blue Ocean angles, and non-customer wedges into structured ideation artifacts. Use when breaking tunnel vision or exploring pivots. For narrowing scope use clarify-intent."
+alwaysApply: false
+---
+
+# I-Wish 2.0 Skill: `diverge-idea`
+- Playbook: `../Iwish-2.0/skills/diverge-idea/SKILL.md`
+- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

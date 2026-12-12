@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "epic_id": "E05",
+  "title": "2026 Headless STDIO MCP Server, PEP, CLI & IR Export",
+  "status": "COMPLETED",
+  "verified_at": "2026-12-08T07:39:44Z",
+  "stories": ["E05-S01", "E05-S02", "E05-S03"],
+  "fr_refs": ["FR-08", "FR-09", "FR-10"],
+  "verification": {
+    "cargo_test": "cargo test --workspace --offline -- --nocapture",
+    "workspace_tests_passed": 47,
+    "workspace_tests_failed": 0,
+    "crate_tests_passed": {
+      "pg-mcp": 6,
+      "pg-cli": 5
+    },
+    "clippy": "cargo clippy --workspace --all-targets --offline -- -D warnings -> 0 warnings",
+    "static_gate": "./bin/iwish verify static --changed --summary -> PASS (0 blockers)",
+    "codex_delegated_receipt": ".iwish/receipts/delegated-6e8a128a880ef8a6.receipt.json",
+    "independent_auditor": "PASS (0 blockers; all Wave 3C findings remediated & re-verified)",
+    "tool_catalog_sha256": "7edebae2e2a105525c49312e916ef8f3a69e74a45401e1768f75decb7ca1d97d"
+  }
+}

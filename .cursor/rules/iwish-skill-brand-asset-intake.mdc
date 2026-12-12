@@ -1,0 +1,8 @@
+---
+description: "Ingests logos, fonts, palettes, or CSS variables into normalized `brand-guideline.md` and W3C DTCG `tokens.json` artifacts. Use when initializing brand identity or excavating brownfield tokens. For UI shells use design-portal-workbench."
+alwaysApply: false
+---
+
+# I-Wish 2.0 Skill: `brand-asset-intake`
+- Playbook: `../Iwish-2.0/skills/brand-asset-intake/SKILL.md`
+- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

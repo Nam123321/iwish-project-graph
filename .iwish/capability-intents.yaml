@@ -1,0 +1,135 @@
+schema_version: '1.0'
+policy_note: Pure semantic capability intent profiles for zero-hardcode Pool A vs Pool B overlap discovery. Never embed external vendor, tool, or plugin names here.
+intents:
+  - capability_id: cap:code-and-security-review
+    title: Code, Diff & Security Review
+    trigger_stages:
+      - post_code_review
+      - adversarial_challenge
+      - audit
+    trigger_skills:
+      - code-review
+      - audit-360
+      - interrogate
+      - party-mode
+    semantic_query: code review diff audit security static analysis findings vulnerability bug inspection
+    expected_io_signals:
+      read_only: true
+      surface: diff_and_repo
+    eligible_modes:
+      - iwish_only
+      - external_first_with_iwish_gate
+      - hybrid_fusion
+      - arena_winner_or_graft
+
+  - capability_id: cap:pre-code-planning
+    title: Pre-Code Planning & Architecture Challenge
+    trigger_stages:
+      - pre_code_review
+      - brainstorm_and_ideation
+      - planning
+    trigger_skills:
+      - plan-safe
+      - architect
+      - spec-story
+      - epic-sync
+    semantic_query: architecture plan specification design review risk fmea contract verification
+    expected_io_signals:
+      read_only: true
+      surface: specs_and_plans
+    eligible_modes:
+      - iwish_only
+      - external_first_with_iwish_gate
+      - hybrid_fusion
+
+  - capability_id: cap:interactive-ui-design
+    title: Interactive UI Design & Design System Synthesis
+    trigger_stages:
+      - design
+      - frontend_preview
+    trigger_skills:
+      - design-portal-workbench
+      - preview-fe
+      - brand-asset-intake
+      - system-atlas
+    semantic_query: ui design canvas mockup wireframe screen design system tokens prototype component layout
+    expected_io_signals:
+      read_only: false
+      surface: ui_design_tokens
+    eligible_modes:
+      - iwish_only
+      - external_first_with_iwish_gate
+      - hybrid_fusion
+      - arena_winner_or_graft
+
+  - capability_id: cap:browser-visual-verification
+    title: Live Browser Visual & Accessibility QA
+    trigger_stages:
+      - qa
+      - ship_verify
+    trigger_skills:
+      - ship-verify
+      - simulate-user
+    semantic_query: browser visual verification screenshot dom accessibility layout browser-automation page-inspector audit
+    expected_io_signals:
+      read_only: true
+      surface: live_browser
+    eligible_modes:
+      - iwish_only
+      - external_first_with_iwish_gate
+      - hybrid_fusion
+
+  - capability_id: cap:parallel-execution-and-arena
+    title: Multi-Solution Competition & Parallel Orchestration
+    trigger_stages:
+      - code_implementation
+      - high_risk_code
+      - epic_execution
+    trigger_skills:
+      - arena
+      - build-epic
+      - build-story
+      - prototype-spike
+    semantic_query: parallel swarm multi agent orchestration worktree tournament benchmark competing solutions
+    expected_io_signals:
+      read_only: false
+      surface: workspace_worktrees
+    eligible_modes:
+      - iwish_only
+      - external_first_with_iwish_gate
+      - hybrid_fusion
+      - arena_winner_or_graft
+
+  - capability_id: cap:backend-baas
+    title: Backend Data Model, Auth & BaaS Integration
+    trigger_stages:
+      - data_contract
+      - architecture
+    trigger_skills:
+      - data-contract
+      - architect
+    semantic_query: backend database auth document-store relational-db baas schema security rules migration serverless
+    expected_io_signals:
+      read_only: false
+      surface: data_and_schema
+    eligible_modes:
+      - iwish_only
+      - external_first_with_iwish_gate
+      - hybrid_fusion
+
+  - capability_id: cap:mobile-ui
+    title: Mobile Native UI, Build & Device Verification
+    trigger_stages:
+      - mobile_build
+      - mobile_qa
+    trigger_skills:
+      - code-tdd
+      - ship-verify
+    semantic_query: mobile cross-platform declarative-ui emulator simulator native ui app build preview device-verification
+    expected_io_signals:
+      read_only: false
+      surface: mobile_runtime
+    eligible_modes:
+      - iwish_only
+      - external_first_with_iwish_gate
+      - hybrid_fusion

@@ -1,0 +1,8 @@
+---
+description: I-Wish 2.0 Micro-Router & Constitutional Governance
+globs: *
+alwaysApply: true
+---
+# I-Wish 2.0 Micro-Router
+Prefer `iwish-mcp` (`iwish_context`, `iwish_sync`, `iwish_flow`, `iwish_verify_static`, `iwish_verify_gates`) or `./bin/iwish flow|sync|gate|verify` at transaction boundaries.
+Follow constitutional rules in `AGENTS.md`. Never perform destructive git commands (`git checkout`, `git restore`, `git reset --hard`).

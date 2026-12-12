@@ -1,0 +1,8 @@
+---
+description: "Detects and resolves unticketed linter suppressions and workaround comments across codebase contracts into hygiene reports. Use when cleaning ADP-12 muzzles. For prose polish use unslop; for full audits use audit-360."
+alwaysApply: false
+---
+
+# I-Wish 2.0 Skill: `no-comments`
+- Playbook: `../Iwish-2.0/skills/no-comments/SKILL.md`
+- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

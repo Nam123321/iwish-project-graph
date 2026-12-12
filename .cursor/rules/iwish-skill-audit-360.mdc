@@ -1,0 +1,9 @@
+---
+description: "Orchestrates 4-wave contract, code-review, party-mode, interrogate, and RCP v1 auto-fix audits into reports. Use when auditing a story or diff. For quick review use code-review."
+globs: "specs/**"
+alwaysApply: false
+---
+
+# I-Wish 2.0 Skill: `audit-360`
+- Playbook: `../Iwish-2.0/skills/audit-360/SKILL.md`
+- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

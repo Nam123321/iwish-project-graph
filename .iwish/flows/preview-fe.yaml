@@ -1,0 +1,181 @@
+schema_version: "2.8"
+flow_id: "preview-fe"
+title: "Flow: Bespoke Multi-Portal Inline FE Preview Workbench & Story Mounting (100% DESIGN.md & brand-guideline.md Fidelity)"
+description: "Declarative 4-node GL-4 flow orchestrating brownfield CSS/Tailwind/doc token excavation or greenfield Brand Prism intake (brand-asset-intake), Hub #3 multi-portal Host Shell & UX Pattern registry alignment (design-portal-workbench), Plane B FeStoryMounter/DesignWorkbenchCompiler bundle + compact summary export and bespoke 100% App-Native Viewport authoring with collapsible corner Dev HUD (preview-fe builder), and read-only SemanticRenderHealthVerifier floor verification (preview-fe auditor)."
+default_hitl_profile: "interactive"
+rubric_scope: "outcome_only"
+adaptive_wave_skip: true
+forensics_trigger:
+  mode: "anomaly_only"
+  standalone_only: true
+  defer_when_nested: true
+  skill_id: "trace-rca"
+primitives_supported:
+  - "skill_node"
+  - "parallel_wave"
+  - "council_and_hitl_gate"
+leaf_artifacts:
+  - "specs/brand/brand-guideline.md"
+  - "specs/brand/tokens/tokens.json"
+  - "specs/DESIGN.md"
+  - "specs/design/tokens-and-brand.md"
+  - "specs/design/host-shell-contract.md"
+  - "specs/design/layout-contract.yaml"
+  - "specs/design/ux-patterns-registry.md"
+  - "specs/design/mounted-stories.json"
+  - "specs/design/visuals/iwish-ssot-bundle.js"
+  - "specs/design/visuals/iwish-ssot-summary.json"
+composite_outcome_artifact: "specs/design/visuals/design-system-and-portals.html"
+
+nodes:
+  - node_id: "brand_tokens_preflight"
+    primitive: "skill_node"
+    title: "Node 1: Brownfield CSS/Tailwind/Doc Token Excavation or Greenfield Brand Prism & Dual-Theme DTCG Pre-Flight"
+    skill_id: "brand-asset-intake"
+    role: "builder"
+    adaptive_wave_skip: true
+    capability_route:
+      model_tier: "builder"
+      role: "builder"
+      cognitive_posture: "GENERATOR"
+      effort: "auto"
+      independence_policy: "same_context"
+    depends_on: []
+    consumes:
+      required:
+        - "iwish.config.yaml"
+      optional:
+        - ".iwish/stack-profile.yaml"
+        - ".iwish/state/brownfield-doc-inventory.json"
+        - "specs/brand/brand-guideline.md"
+        - "specs/brand/tokens/tokens.json"
+        - "specs/brand/brand-manifest.yaml"
+      fallback_policy: "AUTO_BOOTSTRAP_MINIMUM"
+    provides:
+      artifacts:
+        - "specs/brand/tokens/tokens.json"
+        - "specs/brand/brand-guideline.md"
+        - "specs/brand/brand-manifest.yaml"
+      anchors:
+        - "[@brand:tokens]"
+    acceptance_checks:
+      - "dtcg_tokens_present"
+      - "cleanroom_scope_valid"
+
+  - node_id: "portal_shell_and_pattern_registry"
+    primitive: "skill_node"
+    title: "Node 2: Hub #3 Host Shell, Layout (375..1920px) & UX Pattern Registry Alignment with tokens.json"
+    skill_id: "design-portal-workbench"
+    role: "builder"
+    adaptive_wave_skip: true
+    capability_route:
+      model_tier: "builder"
+      role: "builder"
+      cognitive_posture: "GENERATOR"
+      effort: "auto"
+      independence_policy: "same_context"
+    depends_on:
+      - "brand_tokens_preflight"
+    consumes:
+      required:
+        - "iwish.config.yaml"
+        - "specs/brand/tokens/tokens.json"
+      optional:
+        - "specs/brand/brand-guideline.md"
+        - ".iwish/stack-profile.yaml"
+        - ".iwish/state/brownfield-doc-inventory.json"
+        - "specs/DESIGN.md"
+        - "specs/design/tokens-and-brand.md"
+        - "specs/design/host-shell-contract.md"
+        - "specs/design/layout-contract.yaml"
+        - "specs/design/ux-patterns-registry.md"
+      fallback_policy: "AUTO_BOOTSTRAP_MINIMUM"
+    provides:
+      artifacts:
+        - "specs/DESIGN.md"
+        - "specs/design/tokens-and-brand.md"
+        - "specs/design/host-shell-contract.md"
+        - "specs/design/layout-contract.yaml"
+        - "specs/design/ux-patterns-registry.md"
+      anchors:
+        - "[@hub:DESIGN]"
+        - "[@spoke:host-shell-contract]"
+        - "[@spoke:ux-patterns-registry]"
+    acceptance_checks:
+      - "hub_design_portals_aligned"
+      - "cleanroom_scope_valid"
+
+  - node_id: "inline_story_mounting"
+    primitive: "skill_node"
+    title: "Node 3: FeStoryMounter + DesignWorkbenchCompiler Export & Bespoke 100% App-Native FE Workbench Authoring (preview-fe)"
+    skill_id: "preview-fe"
+    role: "builder"
+    capability_route:
+      model_tier: "builder"
+      role: "builder"
+      cognitive_posture: "GENERATOR"
+      effort: "auto"
+      independence_policy: "same_context"
+    depends_on:
+      - "portal_shell_and_pattern_registry"
+    consumes:
+      required:
+        - "iwish.config.yaml"
+        - "specs/DESIGN.md"
+        - "specs/brand/tokens/tokens.json"
+      optional:
+        - "specs/brand/brand-guideline.md"
+        - "specs/design/tokens-and-brand.md"
+        - "specs/design/host-shell-contract.md"
+        - "specs/design/layout-contract.yaml"
+        - "specs/design/ux-patterns-registry.md"
+        - "specs/product/feature-hierarchy-dag.md"
+        - "specs/design/mounted-stories.json"
+      fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
+    provides:
+      artifacts:
+        - "specs/design/mounted-stories.json"
+        - "specs/design/visuals/iwish-ssot-bundle.js"
+        - "specs/design/visuals/iwish-ssot-summary.json"
+        - "specs/design/visuals/design-system-and-portals.html"
+      anchors: []
+    acceptance_checks:
+      - "inline_fe_preview_compiled"
+      - "zero_code_tab_verified"
+      - "cleanroom_scope_valid"
+
+  - node_id: "fe_preview_verification_and_alignment"
+    primitive: "council_and_hitl_gate"
+    title: "Node 4: Read-Only SemanticRenderHealthVerifier Audit & Unified Inline Ask Alignment"
+    skill_id: "preview-fe"
+    role: "auditor"
+    capability_route:
+      model_tier: "auditor"
+      role: "auditor"
+      cognitive_posture: "INDEPENDENT_VERIFIER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "fresh_subagent"
+      allow_weaker_fallback: false
+      target_write_allowed: false
+    depends_on:
+      - "inline_story_mounting"
+    consumes:
+      required:
+        - "specs/design/visuals/design-system-and-portals.html"
+        - "specs/design/mounted-stories.json"
+      optional:
+        - "specs/design/visuals/iwish-ssot-summary.json"
+        - "specs/DESIGN.md"
+        - "specs/brand/brand-guideline.md"
+      fallback_policy: "HARD_BLOCK"
+    provides:
+      artifacts: []
+      anchors: []
+    gate_config:
+      hitl_flag: "sync_hub.on_workbench_publish"
+      milestone_pause: true
+      autonomous_behavior: "require_human_confirm"
+    acceptance_checks:
+      - "design_workbench_floors_passed"
+      - "cleanroom_scope_valid"

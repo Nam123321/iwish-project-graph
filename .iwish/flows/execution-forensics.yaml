@@ -1,0 +1,172 @@
+schema_version: "2.9"
+flow_id: "execution-forensics"
+title: "Execution & ReAct Forensics: Deterministic Evidence Pack, Independent 5-Whys/M4 RCA & Epistemic Closure"
+description: "Declarative GL-4 3-wave forensics flow combining 0-token Plane B cross-harness transcript packaging, read-only independent iw-auditor Causal Chain + Blameless 5-Whys + conditional why/interrogate falsification, and audit-trail + reflect closure with one-way DAG safety."
+default_hitl_profile: "autonomous"
+execution_profile: "zero_trust_precheck"
+rubric_scope: "outcome_only"
+forensics_trigger:
+  mode: "off"
+primitives_supported:
+  - "deterministic_gate"
+  - "parallel_wave"
+  - "skill_node"
+leaf_artifacts:
+  - ".iwish/state/forensics/anomaly-signal.json"
+  - ".iwish/state/forensics/evidence-pack.json"
+  - ".iwish/state/forensics/evolution-brief.md"
+  - ".iwish/state/decisions.tsv"
+composite_outcome_artifact: ".iwish/state/forensics/latest-rca-report.json"
+
+nodes:
+  - node_id: "forensics_evidence_pack"
+    primitive: "deterministic_gate"
+    title: "Wave 0 (0-Token Plane B Packager): Cross-Harness Parent+Subagent Trace Pack, Workspace Jail & Disclosure Flags"
+    skill_id: "trace-rca"
+    role: "auditor"
+    allowed_write_globs:
+      - ".iwish/state/forensics/**"
+    capability_route:
+      model_tier: "auditor"
+      role: "auditor"
+      cognitive_posture: "INDEPENDENT_VERIFIER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "same_context"
+      allow_weaker_fallback: false
+    depends_on: []
+    consumes:
+      required:
+        - "iwish.config.yaml"
+      optional:
+        - ".iwish/events/sentinel-stream.jsonl"
+        - ".iwish/state/decisions.tsv"
+        - ".iwish/state/forensics/hook-signals.jsonl"
+      fallback_policy: "AUTO_BOOTSTRAP_MINIMUM"
+    provides:
+      artifacts:
+        - ".iwish/state/forensics/anomaly-signal.json"
+        - ".iwish/state/forensics/evidence-pack.json"
+      anchors: []
+    acceptance_checks:
+      - "verify_static_pass"
+      - "cleanroom_scope_valid"
+
+  - node_id: "independent_causal_rca_wave"
+    primitive: "parallel_wave"
+    title: "Wave 1 (Independent Auditor, Read-Only): Causal Chain + 5-Whys + Conditional why & interrogate M4"
+    skill_id: "trace-rca"
+    role: "auditor"
+    topology: "parallel_scouts"
+    isolation: "shared_disjoint"
+    capability_route:
+      model_tier: "auditor"
+      role: "auditor"
+      cognitive_posture: "INDEPENDENT_VERIFIER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "cross_model_or_cli"
+      allow_weaker_fallback: false
+      target_write_allowed: false
+    parallel_members:
+      - member_id: "historical_guard_archaeology"
+        skill_id: "why"
+        role: "scout"
+        adaptive_wave_skip: true
+        run_when: "guard_or_hook_friction"
+        capability_route:
+          model_tier: "scout"
+          role: "scout"
+          cognitive_posture: "READ_ONLY_SCOUT"
+          effort: "auto"
+          independence_policy: "fresh_subagent"
+      - member_id: "empirical_tool_falsification"
+        skill_id: "interrogate"
+        role: "auditor"
+        adaptive_wave_skip: true
+        run_when: "suspected_tool_or_cli_defect"
+        scoped_write_globs:
+          - ".iwish/state/scratch/interrogate-report.json"
+        capability_route:
+          model_tier: "auditor"
+          role: "auditor"
+          cognitive_posture: "ADVERSARIAL_CHALLENGER"
+          effort: "auto"
+          min_effort: "high"
+          independence_policy: "fresh_subagent"
+          allow_weaker_fallback: false
+          target_write_allowed: false
+    depends_on:
+      - "forensics_evidence_pack"
+    consumes:
+      required:
+        - ".iwish/state/forensics/evidence-pack.json"
+      optional: []
+      fallback_policy: "HARD_BLOCK"
+    provides:
+      artifacts: []
+      anchors: []
+    acceptance_checks:
+      - "independent_verification_logged"
+      - "cleanroom_scope_valid"
+
+  - node_id: "forensics_audit_trail_closeout"
+    primitive: "skill_node"
+    title: "Wave 2a: Formula-Safe Decisions Ledger Entry (audit-trail) & Epistemic RCA Report Emission"
+    skill_id: "audit-trail"
+    role: "auditor"
+    allowed_write_globs:
+      - ".iwish/state/decisions.tsv"
+      - ".iwish/state/forensics/**"
+    capability_route:
+      model_tier: "auditor"
+      role: "auditor"
+      cognitive_posture: "INDEPENDENT_VERIFIER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "same_context"
+      allow_weaker_fallback: false
+    depends_on:
+      - "independent_causal_rca_wave"
+    consumes:
+      required:
+        - ".iwish/state/forensics/evidence-pack.json"
+      optional:
+        - ".iwish/state/scratch/interrogate-report.json"
+      fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
+    provides:
+      artifacts:
+        - ".iwish/state/decisions.tsv"
+        - ".iwish/state/forensics/latest-rca-report.json"
+      anchors: []
+    acceptance_checks:
+      - "cleanroom_scope_valid"
+
+  - node_id: "forensics_lesson_admission"
+    primitive: "skill_node"
+    title: "Wave 2b: Verified Fact-Backed Lesson Admission (reflect) & Idempotent Ledger Claim"
+    skill_id: "reflect"
+    role: "scout"
+    allowed_write_globs:
+      - ".iwish/memory/**"
+      - ".iwish/state/forensics/**"
+    capability_route:
+      model_tier: "scout"
+      role: "scout"
+      cognitive_posture: "READ_ONLY_SCOUT"
+      effort: "auto"
+      independence_policy: "fresh_subagent"
+    depends_on:
+      - "forensics_audit_trail_closeout"
+    consumes:
+      required:
+        - ".iwish/state/forensics/latest-rca-report.json"
+      optional: []
+      fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
+    provides:
+      artifacts:
+        - ".iwish/state/forensics/rca-ledger.json"
+      anchors: []
+    acceptance_checks:
+      - "memory_jsonl_redacted_and_valid"
+      - "cleanroom_scope_valid"

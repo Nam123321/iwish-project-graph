@@ -1,0 +1,26 @@
+[package]
+name = "pg-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "project-graph"
+path = "src/main.rs"
+
+[dependencies]
+pg-core = { path = "../pg-core" }
+pg-store = { path = "../pg-store" }
+pg-extract = { path = "../pg-extract" }
+pg-worktree = { path = "../pg-worktree" }
+pg-vault = { path = "../pg-vault" }
+pg-mcp = { path = "../pg-mcp" }
+rusqlite.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde_yaml.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

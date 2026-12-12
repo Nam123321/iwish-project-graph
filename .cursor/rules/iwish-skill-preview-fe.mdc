@@ -1,0 +1,8 @@
+---
+description: "Synthesizes brand tokens, multi-portal Host Shells, and reusable UX Pattern Library into `design-system-and-portals.html` artifacts with Dev HUD. Use when previewing app-native FE flows. For Hub #3 spokes use design-portal-workbench."
+alwaysApply: false
+---
+
+# I-Wish 2.0 Skill: `preview-fe`
+- Playbook: `../Iwish-2.0/skills/preview-fe/SKILL.md`
+- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

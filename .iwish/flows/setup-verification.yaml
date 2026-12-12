@@ -1,0 +1,108 @@
+schema_version: "2.9"
+flow_id: "setup-verification"
+title: "Flow: Pre-Project Multi-Stack Verification Harness, ToolchainAdapter v2, Worktree Cache & 4-Job GitHub CI/Security"
+description: "Declarative 3-node GL-4 verification setup flow scaffolding stack-profile + adversarial-profile overlays, probing ToolchainAdapter v2 & worktree cache/port isolation, and generating 4-job SHA-pinned zero-fake-green GitHub Actions CI + E2E smoke harness before Story 1 starts."
+default_hitl_profile: "milestone"
+execution_profile: "causal_phase_gated"
+rubric_scope: "outcome_only"
+adaptive_wave_skip: true
+primitives_supported:
+  - "deterministic_gate"
+  - "skill_node"
+  - "council_and_hitl_gate"
+leaf_artifacts:
+  - ".iwish/stack-profile.yaml"
+  - ".iwish/adversarial-profile.yaml"
+  - ".iwish/state/static-verification-report.json"
+  - ".iwish/state/eval-report.json"
+composite_outcome_artifact: ".github/workflows/ci.yml"
+
+nodes:
+  - node_id: "stack_and_toolchain_probe"
+    primitive: "skill_node"
+    title: "Node 0: Lock Stack & Adversarial Profiles, Probe ToolchainAdapter v2 (ast-grep, gitleaks, osv-scanner, actionlint, knip) & Worktree Cache"
+    skill_id: "worktree"
+    role: "builder"
+    capability_route:
+      model_tier: "builder"
+      role: "builder"
+      cognitive_posture: "GENERATOR"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "same_context"
+    depends_on: []
+    consumes:
+      required:
+        - "iwish.config.yaml"
+      optional:
+        - "specs/ARCHITECTURE.md"
+        - ".iwish/stack-profile.yaml"
+        - ".iwish/adversarial-profile.yaml"
+      fallback_policy: "AUTO_BOOTSTRAP_MINIMUM"
+    provides:
+      artifacts:
+        - ".iwish/stack-profile.yaml"
+        - ".iwish/adversarial-profile.yaml"
+      anchors: []
+    acceptance_checks:
+      - "cleanroom_scope_valid"
+
+  - node_id: "e2e_harness_and_smoke_probe"
+    primitive: "skill_node"
+    title: "Node 1: Verify 1-Command Polyglot Unit/Eval/Browser Smoke Harness (Zero Fake Green)"
+    skill_id: "run-eval-suite"
+    role: "auditor"
+    capability_route:
+      model_tier: "auditor"
+      role: "auditor"
+      cognitive_posture: "INDEPENDENT_VERIFIER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "same_context"
+      allow_weaker_fallback: false
+    depends_on:
+      - "stack_and_toolchain_probe"
+    consumes:
+      required:
+        - ".iwish/stack-profile.yaml"
+      optional:
+        - ".iwish/adversarial-profile.yaml"
+      fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
+    provides:
+      artifacts:
+        - ".iwish/state/eval-report.json"
+        - ".iwish/state/static-verification-report.json"
+      anchors: []
+    acceptance_checks:
+      - "verify_static_pass"
+      - "cleanroom_scope_valid"
+
+  - node_id: "scaffold_4job_ci_and_confirm"
+    primitive: "skill_node"
+    title: "Node 2: Scaffold 4-Job SHA-Pinned CI/Security Workflow (.github/workflows/ci.yml) & Seal DevOps Report"
+    skill_id: "devops-ci"
+    role: "builder"
+    capability_route:
+      model_tier: "builder"
+      role: "builder"
+      cognitive_posture: "GENERATOR"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "same_context"
+    depends_on:
+      - "e2e_harness_and_smoke_probe"
+    consumes:
+      required:
+        - ".iwish/stack-profile.yaml"
+        - ".iwish/state/eval-report.json"
+      optional:
+        - ".github/workflows/ci.yml"
+      fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
+    provides:
+      artifacts:
+        - ".github/workflows/ci.yml"
+        - ".iwish/state/devops-ci-report.json"
+      anchors: []
+    acceptance_checks:
+      - "sentinel_boundaries_clean"
+      - "cleanroom_scope_valid"

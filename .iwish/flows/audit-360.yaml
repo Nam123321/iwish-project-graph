@@ -1,0 +1,315 @@
+schema_version: "2.9"
+flow_id: "audit-360"
+title: "Flow: 4-Wave 360-Degree Contract Compilers, Code Review, Party Council, M4 Interrogate & Bounded RCP v1 Convergence"
+description: "Declarative GL-4 4-Wave audit flow combining 0-token Plane B scoped sieve (in_scope vs baseline_debt, Contract Compilers, multi-stack SAST, unslop/muzzle sensors), parallel Plane A vertical inspection (code-review 100% coverage, conditional blast-radius/no-comments/unslop/formal-verify, drift & eval checks), cross-family party-mode + selective M4 interrogate empirical proof filter + unified iwish review adjudicate, and bounded 4-cycle RCP v1 convergence via code-tdd."
+default_hitl_profile: "milestone"
+rubric_scope: "outcome_only"
+forensics_trigger:
+  mode: "anomaly_only"
+  standalone_only: true
+  defer_when_nested: true
+  skill_id: "trace-rca"
+primitives_supported:
+  - "deterministic_gate"
+  - "skill_node"
+  - "parallel_wave"
+  - "bounded_loop"
+  - "council_and_hitl_gate"
+leaf_artifacts:
+  - ".iwish/state/static-verification-report.json"
+  - ".iwish/state/audit-360-report.json"
+composite_outcome_artifact: ".iwish/receipts/latest.audit-360.receipt.json"
+
+nodes:
+  - node_id: "scope_and_1hop_closure_resolution"
+    primitive: "deterministic_gate"
+    title: "Wave 0 (0-Token Plane B Sieve): 1-Hop Closure, 4 Contract Compilers, Multi-Stack SAST, Muzzle/Unslop Sensors & OCR Preview"
+    skill_id: "audit-360"
+    role: "auditor"
+    capability_route:
+      model_tier: "auditor"
+      role: "sentinel"
+      cognitive_posture: "DETERMINISTIC_GUARD"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "same_context"
+      allow_weaker_fallback: false
+    depends_on: []
+    consumes:
+      required:
+        - "iwish.config.yaml"
+        - "specs/index.yaml"
+      optional:
+        - ".iwish/adversarial-profile.yaml"
+        - "specs/ARCHITECTURE.md"
+        - "specs/DATA_AND_API.md"
+        - "specs/DESIGN.md"
+        - "specs/SECURITY_AND_OPS.md"
+      fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
+    provides:
+      artifacts:
+        - ".iwish/state/static-verification-report.json"
+      anchors: []
+
+  - node_id: "deterministic_7pillar_static_wave"
+    primitive: "parallel_wave"
+    title: "Wave 1: Diff Review, Sensors, Drift & Eval"
+    skill_id: "code-review"
+    role: "auditor"
+    topology: "parallel_scouts"
+    isolation: "shared_disjoint"
+    capability_route:
+      model_tier: "auditor"
+      role: "auditor"
+      cognitive_posture: "INDEPENDENT_VERIFIER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "cross_model_or_cli"
+      allow_weaker_fallback: false
+    parallel_members:
+      - member_id: "vertical_diff_code_review"
+        skill_id: "code-review"
+        role: "auditor"
+        scoped_write_globs:
+          - ".iwish/state/scratch/code-review-report.json"
+        capability_route:
+          model_tier: "auditor"
+          role: "auditor"
+          cognitive_posture: "INDEPENDENT_VERIFIER"
+          effort: "auto"
+          min_effort: "high"
+          independence_policy: "cross_model_or_cli"
+          allow_weaker_fallback: false
+      - member_id: "outside_diff_blast_radius"
+        skill_id: "blast-radius"
+        role: "auditor"
+        adaptive_wave_skip: true
+        run_when: "shared-module/schema/API delta"
+        scoped_write_globs:
+          - ".iwish/state/scratch/blast-radius-report.md"
+        capability_route:
+          model_tier: "auditor"
+          role: "auditor"
+          cognitive_posture: "INDEPENDENT_VERIFIER"
+          effort: "auto"
+          min_effort: "high"
+          independence_policy: "fresh_subagent"
+          allow_weaker_fallback: false
+      - member_id: "sensor_gated_no_comments"
+        skill_id: "no-comments"
+        role: "auditor"
+        adaptive_wave_skip: true
+        run_when: "NO_COMMENTS_REQUIRED"
+        scoped_write_globs:
+          - ".iwish/state/scratch/no-comments-report.md"
+        capability_route:
+          model_tier: "auditor"
+          role: "auditor"
+          cognitive_posture: "INDEPENDENT_VERIFIER"
+          effort: "auto"
+          independence_policy: "same_context"
+          allow_weaker_fallback: false
+      - member_id: "sensor_gated_unslop"
+        skill_id: "unslop"
+        role: "builder"
+        adaptive_wave_skip: true
+        run_when: "UNSLOP_REQUIRED"
+        scoped_write_globs:
+          - ".iwish/state/scratch/unslop-report.md"
+        capability_route:
+          model_tier: "builder"
+          role: "builder"
+          cognitive_posture: "GENERATOR"
+          effort: "auto"
+          independence_policy: "same_context"
+      - member_id: "static_5engines_and_clean_code"
+        skill_id: "audit-codebase-drift"
+        role: "auditor"
+        scoped_write_globs:
+          - ".iwish/state/static-verification-report.json"
+        capability_route:
+          model_tier: "auditor"
+          role: "auditor"
+          cognitive_posture: "INDEPENDENT_VERIFIER"
+          effort: "auto"
+          min_effort: "high"
+          independence_policy: "fresh_subagent"
+          allow_weaker_fallback: false
+      - member_id: "test_coverage_and_mock_hygiene"
+        skill_id: "run-eval-suite"
+        role: "auditor"
+        scoped_write_globs:
+          - ".iwish/state/eval-report.json"
+        capability_route:
+          model_tier: "auditor"
+          role: "auditor"
+          cognitive_posture: "INDEPENDENT_VERIFIER"
+          effort: "auto"
+          min_effort: "high"
+          independence_policy: "fresh_subagent"
+          allow_weaker_fallback: false
+      - member_id: "formal_tla_risk_tier3_drift"
+        skill_id: "formal-verify"
+        role: "security"
+        adaptive_wave_skip: true
+        run_when: "risk_tier==3/state-machine"
+        scoped_write_globs:
+          - ".iwish/state/scratch/formal-audit.json"
+        capability_route:
+          model_tier: "auditor"
+          role: "security"
+          cognitive_posture: "INDEPENDENT_VERIFIER"
+          effort: "auto"
+          min_effort: "high"
+          independence_policy: "fresh_subagent"
+          allow_weaker_fallback: false
+    depends_on:
+      - "scope_and_1hop_closure_resolution"
+    consumes:
+      required:
+        - ".iwish/state/static-verification-report.json"
+      optional:
+        - ".iwish/adversarial-profile.yaml"
+        - "specs/DATA_AND_API.md"
+        - "specs/DESIGN.md"
+        - "specs/SECURITY_AND_OPS.md"
+        - "specs/architecture/visuals/architecture-phasing-simulator.html"
+        - "specs/design/visuals/design-system-and-portals.html"
+        - "specs/design/mounted-stories.json"
+      fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
+    provides:
+      artifacts:
+        - ".iwish/state/eval-report.json"
+      anchors: []
+    visual_parity_checks:
+      read_only: true
+      verifier: "SemanticRenderHealthVerifier"
+      artifact_nature: "derived_visual_artifact"
+      ssot_source_of_truth: false
+      forbid_per_story_html_previews: true
+      skills:
+        - "viz-spec"
+        - "preview-fe"
+      inspected_artifacts:
+        - "specs/architecture/visuals/architecture-phasing-simulator.html"
+        - "specs/design/visuals/design-system-and-portals.html"
+        - "specs/design/mounted-stories.json"
+
+  - node_id: "adversarial_synthesis_and_remediation_gate"
+    primitive: "council_and_hitl_gate"
+    title: "Wave 2a (Tier >= 2 / Epic): Horizontal Multi-Lens Party Council (ADP-01..14 + 3-Layer Adversarial Profile)"
+    skill_id: "party-mode"
+    role: "auditor"
+    adaptive_wave_skip: true
+    capability_route:
+      model_tier: "auditor"
+      role: "auditor"
+      cognitive_posture: "ADVERSARIAL_CHALLENGER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "cross_model_or_cli"
+      allow_weaker_fallback: false
+      execution_profile: "conversational_co_creation"
+    depends_on:
+      - "deterministic_7pillar_static_wave"
+    consumes:
+      required:
+        - ".iwish/state/static-verification-report.json"
+      optional:
+        - ".iwish/state/scratch/code-review-report.json"
+        - ".iwish/state/scratch/blast-radius-report.md"
+        - ".iwish/adversarial-profile.yaml"
+      fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
+    provides:
+      artifacts: []
+      anchors: []
+
+  - node_id: "empirical_falsification_and_adjudication"
+    primitive: "skill_node"
+    title: "Wave 2b: Selective M4 Interrogate Repro Court & Unified Adjudication (iwish review adjudicate -> audit-360-report.json)"
+    skill_id: "interrogate"
+    role: "auditor"
+    adaptive_wave_skip: true
+    capability_route:
+      model_tier: "auditor"
+      role: "auditor"
+      cognitive_posture: "ADVERSARIAL_CHALLENGER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "cross_model_or_cli"
+      allow_weaker_fallback: false
+    depends_on:
+      - "adversarial_synthesis_and_remediation_gate"
+    consumes:
+      required:
+        - ".iwish/state/static-verification-report.json"
+      optional:
+        - ".iwish/state/scratch/code-review-report.json"
+      fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
+    provides:
+      artifacts:
+        - ".iwish/state/audit-360-report.json"
+      anchors: []
+
+  - node_id: "bounded_convergence_fix_loop"
+    primitive: "bounded_loop"
+    title: "Wave 3a (Conditional --fix, <= 4 Cycles): 4-Principle RCP v1 Convergence (iwish review converge + code-tdd Delta-1-Hop)"
+    skill_id: "code-tdd"
+    role: "builder"
+    adaptive_wave_skip: true
+    capability_route:
+      model_tier: "builder"
+      role: "builder"
+      cognitive_posture: "GENERATOR"
+      effort: "auto"
+      independence_policy: "same_context"
+    depends_on:
+      - "empirical_falsification_and_adjudication"
+    consumes:
+      required:
+        - ".iwish/state/audit-360-report.json"
+      optional:
+        - ".iwish/adversarial-profile.yaml"
+      fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
+    provides:
+      artifacts:
+        - ".iwish/state/audit-360-report.json"
+      anchors: []
+    loop_config:
+      preset: "tdd_red_green_refactor"
+      max_iterations: 4
+      stall_streak_limit: 2
+      stall_limit: 2
+      exit_predicate: "act_on_count == 0 and guard_regressions == 0"
+
+  - node_id: "audit_report_and_ssot_closeout"
+    primitive: "skill_node"
+    title: "Wave 3b: VerdictOverrideGate Enforcement, Read-Only Workbench Parity, Plane B Lessons Hook & Consolidated Receipt"
+    description: "Enforces fail-closed VerdictOverrideGate, verifies Derived Visual Workbenches (viz-spec & preview-fe) read-only parity via SemanticRenderHealthVerifier + src_merkle_sha256, persists falsified assumptions to lessons-ledger.jsonl via Plane B MemoryAdmissionEngine, and emits consolidated audit-360 receipt."
+    skill_id: "audit-360"
+    role: "auditor"
+    capability_route:
+      model_tier: "auditor"
+      role: "auditor"
+      cognitive_posture: "INDEPENDENT_VERIFIER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "same_context"
+      allow_weaker_fallback: false
+    depends_on:
+      - "bounded_convergence_fix_loop"
+    consumes:
+      required:
+        - ".iwish/state/audit-360-report.json"
+      optional:
+        - "specs/architecture/visuals/architecture-phasing-simulator.html"
+        - "specs/design/visuals/design-system-and-portals.html"
+        - "specs/design/mounted-stories.json"
+      fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
+    provides:
+      artifacts:
+        - ".iwish/receipts/latest.audit-360.receipt.json"
+      anchors:
+        - "[@pattern:PLANE-B-STATIC-VERIFICATION]"
+    acceptance_checks:
+      - "derived_visual_workbench_parity_verified"

@@ -1,0 +1,8 @@
+---
+description: "Synthesizes official docs, papers, and NotebookLM sources into verified citation ledgers and local FTS5 library packs. Use when grounding S1-S5 evidence. For repo cloning use absorb-repo; for multi-wave research use deep-research."
+alwaysApply: false
+---
+
+# I-Wish 2.0 Skill: `curate-references`
+- Playbook: `../Iwish-2.0/skills/curate-references/SKILL.md`
+- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

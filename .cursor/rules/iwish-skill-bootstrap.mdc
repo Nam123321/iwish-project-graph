@@ -1,0 +1,9 @@
+---
+description: "Onboards brownfield codebases via drift baselining and additive 8-Hub SSOT synthesis into canonical specs. Use when onboarding an existing repo. For greenfield ideas use discover-and-research."
+globs: "specs/**"
+alwaysApply: false
+---
+
+# I-Wish 2.0 Skill: `bootstrap`
+- Playbook: `../Iwish-2.0/skills/bootstrap/SKILL.md`
+- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

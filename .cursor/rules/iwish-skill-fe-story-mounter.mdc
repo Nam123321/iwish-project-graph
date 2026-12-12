@@ -1,0 +1,8 @@
+---
+description: "Extracts real frontend portals, CSS variables, SVG sprites, and mounted UI surfaces into `mounted-stories.json` bundles. Use when syncing FE code into design JSON. For HTML preview use preview-fe; for architecture simulators use viz-spec."
+alwaysApply: false
+---
+
+# I-Wish 2.0 Skill: `fe-story-mounter`
+- Playbook: `../Iwish-2.0/skills/fe-story-mounter/SKILL.md`
+- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

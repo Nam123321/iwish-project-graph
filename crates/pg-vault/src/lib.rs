@@ -1,0 +1,63 @@
+//! Dual-Layer Federated Vault combining plain Markdown/JSONL session & handoff files
+//! (`PG_VAULT_DIR`) with SQLite FTS5 indexing, `vault_links`, and IDPI provenance tagging.
+
+pub mod index;
+pub mod layer1;
+pub mod links;
+pub mod provenance;
+
+pub use index::{search_vault, sync_vault_index, VaultSearchFilters, VaultSearchHit, VaultSyncStats};
+pub use layer1::{
+    claim_paths, enqueue_handoff, format_session_capsule_md, parse_session_capsule_md,
+    publish_session_capsule, read_handoff, read_handoff_queue, read_handoff_queue_enveloped,
+    read_session_capsule, read_timeline, read_timeline_enveloped, read_vault_sessions,
+    read_vault_sessions_enveloped, release_paths, transition_handoff, validate_safe_id,
+    HandoffRecord, HandoffStatus, PathClaim, SessionCapsule, TimelineEvent, VaultSessionsState,
+};
+pub use links::{
+    link_vault_to_graph, query_vault_links, query_vault_links_filtered, VaultLinkHit,
+    VaultLinkStats,
+};
+pub use provenance::{
+    scrub_and_cap_text, truncate_chars, ProvenanceEnvelope, MAX_INLINE_TEXT_CHARS,
+};
+
+/// Canonical error type for `pg-vault` operations.
+#[derive(Debug, thiserror::Error)]
+pub enum VaultError {
+    #[error("core error: {0}")]
+    Core(#[from] pg_core::CoreError),
+
+    #[error("store error: {0}")]
+    Store(#[from] pg_store::StoreError),
+
+    #[error("sqlite error: {0}")]
+    Sqlite(#[from] rusqlite::Error),
+
+    #[error("io error: {0}")]
+    Io(#[from] std::io::Error),
+
+    #[error("json error: {0}")]
+    Json(#[from] serde_json::Error),
+
+    #[error("yaml error: {0}")]
+    Yaml(#[from] serde_yaml::Error),
+
+    #[error("vault path escape or symlink rejected: {0}")]
+    PathEscape(String),
+
+    #[error("invalid vault identifier: {0}")]
+    InvalidId(String),
+
+    #[error("invalid vault document format: {0}")]
+    InvalidFormat(String),
+
+    #[error("invalid handoff state transition: {from} -> {to}")]
+    InvalidTransition { from: String, to: String },
+
+    #[error("vault record not found: {0}")]
+    NotFound(String),
+
+    #[error("vault conflict: {0}")]
+    Conflict(String),
+}

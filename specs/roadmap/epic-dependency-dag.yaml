@@ -1,0 +1,62 @@
+schema_version: "2.0"
+updated_at: "2026-12-08"
+waves:
+  - wave: 1
+    epics: ["E01"]
+    parallel_tracks: 1
+  - wave: 2
+    epics: ["E02", "E03", "E04"]
+    parallel_tracks: 3
+  - wave: 3
+    epics: ["E05", "E06"]
+    parallel_tracks: 2
+epics:
+  - id: E01
+    title: "Core Foundation, Store & Zstd lsp_surface Engine"
+    depends_on: []
+    owns_entities: ["RepoIdentity", "IndexConfig", "GraphNode", "GraphEdge", "LspSurface", "FileHash", "IndexCoverage", "Annotation", "ObservedCall", "Diagnostic"]
+    fr_refs: ["FR-01", "FR-04", "FR-05"]
+    wcs: 8
+    stories_count: 3
+    status: completed
+  - id: E02
+    title: "Polyglot Tiered AST Extractors & Two-Pass Graph Resolver"
+    depends_on: ["E01"]
+    owns_entities: []
+    mutates_entities: ["GraphNode", "GraphEdge", "LspSurface", "IndexCoverage", "Annotation"]
+    fr_refs: ["FR-02", "FR-03"]
+    wcs: 7
+    stories_count: 4
+    status: completed
+  - id: E03
+    title: "Multi-Worktree Base + Git-Delta Overlay & Diff Engine"
+    depends_on: ["E01"]
+    owns_entities: ["WorktreeManifest", "DeltaTombstone"]
+    fr_refs: ["FR-06", "FR-11"]
+    wcs: 7
+    stories_count: 3
+    status: completed
+  - id: E04
+    title: "Dual-Layer Federated Vault (Files + FTS5 + VaultLinks)"
+    depends_on: ["E01"]
+    owns_entities: ["VaultDocument", "VaultLink"]
+    fr_refs: ["FR-07"]
+    wcs: 6
+    stories_count: 3
+    status: completed
+  - id: E05
+    title: "2026 Headless STDIO MCP Server, PEP, CLI & IR Export"
+    depends_on: ["E02", "E03", "E04"]
+    owns_entities: ["CanonicalGraphIR", "McpToolSurface"]
+    fr_refs: ["FR-08", "FR-09", "FR-10"]
+    wcs: 8
+    stories_count: 3
+    status: completed
+  - id: E06
+    title: "Optional Lazy Semantic Vectors, Benchmarks & Release"
+    depends_on: ["E05"]
+    owns_entities: []
+    fr_refs: ["FR-12"]
+    wcs: 5
+    stories_count: 2
+    status: completed

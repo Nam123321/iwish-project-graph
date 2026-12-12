@@ -1,0 +1,8 @@
+---
+description: "Evaluates mid-flight scope, UX, or architecture pivots across anchor graphs via Severity 1-4 and 4-Pillar PER into reconciled spec plans. Use when scope changes. For CS<=2 tweaks use fast-patch."
+alwaysApply: false
+---
+
+# I-Wish 2.0 Skill: `pivot-scope`
+- Playbook: `../Iwish-2.0/skills/pivot-scope/SKILL.md`
+- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

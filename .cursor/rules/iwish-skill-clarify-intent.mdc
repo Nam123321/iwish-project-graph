@@ -1,0 +1,9 @@
+---
+description: "Extracts sharp problem statements, target users, and measurable outcomes into premise artifacts. Use when framing a rough idea. For lateral options use diverge-idea."
+globs: "specs/**"
+alwaysApply: false
+---
+
+# I-Wish 2.0 Skill: `clarify-intent`
+- Playbook: `../Iwish-2.0/skills/clarify-intent/SKILL.md`
+- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

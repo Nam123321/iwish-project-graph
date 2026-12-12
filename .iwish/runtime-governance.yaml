@@ -1,0 +1,1107 @@
+schema_version: "2.8"
+architecture_option: "Option 4+: Hybrid Two-Plane PA4+ & GL-4 Architecture"
+pa4_plus: "on"
+flow_specs_dir: ".iwish/flows"
+bindings_file: ".iwish/bindings.yaml"
+mode_resolution_precedence:
+  - "cli_flag_override"
+  - "iwish.config.yaml:project.mode"
+  - "specs/index.yaml:project.mode"
+  - "filesystem_indicator_heuristics"
+
+acyclic_module_layers:
+  - layer: 0
+    package: "src/iwish/core"
+    allowed_imports: []
+  - layer: 1
+    package: "src/iwish/state"
+    allowed_imports: ["src/iwish/core"]
+  - layer: 2
+    package: "src/iwish/harnesses"
+    allowed_imports: ["src/iwish/core", "src/iwish/state"]
+  - layer: 3
+    package: "src/iwish/decision"
+    allowed_imports: ["src/iwish/core", "src/iwish/state", "src/iwish/harnesses"]
+  - layer: 4
+    package: "src/iwish/runtime"
+    allowed_imports: ["src/iwish/core", "src/iwish/state", "src/iwish/harnesses", "src/iwish/decision"]
+  - layer: 5
+    package: "src/iwish/sync_engine"
+    allowed_imports: ["src/iwish/core", "src/iwish/state", "src/iwish/harnesses", "src/iwish/decision", "src/iwish/runtime"]
+  - layer: 6
+    package: "src/iwish/cli.py"
+    allowed_imports: ["src/iwish/core", "src/iwish/state", "src/iwish/harnesses", "src/iwish/decision", "src/iwish/runtime", "src/iwish/sync_engine", "src/iwish/visual_engines"]
+
+capability_routing:
+  core_tiers:
+    - "planner"
+    - "builder"
+    - "auditor"
+    - "scout"
+  roles:
+    planner:
+      tier: "planner"
+      default_posture: "GENERATOR"
+      default_effort: "auto"
+      cs_boost_effort: "xhigh"
+      independence_policy: "same_context"
+      allow_weaker_fallback: true
+    architect:
+      tier: "planner"
+      default_posture: "SYNTHESIZER"
+      default_effort: "auto"
+      cs_boost_effort: "xhigh"
+      independence_policy: "fresh_subagent"
+      allow_weaker_fallback: true
+    strategic_author:
+      tier: "planner"
+      default_posture: "GENERATOR"
+      default_effort: "auto"
+      cs_boost_effort: "xhigh"
+      independence_policy: "same_context"
+      allow_weaker_fallback: true
+    learning:
+      tier: "planner"
+      default_posture: "SYNTHESIZER"
+      default_effort: "auto"
+      cs_boost_effort: "xhigh"
+      independence_policy: "fresh_subagent"
+      allow_weaker_fallback: true
+    builder:
+      tier: "builder"
+      default_posture: "GENERATOR"
+      default_effort: "auto"
+      cs_boost_effort: "xhigh"
+      independence_policy: "same_context"
+      allow_weaker_fallback: true
+    default:
+      tier: "builder"
+      default_posture: "GENERATOR"
+      default_effort: "auto"
+      cs_boost_effort: "xhigh"
+      independence_policy: "same_context"
+      allow_weaker_fallback: true
+    auditor:
+      tier: "auditor"
+      default_posture: "INDEPENDENT_VERIFIER"
+      default_effort: "auto"
+      min_effort: "high"
+      cs_boost_effort: "xhigh"
+      independence_policy: "cross_model_or_cli"
+      allow_weaker_fallback: false
+    security:
+      tier: "auditor"
+      default_posture: "INDEPENDENT_VERIFIER"
+      default_effort: "auto"
+      min_effort: "high"
+      cs_boost_effort: "xhigh"
+      independence_policy: "cross_model_or_cli"
+      allow_weaker_fallback: false
+    sentinel:
+      tier: "auditor"
+      default_posture: "DETERMINISTIC_GUARD"
+      default_effort: "auto"
+      min_effort: "high"
+      cs_boost_effort: "high"
+      independence_policy: "fresh_subagent"
+      allow_weaker_fallback: false
+    scout:
+      tier: "scout"
+      default_posture: "READ_ONLY_SCOUT"
+      default_effort: "auto"
+      cs_boost_effort: "high"
+      independence_policy: "fresh_subagent"
+      allow_weaker_fallback: true
+    cleanse:
+      tier: "scout"
+      default_posture: "READ_ONLY_SCOUT"
+      default_effort: "low"
+      cs_boost_effort: "medium"
+      independence_policy: "fresh_subagent"
+      allow_weaker_fallback: true
+    decision:
+      tier: "scout"
+      default_posture: "DETERMINISTIC_GUARD"
+      default_effort: "auto"
+      cs_boost_effort: "high"
+      independence_policy: "same_context"
+      allow_weaker_fallback: true
+  cognitive_postures:
+    GENERATOR:
+      target_write_allowed: true
+      write_allowed: true
+      product_write_allowed: true
+      write_scope: "scoped_workspace"
+      counter_evidence_floor: 0
+      default_independence_policy: "same_context"
+      allow_weaker_fallback: true
+    SYNTHESIZER:
+      target_write_allowed: true
+      write_allowed: true
+      product_write_allowed: true
+      write_scope: "scoped_specs"
+      counter_evidence_floor: 0
+      default_independence_policy: "same_context"
+      allow_weaker_fallback: true
+    ADVERSARIAL_CHALLENGER:
+      target_write_allowed: true
+      write_allowed: true
+      product_write_allowed: false
+      write_scope: "read_only_src"
+      counter_evidence_floor: 1
+      default_independence_policy: "fresh_subagent"
+      allow_weaker_fallback: false
+    INDEPENDENT_VERIFIER:
+      target_write_allowed: true
+      write_allowed: true
+      product_write_allowed: false
+      write_scope: "read_only_src"
+      counter_evidence_floor: 1
+      default_independence_policy: "cross_model_or_cli"
+      allow_weaker_fallback: false
+    READ_ONLY_SCOUT:
+      target_write_allowed: true
+      write_allowed: true
+      product_write_allowed: false
+      write_scope: "read_only_src"
+      counter_evidence_floor: 0
+      default_independence_policy: "fresh_subagent"
+      allow_weaker_fallback: true
+    DETERMINISTIC_GUARD:
+      target_write_allowed: false
+      write_allowed: false
+      product_write_allowed: false
+      write_scope: "zone_b_exclusive"
+      counter_evidence_floor: 0
+      default_independence_policy: "same_context"
+      allow_weaker_fallback: false
+
+pillars:
+  p2_1_adapter:
+    mode: "3_tier_native_superpower_passthrough"
+    min_ast_delta: 20.0
+    omp_bridge_enabled: false
+    transaction_boundaries: ["stage_transition", "iwish_sync", "iwish_gate", "worktree_merge"]
+  p2_2a_hitl:
+    config_file: ".iwish/runtime-governance.yaml"
+    lock_file: ".iwish/state/hitl-locks.json"
+    verification_mode: "dual_mode_nonce_envelope_and_boundary_replay"
+  p2_2b_models:
+    config_file: ".iwish/agent-model-routing.yaml"
+    core_tiers: ["planner", "builder", "auditor", "scout"]
+    core_roles: ["planner", "builder", "auditor", "scout"]
+    role_tier_map:
+      planner: "planner"
+      architect: "planner"
+      strategic_author: "planner"
+      learning: "planner"
+      builder: "builder"
+      default: "builder"
+      auditor: "auditor"
+      security: "auditor"
+      sentinel: "auditor"
+      scout: "scout"
+      cleanse: "scout"
+      decision: "scout"
+    strategies: ["single", "multi_choice", "tournament", "hybrid"]
+  p2_2c_party_mode:
+    config_file: ".iwish/runtime-governance.yaml"
+    roster_policy: "party_member_selection"
+  p2_3_sentinel:
+    config_file: ".iwish/sentinel-rules.yaml"
+    persona_file: "agents/iw-sentinel.md"
+    rollout_mode: "advisory_plus_gate_replay"
+  p2_4_self_evolve:
+    memory_dir: ".iwish/memory"
+    admission_threshold: 0.80
+    hotspot_trigger_count: 3
+    scratch_cluster_trigger_count: 2
+  p2_5_decision_engine:
+    config_file: ".iwish/runtime-governance.yaml"
+    canonical_package: "src/iwish/decision"
+    models_package: "src/iwish/core/decision_models"
+    backward_compatibility_shim: null
+    transducer_signals: ["CONFIRM", "ADVISE", "ESCALATE_BLOCK"]
+  p2_6_flow_and_loop:
+    config_file: ".iwish/runtime-governance.yaml"
+    mutation_isolation: "isolated_worktree"
+    flow_sharding:
+      max_files_single_worker: 10
+      high_complexity_threshold: 7
+      parallel_split_min_files: 3
+  p2_7_cgc_context:
+    section_marker_format: "<!-- BEGIN IWISH-SECTION: {id} -->"
+    jit_slots: 5
+    cgc_budgets:
+      compact_scout: 24000
+      standard_jit: 48000
+      deep_synthesis: 80000
+  p2_8_eval_telemetry:
+    config_file: ".iwish/runtime-governance.yaml"
+    lock_file: ".iwish/state/eval-locks.json"
+    sealed_eval_dir: "tests/eval/sealed"
+    tournament:
+      greenfield_min_portals: 1
+      greenfield_min_specs: 5
+      brownfield_min_portals: 5
+      brownfield_min_specs: 100
+
+gates:
+  G-ZERO-LEAK:
+    id: G-ZERO-LEAK
+    severity: BLOCKER
+    description: No project-specific strings or absolute paths in framework/specs
+    enabled: true
+  G-TEMPLATE-PURITY:
+    id: G-TEMPLATE-PURITY
+    severity: BLOCKER
+    description: No hardcoded project constants or hardlinks in templates
+    enabled: true
+  G-NO-WIPE:
+    id: G-NO-WIPE
+    severity: BLOCKER
+    description: Non-destructive additive merge on existing specs
+    enabled: true
+  G-ARTIFACT-PLACEMENT:
+    id: G-ARTIFACT-PLACEMENT
+    severity: BLOCKER
+    description: Zero-Root workspace invariant and colocation compliance
+    enabled: true
+  G-INDEX-FRESH:
+    id: G-INDEX-FRESH
+    severity: BLOCKER
+    description: specs/index.yaml and shards match document frontmatter
+    enabled: true
+  G-LINK-INTEGRITY:
+    id: G-LINK-INTEGRITY
+    severity: BLOCKER
+    description: No broken anchors, orphan specs, or absolute file-uri-scheme links
+    enabled: true
+  G-README-FRESH:
+    id: G-README-FRESH
+    severity: WARNING
+    description: Epic and Story READMEs match current scope hash
+    enabled: true
+  G-README-CONFIRMED:
+    id: G-README-CONFIRMED
+    severity: WARNING
+    description: Active Epics require USER_CONFIRMED README status before dev
+    enabled: true
+  G-SIM-REQUIRED:
+    id: G-SIM-REQUIRED
+    severity: WARNING
+    description: UI stories require multi-persona simulation report
+    enabled: true
+  G-DECISION-PROMOTION:
+    id: G-DECISION-PROMOTION
+    severity: WARNING
+    description: Resolved AE-Round debates promote to [@adr:*] or [@fr:*]
+    enabled: true
+  G-MODEL-BINDING:
+    id: G-MODEL-BINDING
+    severity: WARNING
+    description: Agent roles have user-confirmed model bindings
+    enabled: true
+  G-REA-PROBE:
+    id: G-REA-PROBE
+    severity: BLOCKER
+    description: Harness profile grounded in adapter YAML definitions
+    enabled: true
+  G-JEV-WIRE:
+    id: G-JEV-WIRE
+    severity: BLOCKER
+    description: Decision provider wire contract verification
+    enabled: true
+  G-DECISION-WIRE:
+    id: G-DECISION-WIRE
+    severity: BLOCKER
+    description: Unified Decision Engine wire and transducer contract verification
+    enabled: true
+  G-SKILL-TRACE:
+    id: G-SKILL-TRACE
+    severity: BLOCKER
+    description: Clean-room skill trace verification
+    enabled: true
+  G-ANCHOR-AUTHORITY:
+    id: G-ANCHOR-AUTHORITY
+    severity: BLOCKER
+    description: Canonical single-source anchor authority with zero duplicate definitions
+    enabled: true
+  G-RUNTIME-CONTRACTS:
+    id: G-RUNTIME-CONTRACTS
+    severity: BLOCKER
+    description: Runtime engine interfaces and CLI contracts pass smoke verification
+    enabled: true
+  G-ZERO-HARDCODE-ADAPTER:
+    id: G-ZERO-HARDCODE-ADAPTER
+    severity: BLOCKER
+    description: Zero hardcoded platform paths or tool names outside src/iwish/harnesses/*.yaml
+    enabled: true
+  G-DOC-DEPTH-PARITY:
+    id: G-DOC-DEPTH-PARITY
+    severity: BLOCKER
+    description: Typed framework inventory and semantic depth parity across curated skills and hubs
+    enabled: true
+  G-EPISTEMIC-TAG-COVERAGE:
+    id: G-EPISTEMIC-TAG-COVERAGE
+    severity: BLOCKER
+    description: Fail-closed epistemic provenance ledger and D1->D2->D3 stage monotonicity
+    enabled: true
+  G-SKILL-PROVIDE-CONSUME:
+    id: G-SKILL-PROVIDE-CONSUME
+    severity: BLOCKER
+    description: Dual-mode Provide/Consume contract graph and owned_sections boundary integrity
+    enabled: true
+  G-SENTINEL-PROOF-OF-WATCH:
+    id: G-SENTINEL-PROOF-OF-WATCH
+    severity: BLOCKER
+    description: Out-of-band Sentinel hash-chained log integrity and zero Zone-B spoofing
+    enabled: true
+  G-SKILL-OPERATIONAL-BINDINGS:
+    id: G-SKILL-OPERATIONAL-BINDINGS
+    severity: BLOCKER
+    description: PA4+ archetype operational bindings, 5D CapabilityRouteSpec parity, and zero unresolved HITL nonce locks
+    enabled: true
+  G-AST-VS-REGEX:
+    id: G-AST-VS-REGEX
+    severity: WARNING
+    description: Sentinel audit for structural regex usage in Python modules
+    enabled: true
+  G-ANTI-CEILING:
+    id: G-ANTI-CEILING
+    severity: WARNING
+    description: Sentinel audit for artificial ceiling traps in skills, templates, and agents
+    enabled: true
+  G-VIZ-LIVE-BUNDLE:
+    id: G-VIZ-LIVE-BUNDLE
+    severity: BLOCKER
+    description: CORS-free Dual SSOT bundle (.json and .js) verification for HTML workbenches
+    enabled: true
+  G-TEST-SANDBOX-PURITY:
+    id: G-TEST-SANDBOX-PURITY
+    severity: BLOCKER
+    description: Zero test receipt or memory pollution in project/framework databases
+    enabled: true
+  G-PLAN-CONTRACT-PARITY:
+    id: G-PLAN-CONTRACT-PARITY
+    severity: BLOCKER
+    description: Physical codebase parity against active compiled plan contract
+    enabled: true
+  G-UNIQUE-SKILL-ID:
+    id: G-UNIQUE-SKILL-ID
+    severity: BLOCKER
+    description: Unique skill IDs across canonical and project-local skill directories
+    enabled: true
+  G-SKILL-REFERENCE-LINKED:
+    id: G-SKILL-REFERENCE-LINKED
+    severity: BLOCKER
+    description: All references/*.md explicitly linked in parent SKILL.md
+    enabled: true
+  G-IDEATOR-AUTHENTICITY:
+    id: G-IDEATOR-AUTHENTICITY
+    severity: BLOCKER
+    description: Verified ideator provenance and zero test-leak markers in HTML workbenches
+    enabled: true
+  G-SKILL-CLI-PARITY:
+    id: G-SKILL-CLI-PARITY
+    severity: BLOCKER
+    description: Validates that any CLI commands referenced in skills or bindings correspond to valid subcommands and flags in cli_schema.py
+    enabled: true
+  G-FLOWSPEC-VALIDITY:
+    id: G-FLOWSPEC-VALIDITY
+    severity: BLOCKER
+    description: Validates all GL-4 flow specifications (.iwish/flows/*.yaml) against schemas/flow-spec.schema.json and cycle/max_iterations rules
+    enabled: true
+  G-BINDINGS-PARITY:
+    id: G-BINDINGS-PARITY
+    severity: BLOCKER
+    description: Validates .iwish/bindings.yaml against schemas/bindings.schema.json with Sparse Skill Defaults, sentinel out-of-band isolation, and Event-Driven precedence
+    enabled: true
+  G-ACCEPTANCE-RECEIPT:
+    id: G-ACCEPTANCE-RECEIPT
+    severity: BLOCKER
+    description: Validates emitted AcceptanceReceipt v2 JSON files against schemas/acceptance-receipt.v2.schema.json
+    enabled: true
+  G-CONFIG-GRAPH-INTEGRITY:
+    id: G-CONFIG-GRAPH-INTEGRITY
+    severity: BLOCKER
+    description: Validates zero broken foreign keys across runtime-governance.yaml, bindings.yaml, sentinel-rules.yaml, flows/*.yaml, and skills/
+    enabled: true
+  G-MCP-CLI-PARITY:
+    id: G-MCP-CLI-PARITY
+    severity: BLOCKER
+    description: Validates 1:1 PlaneBFacade action isomorphism between iwish-mcp tools and iwish CLI commands
+    enabled: true
+  G-SCRIPT-HYGIENE:
+    id: G-SCRIPT-HYGIENE
+    severity: BLOCKER
+    description: Detects orphan skill scripts, dead shims, .DS_Store, __pycache__, and stale state artifacts
+    enabled: true
+  G-AGENT-FRONTMATTER:
+    id: G-AGENT-FRONTMATTER
+    severity: BLOCKER
+    description: Validates Core-5 canonical agents (agents/iw-*.md) and 8 sub-role lenses (agents/lenses/*.md) via AgentArchitect and agent-frontmatter.schema.json
+    enabled: true
+  G-PERSONA-CALIBRATION:
+    id: G-PERSONA-CALIBRATION
+    severity: BLOCKER
+    description: Enforces Immutable Security Lock (target_write_allowed=false, allow_weaker_fallback=false) on iw-auditor and iw-sentinel, 12/12 sub-role coverage, >= N floors, and zero ceiling traps
+    enabled: true
+  G-AGENT-MOUNT-PARITY:
+    id: G-AGENT-MOUNT-PARITY
+    severity: BLOCKER
+    description: Verifies compiled agent projections across .agents/agents/, .claude/agents/ (disallowedTools), .cursor/agents/ (readonly), and .codex/agents/*.toml (valid TOML via tomllib)
+    enabled: true
+  G-ZERO-FORGE-CLI:
+    id: G-ZERO-FORGE-CLI
+    severity: BLOCKER
+    description: Verifies Zero-Forge CLI adapters (omp, pi, antigravity agy), shim_reject_patterns on pi.yaml, iwish-bridge.ts, omp TTSR rule, and zero global home mutations
+    enabled: true
+  G-AGY-AUTH-COMPLIANCE:
+    id: G-AGY-AUTH-COMPLIANCE
+    severity: BLOCKER
+    description: Enforces api_key_or_native_session_only auth compliance on antigravity.yaml (agy) with zero consumer OAuth multi-account rotation
+    enabled: true
+  G-RPC-SESSION-CLEANUP:
+    id: G-RPC-SESSION-CLEANUP
+    severity: BLOCKER
+    description: Verifies RpcSessionBroker process-group atexit cleanup and gitignored local CLI health/session state files
+    enabled: true
+  G-SINGLE-SOURCE-CATALOG:
+    id: G-SINGLE-SOURCE-CATALOG
+    severity: BLOCKER
+    description: Verifies PlaneBToolCatalog single source of truth across legacy_8 and v10 tools
+    enabled: true
+  G-ZERO-ORPHAN-ENGINE:
+    id: G-ZERO-ORPHAN-ENGINE
+    severity: BLOCKER
+    description: Verifies UnifiedJITIndex, ProgressiveJITEngine, AssetLifecycleEngine, UserToolGateway, QACrawler, and HostMCPInventory are wired
+    enabled: true
+  G-FILESYSTEM-AND-GIT-HYGIENE:
+    id: G-FILESYSTEM-AND-GIT-HYGIENE
+    severity: BLOCKER
+    description: Verifies bundled protocol specs, V10 schemas, and framework-manifest.lock.json contract
+    enabled: true
+  G-ASSET-3TIER-ISOLATION-AND-INDEX:
+    id: G-ASSET-3TIER-ISOLATION-AND-INDEX
+    severity: BLOCKER
+    description: Verifies portable L1 memory isolation and UnifiedJITIndex external repo firewall
+    enabled: true
+  G-SCRIPT-OPERATIONAL-CONFORMANCE:
+    id: G-SCRIPT-OPERATIONAL-CONFORMANCE
+    severity: BLOCKER
+    description: Verifies Layer-0 tool_catalog zero-import purity and shell=False subprocess enforcement
+    enabled: true
+  G-ZERO-FRAMEWORK-SPEC-LEAK:
+    id: G-ZERO-FRAMEWORK-SPEC-LEAK
+    severity: BLOCKER
+    description: Prevents framework specs/ and .iwish/memory/ from leaking into external user repos
+    enabled: true
+
+hitl_policy:
+  ci_automation_policy:
+    allow_headless_execution: true
+    authorization_mechanism: "crypto_token_or_fail_fast"
+    headless_token_env_var: "IWISH_CI_AUTHORIZATION_TOKEN"
+    non_interactive_exit_code: 77
+  flags:
+    discovery.d1_brainstorm_checkpoint:
+      state: "on"
+      policy_tier: "mandatory_non_bypassable"
+      when: "stage == 'D1_ELICITATION_AND_BRAINSTORM'"
+      description: "Stage D1 user alignment on 5-Lens Mom Test & Brainstorm Options before deep research."
+    discovery.d2_research_checkpoint:
+      state: "on"
+      policy_tier: "conditional"
+      when: "unresolved_agent_inferred_count > 0 or stage == 'D2_RESEARCH_GROUNDED'"
+      description: "Stage D2 user review of research findings and assumption promotions."
+    discovery.d3_prfaq_forged_checkpoint:
+      state: "on"
+      policy_tier: "mandatory_non_bypassable"
+      when: "stage == 'D3_FORGED_READY_FOR_PRD'"
+      description: "Stage D3 final user alignment on Working Backwards PR/FAQ before Hub #1 PRD synthesis."
+    roadmap.confirm_epic_readme:
+      state: "on"
+      policy_tier: "conditional"
+      when: "epic_status == 'DRAFT'"
+      description: "2-Phase Epic README alignment before Story slicing."
+    planning.approve_story_split:
+      state: "conditional"
+      policy_tier: "conditional"
+      when: "wcs > 9 or (risk_tier >= 3 and wcs > 7) or external_integrations >= 2 or portals_touched >= 2 or fr_count >= 3"
+      description: "Weighted Mechanical CS (`WCS`) & Structural Trigger split confirmation (`iwish roadmap split-story` / `split-epic`)."
+    planning.approve_impl_plan:
+      state: "on"
+      policy_tier: "mandatory_non_bypassable"
+      when: "gate == 'STAGE_3A_PLAN_GATE'"
+      description: "Bezos 1-Way Door: Stage 3A Dual-Condition Implementation Plan Approval."
+    architecture.tradeoff_decision_checkpoint:
+      state: "on"
+      policy_tier: "mandatory_non_bypassable"
+      when: "node == 'user_alignment_inline_ask'"
+      description: "Architecture decision alignment on trade-off matrix and ADR before simulator compilation."
+    loop.on_loop_stalled:
+      state: "conditional"
+      policy_tier: "conditional"
+      when: "stall_streak >= 3 or oscillation_detected == true"
+      description: "Pivot Guardian escalation when a loop stalls for 3 consecutive iterations."
+    ops.destructive_migration:
+      state: "on"
+      policy_tier: "mandatory_non_bypassable"
+      when: "is_destructive == true"
+      description: "Bezos 1-Way Door: Destructive database or repository root mutation."
+    evolve.on_bounty_promotion:
+      state: "on"
+      policy_tier: "conditional"
+      when: "gate == 'CAPABILITY_BOUNTY_ADMISSION'"
+      description: "Human confirmation before promoting a newly evolved skill or capability bounty."
+    sync_hub.on_workbench_publish:
+      state: "conditional"
+      policy_tier: "conditional"
+      when: "workbench_publish_requested == true"
+      description: "User review gate before finalizing published interactive HTML workbench updates."
+    models.on_binding_confirmation:
+      state: "on"
+      policy_tier: "conditional"
+      when: "model_bindings_changed == true"
+      description: "User confirmation when updating Core-4/12-role model bindings in agent-model-routing.yaml."
+    party.on_unresolved_deadlock:
+      state: "on"
+      policy_tier: "mandatory_non_bypassable"
+      when: "council_deadlock == true"
+      description: "Escalate to user decision when Party-Mode council hits unresolved deadlock."
+    hub_sync.on_hub_conflict:
+      state: "on"
+      policy_tier: "conditional"
+      when: "hub_merge_conflict == true"
+      description: "User resolution gate when 3-way Hub merge encounters conflicting semantic sections."
+    hub_sync.on_destructive_anchor_deprecation:
+      state: "on"
+      policy_tier: "mandatory_non_bypassable"
+      when: "anchor_deprecation_count > 0"
+      description: "Bezos 1-Way Door: Confirm deprecation or removal of active semantic anchors."
+    sentinel.on_zone_violation:
+      state: "on"
+      policy_tier: "mandatory_non_bypassable"
+      when: "sentinel_zone_violation == true"
+      description: "Hard stop escalation when Sentinel detects Zone-B spoofing or sealed-eval tampering."
+    decision.on_escalate_block:
+      state: "on"
+      policy_tier: "mandatory_non_bypassable"
+      when: "transducer_signal == 'ESCALATE_BLOCK'"
+      description: "Escalate to human approval whenever DecisionSignalTransducer emits ESCALATE_BLOCK."
+    qa.accept_or_reject:
+      state: "on"
+      policy_tier: "conditional"
+      when: "stage == 'STAGE_5B_QA_DECISION'"
+      description: "Stage 5B QA Acceptance Report review (`/approve-qa` vs `/reject-qa`) and PR creation confirmation."
+
+party_policy:
+  flags:
+    discovery.d3_red_team_council:
+      state: "on"
+      when: "stage == 'D3_FORGED_READY_FOR_PRD'"
+      roster_policy: "party_member_selection"
+      min_specialists: 1
+      min_challengers: 1
+      min_rounds: 1
+    architecture.phasing_and_adr_council:
+      state: "conditional"
+      when: "new_adrs_count >= 1 or touched_hubs_count >= 2"
+      roster_policy: "party_member_selection"
+      min_specialists: 1
+      min_challengers: 1
+      min_rounds: 1
+    architecture.tradeoff_socratic_council:
+      state: "on"
+      when: "node == 'user_alignment_inline_ask'"
+      roster_policy: "party_member_selection"
+      min_specialists: 1
+      min_challengers: 1
+      min_rounds: 1
+    planning.impl_plan_socratic_council:
+      state: "on"
+      when: "gate == 'STAGE_3A_PLAN_GATE'"
+      roster_policy: "party_member_selection"
+      min_specialists: 2
+      min_challengers: 1
+      min_rounds: 1
+    evolution.capability_bounty_socratic_gate:
+      state: "on"
+      when: "gate == 'CAPABILITY_BOUNTY_ADMISSION'"
+      roster_policy: "party_member_selection"
+      min_specialists: 1
+      min_challengers: 1
+      min_rounds: 1
+      domains:
+        - "architecture"
+        - "security"
+      risk_dims:
+        - "maintenance_roi"
+        - "harness_neutrality"
+    roadmap.epic_scope_alignment_council:
+      state: "conditional"
+      when: "epic_scope_changed == true or epic_status == 'DRAFT'"
+      roster_policy: "party_member_selection"
+      min_specialists: 1
+      min_challengers: 1
+      min_rounds: 1
+
+decision_policy:
+  transducer_contract:
+    canonical_signals: ["CONFIRM", "ADVISE", "ESCALATE_BLOCK"]
+    zero_raw_float_leak: true
+    zero_raw_logprobs_leak: true
+  policies:
+    party_member_selection:
+      default_backend: "l0_deterministic"
+      supported_backends:
+        - "l0_deterministic"
+        - "native_harness_classifier"
+        - "fast_model_router"
+        - "registered_decision_provider"
+        - "gemini_decision_1"
+        - "typesafe_jev"
+        - "hybrid"
+        - "cascade_4_tier"
+      domain_specialist_pool:
+        product:
+          role: "planner"
+          posture: "SYNTHESIZER"
+          container_agent: "iw-planner"
+          lens_id: "product-analyst"
+          lens: "product_value_and_fr_traceability"
+        architecture:
+          role: "architect"
+          posture: "SYNTHESIZER"
+          container_agent: "iw-planner"
+          lens_id: "system-architect"
+          lens: "system_phasing_and_acyclic_boundaries"
+        design:
+          role: "planner"
+          posture: "SYNTHESIZER"
+          container_agent: "iw-planner"
+          lens_id: "ux-director"
+          lens: "multi_portal_ux_and_tokens"
+        data_api:
+          role: "architect"
+          posture: "SYNTHESIZER"
+          container_agent: "iw-planner"
+          lens_id: "system-architect"
+          lens: "entity_ownership_and_api_contracts"
+        ai_agents:
+          role: "architect"
+          posture: "SYNTHESIZER"
+          container_agent: "iw-planner"
+          lens_id: "system-architect"
+          lens: "agent_runtime_and_rag_finops"
+        security_ops:
+          role: "security"
+          posture: "INDEPENDENT_VERIFIER"
+          container_agent: "iw-auditor"
+          lens_id: "ddd-security"
+          lens: "zero_trust_isolation_and_privacy"
+        quality:
+          role: "auditor"
+          posture: "INDEPENDENT_VERIFIER"
+          container_agent: "iw-auditor"
+          lens_id: "qa-verification"
+          lens: "behavioral_eval_and_release_gates"
+      challenger_pool:
+        strategy:
+          role: "auditor"
+          posture: "ADVERSARIAL_CHALLENGER"
+          container_agent: "iw-auditor"
+          lens_id: "ceo-strategist"
+          lens: "working_backwards_moat_and_scope_challenge"
+        runtime:
+          role: "auditor"
+          posture: "ADVERSARIAL_CHALLENGER"
+          container_agent: "iw-auditor"
+          lens_id: "eng-manager"
+          lens: "operational_failure_modes_and_complexity"
+        security_fmea:
+          role: "security"
+          posture: "ADVERSARIAL_CHALLENGER"
+          container_agent: "iw-auditor"
+          lens_id: "ddd-security"
+          lens: "threat_modeling_and_fmea_counter_evidence"
+    concurrency_mode_selection:
+      default_backend: "l0_deterministic"
+      rules:
+        disjoint_file_sets: "SAME_WORKTREE_PARALLEL"
+        overlapping_edits: "ISOLATED_WORKTREE_PARALLEL"
+        ab_tournament: "ISOLATED_WORKTREE_PARALLEL"
+    risk_gate_routing:
+      default_backend: "l0_deterministic"
+      thresholds:
+        confirm_max_risk_score: 3
+        advise_max_risk_score: 6
+        escalate_block_min_risk_score: 7
+    model_option_selection:
+      default_backend: "cascade_4_tier"
+      supported_backends:
+        - "l0_deterministic"
+        - "native_harness_classifier"
+        - "registered_decision_provider"
+        - "gemini_decision_1"
+        - "typesafe_jev"
+        - "cascade_4_tier"
+    discovery_ambiguity_triage:
+      default_backend: "l0_deterministic"
+      description: "Routes ambiguous discovery premises via unified_inline_ask (adjusting summary_density via UCLI with friendly pause-to-read-file option and native manual input)."
+    research_track_routing:
+      default_backend: "l0_deterministic"
+      description: "Selects parallel D2 deep research tracks (market, competitor, technical, domain failure modes, repo absorption)."
+    context_slice_selection:
+      default_backend: "l0_deterministic"
+      description: "Selects minimal 2-phase section pointers and relevant Hub/Spoke slices for CGC pull-based context."
+    hub_routing:
+      default_backend: "l0_deterministic"
+      description: "Routes semantic anchors ([@fr:*], [@adr:*], [@entity:*], [@api:*], [@pattern:*]) to target Root Hubs and Spokes."
+    loop_keep_or_discard:
+      default_backend: "l0_deterministic"
+      description: "Evaluates eval metric delta and guard invariants to decide KEEP vs DISCARD in bounded loops."
+    memory_admission_scoring:
+      default_backend: "l0_deterministic"
+      description: "Scores candidate experiences/heuristics across 8 dimensions against admission_threshold."
+    model_tier_routing:
+      default_backend: "cascade_4_tier"
+      description: "Maps 5D CapabilityRouteSpec (tier, role, posture, effort, independence_policy) to harness-verified models."
+    tool_selection:
+      default_backend: "l0_deterministic"
+      description: "Selects appropriate registered CLI/MCP tools from tooling-registry.yaml without hardcoded adapters."
+    persona_selection:
+      default_backend: "l0_deterministic"
+      description: "Selects >= 3 diverse personas and >= 1 stress scenario from specs/product/personas.yaml for UX simulation."
+    evolution_target_routing:
+      default_backend: "l0_deterministic"
+      description: "Routes recurring friction hotspots to one of the 7 evolution targets (skill, C1/C2/C3, template, doc, gate)."
+    execution_target_recommendation:
+      default_backend: "cascade_4_tier"
+      supported_backends:
+        - "l0_deterministic"
+        - "native_harness_classifier"
+        - "registered_decision_provider"
+        - "gemini_decision_1"
+        - "typesafe_jev"
+        - "cascade_4_tier"
+      description: "Recommends optimal execution target across the 4-Tier Native-First Resolution Law (Tier 1 Native Multi-Model -> Tier 2 Official Plugin -> Tier 3 Verified External CLI -> Tier 4 Plane B)."
+  ucli_thresholds:
+    quick_ask_max: 4.5
+    deep_review_min: 7.0
+    quick_lines_max: 120.0
+    deep_lines_min: 350.0
+    complexity_halt_min: 7.0
+  transducer_entropy_thresholds:
+    confirm_min_prob: 0.80
+    confirm_max_entropy: 0.35
+    advise_min_prob: 0.45
+    advise_max_entropy: 0.70
+    high_complexity_security_min: 7
+    low_margin_tie_action: "ADVISE"
+  confidence_bands:
+    high:
+      max_uncertainty: 0.15
+      min_confidence: 0.85
+      min_margin: 0.20
+      auto_confirm_min_score: 0.90
+    medium:
+      max_uncertainty: 0.35
+      min_confidence: 0.65
+      provider_max_uncertainty: 0.25
+      provider_min_confidence: 0.75
+    low:
+      local_min_score: 0.55
+      local_min_delta: 0.15
+  provider_defaults:
+    openai_compatible_model: null
+
+eval_policy:
+  sandbox_policy:
+    allow_shell_string: false
+    allowed_executables:
+      - "python3"
+      - "pytest"
+      - "uv"
+      - "pnpm"
+      - "npm"
+      - "npx"
+      - "yarn"
+      - "bun"
+      - "deno"
+      - "vitest"
+      - "jest"
+      - "node"
+      - "tsc"
+      - "cargo"
+      - "rustc"
+      - "go"
+      - "iwish"
+    sealed_eval_directory: "tests/eval/sealed"
+    enforce_read_only_sealed_files: true
+  metric_execution_tiers:
+    fast_in_turn:
+      max_duration_seconds: 2
+      lifecycle_triggers: ["post_turn", "git_pre_commit"]
+    stage_gate:
+      max_duration_seconds: 30
+      lifecycle_triggers: ["post_stage", "iwish_gate"]
+    benchmark_tournament:
+      max_duration_seconds: 300
+      lifecycle_triggers: ["ab_tournament", "nightly_ci", "manual_benchmark"]
+  metrics:
+    unit_test_pass_rate:
+      tier: "stage_gate"
+      direction: "maximize"
+      target: 1.0
+      argv: ["python3", "-m", "unittest", "discover", "-s", "tests"]
+    skill_logic_preservation_ratio:
+      tier: "fast_in_turn"
+      direction: "maximize"
+      target: 1.0
+      argv: ["python3", "-m", "iwish.cli", "gate"]
+    discovery_epistemic_gate:
+      tier: "stage_gate"
+      direction: "maximize"
+      target: 1.0
+      argv: ["python3", "-m", "iwish.cli", "gate", "--json"]
+    research_citation_gate:
+      tier: "fast_in_turn"
+      direction: "maximize"
+      target: 1.0
+      argv: ["python3", "-m", "iwish.cli", "verify", "static", "--changed", "--json"]
+    debias_counter_evidence_gate:
+      tier: "stage_gate"
+      direction: "maximize"
+      target: 1.0
+      argv: ["python3", "-m", "iwish.cli", "gate", "--json"]
+    ssot_anchor_integrity:
+      tier: "fast_in_turn"
+      direction: "maximize"
+      target: 1.0
+      argv: ["python3", "-m", "iwish.cli", "verify", "static", "--changed", "--json"]
+    hub_sync_parity_gate:
+      tier: "fast_in_turn"
+      direction: "maximize"
+      target: 1.0
+      argv: ["python3", "-m", "iwish.cli", "verify", "static", "--changed", "--json"]
+    epic_readme_gate:
+      tier: "stage_gate"
+      direction: "maximize"
+      target: 1.0
+      argv: ["python3", "-m", "iwish.cli", "gate", "--json"]
+    brownfield_parity_gate:
+      tier: "fast_in_turn"
+      direction: "maximize"
+      target: 1.0
+      argv: ["python3", "-m", "iwish.cli", "verify", "static", "--changed", "--json"]
+    cgc_budget_gate:
+      tier: "fast_in_turn"
+      direction: "maximize"
+      target: 1.0
+      argv: ["python3", "-m", "iwish.cli", "verify", "static", "--changed", "--json"]
+    loop_convergence_gate:
+      tier: "stage_gate"
+      direction: "maximize"
+      target: 1.0
+      argv: ["python3", "-m", "iwish.cli", "gate", "--json"]
+    sentinel_boundary_gate:
+      tier: "fast_in_turn"
+      direction: "maximize"
+      target: 1.0
+      argv: ["python3", "-m", "iwish.cli", "verify", "static", "--changed", "--json"]
+    ux_empathy_scorecard:
+      tier: "stage_gate"
+      direction: "maximize"
+      target: 1.0
+      argv: ["python3", "-m", "iwish.cli", "gate", "--json"]
+    static_and_contract_gate:
+      tier: "fast_in_turn"
+      direction: "maximize"
+      target: 1.0
+      argv: ["python3", "-m", "iwish.cli", "verify", "static", "--changed", "--json"]
+    memory_provenance_gate:
+      tier: "stage_gate"
+      direction: "maximize"
+      target: 1.0
+      argv: ["python3", "-m", "iwish.cli", "gate", "--json"]
+    model_catalog_gate:
+      tier: "stage_gate"
+      direction: "maximize"
+      target: 1.0
+      argv: ["python3", "-m", "iwish.cli", "gate", "--json"]
+    workbench_live_bundle_gate:
+      tier: "stage_gate"
+      direction: "maximize"
+      target: 1.0
+      argv: ["python3", "-m", "iwish.cli", "gate", "--json"]
+
+loop_presets:
+  tdd_red_green_refactor:
+    description: "8-Phase Isolated Worktree TDD Red-Green-Refactor Loop"
+    mutation_scope: true
+    isolation_mode: "isolated_worktree"
+    worktree_prefix: ".worktrees/loop-tdd"
+    min_iterations: 1
+    max_iterations: 5
+    stall_streak_limit: 2
+    exit_predicate: "tests_passed == true and guard_regressions == 0"
+    eval_tier: "stage_gate"
+    hitl_on_stall_flag: "loop.on_loop_stalled"
+  autoresearch_metric_hillclimb:
+    description: "8-Phase Quantitative Metric Optimization Loop (Keep/Discard in Isolated Worktree)"
+    mutation_scope: true
+    isolation_mode: "isolated_worktree"
+    worktree_prefix: ".worktrees/loop-opt"
+    min_iterations: 1
+    max_iterations: 6
+    stall_streak_limit: 2
+    min_delta: 0.01
+    exit_predicate: "metric_score >= target_score and guard_regressions == 0"
+    eval_tier: "benchmark_tournament"
+    hitl_on_stall_flag: "loop.on_loop_stalled"
+  spec_depth_refinement:
+    description: "Iterative Specification Depth & Anchor Parity Loop"
+    mutation_scope: false
+    isolation_mode: "ephemeral_index_snapshot"
+    min_iterations: 1
+    max_iterations: 3
+    stall_streak_limit: 2
+    exit_predicate: "lpr_score >= 1.0 and missing_frameworks_count == 0"
+    eval_tier: "fast_in_turn"
+    hitl_on_stall_flag: "loop.on_loop_stalled"
+  workbench_bundle_loop:
+    description: "Interactive HTML Workbench Live Dual-SSOT Compilation & Visual Parity Loop"
+    mutation_scope: true
+    isolation_mode: "ephemeral_index_snapshot"
+    min_iterations: 1
+    max_iterations: 4
+    stall_streak_limit: 2
+    exit_predicate: "workbench_live_bundle == true and guard_regressions == 0"
+    eval_tier: "stage_gate"
+    hitl_on_stall_flag: "loop.on_loop_stalled"
+  skill_evolution_loop:
+    description: "8-Phase Skill & Capability Evolution Loop in Isolated Worktree"
+    mutation_scope: true
+    isolation_mode: "isolated_worktree"
+    worktree_prefix: ".worktrees/loop-evolve"
+    min_iterations: 1
+    max_iterations: 5
+    stall_streak_limit: 2
+    exit_predicate: "lpr_score >= 1.0 and guard_regressions == 0"
+    eval_tier: "stage_gate"
+    hitl_on_stall_flag: "loop.on_loop_stalled"
+  epic_horizontal_convergence:
+    description: "Post-Merge Cross-Story Horizontal Integration & Seam Convergence Loop (Mode A Default)"
+    mutation_scope: true
+    isolation_mode: "isolated_worktree"
+    worktree_prefix: ".worktrees/loop-epic-conv"
+    min_iterations: 1
+    max_iterations: 2
+    stall_streak_limit: 1
+    exit_predicate: "tests_passed == true and guard_regressions == 0"
+    eval_tier: "stage_gate"
+    hitl_on_stall_flag: "loop.on_loop_stalled"
+
+routing_governance:
+  routing_ambiguous_nouns:
+    - "model"
+    - "models"
+    - "execution"
+    - "task"
+    - "tasks"
+    - "run"
+    - "code"
+    - "project"
+    - "application"
+    - "logic"
+    - "system"
+    - "workflow"
+  skill_architect_weights:
+    soi_overlap_threshold: 0.22
+    specific_pos_weight: 2.2
+    id_specific_weight: 1.0
+    ambiguous_pos_weight: 0.5
+    secondary_hit_weight: 1.2
+    neg_hit_weight: 2.5
+    neg_domain_penalty: 4.5
+    neg_mismatch_penalty: 3.5
+
+runtime_thresholds:
+  review_pack_max_bytes: 15360
+  slot4_default_admission_score: 8.0
+  delegated_cli_defaults:
+    timeout_seconds: 180
+    stage_timeouts:
+      review_scout: 180
+      code_implementation: 480
+    cooldown_seconds: 300
+    max_presented_model_options: 6
+    high_effort_complexity_threshold: 7
+  party_token_budgets:
+    global_party_budget_ceiling_tokens: 120000
+    lead_specialist: 48000
+    contributing_specialist: 32000
+    challenger: 24000
+    default_complexity_score: 6
+  cgc_budgets:
+    compact_scout: 24000
+    standard_jit: 48000
+    deep_synthesis: 80000
+  eval_tier_timeouts:
+    fast_in_turn: 2.0
+    stage_gate: 30.0
+    benchmark_tournament: 300.0
+  tournament_timeouts:
+    dom_probe_timeout_ms: 4000
+    process_grace_seconds: 4.0
+  cli_discovery_candidates:
+    llm_model_providers:
+      - "llm"
+      - "ollama"
+  ucli_formula:
+    volume_weight: 0.35
+    volume_divisor: 80.0
+    irreversibility_weight: 0.40
+    irreversibility_multiplier: 2.0
+    dependency_weight: 0.25
+  context_compilation:
+    agents_sec1_head_lines: 45
+    agents_fallback_lines: 110
+    hub_slice_lines: 150
+    max_matched_hubs: 3
+    max_slot4_heuristics: 10
+    review_pack_max_list_items: 20
+  static_verifier_timeouts:
+    ast_grep_seconds: 20
+    git_status_seconds: 10
+  decision_runtime:
+    tier2_timeout_seconds: 1.5
+    shadow_future_timeout_seconds: 1.6
+    batch_timeout_seconds: 2.0
+    max_evidence_excerpt_chars: 4096
+    max_prompt_excerpt_chars: 512
+    max_rationale_bullets: 3
+  loop_defaults:
+    default_max_iterations: 5
+
+infrastructure_invariants:
+  default_prohibited_ports: [6379]
+
+static_verification:
+  baseline_file: ".iwish/state/audit-baseline.json"
+  ast_grep_rules_dir: "templates/runtime/ast-grep-rules"
+  pure_docs_extensions: [".md", ".mdx", ".txt", ".rst", ".png", ".jpg", ".jpeg", ".svg", ".webp"]
+  vocabulary_lint:
+    deprecated_in_authored_specs:
+      - term: "worker"
+        preferred: "builder"
+      - term: "reviewer"
+        preferred: "auditor"
+    native_harness_whitelisted_contexts: ["swarm", "harnesses/", "role_tier_map", "core_roles", "tests/"]
+
+manual_superpower_handoff:
+  mode: "auto_recommend"
+  epic_story_threshold: 3
+  allowed_modes: ["auto_recommend", "always_pause", "off"]

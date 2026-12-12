@@ -1,0 +1,8 @@
+---
+description: "Executes multi-stack codebase drift analysis, AST rule checks, and Spec-to-Code alignment audits. Use when verifying Axis-2 code alignment. For unknown unknowns use unknowns; for evals use run-eval-suite."
+alwaysApply: false
+---
+
+# I-Wish 2.0 Skill: `audit-codebase-drift`
+- Playbook: `../Iwish-2.0/skills/audit-codebase-drift/SKILL.md`
+- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

@@ -1,0 +1,105 @@
+schema_version: '2.8'
+setup_status: unconfigured
+active_harness: antigravity
+target_platform_version: desktop:2.38.0 | cli:1.5.25
+confirmed_by_user_at: null
+enforce_independent_auditor: true
+roles:
+  planner:
+    model_id: gemini-4-carbon-high
+    harness_override: null
+    effort: null
+    fallback: inherit
+  architect:
+    model_id: gemini-4-neon-high
+    harness_override: null
+    effort: null
+    fallback: inherit
+  strategic_author:
+    model_id: null
+    harness_override: null
+    effort: null
+    fallback: inherit
+  learning:
+    model_id: null
+    harness_override: null
+    effort: null
+    fallback: inherit
+  builder:
+    model_id: gemini-4-hydrogen-high
+    harness_override: null
+    effort: null
+    fallback: inherit
+  default:
+    model_id: null
+    harness_override: null
+    effort: null
+    fallback: inherit
+  auditor:
+    model_id: gemini-4-neon-high
+    harness_override: null
+    effort: null
+    fallback: inherit
+  security:
+    model_id: pro
+    harness_override: null
+    effort: null
+    fallback: inherit
+  sentinel:
+    model_id: gemini-4-neon-high
+    harness_override: null
+    effort: null
+    fallback: inherit
+  scout:
+    model_id: gemini-4-hydrogen-high
+    harness_override: null
+    effort: null
+    fallback: inherit
+  cleanse:
+    model_id: null
+    harness_override: null
+    effort: null
+    fallback: inherit
+  decision:
+    model_id: gemini-4-neon-high
+    harness_override: null
+    effort: null
+    fallback: inherit
+user_confirmed: false
+per_harness_roles:
+  antigravity:
+    planner: gemini-4-carbon-high
+    architect: gemini-4-neon-high
+    builder: gemini-4-hydrogen-high
+    auditor: gemini-4-neon-high
+    security: pro
+    sentinel: gemini-4-neon-high
+    scout: gemini-4-hydrogen-high
+    decision: gemini-4-neon-high
+  claude_code:
+    planner: sonnet
+    architect: sonnet
+    builder: sonnet
+    auditor: opus
+    security: opus
+    sentinel: opus
+    scout: sonnet
+    decision: sonnet
+  codex:
+    planner: gpt-5.6-terra
+    architect: gpt-5.6-terra
+    builder: gpt-5.6-terra
+    auditor: gpt-5.6-terra
+    security: gpt-5.6-terra
+    sentinel: gpt-5.6-terra
+    scout: gpt-5.6-terra
+    decision: gpt-5.6-terra
+  grok_build:
+    planner: grok-4.6
+    architect: grok-4.6
+    builder: grok-4.6
+    auditor: grok-4.6
+    security: grok-4.6
+    sentinel: grok-4.6
+    scout: grok-4.6
+    decision: grok-4.6

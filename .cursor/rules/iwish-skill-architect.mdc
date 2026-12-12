@@ -1,0 +1,9 @@
+---
+description: "Synthesizes Hub #2 system architecture specs, MADR ADRs, stack profiles, and Little's Law capacity contracts. Use when designing topologies or stack pivots. For HTML workbenches use viz-spec; for schemas use data-contract."
+globs: "specs/**"
+alwaysApply: false
+---
+
+# I-Wish 2.0 Skill: `architect`
+- Playbook: `../Iwish-2.0/skills/architect/SKILL.md`
+- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

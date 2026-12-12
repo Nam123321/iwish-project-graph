@@ -1,0 +1,8 @@
+---
+description: "Investigates agent tracelogs, ReAct drift, hook denies, and subagent bypasses via 5-Whys and M4 proofs into RCA reports. Use when auditing failed runs or reasoning drift. For code bugfixes use fix-bug."
+alwaysApply: false
+---
+
+# I-Wish 2.0 Skill: `trace-rca`
+- Playbook: `../Iwish-2.0/skills/trace-rca/SKILL.md`
+- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

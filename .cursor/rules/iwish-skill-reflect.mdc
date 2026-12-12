@@ -1,0 +1,8 @@
+---
+description: "Scores operational lessons, reflections, and epic retros into .iwish/memory/ artifacts. Use when persisting lessons. For evolution use self-evolve."
+alwaysApply: false
+---
+
+# I-Wish 2.0 Skill: `reflect`
+- Playbook: `../Iwish-2.0/skills/reflect/SKILL.md`
+- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

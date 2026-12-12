@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "epic_id": "E01",
+  "title": "Core Foundation, Store & lsp_surface Engine",
+  "status": "COMPLETED",
+  "verified_at": "2026-12-08T05:37:00Z",
+  "stories": ["E01-S01", "E01-S02", "E01-S03"],
+  "fr_refs": ["FR-01", "FR-04", "FR-05"],
+  "verification": {
+    "cargo_test": "cargo test --workspace --offline -- --nocapture",
+    "tests_passed": 8,
+    "tests_failed": 0,
+    "pg_core_tests": 5,
+    "pg_store_tests": 3,
+    "clippy": "cargo clippy --workspace --all-targets --offline -- -D warnings -> 0 warnings",
+    "offline_notes": "crates.io TLS SSL issuer error encountered; built cleanly offline using cached flate2 (zlib) + walkdir + std::fs::File::lock() + bundled rusqlite."
+  }
+}

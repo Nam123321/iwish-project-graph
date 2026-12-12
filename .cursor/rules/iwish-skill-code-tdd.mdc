@@ -1,0 +1,8 @@
+---
+description: "Implements vertical-slice production code and RED-to-GREEN tests from approved Story contracts across DB, API, and UI/CLI surfaces. Use when executing Stage 3B coding or fixing defects. For planning use plan-safe; for audits use audit-360."
+alwaysApply: false
+---
+
+# I-Wish 2.0 Skill: `code-tdd`
+- Playbook: `../Iwish-2.0/skills/code-tdd/SKILL.md`
+- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

@@ -1,0 +1,26 @@
+schema_version: '2.0'
+domain: research
+entries:
+- id: re-and-prior-art-baseline
+  title: Clean-Room RE & Architectural Baseline for `iwish-project-graph`
+  path: specs/research/re-and-prior-art-baseline.md
+  hub: PRODUCT.md
+  status: ACTIVE
+  task_status: completed
+  summary: Clean-Room RE & Architectural Baseline for `iwish-project-graph` (specs/research/re-and-prior-art-baseline.md)
+  applies_when: Working on research or re-and-prior-art-baseline
+  apply_to_globs:
+  - specs/research/**
+  tags:
+  - research
+  - re-and-prior-art-baseline
+  token_estimate: 1786
+  defines_anchors:
+  - '[@research:RE-BASELINE-01]'
+  - '[@adr:ADR-PG-HEADLESS-AXIS2]'
+  - '[@adr:ADR-PG-BASE-DELTA-WORKTREE]'
+  - '[@adr:ADR-PG-FEDERATED-VAULT]'
+  - '[@adr:ADR-PG-INVARIANTS]'
+  references_anchors: []
+  links_to: []
+  linked_from: []

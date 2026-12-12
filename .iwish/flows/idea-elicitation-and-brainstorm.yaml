@@ -1,0 +1,120 @@
+schema_version: "2.8"
+flow_id: "idea-elicitation-and-brainstorm"
+title: "Flow D1: Interactive Problem Elicitation, Lateral Ideation & Anti-Steamroller Checkpoint"
+description: "Declarative GL-4 flow for Stage D1 convergent intent sharpening via clarify-intent, divergent lateral brainstorming via diverge-idea, Reverse Cost-Pricing, and mandatory D1 user alignment (with idempotent USER_ALIGNED reuse guard)."
+default_hitl_profile: "interactive"
+rubric_pack: "d1_elicitation"
+rubric_scope: "outcome_only"
+adaptive_wave_skip:
+  reuse_when_epistemic_state: "USER_ALIGNED"
+  skip_checkpoint_if_scope_matches: "discovery.d1_brainstorm_checkpoint"
+leaf_artifacts:
+  - ".iwish/state/scratch/intent-brief.md"
+  - ".iwish/state/scratch/ideation-*.jsonl"
+  - "specs/product/d1-elicitation-and-brainstorm.md"
+composite_outcome_artifact: "specs/product/d1-elicitation-and-brainstorm.md"
+primitives_supported:
+  - "skill_node"
+  - "council_and_hitl_gate"
+
+nodes:
+  - node_id: "d1_problem_framing_and_triage"
+    primitive: "skill_node"
+    title: "D1a Brownfield/Greenfield Context Grounding & Convergent Premise Framing (clarify-intent)"
+    skill_id: "clarify-intent"
+    role: "planner"
+    skip_if_fresh_within_sha: true
+    adaptive_wave_skip:
+      reuse_when_epistemic_state: "USER_ALIGNED"
+      fresh_artifacts:
+        - ".iwish/state/scratch/intent-brief.md"
+    capability_route:
+      model_tier: "planner"
+      role: "planner"
+      cognitive_posture: "GENERATOR"
+      effort: "auto"
+      independence_policy: "same_context"
+    depends_on: []
+    consumes:
+      required:
+        - "iwish.config.yaml"
+      optional:
+        - "specs/index.yaml"
+        - "specs/PRODUCT.md"
+        - "specs/ARCHITECTURE.md"
+      fallback_policy: "AUTO_BOOTSTRAP_MINIMUM"
+    provides:
+      artifacts:
+        - ".iwish/state/discovery-session.yaml"
+        - ".iwish/state/scratch/intent-brief.md"
+      anchors:
+        - "[@strategy:PROBLEM]"
+    acceptance_checks:
+      - "cs_triage_recorded"
+      - "cleanroom_scope_valid"
+
+  - node_id: "d1_lateral_divergent_ideation"
+    primitive: "skill_node"
+    title: "D1b Purely Read-Only Lateral Options & Survivors Ledger"
+    skill_id: "diverge-idea"
+    role: "scout"
+    capability_route:
+      model_tier: "scout"
+      role: "scout"
+      cognitive_posture: "READ_ONLY_SCOUT"
+      effort: "auto"
+      independence_policy: "fresh_subagent"
+    depends_on:
+      - "d1_problem_framing_and_triage"
+    consumes:
+      required:
+        - ".iwish/state/discovery-session.yaml"
+      optional:
+        - "specs/ARCHITECTURE.md"
+      fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
+    provides:
+      artifacts:
+        - ".iwish/state/scratch/ideation-*.jsonl"
+      anchors:
+        - "[@insight:PREMISE_CHALLENGE]"
+    acceptance_checks:
+      - "orthogonal_options_present"
+      - "cleanroom_scope_valid"
+
+  - node_id: "d1_leaf_synthesis_and_user_checkpoint"
+    primitive: "council_and_hitl_gate"
+    title: "D1c Leaf Synthesis (d1-elicitation-and-brainstorm.md), Reverse Pricing & Mandatory User Alignment"
+    skill_id: "idea-elicitor-and-brainstormer"
+    role: "planner"
+    rubric_pack: "d1_elicitation"
+    rubric_scope: "outcome_only"
+    capability_route:
+      model_tier: "planner"
+      role: "planner"
+      cognitive_posture: "SYNTHESIZER"
+      effort: "auto"
+      independence_policy: "same_context"
+    depends_on:
+      - "d1_lateral_divergent_ideation"
+    consumes:
+      required:
+        - ".iwish/state/scratch/ideation-*.jsonl"
+      optional:
+        - "templates/spokes/product/d1-elicitation-and-brainstorm.template.md"
+      fallback_policy: "AUTO_BOOTSTRAP_MINIMUM"
+    provides:
+      artifacts:
+        - "specs/product/d1-elicitation-and-brainstorm.md"
+      anchors:
+        - "[@spoke:d1-elicitation-and-brainstorm]"
+        - "[@strategy:VALUE-PROP]"
+        - "[@strategy:REVERSE-PRICING]"
+        - "[@epistemic:d1-elicitation-and-brainstorm]"
+    gate_config:
+      hitl_flag: "discovery.d1_brainstorm_checkpoint"
+      milestone_pause: true
+      autonomous_behavior: "require_human_confirm"
+    acceptance_checks:
+      - "d1_leaf_artifact_present"
+      - "epistemic_claims_present"
+      - "cleanroom_scope_valid"

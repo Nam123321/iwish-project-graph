@@ -1,0 +1,9 @@
+---
+description: "Synthesizes Hub #1 (`PRODUCT.md`), Hub #8 (`ROADMAP.md`), atomic FRs, personas, and Epic DAG contracts. Use when authoring PRDs or roadmaps. For ideation use discover-and-research."
+globs: "specs/**"
+alwaysApply: false
+---
+
+# I-Wish 2.0 Skill: `sync-prd-roadmap`
+- Playbook: `../Iwish-2.0/skills/sync-prd-roadmap/SKILL.md`
+- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

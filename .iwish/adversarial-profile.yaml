@@ -1,0 +1,30 @@
+schema_version: '1.0'
+universal_pathology_catalog:
+- ADP-01
+- ADP-02
+- ADP-03
+- ADP-04
+- ADP-05
+- ADP-06
+- ADP-07
+- ADP-08
+- ADP-09
+- ADP-10
+- ADP-11
+- ADP-12
+- ADP-13
+- ADP-14
+derived_from_fingerprint: 2bfcafed36d77301b7c3ea3ab427a4a57db22c7dc7b54ce9e69d82935cec014a
+detected_languages:
+- rust
+backend_framework: ''
+frontend_framework: ''
+stack_overlays:
+- stack: rust
+  checks:
+  - Flag `.unwrap()` / `.expect()` on untrusted runtime inputs in production paths
+    (`ADP-14`).
+  - Audit blocking I/O inside async Tokio tasks (require `spawn_blocking` isolation)
+    and unticketed `#[allow(...)]` muzzles (`ADP-12`).
+  - Verify FFI/IPC/DTO type parity (e.g. `ts-rs` / serde rename symmetry, `ADP-11`).
+project_custom_rules: []

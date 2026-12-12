@@ -1,0 +1,8 @@
+---
+description: "Logs and audits immutable agent decisions into decisions.tsv ledger artifacts. Use when tracing decisions. For PR CI babysitting use babysit-pr."
+alwaysApply: false
+---
+
+# I-Wish 2.0 Skill: `audit-trail`
+- Playbook: `../Iwish-2.0/skills/audit-trail/SKILL.md`
+- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

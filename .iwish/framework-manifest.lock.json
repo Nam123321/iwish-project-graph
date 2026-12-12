@@ -1,0 +1,1531 @@
+{
+  "snapshot_version": "2.10.0",
+  "iwish_version": "2.10.0",
+  "created_at": "2026-12-08T04:45:25.753551+00:00",
+  "root_dir": ".",
+  "skills": {
+    "absorb-repo": {
+      "id": "absorb-repo",
+      "rel_path": "skills/absorb-repo/SKILL.md",
+      "file_sha256": "5a2c81bd1cbcaad1aac6159c097e5e6c3213aa5b6fe3a3aa61981c0b9917b1cd",
+      "version": "2.10.0",
+      "section_hashes": {
+        "preamble": "cd0b2acd520db8d43f232bd85831b425830b65d51a78464a55595bcd42218237",
+        "1. Primary Goal, AST Determinism & Standalone-First Parity": "bb8e403c19fa40242767d6338d3aa0ebd2fb5563548d6fe15b6340f0da2319d4",
+        "2. Intake Quarantine, Zero-Bias Classifier, Hybrid Mid-Pipeline `/rea` & Mandatory Value/Gap Gate": "6a9bf32017b98e7c2e3b0860bedc02f0b4f4cdddd3cde266da7d284780de997a",
+        "3. References": "e5255be9eb61a610369690e1c0cda9643c327fdde2754609543ad6fb2b851ffd"
+      },
+      "references": {
+        "skills/absorb-repo/references/agent-usage-flow-dissection.md": "39a4d0375d621cbe98bb7df4206ecf668cd0878f5525870cd5f85c95bc20389c",
+        "skills/absorb-repo/references/rap-5-phase-and-book-topology.md": "e12bd0629977eceb24760b0c7cd27d5db1f0f0e7315575e31c17d935dc74d319"
+      }
+    },
+    "ai-architect": {
+      "id": "ai-architect",
+      "rel_path": "skills/ai-architect/SKILL.md",
+      "file_sha256": "2ea4fed371dcba7c3d5598eb85186aa78afae96c6890cac6510bc90e98329c48",
+      "version": "2.10.0",
+      "section_hashes": {
+        "preamble": "4dacdb4ed35479a86baccfd1bb9a8a225d69a28b3ebbbe38372b30e800e7414f",
+        "1. Primary Goal & Hub #5 Ownership": "838b662fdefc406032749b3469ab59e584903a9b3550722a36a32077b8859d45",
+        "2. Execution Workflow": "0c7d8e942c2355e0825cc92d38355bd0b6f2d7cf57df85c005b751c2537eca33",
+        "3. Domain Minimum Floor": "eb66d318e0294f8f181db29b23975685d98bbb25e2e9971e2f6cf270607dac52",
+        "4. Point-of-Need References": "0d0ba3710fe999608bc699acd1263713b2419fd418bbc4f208705c4961539716"
+      },
+      "references": {
+        "skills/ai-architect/references/6layer-ai-rag-serving-nl2sql-and-finops-rubric.md": "57af7eed0c973137aabd2b3963a12f8b143e401f64ab3ac57db1733ee2da0661"
+      }
+    },
+    "architect": {
+      "id": "architect",
+      "rel_path": "skills/architect/SKILL.md",
+      "file_sha256": "52dfc4b760088ad7344702dff4245e5fe326b447361df73e18a27ed228b81f95",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "e34a710fcdc972af812373035b3475b46933b4d62cb76f6aa797e048c31d14e8",
+        "1. Sole Hub #2 Ownership, `system | module` Modes & `.iwish/stack-profile.yaml`": "936b929deca33475b7b0a27753a396841fbad32f5f07ec0871085cb1d078a4bb",
+        "2. Four-Node Execution Spine (`.iwish/flows/architect.yaml`)": "261f36203dbb4059fcd4751fb7104c49b97a4d90fc54cc24d029db2c3a8fdb45",
+        "3. Point-of-Need References": "88a7cfc1de89fdc0d90dd9318d73f26491581da13739804d1c315c83b98a10c6"
+      },
+      "references": {
+        "skills/architect/references/capacity-phasing-and-adr-rubric.md": "389838f5d1fdc9020bbffecd1810c438e35579964b619da33385431379e77ce4",
+        "skills/architect/references/deep-modules-ddia-and-stability-lenses.md": "086166c1a24c274880cbc6d36476cce050e3466d63cf880b8074076c4935bfe5",
+        "skills/architect/references/nlm-oracle-fast-call-guide.md": "17f5a454e4b6d74b3599d4a2bf0500edc50b73c91cc11a5d6d92dcdc3a91d9d6",
+        "skills/architect/references/system-design-tradeoff-and-phasing-rubric.md": "8f239248d1bde3f3777083a2b88ddb223f0a574c9e3be595bd8ca064ecbb42a5"
+      }
+    },
+    "arena": {
+      "id": "arena",
+      "rel_path": "skills/arena/SKILL.md",
+      "file_sha256": "efd085754f35cab65a4f60da267100573896654854954c0d926366ff1b7b21ba",
+      "version": "3.0.0",
+      "section_hashes": {
+        "preamble": "e5c4b77be328416c41387167506d45bdaedce55d895d73ab9f2a5f681e83b5eb",
+        "1. Primary Goal & Standalone-First Parity": "bbf53c0acf27a9ba5916c315d5c7b5c433de977bbc0a2a01919d313eeda478d5",
+        "2. Three Standardized Arena Modes (`Type A / B / C`)": "fb5bf067f7e798b33e5412bcf49990adcb9916042d4460bb909c3acf4069b708",
+        "3. Six-Step Execution Protocol (`Frame -> Fan-out -> Judge -> Pick Base -> Graft -> Verify`)": "d341a987c54df64882b59968be87d8bdd53018c13f194117be19cdce07715231",
+        "4. Opt-In 3-Arm Formal Verification Arena (When Verifying `risk_tier >= 2` Protocols)": "54525e2243a744c37d81d3256c8df2ca4f543a137dc3c621a5a417eefd6e4418",
+        "5. Trigger Points & Point-of-Need Reference": "794cf2acfe6212dca5b7708529850593d7ff04cfd8807870ce8cdcf76dbb6035"
+      },
+      "references": {
+        "skills/arena/references/arena-6step-graft-rubric.md": "de686fba3578f563a57d830b7ef8be4cf910d82016ed0d47be182e9e6ab61daa"
+      }
+    },
+    "artex-verify": {
+      "id": "artex-verify",
+      "rel_path": "skills/artex-verify/SKILL.md",
+      "file_sha256": "1d8d6c4bbbba306e4482b8741dbe08017307a783b9a688bda17a4ea2f5279256",
+      "version": "2.10.0",
+      "section_hashes": {
+        "preamble": "7249af5337211a26ac92d831b1d377fa1f2fd44504a6721bc78096a54de8ac1b",
+        "1. Legal & Architectural Isolation Boundary (`AGPL-3.0` Clean-Room Separation)": "7b55aaad92a32f33d15163f3642dbdf0825862280b4f2beb41443f4f0b878509",
+        "2. Five-Stage Closed-Loop DevSecOps Protocol": "cdebee3c24c933b94ebcadf28ec0f839d4a861412cd459d322ce792f8960ac32",
+        "3. References (Point-of-Need Contract)": "612407308bfb98f786d473b19af29b00314a7a4ce4646302517a6f1c82542020"
+      },
+      "references": {
+        "skills/artex-verify/references/artex-bridge-contract.md": "ac2fb992ef750da3fa4306cb5d1d5ee2c06fae99e13fd69dac7661479689c9bc"
+      }
+    },
+    "audit-360": {
+      "id": "audit-360",
+      "rel_path": "skills/audit-360/SKILL.md",
+      "file_sha256": "b6759195a90b2833639a0ab4b6524cca8dff7dc482558bfea32d340825bbaedc",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "f0cf0d25320a48b87e5c7950c6ac169be083cb9270809ba218bc0819794086b2",
+        "1. Primary Goal": "2d51835626ab52ef46fa5c45a4e27530f9328e9932eec20c7c9f869e64334531",
+        "2. Four-Wave Execution Spine (`.iwish/flows/audit-360.yaml`)": "3b54ef2220709b503365c7bc315ed6b17ad46a558204e54658917bbe1a03dc6b",
+        "3. Point-of-Need References": "c23a1b320ef76843f14f90b205c328805ddd0a9b98d6ca90ec7693e018c58a11"
+      },
+      "references": {
+        "skills/audit-360/references/seven-pillar-360-audit-rubric.md": "96395a2178f5e1afc98550179b55c14fba3e9f49e85d99153ecc0d8fef34bf49"
+      }
+    },
+    "audit-codebase-drift": {
+      "id": "audit-codebase-drift",
+      "rel_path": "skills/audit-codebase-drift/SKILL.md",
+      "file_sha256": "f9448a122dafe82c63904398d6bec742423a7436fd32968c7470cecf827216e3",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "a53f4d4be731f7c7986d3156d09b8bed4f5b677f954c57878c45659137e199d5",
+        "1. Mission, Leaf Scope & Standalone-First Parity": "e63d2e073dadf2862bbd19738f4e6c671e5b60fffbea5e8f56f1fc676df3aec4",
+        "2. Deterministic Audit Pillars (Dual-Surface PA4+: `iwish-mcp` Primary -> CLI Fallback)": "26a23b07bd642d9aabe9cf010d805c351cc67726e2825c533da681070ca42a66",
+        "3. `Unified Inline Ask` for Root-Cause Remediation Risk": "ee7c5bb316e3462777ef79a293f370b30efccfbc2e1bf6358b30ba4527a21289",
+        "4. References (Progressive Disclosure)": "eb1c72dd053b1fe8650b09e8bfe9e0c781b73d0b5e7901688ecff9dc7dd6602e"
+      },
+      "references": {
+        "skills/audit-codebase-drift/references/stack-rule-packs-and-audit-rubric.md": "93ca2375506625c9c9b09e5c6b40e771fea7daf6ee35f8220bf003f7b43be8b5"
+      }
+    },
+    "audit-trail": {
+      "id": "audit-trail",
+      "rel_path": "skills/audit-trail/SKILL.md",
+      "file_sha256": "4dd0ae99daabbaed2a5713341971d50324cef361f16e490e3b803f5fb74e3504",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "ff8b19f9e7fb1ccae61538e10c2e166b95dce052c14e80e51820b5ef0fc009e6",
+        "1. Primary Goal": "6c7332d91d02ccf86426069d1eb92cf1d2cec82192ddbaaf6c194c21fa7f43a2",
+        "2. Append-Only TSV Ledger & Cross-Family Audit Protocol": "3cb56e04cf38877da6eb2cfce270832ccb4cc87d43b28b6299ff1649874f69a3"
+      },
+      "references": {}
+    },
+    "awesome-re": {
+      "id": "awesome-re",
+      "rel_path": "skills/awesome-re/SKILL.md",
+      "file_sha256": "6a8eec9d4da3e1978657c7c200efdf3ded40c66026bd5fc2fd7dc6c7e0b6389d",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "dd4e62dd7810f6b8136cebf41c889a2891ca624f794119bb54c9b0737e1b0c5d",
+        "1. Primary Goal & Standalone-First Parity": "c830a79fae3b6160b0ab93655d09ac6b061b6ca07f5a46cf9d999c30c14bc748",
+        "2. Gate 0 Official API Check, 4-Axis Matrix & Dual-Catalog Reconciliation": "e093a6185d94dfe7e1e00dc1b530b52fc05aefc7a40ac0e0e322710a4e33c838",
+        "3. References": "dae35fcef63a14f3e4d57f05570db8151864c2ef716307bda66be0493e3cac6f"
+      },
+      "references": {
+        "skills/awesome-re/references/taxonomy-and-triage-rubric.md": "c3a15902b38afc0ff91f9f117bba40b5f063d90f0dbefdbf08452a01dcd42783"
+      }
+    },
+    "babysit-pr": {
+      "id": "babysit-pr",
+      "rel_path": "skills/babysit-pr/SKILL.md",
+      "file_sha256": "27e2eb0a50117daf63f61641923ac4693620746763be9f402cf1f80b480b90d2",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "e4d29643a768f845ead6c147bf8e0d912a0537a64fe406451b6c6502b3ce9e03",
+        "1. Primary Goal": "fda8aa1dd7d990cbc88cbebe498317e16e7551bf89b5e27c07daf26d2c64d966",
+        "2. Bounded Tier-Major `watch-pr` Protocol": "d8855e0e2d9314be3e9faa4ef3a2fe654cbd5bf4eaf6a1b4e6a6fb8d3e477d3d"
+      },
+      "references": {}
+    },
+    "benchmark-check": {
+      "id": "benchmark-check",
+      "rel_path": "skills/benchmark-check/SKILL.md",
+      "file_sha256": "3e791f01bcee5fa38e6a9bf77994dd91212b2a6b55c6c35ba79b63532991534c",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "a258e9a8a2f00a44f2a88980e74f5e80c9a1ed74c4994aad502c797981b811f2",
+        "1. Primary Goal & Standalone-First Parity": "af05d1b6c554a17d11701c49cc8c7f0142d440f281695d3accdc7593b39ed742",
+        "2. Seven Mandatory Empirical Checks (`7-Question Benchmark Gate`)": "e94295d7047250fa7ec85240335c0521bc369da9299e258e8b0023517315e369",
+        "3. Output Artifact & Verdict": "4f0546e60423d1d5cb91005d85328889ad7717956ffb55071104b2cd00ff4b52",
+        "4. Point-of-Need References": "84d39b0ce641cdb0128f7e685da4af8bbb530ecc32b71680b09ff7a94db09dd4"
+      },
+      "references": {
+        "skills/benchmark-check/references/7-question-benchmark-rubric.md": "0e9d27ce250d346c0bfbe51c612302875e0af906f1fb3c87129c88c3071baef2"
+      }
+    },
+    "blast-radius": {
+      "id": "blast-radius",
+      "rel_path": "skills/blast-radius/SKILL.md",
+      "file_sha256": "9d39714bf21cb831e0ac5f814debe92bb472280e12991b7fb5ffb8dfb2648b23",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "bf1b05510f152fc3365fce06ee642d728fc82ab666e8ddb91f7eebc704ac345c",
+        "1. Primary Goal & Standalone-First Parity": "f838e375e148a9ae23225530ecafe0fb334f46fa22a2a047b67095d9bee54457",
+        "2. Five-Rung Certainty Ladder & Multi-Hop Protocol": "b15984078ddc02091308c7f82bf9252a6a0771ae2b523ce8ce3b7c24a3e2d99c",
+        "3. Point-of-Need References": "a8d7b58772c24552bfd1dd399407eae89a855657231693c0e6e8eacdbfa93166"
+      },
+      "references": {
+        "skills/blast-radius/references/5-rung-certainty-ladder-rubric.md": "562efdbdcd5843dd395d6736ec308b018227f5a2a83688ad388ed06b3c5ca3e3"
+      }
+    },
+    "bootstrap": {
+      "id": "bootstrap",
+      "rel_path": "skills/bootstrap/SKILL.md",
+      "file_sha256": "6fd7cecdcf2a28e4ed1bbed775e89a96e1369e8340f397013570a07dff15d95d",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "e9c2c5f96e00f10bd904be5181be8cf7aad1f88597084d58d18f5f6cd0688455",
+        "1. Mission, Source-First Stack Detection & Zero Operational Knowledge Loss (`G-NO-WIPE`)": "65a1dfe3800818aedc0c9ecb61b10f75f6afc59088ab97fb65fc36cbd3dbd122",
+        "2. Causal Multi-Node Execution Spine (`.iwish/flows/bootstrap.yaml`)": "5a0503a7d7039abd6163da1caf6334b257c5b3d4ab680b15d2a8110747d88690",
+        "3. Point-of-Need References": "c1d56cb0be5e2521addf7ec00b6dc98a9ce00adde5da31708055deb0431649a6"
+      },
+      "references": {
+        "skills/bootstrap/references/full-scan-protocol-and-brownfield-rubric.md": "59f46100eb83d9f33def00aed398b7320d7b3322f6a61bfb5544911cf5576844"
+      }
+    },
+    "brand-asset-intake": {
+      "id": "brand-asset-intake",
+      "rel_path": "skills/brand-asset-intake/SKILL.md",
+      "file_sha256": "954a435b45a150831b4fdafacac1d26bb70db299e1dd2aad176a7816b74fde16",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "ba0f8a4964f27c4d733ffe8b6f6c928553796625ad25b75afbf791522693d1b8",
+        "1. Primary Goal & Standalone-First Parity": "53579a59fe81042651c647157d8ce52a90aa6b676f771026302d3b4ca6adcf2b",
+        "2. Maturity Classification, Logo Gateway & Sanitization Floor": "c3542f0e9465fdb0049779a49a02332de0f3e047695b1d3f58a1c45c3089f5e6",
+        "3. Pre-Read Craft References (Mandatory Read as Baseline & Inspiration — Never a Rigid Template or Ceiling)": "c177a5bf7093e99ea25e7845ddb224ac39918f1a7cf9b95587257afd99644ce9"
+      },
+      "references": {
+        "skills/brand-asset-intake/references/brand-maturity-and-dtcg-sanitization.md": "5976b94bd2fad45c1bcab193acb32c479ddfb36383d2ac8e4328a238b5889fe8"
+      }
+    },
+    "bughunter": {
+      "id": "bughunter",
+      "rel_path": "skills/bughunter/SKILL.md",
+      "file_sha256": "139bd311f8a59d88285ba913686819fbe9343a7ce7d65ee8e4e14e220d3e85de",
+      "version": "2.10.0",
+      "section_hashes": {
+        "preamble": "f2670bb6c4467ce7c13f654079b6935a6ddd295ce85551afb366670d86c344a4",
+        "1. Primary Goal & Zero-Bypass Fail-Closed Boundary": "0e1393593711824c256366333120caafba377f0ab7e5b11c1c7964e2273251cb",
+        "2. Operational & Security Guardrails (`MCP-WRAPPER-GOV-v1`)": "32364440628861f5b6315612787b499f11bce52b72eea0f2d2127a04710d6b93",
+        "3. References (Progressive Disclosure)": "a60af9c8e5f3358b49bf984d25b860a1828cb5ade51ef78daf495932e0ecd345"
+      },
+      "references": {
+        "skills/bughunter/references/bughunter-mcp-governance-contract.md": "741bc62ea86b855634b2916a934dfb11834b3dd055e672ddaad0e120c0953edc"
+      }
+    },
+    "build-epic": {
+      "id": "build-epic",
+      "rel_path": "skills/build-epic/SKILL.md",
+      "file_sha256": "fe1c4f4cee5ec183742fbbdc21b57afad886c3b4c62209017ea96d9b281bd600",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "13e19592b2e0b9abedfe0f7048976a6341ececeb5ddd84338843280ed4d0bf46",
+        "1. Primary Goal": "096d722a6cd6b6fdfa6669b749401f526a0cae4db05aada2743dc4ce1807b486",
+        "2. Stage-by-Stage Execution Spine (`.iwish/flows/build-epic.yaml`)": "93bc74821a8c0e7e23d8530c43a3ba8e7444b113d922ea3ebfd3d6bd4bf4c4aa",
+        "3. Point-of-Need References": "b1a3d22486b7c668ebfc2d351937ee5085bb565e9b9dc65e6901d4413f5f36ac"
+      },
+      "references": {
+        "skills/build-epic/references/sprint-parallelism-and-retro-rubric.md": "52d0e45af8e3ddbf251c973c1f9f85b6c538a2295ba15bdd94527eb477a512db"
+      }
+    },
+    "build-story": {
+      "id": "build-story",
+      "rel_path": "skills/build-story/SKILL.md",
+      "file_sha256": "8bb0939868a69a850d5e0d075c4566fed8c3363a8c6907c6bdb1162e74b3ceb5",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "79b07a2131161ea59f11af6282e1fa98069445b3e55c48e01d18fc49e5a9559c",
+        "1. Primary Goal": "7a73053f930c8fdcce4164bb47f41a22c3332e3b7cffaf1b2695c4b8620d618d",
+        "2. Four-Stage Execution Spine (`.iwish/flows/build-story.yaml`)": "742849fc5bfed9848f6e4f005047a9457c425983fd818364889f821bdaf9fea1",
+        "3. Point-of-Need References": "9b2bf44e8cc03b3c8749d349ffba475f42819ea29dbb2aea8396de03ef03742c"
+      },
+      "references": {
+        "skills/build-story/references/plan-blind-rcp-v1-rubric.md": "a3cd582bebe9119bf09f7a95e69dde540a6844087c8e9df7f810c120173396ce"
+      }
+    },
+    "clarify-intent": {
+      "id": "clarify-intent",
+      "rel_path": "skills/clarify-intent/SKILL.md",
+      "file_sha256": "8be38329f3bb71559203d72a5a228922a91f3b53e5c2facee66118c3191e276a",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "e3804a369d1334501a01078dcee3f70a656146fa939449268da23063d44ffc88",
+        "1. Primary Goal & Standalone-First Parity": "9f25c91e92fb50f1e83030bf50a1ed1cb8dfe7c316f039d52040a73fc193948c",
+        "2. Convergent Methodology (`In-Your-Own-Words` + `Sharpen: Deeper, Not Bigger`)": "2e03109745bd9d6421886abdf3dbc1ab6ef9cdb01377b8382d663fcddd9efbf7",
+        "3. References": "fae9209de118b5e76fd365e94a4f889197b342422b346fdac8106f1b9478258b"
+      },
+      "references": {
+        "skills/clarify-intent/references/intent-sharpening-and-anti-goals-rubric.md": "5b4baf63a845f0539a075b332b9a6cbd50e6d91c4228d07816560e13222fa2df"
+      }
+    },
+    "code-review": {
+      "id": "code-review",
+      "rel_path": "skills/code-review/SKILL.md",
+      "file_sha256": "d9a48be336a6dd3f83605e7a372d31ee6541e74bd9d0a599499dd87ddab54239",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "65476134a22a94c60ac07accf561bf5e8d61e90e2cfa8f6386f37eeac8af3c88",
+        "1. Primary Goal & Standalone-First Parity": "b1961bea6f415ee66a740194dc181f0eaf3b7a2f13e820b01a258ac3c62e07c4",
+        "2. Deterministic Inventory -> 100% Coverage Review -> Multi-Model Tournament": "a96f5f5bb8f2e04992266f9348a64165562fe1c60c783f79f4076e02dbdea646",
+        "3. Point-of-Need References": "95dd23baf15225b44c0207187e22d63e4e61b3357b67bca48b85a5b046a1c181"
+      },
+      "references": {
+        "skills/code-review/references/dual-truth-adp14-and-ocr-coverage-rubric.md": "7edfc744eebb909942e6c5142f529dac2b554695e4c57ba32b0ec0c2cadc2e14"
+      }
+    },
+    "code-tdd": {
+      "id": "code-tdd",
+      "rel_path": "skills/code-tdd/SKILL.md",
+      "file_sha256": "b17bab8fa3b5b8a4ac2135b5cdda6df6ea0d4c5789f3d890a1bab3c3c1ed172d",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "8ca3f0e754049e0f7ef502092a0ec8a1b0c6e775bcbee25b09eba9117460f7d3",
+        "1. Primary Goal": "07652f743ed2faf54685c2125db7d61b38fceb509db00f40f19b776b56909bf3",
+        "2. Domain Principles & Minimum Quality Floor": "0a97aaad93ed37fe73ba25c843466325f671ca296bdb331a034bb2cbf9cde942",
+        "3. Point-of-Need References": "d6603d7982c0c4f485cc43037d0b141792c0a1145f3b22c5af54fd96303e9a7b"
+      },
+      "references": {
+        "skills/code-tdd/references/vertical-slice-tdd-and-outcome-capsule.md": "9df1f1ead58dadf4c712bcd8851a851cf48798b3af0cd0bbce80dae114d2f070"
+      }
+    },
+    "competitor-teardown": {
+      "id": "competitor-teardown",
+      "rel_path": "skills/competitor-teardown/SKILL.md",
+      "file_sha256": "1928a778d437eccc18a826005b8a1732f2c67859c3195a3be47f7801dd8fbab6",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "4e256c70fa24056ba77b393664a9c4e5d8e914ed66e38d862d3cf7897423b2fe",
+        "1. Primary Goal & Standalone-First Parity": "d5d7134ba8c7b71064a12ab6896fb0614ca8b191607fa89fe7d94e118d759490",
+        "2. 9-Dimension Empirical Teardown, Strategy Canvas & Under-the-Hood Verification": "20e8c0218093dc1fb08dc8443d1457f365af7d2e82e58aa0b14ff3111f39eae3",
+        "3. References": "23f6368201db36cfb5c7005f8904aee1b842d4a0bb4e2172c39137523389f3b1"
+      },
+      "references": {
+        "skills/competitor-teardown/references/nine-dimension-teardown-and-re-triggers.md": "9eb02939caa5d1731fa5402d44b9eefed7ab4fddcfb00717f644c55a656020be"
+      }
+    },
+    "console": {
+      "id": "console",
+      "rel_path": "skills/console/SKILL.md",
+      "file_sha256": "5d19c82166cf967b8198f2452ed945b843e225ee845b2154bc6f2017640b6eca",
+      "version": "2.14.0",
+      "section_hashes": {
+        "preamble": "f019a2b3b6d7fcdcdd7ba793008fa6337b83287d8bc84b0ffa2514992641d585",
+        "1. Zero-Collision Port & Non-Blocking Launch": "723829981bba189dcde44e367c476e04c366ade859bf9861dac8135c4783c515",
+        "2. Guardrails & References": "10cd24b8f8aa1d80a697d63d38d87708967be29ee0cde47ccb0ff36898a35154"
+      },
+      "references": {
+        "skills/console/references/console-lifecycle.md": "802772fcea14c3d0061d1839c3a48e91f7f640b85cacd1cf3312cfd8ae6a90de"
+      }
+    },
+    "curate-references": {
+      "id": "curate-references",
+      "rel_path": "skills/curate-references/SKILL.md",
+      "file_sha256": "2285a8cdedf1f65cc6830f76ae9c0dd4a7acadd1850fdeeae4ce2dd5846de7b3",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "c9eb42bddeb3cdb86bcb551b5d65512b2ca4d2393212cd240c6b2eea3ff97877",
+        "1. Primary Goal, Lookup-Before-Search & Standalone-First Parity": "0a5dc862db9df62f7ef29cb51d1a18c40c22cd06847cea5ebab048e0b2b40e7f",
+        "2. 5-Gate NLM, `sdd-cache`, `S1..S5` Provenance & 5-Axis Anti-GIGO": "37af0d524e3b5653dc4b1855b8f3d3cf83d40133eaa7a8f0b95634b30c3994e6",
+        "3. References": "37e5ee4cec82f1f67ba28a87bf1e84f3fe9c5c74cfda003469310173fafbf5d6"
+      },
+      "references": {
+        "skills/curate-references/references/nlm-5gate-and-citation-ledger-rubric.md": "d52b1b882a5080a5b468abafa7ea6016bfb204f2708d682d7cdb0f9bc456bed6",
+        "skills/curate-references/references/nlm-oracle-fast-call-guide.md": "fd8175a0bce5f844d41a7826b57e68c8556bfa6dcafbd563b918378c60854d1f"
+      }
+    },
+    "data-contract": {
+      "id": "data-contract",
+      "rel_path": "skills/data-contract/SKILL.md",
+      "file_sha256": "ba0483f1b435b4c9c20492b8128519ecc93b0a01d67052fc7fed1f001be99261",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "d545b758d0f380cd86beef47291d4567af1f5baa5da776996d6e5410e8f8fc86",
+        "1. Primary Goal & Standalone-First Parity": "17802a9aeb6a746fcd9b0348fb003ecf309ff8b72cc87e4879cd8c293bf2f6c6",
+        "2. Domain Principles & Minimum Quality Floor": "346f2203652c9147c0f3b748685590bbe44a7c4c20a8bbd081013e95811beaee",
+        "3. References": "af7cb8ba82ccbed70bd865d082341f5c28cf733a01446f3abdf6bd44650f4695"
+      },
+      "references": {
+        "skills/data-contract/references/ddr-ownership-and-api-contract-rubric.md": "e9d7a30b3fa074dfcb78acf276397ddfc8a33b6c0e7c7d8226b42c134fbfcb03",
+        "skills/data-contract/references/gold-standard-exemplar.md": "fb345a3f08ac5957d4b384deb5d31a8e1d1952075244f50f6865d92455770471"
+      }
+    },
+    "data-factory": {
+      "id": "data-factory",
+      "rel_path": "skills/data-factory/SKILL.md",
+      "file_sha256": "cfb702af303de29fc92df45199f56957fc1b3d895c12989cb3146b97eec412df",
+      "version": "2.10.0",
+      "section_hashes": {
+        "preamble": "f71fb563a8f21c1a4c03b6b4dba48eb12253ec3c3610ec99b84d0d96fed6302e",
+        "1. Primary Goal & Conditional Zero-Overhead Rule": "3827867f14d9d9a810e4bbef210eb88ebd1091b4de9f46987e9c01be0426920d",
+        "2. Polyglot Seeded Factory Contract (`Minimum Floor`)": "9aa904ceb94af113c6cd6c92606cd1f2af15d0d2e4a43bfb569ceacbc5c879f3",
+        "3. References (Progressive Disclosure)": "33d3c3eb392206489b936c706b5ef5afec55b3ed07b99400f538df4d637405c7"
+      },
+      "references": {
+        "skills/data-factory/references/polyglot-seeded-factory-rubric.md": "ca50befcc9974f6b1ee79484b2f9aaef1fc03b71a573aba13338c1e63704e8a6"
+      }
+    },
+    "deep-research": {
+      "id": "deep-research",
+      "rel_path": "skills/deep-research/SKILL.md",
+      "file_sha256": "d012c8fb4f03a75256708f9afb28786deccdf217c43d0d0c640d36577242e4e1",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "258b21debef5c002a719387db0a0a4541d4dc4b880631fe95c9550c8da731176",
+        "1. Context-Guarded 3-Wave Orchestration (`binds_flow: deep-research`)": "b13968ef1ba8d2fc139b4b23ec50cc810e962c0041ff5fd63d99c6e813afa49f",
+        "2. Domain Minimum Floor": "e8827c83500b598088fd666ce7445c05ca5912ee6e69ea95b22d4367a08a4b69",
+        "3. Pre-Read Craft References (Mandatory Read as Baseline & Inspiration — Never a Rigid Template or Ceiling)": "31f09d1a164b0943400f653ddbe89fd3f6713a14c44db6fca014294cb05eebca"
+      },
+      "references": {
+        "skills/deep-research/references/four-track-research-and-solution-sources.md": "14e66e35ea9dd18ea6401bc966223dad5dd2c1d28c1fc527f749fb979d3e6041",
+        "skills/deep-research/references/gold-standard-exemplar.md": "a6aa7660f9b5e2cd0655dd9ff8313cb30053308b3dbb32b9f0a7317fae443d41"
+      }
+    },
+    "design-portal-workbench": {
+      "id": "design-portal-workbench",
+      "rel_path": "skills/design-portal-workbench/SKILL.md",
+      "file_sha256": "b18409763fa01865bf75b49ec6c03621c2333404aeb259d1b3a5ab0b8753e5c4",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "f02eac2303e4e91605c8fc7274a02529ac782d76a68aa27ef0dab9a968efd73b",
+        "1. Primary Goal & Standalone-First Parity": "808b80cbc54df374920f79d0bc55fd7232a4f2a399306bd8547aee6ab42c51aa",
+        "2. Domain Principles & Minimum Quality Floor": "a6ac864c2c7d323605e03c0576be3ec8eb563b2607e955150db16575b60ca935",
+        "3. References": "43c14a955e06555ffc6175e606cb614abbd5a85341eb3354741ec42fcee28ed9"
+      },
+      "references": {
+        "skills/design-portal-workbench/references/gold-standard-exemplar.md": "5075647f8ba3a76dcd9b027a7404f5bd1f544c22a049bfc1267f06e9086accdd",
+        "skills/design-portal-workbench/references/multi-portal-shell-and-ux-patterns.md": "1976308d30be0b36c39feb9c6014f990246f5b8e2e44990c09dd7d3b2bff6091"
+      }
+    },
+    "devops-ci": {
+      "id": "devops-ci",
+      "rel_path": "skills/devops-ci/SKILL.md",
+      "file_sha256": "36a31195cf68622fdd51af96613112327a117611c26e33b0045f8fafca21b9ff",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "62864a4832b2baf140a3d7207835a9cedfc5cf804e55a284d2bbb95176f5628c",
+        "1. Primary Goal": "e182b753f8dc8faa006bb15d1942924662f0aed52736685b09abf57b939c43df",
+        "2. Three-Node Execution Spine (`.iwish/flows/devops-ci.yaml`)": "51c92382f8143a52b6f1ff4216ed6997e1cf17faabef34fb38511e24abbf92a2",
+        "3. Point-of-Need References": "33d6ba7c688ee2601b270fee325ff1910c21df06a79ac47769e4755bf22f4ca2"
+      },
+      "references": {
+        "skills/devops-ci/references/m0-m6-cicd-watchpr-and-canary-rubric.md": "02c9c74b527c6d3faf063925a0a5f146d599caa13174e0ff1b9ed95eca0d9053"
+      }
+    },
+    "discover-and-research": {
+      "id": "discover-and-research",
+      "rel_path": "skills/discover-and-research/SKILL.md",
+      "file_sha256": "9621c2eec96bf22e9a1fb2277175fb9b8f28630d47cef51a4ef4a5d5e6e6a06b",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "ae7c1c4bf949c3df0447b37d9933994195621b62f07ea6706936dc5b4f8be216",
+        "1. Pattern 5.1 Leaf-to-Outcome Orchestrator (`binds_flow: discovery-and-elicitation`)": "7e88a71c38932db2b72178c9dc83d259ae46722bae428c48302b731c466bce34",
+        "2. Stage-Gated Anti-Steamroller Checkpoints (`D1 -> D2 -> D3`)": "37645bcb70264cc872f671e11e8c61761577a80d48f8fabf2a2e67e40a23f26b",
+        "3. Canonical Templates & Standards": "f3312c5e6af4bca7929e5c1565be5f5c4dc0968daa3f8bb25086094759234188"
+      },
+      "references": {}
+    },
+    "diverge-idea": {
+      "id": "diverge-idea",
+      "rel_path": "skills/diverge-idea/SKILL.md",
+      "file_sha256": "1c77f5980a82f4a8cc62cf5d000f37fb517ac7728991f6992776279aa14697f2",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "58958b5c182028d1dd27f88200dfbc67e5fbfb2f957386ce6db387a8f5018004",
+        "1. Zero-Mutation Sandbox & Standalone-First Parity": "880125f94ae09eb607491c69bfb1fd9ca0d30772e462c656917b5777aba19a8c",
+        "2. Verbalized Sampling: 5 Lateral Lenses, TRIZ Contradictions & Blue Ocean Six Paths": "9b6e68c1e0146ac25b94687d9121431ba61812cf649f3595e913e3bdf72ecf37",
+        "3. Idea Survivors Ledger & Stall / Brownfield PER Pivot Triage": "90ff9498e7e5270afb20c25da92aeeac7cfbfd4d7daa874309182ddb72b46b5c",
+        "4. References": "65aab03e23668b6944cb6ccb29a802a5784846ee932ee5d1a42a9ba2aa8df763"
+      },
+      "references": {
+        "skills/diverge-idea/references/lateral-lenses-and-anti-mode-collapse.md": "1603729bb47f610b56d3d5d25f4d967d0cdd3cae7de3170a1a0876ccd37d7616"
+      }
+    },
+    "epic-sync": {
+      "id": "epic-sync",
+      "rel_path": "skills/epic-sync/SKILL.md",
+      "file_sha256": "57ac4872e7b65d18dd4695cbb7efb954ee4175e0f1b147b9b285c5dd43bf70ec",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "ca8ba49679ca7e2cae5a890ff0f91a526cad65255ac6b10f3ac14e7978d4a367",
+        "1. Primary Goal & Two Explicit Operational Modes (`--mode scaffold | confirm`)": "c178e7b73e000521a22d4e510ead735b89005c30a865cd60b697b4935b390720",
+        "2. Domain Principles & Minimum Quality Floor": "de4c9676a7af14c3f4522e3207b189043d21dc5b7a779120c4e61bd6210cd633",
+        "3. Point-of-Need References": "0f4d7aac8f41e4e49a44e1231efd831f8786537cd7687a5979a70200848cfa72"
+      },
+      "references": {
+        "skills/epic-sync/references/two-phase-readme-and-dag-rubric.md": "39e4897405c6b64d4811d16ac9d0f847800e9e73a3b36d50d1e042d0755480a4"
+      }
+    },
+    "eval-skill": {
+      "id": "eval-skill",
+      "rel_path": "skills/eval-skill/SKILL.md",
+      "file_sha256": "b6151581bcb5217b009c9c1fe4805988921124c05ffa5ec159a84727771e3414",
+      "version": "2.10.0",
+      "section_hashes": {
+        "preamble": "559fdef8dc0eb94830974e3cced6856e69fd05fcc66bc194289fef1ba73a063c",
+        "1. Primary Goal & Separation of Author vs. Judge": "e77f62690e6412cf5b44145dd5a4ddceac50ab54d8a57b71ed4317ab86d01a59",
+        "2. Four-Track Empirical Skill Evaluation Floor": "57c4509fe3d43e66a8af20b6dd68a1718df77cdada60990941769ea98d795379",
+        "3. References (Progressive Disclosure)": "08d8dd6f2c8314875d29ba157055a1d2a48e6fbe7c0101f54fc79a0274c6c47a"
+      },
+      "references": {
+        "skills/eval-skill/references/dual-track-verdict-shield-and-paired-lift-rubric.md": "76d348d55fdbfb0403d48347f8c979f57ab794fe2e58eafbdf59f7af1ec5c63b"
+      }
+    },
+    "fast-patch": {
+      "id": "fast-patch",
+      "rel_path": "skills/fast-patch/SKILL.md",
+      "file_sha256": "7203d682078f8986340b34f178f687720f2afa3c2dfaa49cd0607f76fb043814",
+      "version": "2.10.0",
+      "section_hashes": {
+        "preamble": "5ba9c721ebab18a2fe1034227c44cfc2b67da6020bdb604d77a4aa98c468c24c",
+        "1. Primary Goal & Atomic Escalation Router": "cf07b4632d5dbf7301ca05e02635572684c7280e2374b0f720b69b589e89d3ec",
+        "2. Four-Node Execution Spine (`N0 .. N3`)": "e107960008b73502889bb18af060b317da1fb55860be6491af8e7019b87a68dd",
+        "3. References (Progressive Disclosure)": "be59398c9380bacf7b82c5a144b615df3242897e5dc3d2d9229d6836ec721503"
+      },
+      "references": {
+        "skills/fast-patch/references/sbrp-refactor-pivot-and-quicktrack-rubric.md": "5db0ff6326d5a2a0f4afc0f62d65d782745bde03349f74eb537d43e934f34403"
+      }
+    },
+    "fe-story-mounter": {
+      "id": "fe-story-mounter",
+      "rel_path": "skills/fe-story-mounter/SKILL.md",
+      "file_sha256": "4bd2b827c21dde0df20d5a7a9676255ea95297b1539dad5133c3b93a621467bd",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "0111c4c1c56393fe3fad579caa5912d6f254efb9fe848656f5267d3aa017395a",
+        "1. Primary Goal & Standalone-First Parity": "a435a19a06a2a985ad59ff1d522d71148cd102f9c4638d42c24dc242006393f9",
+        "2. Discovery, 3-State Merkle Provenance & Optional Sharding Floor": "bee32280ea9dfa0cf939f6d9ffd092b72b4fd41bbc675af27f167be951dba276",
+        "3. References": "0c941ea44085ee1bae17af0b94866719d0caefb0808435ffa9f3fd805c72fa6f"
+      },
+      "references": {
+        "skills/fe-story-mounter/references/inline-story-mounting-rubric.md": "ad62cb52dab2aede32c1aee006b703f11938659f75412b1761df46ea177ec524"
+      }
+    },
+    "fix-bug": {
+      "id": "fix-bug",
+      "rel_path": "skills/fix-bug/SKILL.md",
+      "file_sha256": "49a94cfcdacf891067af10be14dc5a9da6777dec297ae4c782575c8c69c30d41",
+      "version": "2.10.0",
+      "section_hashes": {
+        "preamble": "6ef40d19485e493077c71cb3dd4050eb448b4f731e95c06d60a084c9a1e1a1d6",
+        "1. Primary Goal & Standalone-First Parity": "d6f49cae3839f406a9bbef62e0f364154197f4670b802315d90f1125b727b22b",
+        "2. Six-Step Root-Cause Protocol": "fec2e02aab4379e3a889fd8fa18313fda929a70508f87b9f3593c8922f8864b1",
+        "3. References (Progressive Disclosure)": "9aafe22a185e312486b9e756f4fc074e4c99c2ec261db62e3ee312d537dc2c36"
+      },
+      "references": {
+        "skills/fix-bug/references/sbrp-causal-chain-and-sibling-sweep.md": "55de3fbf6c0f3719528270b288e6a8434352d3b2e496a7b8bfdd49d444eaa5a9"
+      }
+    },
+    "formal-verify": {
+      "id": "formal-verify",
+      "rel_path": "skills/formal-verify/SKILL.md",
+      "file_sha256": "808f2754b4b726fa8a8d96b596e4f0653fda1236b365d790808e5fb72d430c49",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "8ecbb5e2931c7796c9c8e92a6872e295a5ea23546c66f0837de99732d14f6a87",
+        "1. Primary Goal & Risk-Tier Triggering": "e8ad132c809f7b2242d1d32ee4f1ed777bd4697e96ab58e50eefbfa65686d5d8",
+        "2. Git-Tracked Ledger, Compositional Modeling & Real-Code Repro Gate": "d37d97df82a2dc0f9b30296aa10b750c2de2788a8257169c268394cd84d7887e",
+        "3. Point-of-Need Reference": "b95bc30443a64e8bbc72b654e49080ccb660c43ce860748e0a0b3c4717778896"
+      },
+      "references": {
+        "skills/formal-verify/references/compositional-ledger-and-proof-ladder.md": "8a67d3885be3c6d44d24676e6391d16e66ca7068d45dec929e99ac5ce7a436a0",
+        "skills/formal-verify/references/tla-tlc-statechart-and-mutation-rubric.md": "99f743a761662a45b3f7980a31ba0909a5ef94250597d3007cfa998d152c29a7"
+      }
+    },
+    "how": {
+      "id": "how",
+      "rel_path": "skills/how/SKILL.md",
+      "file_sha256": "e8076be91758bdb0655d1c220946af55cc6a17f35a85c955033403493536caa0",
+      "version": "2.10.0",
+      "section_hashes": {
+        "preamble": "2e5f92e6853f5c70859ba84bf57596a3bd86ad13dbfdb03ed2cd5991a0f1e558",
+        "1. Primary Goal & Strict Read-Only Discipline": "d4ba9b44ddf6440d15397e3e650be5133aa0cf6d4fda1c76d0b5805937d630a8",
+        "2. Four-Step Mechanics & Placement Protocol": "7418ab9bc18fa33153638c80d3ab4fa5820c9d28c0534531157270fba65d2d5c",
+        "3. References (Progressive Disclosure)": "bbf76b9d2f9a1ff0f6516b48fa8c2bf36fa08d498d6b9043a65e0225a27dc46e"
+      },
+      "references": {
+        "skills/how/references/codebase-mechanics-and-placement-rubric.md": "7ed6f9b1d797d22ac7b21f78f86c202e9fc053d491424ab30e1b88a2a7a766b5"
+      }
+    },
+    "idea-challenger": {
+      "id": "idea-challenger",
+      "rel_path": "skills/idea-challenger/SKILL.md",
+      "file_sha256": "610eb98def4c21f9183fb8dd34f168d5453dcb8c8635e9f64de16336164a0671",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "b478593910665a1e2d77d47202b9829847e731dcc9401a7c07382f8f5410f85e",
+        "1. Primary Goal, Candor Principle & Standalone-First Parity": "142078c010389cc4d56fe6d6cd6c070f3712335776de5dace8e99f01264827f3",
+        "2. Working Backwards `PR/FAQ`, `ERRC Grid` & `>= 3-persona` Red-Team Protocol": "56547075cb19da1cc4b1263cfe8ef193a9df2b94a7988d948a293f13f9427c0e",
+        "3. References": "9af3390c734cd514565b2af67e9848259c535585988073f026041781a3590480"
+      },
+      "references": {
+        "skills/idea-challenger/references/prfaq-and-biz-stack-rubric.md": "768f0b065772b0ef0a50a7bf0be653453efe6f5b6269b343fe69d3b8f4cf14de"
+      }
+    },
+    "idea-elicitor-and-brainstormer": {
+      "id": "idea-elicitor-and-brainstormer",
+      "rel_path": "skills/idea-elicitor-and-brainstormer/SKILL.md",
+      "file_sha256": "ba4252e86ac352ece4f79bab9f59105964b9478fd02d3aa9d5b03b4ecfabbea5",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "d2a7d90063ba5e6b2ff335c23171609e65d15ecc36b3df026bc717bfb6d17516",
+        "1. Separated Convergent-then-Divergent Pipeline (`binds_flow: idea-elicitation-and-brainstorm`)": "46055daa2b32292befee01159ba335c78b6c2334b699717248518dd1c079e018",
+        "2. Domain Minimum Floor": "2f18b58d4ddf49a77eccec049516159cf6bf8a925e30ee6923b42db86fc6f3de",
+        "3. References": "434b56d2bd294126fe7ce4fdf1c444b2a776aaab7f568818155d7ce026a71fbf"
+      },
+      "references": {
+        "skills/idea-elicitor-and-brainstormer/references/gold-standard-exemplar.md": "ea7e439e5fbfe3c1ff1f05ef8f8fd953915dd46a45db00198b13ce4758ed664f",
+        "skills/idea-elicitor-and-brainstormer/references/mom-test-5-lenses-and-brainstorm.md": "7f1053869b1c0e161aef9fcd24398f62b9cf266718898bdb1bc56f053b64b4a4",
+        "skills/idea-elicitor-and-brainstormer/references/mom-test-and-jtbd-diagnostic.md": "5a4ccbeb7efac45841ef16e8e39c40efbee70c925b9477233c00faddd9b26b53"
+      }
+    },
+    "incident-ops": {
+      "id": "incident-ops",
+      "rel_path": "skills/incident-ops/SKILL.md",
+      "file_sha256": "0adf10b603eacb715c107ba4d40e154faf040b3b3373e83a60544db4b261b409",
+      "version": "2.10.0",
+      "section_hashes": {
+        "preamble": "5158d7b4279ee480082230c835d526ae6486f6b46a78325e1be78bd3c2017321",
+        "1. Primary Goal": "c71e294bba000d8ddf8f024f3330568fa8b7630451844d118745d001234e951f",
+        "2. Three-Node Execution Spine (`.iwish/flows/incident-ops.yaml`)": "d39960de3e7cae9deea2f788da85b0da88ea9e12e34eff41a78cb033fb6ee61a",
+        "3. References (Progressive Disclosure)": "b1d62ce66c6890c44094d1a88ecebc73eef96b7beaa8c18349b7a0c09c5b4f8a"
+      },
+      "references": {
+        "skills/incident-ops/references/alert-dedup-and-5whys-postmortem-rubric.md": "c9745efe322b0ec67db359906e582d7ccf4c63eded1f50253a6ecdb8b118d9be"
+      }
+    },
+    "interrogate": {
+      "id": "interrogate",
+      "rel_path": "skills/interrogate/SKILL.md",
+      "file_sha256": "2592ef28afd526530086e77f7deb30a7ed057a4a607013bbb69f183bf57f3225",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "2c945759151041cdce036e10a231d627bee7bee48bacb8838599a16ddb02096b",
+        "1. Primary Goal & Selective Proof Discipline": "0bdcd3383b6d849da084ee27d8a6e9c4c0ab8ed826ff439a6d9b7b27fcd8c69c",
+        "2. Empirical Falsification Protocol (`M4`)": "2e8d6add26767316f3b2bf4b1407dc5d8b9318c3f22e8db67d34011ea77046ce",
+        "3. Point-of-Need References": "ded3e48326c4b840e056fae5e95b7433a410540c6a819a29f2e12ebe06d51e1f"
+      },
+      "references": {
+        "skills/interrogate/references/empirical-falsification-m4-rubric.md": "0c9803f5d6b167fcdb6fcec70ce3c93969dad0b3295d26c94693d29414578c89"
+      }
+    },
+    "ketchup": {
+      "id": "ketchup",
+      "rel_path": "skills/ketchup/SKILL.md",
+      "file_sha256": "4b1bcfd1373e1077e5143c39292e363d7d8a21e34fe6e0b702d2635bccbc643e",
+      "version": "2.10.0",
+      "section_hashes": {
+        "preamble": "38ef91f92f78582a8ce6d8ead484821ce10fd927090d65664c93a077d4b19aa0",
+        "1. Primary Goal & Strict Read-Only Discipline": "bbda1cdb33bf928f6b5dab49e9be0297faf5d87a5ea6070268847276558d8bac",
+        "2. Three-Step Catch-Up Protocol": "43532d6158a78880dbf26d60ec36610733065c1ecfe1f1e15aa82bda3278f989",
+        "3. References (Progressive Disclosure)": "095f529e20693ddbc02e34721abdf1a39d03d1f7ba572cbd912787ba2aa8bd0c"
+      },
+      "references": {
+        "skills/ketchup/references/human-briefing-and-decision-queue-rubric.md": "f7223e5ba3a2f52ee30488807fc82e2951386c96dee4e8f4f17dbca2ba7214eb"
+      }
+    },
+    "market-domain-research": {
+      "id": "market-domain-research",
+      "rel_path": "skills/market-domain-research/SKILL.md",
+      "file_sha256": "dc70757ea71f72a9fee41639dc12386c40c9ab35e065ce988c3d2b4f43c4e1b3",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "172dcd2dc20100b2026d1c4fb50928bb500e5a8e4b8752b50b625738a84bdb07",
+        "1. Primary Goal & Standalone-First Parity": "fed8e7f187bd4bccb9bed0a32fe37198900683830e27300ae64d91cc8fb772ae",
+        "2. Cognitive Methodology & Epistemic Rigor (`measured | inferred | guess`)": "0e1851daaaaf03353f9d58d1cc411e31e9749062e06db9763bf17adf8c5c1e78",
+        "3. References": "5058871f53018454a739bb9d3280a68b8cf7cc0a66b4ee01cc3d69074053120e"
+      },
+      "references": {
+        "skills/market-domain-research/references/evidence-channels-and-compliance-rubric.md": "a57a85a86ebd8ad83977f00609c5296e8691bd6dc93700d1059441be10aaf78b"
+      }
+    },
+    "mcp-architect": {
+      "id": "mcp-architect",
+      "rel_path": "skills/mcp-architect/SKILL.md",
+      "file_sha256": "af4fd5d45e82b8f28380f41d68bc27d99fa9e0163ecd80677f637fc14ccbc8de",
+      "version": "2.10.0",
+      "section_hashes": {
+        "preamble": "b4707202ae501eb2219441c25af7030b53cec67a0dc38a185d614263f52faa85",
+        "1. Primary Goal & Build-vs-Consume Boundary": "41799d4ee433ea49c6428e55ebaf96402679cccfb5c7353c6aa3dfb35ad05450",
+        "2. 2026 MCP Architecture, Security & Dual-Packaging Floor": "302de4b5ceef9dfc097d314febb99942d3ae82dab6d9e30a3b21b4d59ef21280",
+        "3. References (Progressive Disclosure)": "6d1ce86a57be2b360020e527e201bd77dc74528d2b400b53f838184872ce3c0d"
+      },
+      "references": {
+        "skills/mcp-architect/references/mcp-2026-and-full-plugin-packaging-rubric.md": "4c9e2f57677d0859b2c4d2bffa910cf0809afbc27fcb45c1a02cdc5ae0860f7c"
+      }
+    },
+    "no-comments": {
+      "id": "no-comments",
+      "rel_path": "skills/no-comments/SKILL.md",
+      "file_sha256": "138be59d216719352035922c7aadf0901577a02bc7dba4b9173f63d69ca8fceb",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "9e6e240f197430726f4a3721f30c963167231a004be9da1d3315dab071769117",
+        "1. Primary Goal & Deterministic Sensor Trigger": "ad3301143039be1ae63574640db8ac6e49e4958de6cf56a0e9067170fe90e78b",
+        "2. Multi-Language Muzzle & Workaround Resolution Protocol": "3b31306c5279f8f93560fa10946b55ada4d1ee9344f71cdeb4762033ee83fa04",
+        "3. Point-of-Need References": "bc8b93b79c04c9ea61f254b12c9b142cb910ff8d3ceceef1f5357c6aae6084d3"
+      },
+      "references": {
+        "skills/no-comments/references/comment-hygiene-and-muzzle-rules.md": "efc682c04cd314878000139bcde45a59d197752d542050cb035537fb9060961c"
+      }
+    },
+    "optimize-loop": {
+      "id": "optimize-loop",
+      "rel_path": "skills/optimize-loop/SKILL.md",
+      "file_sha256": "1af2c180f585067968890d7e15ad04696535248f3e47f0c17314d91bb9d3e365",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "0f112584f109a963b1db82c485a4d189ea991b01546dc91bf4693a92b3bbf809",
+        "Core Execution & Standalone-First Parity": "57206b333efc0ec8531b745f367f5e5a9f408dcae16f537301b9960054e63cc2",
+        "Pivot Guardian, Circuit Breaker & Verification Discipline": "0a51bebe146ee6f0aaafe8698ff8461f742998a4ff1d2e3a0a20f1d455235409",
+        "Unified Inline Ask (`conversational_co_creation` on `loop.on_loop_stalled` & Breaker Trips)": "63be1d3d3372d1ab03d509d069f0f7d0c1e2721c0f5a29358578c0fb07b7c1db",
+        "Dual-Surface PA4+ Execution (Prefer `iwish-mcp` -> CLI Fallback)": "6db936cefdd4891832436fe8c327c34f46bc33a1f234a299d206fa22692a1d5c",
+        "References": "0b02154d1699c4622a33ea744633f6f331d2ec65b208a0cbc483767362c759d8"
+      },
+      "references": {
+        "skills/optimize-loop/references/hypothesis-isolation-and-circuit-breaker-rubric.md": "9047f22b68f7f921a4ca6fac44478ff0bd065929cdbcf4e9a9f36a2d80062f0b"
+      }
+    },
+    "party-mode": {
+      "id": "party-mode",
+      "rel_path": "skills/party-mode/SKILL.md",
+      "file_sha256": "bc36afb0fdf59939cd4ac2281492349d67605154975201c33e13312c16893296",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "e0e592e2ddac6595caf5d34f5420f417afa631598a712901a5b2f5486f5b1a75",
+        "1. Primary Goal — Tri-Context Multi-Lens Adversarial Council": "286798fb709cc6a2ef2257c1eca5b40bd7a83079502b21fce5e5d2296ab39a1f",
+        "2. Risk-Adaptive Dispatch, Dynamic Agent Selection & Execution Modes": "079875fbb397aae6551cc1aa30de2af78d643a7b4c822696fd943b65cbdf652b",
+        "3. Pre-Read Craft References (Mandatory Read as Baseline & Inspiration — Never a Rigid Template or Ceiling)": "23c8090665782065f5a173cebae5c3e8fcbb1879f71c5ded270f2d97591c01e4"
+      },
+      "references": {
+        "skills/party-mode/references/socratic-protocol-and-modes.md": "07f9fe8827c3d22dd4ea38f8a1ae42f42f10c08175f2ddbd3ccd02ff57534623"
+      }
+    },
+    "pivot-scope": {
+      "id": "pivot-scope",
+      "rel_path": "skills/pivot-scope/SKILL.md",
+      "file_sha256": "30db6e3de49db105858c3cb9d4c7f1123c22f5d4947269f9279f8340dd9c6f18",
+      "version": "2.10.0",
+      "section_hashes": {
+        "preamble": "640585c4e0bef71d3d67e43e17d6f7b3be60b671804c6c4fb8568bce81b203fa",
+        "1. Primary Goal & Standalone-First Parity": "f402ff197ca53263b199e9cd5ddc3ef345ca7e0d2380f0559c95208e4c953af5",
+        "2. Five-Step Pivot & Reconciliation Protocol": "8b4aa1fe4131b28380fafb75658ad5e9f2c2af71f4e5fa5fa098036415e97f42",
+        "3. References (Progressive Disclosure)": "94ab5c1a0fda06e73976948cbc0b9265d5fc33cfc4dd0fb68008f61e4958876b"
+      },
+      "references": {
+        "skills/pivot-scope/references/pivot-severity-per-and-reconcile-rubric.md": "a5f9ce9b6965ccde72f2521b3b111488fb5019a53aee9337e8903682d6dd019f"
+      }
+    },
+    "plan-safe": {
+      "id": "plan-safe",
+      "rel_path": "skills/plan-safe/SKILL.md",
+      "file_sha256": "c2a13041aa011080ba8637083bf7d4da945a53c9a2888de71eec576012a8b14c",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "12eca9e99ba5c7bbff14258671a84b2afa547bdb3cdd0843a4f7f319cf7bdf7d",
+        "1. Primary Goal": "ce16e71be8384a4815b8614a931acbfc91ae22a8cacd05d3e29824428bb193c3",
+        "2. Execution Spine (`.iwish/flows/plan-proven-safe.yaml`)": "1e7a475c01fe2662c049ea7af63ca3269c5ac0b37308fef83cecee06f8d87886",
+        "3. Point-of-Need References": "26ed70c7056d1ad5c3522ef92d049d5b388bef9364d578472d5143e339378abd"
+      },
+      "references": {
+        "skills/plan-safe/references/fmea-8pillar-and-runtime-realism-rubric.md": "56c55d292b99a6ab9093bd8806d73f211da1d72d3c0a88fd7793d5a68d15b6c3"
+      }
+    },
+    "preview-fe": {
+      "id": "preview-fe",
+      "rel_path": "skills/preview-fe/SKILL.md",
+      "file_sha256": "0d8018aa87259bed4630169ec597ec95f09ff274b6e52a28aee8dd5983a2213b",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "193832185bf107505dc3300bde5c1133051ce6b87489ce787087439b06ecb3b2",
+        "1. `100% App-Native Viewport` (`Anti-Meta-Dashboard Rule`) & Derived Visual Contract": "1c1b602187c84a187d25f82ad5937145807c31bf577c4b76300a92127ffd2dcc",
+        "2. Four-Node Execution Spine (`.iwish/flows/preview-fe.yaml`)": "9611bce20c87e02f30ca1a75212f4d909892853c562cbdc193a9641156439a22",
+        "3. 5-Point HTML5 Builder Pre-Flight & Offline `file://` Guardrails": "36d67dd136cf7b11b312107d28310f5f2e86a9cbd31b58cdbc91819ac138f65b",
+        "4. Pre-Read Craft References (Mandatory Read as Baseline & Inspiration — Never a Rigid Template or Ceiling)": "dff5e0a292522c75a0477876ffc3f9b246cf014a8b449afd0d97f06e61b86b04"
+      },
+      "references": {
+        "skills/preview-fe/references/unified-fe-workbench-rubric.md": "40702fcfb1e0425582e89d08332ee6829f68906348c2285eb5e8b57020e1a2fc"
+      }
+    },
+    "prototype-spike": {
+      "id": "prototype-spike",
+      "rel_path": "skills/prototype-spike/SKILL.md",
+      "file_sha256": "1c05e8c2383c84e0d3e5cb9a8a49dbb6e48f611de865c5d1b04a251441acb0dd",
+      "version": "2.10.0",
+      "section_hashes": {
+        "preamble": "b326dd2dc8a6beefca89f043cfe13e38758af6476b1b7eb24b4f940e6d6cbec1",
+        "1. Primary Goal & `DO_NOT_MERGE_SPIKE` Isolation": "f9c699617d6543fb850c0b93e151acc86592e148db2ce9e17974a7f4a113e05f",
+        "2. Four-Step Empirical Spike Protocol": "687d9a78626a4abcf7fb0baf8dd76a07a868a6834b41fc60bc179e360b3e9869",
+        "3. References (Progressive Disclosure)": "6634775dda4ff09e2023050324e90953e990904e4cb9c3153e3cf790026639a2"
+      },
+      "references": {
+        "skills/prototype-spike/references/throwaway-spike-and-variant-switcher.md": "20809fdfce340f3e33627b4dc6c2fc05db31b5975e74c586e7963057e49124c6"
+      }
+    },
+    "radar": {
+      "id": "radar",
+      "rel_path": "skills/radar/SKILL.md",
+      "file_sha256": "025a32b7989828d201e8163002408c630d2d019b6c38452b223c960a96bfef6f",
+      "version": "4.0.0",
+      "section_hashes": {
+        "preamble": "99a739480d0038c5e381921e0208d466548ba7da185c685046587ad6dfb38b37",
+        "1. Plane A vs Plane B Constitutional Architecture (`.iwish/flows/radar.yaml`)": "d6d4c7844b8fdb536b317eecfd711b2b0ec1c3bd9e65e194721bcd8a5628e3a5",
+        "2. Parser Contracts & 1:1 CLI / MCP Surface": "ba697a82f5a9df7851326c78d8e857f7e236f417f2c4cae18b88c2b5e721ca04",
+        "3. Point-of-Need Craft References": "256c991543000d6f6eb25d029dec954778aca45c6f4eb29473ea2f44e1a93b67"
+      },
+      "references": {
+        "skills/radar/references/radar-5dim-lifecycle-and-4track-router.md": "a87493f3d3e139cd4d90e136e623f6aecbd3d27344d87a45e1403866d9946ab1"
+      }
+    },
+    "rd-evaluate": {
+      "id": "rd-evaluate",
+      "rel_path": "skills/rd-evaluate/SKILL.md",
+      "file_sha256": "e1703af0a53cfc2b6a2eb9337fc7394970b8428dcc7680f75eb3d2565ff7eedc",
+      "version": "2.10.0",
+      "section_hashes": {
+        "preamble": "38a836857d9d83fa03df5ea25865bb976c747f0a281a59bbcac16d6c8f184288",
+        "1. Primary Goal & Standalone-First Parity": "d18010c66417ace6a3d5e46373064c915b3b25d3a3db666b059826e8b2736f0d",
+        "2. 6-Round Safe Evaluation Pipeline (`Round 0 -> Round 5`)": "f4ace6da808587f34586e27aee912a31a4534a4e24956762fe45f48a6a50c020",
+        "3. References (Progressive Disclosure)": "37310592ddf8e65ea3e572f9340d5066e778cbf0f5f37a13e33b99ef79b6610b"
+      },
+      "references": {
+        "skills/rd-evaluate/references/6-round-rd-sandbox-and-5lens-rubric.md": "051623e844482d843f6bf071e86687b877bca26d096b639d341e152e38dbba36"
+      }
+    },
+    "rea": {
+      "id": "rea",
+      "rel_path": "skills/rea/SKILL.md",
+      "file_sha256": "8837bb91ea9cf21fadd47859f45aca780f59da30e25d3f80614cb66c8ede4f3a",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "5915bcab75d5b51b131481d17e0e98f5cbef28b390d7d3b084f74464de4c74ef",
+        "1. Primary Goal, Clean-Room Firewall & Standalone-First Parity": "e171848276d0d75ae817603686143ed4ef2367accd2d4627d055e8d0465fefd3",
+        "2. Mandatory Pre-RE Gates & Source-Repo Skip Guard": "0f0b5660a4f409327a004cf360fcd129e1b45fcd777e02e3cfe3132502617735",
+        "3. Target-First & Summary-First Protocol (`rea 6.9.0`)": "cafb3100097b1f0da1288bd1ba714b323a9676146509fd6fa6fb9acd339d3da9",
+        "4. References": "686cd895a06d590c807503cb2cec274c3337914562a5f8541344800a70333388"
+      },
+      "references": {
+        "skills/rea/references/rea-6-9-capabilities-and-contracts.md": "f5093b94fea390a29eb82f08b99ad863f9ac996bb2ea88c5214367fd278595ac",
+        "skills/rea/references/target-routing-and-evidence.md": "78408f2a7436a43fc1ba36088890cd8b3d561739610fccc1ff52e58bfe3b6f25"
+      }
+    },
+    "recall": {
+      "id": "recall",
+      "rel_path": "skills/recall/SKILL.md",
+      "file_sha256": "517cff4db997444ba7af0777c9a33a9f9c00409f3e4000ed4a13de89e267ad46",
+      "version": "2.10.0",
+      "section_hashes": {
+        "preamble": "58cce31effeca1c1441ef24b279b490f51102da5335f992f440be10166b25a6e",
+        "1. Primary Goal & Non-Negotiable Single-Workspace Jail": "73972c580b4cb7da663bb5f38753d61ce72558817b93ebf3f3742869e2da9e49",
+        "2. Three-Step Workspace-Jailed Recall Protocol": "91e46739982fa24050ff56f7caf18ab0429e503b7a55a72c602e41ce553df85a",
+        "3. References (Progressive Disclosure)": "cd32fa30f8c03cbfab0c8addf6b735391a79caa80d75e3fef90edc23240118e7"
+      },
+      "references": {
+        "skills/recall/references/workspace-jailed-session-recall-rubric.md": "22c5d8af0193c391aa80e37781ab31d3d5dda58c2717cbae0dbe2e2d9b18d9cd"
+      }
+    },
+    "refactor-code": {
+      "id": "refactor-code",
+      "rel_path": "skills/refactor-code/SKILL.md",
+      "file_sha256": "9a0e899655b7d875c00e344154acb387a5750fb68a155072bba3fce968d529cb",
+      "version": "2.10.0",
+      "section_hashes": {
+        "preamble": "5c6451098c1dcbfafe016872a92d9ea4b182de7b2de51334810ac88919d0a202",
+        "1. Primary Goal & Standalone-First Parity": "8709b078aa372f209c16c1a9506e5ffaa31b4c3a7e0c93ca15efbd84c580b1d4",
+        "2. Five-Step Behavior-Preserving Protocol": "3f5f03893137919d6a5e6c00ff8483db65d70d0e1427d3f7696ec8cb95586d7f",
+        "3. References (Progressive Disclosure)": "6f65d396010e45f5ca32c07f54b1ade846e3468964d12c75bcd1a1f5a851e4a4"
+      },
+      "references": {
+        "skills/refactor-code/references/feathers-subtract-and-decommission-rubric.md": "9890117cfe38d6107ff2d708c7154f614ab150de99d2963fac48425d12d2d07c"
+      }
+    },
+    "reflect": {
+      "id": "reflect",
+      "rel_path": "skills/reflect/SKILL.md",
+      "file_sha256": "b90c30dfe7ac8e354907317a2852f96f6afbda579595f0c7c8548f72312f86e3",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "cb6726277661c29ec51cd54c9e743ff3411fb12d5fdf511464ad2951d7277bc2",
+        "1. Reflection & Lifecycle Architecture": "d1e6e193081a8118857df75ddc92742e495be2df0b7dfc216e8bb33a5f337256",
+        "2. Mandatory Pre-Write PII/Secret Redaction & 8-Dimension Floor": "73371834a84824df047af7e69383fb6a05adf589f92cfa4932fdb8075d790b8f",
+        "3. Atomic Persistence, Unified Inline Ask & Verification": "a63f86e58fadcf09666213ac44c70e4107081471134f47c022944c2c68e7dada"
+      },
+      "references": {
+        "skills/reflect/references/admission-scoring-rubric.md": "79a0c4cb58ce8ccbc83841c408e6992cb38d969f70ae2f7c1ffa1a743a8655f2"
+      }
+    },
+    "run-eval-suite": {
+      "id": "run-eval-suite",
+      "rel_path": "skills/run-eval-suite/SKILL.md",
+      "file_sha256": "043099a1221e56afefb6462f4d25edc5e8d9d8e4ee5642a69d40dd203f46262a",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "2586f8f484cf0043563a3a1b23ea024418d337565fffdbed62da3e2a3a93d5ff",
+        "Core Execution & Standalone-First Parity": "7ec1c9aaa03493ef8eeba8d46e31aafba3ad2d9e5dc64b30aa1be1f6c99f2b04",
+        "Unified Inline Ask (`conversational_co_creation` on Lock Mutation or Sealed Failure)": "364a0fce7d124828de8d5f84504a4e5c8c08a5f2acf984de25f6f3c54df0c27b",
+        "Dual-Surface PA4+ Execution (Prefer `iwish-mcp` -> CLI Fallback)": "a03544cc16316e0dfd7a56af3acf978c12bbcb006dcba0cdc9b9d7f897e8f30d",
+        "References": "59af7e90ff087bccc0e97314fa6103a6a7cd7f789dcb73d597525e1558b42e0a"
+      },
+      "references": {
+        "skills/run-eval-suite/references/negative-and-synthetic-factory-rubric.md": "310ae03a100e000dc4f6b68713bdbefd5bcced894889a56dc7f4a2cbd7684c3e",
+        "skills/run-eval-suite/references/sandbox-argv-and-anti-goodhart-rubric.md": "93bbe0c425b3d8063308f1908d5cb4159d4a3d5874fb066ee742e37304ef3863"
+      }
+    },
+    "saas-baseline": {
+      "id": "saas-baseline",
+      "rel_path": "skills/saas-baseline/SKILL.md",
+      "file_sha256": "f1eaa62b1957e5995ca987a4c56aea244bd9d1d6292ac080f5240bb5dc8ba6a6",
+      "version": "2.10.0",
+      "section_hashes": {
+        "preamble": "f8cfe09302c7a6b54de0ab80306aad0f5079d98bbc4a81afff01728c82f52b7a",
+        "1. Primary Goal & Zero-Bias Accountability": "0ba3f0460e450f56a7d31ff89c8dd782c882d5192da9805aba6028003f34c428",
+        "2. The 11 Mandatory SaaS Baseline Groups (`Minimum Floor`)": "c364478347af137b315aebe6c804b973c8a2b31e338aa9b597e2fea87b2ab455",
+        "3. References (Progressive Disclosure)": "f89377f40944e1111a8798350ab6d0d151b6ac9ad814f379a54eac508108ce19"
+      },
+      "references": {
+        "skills/saas-baseline/references/11-group-saas-surface-and-telemetry-matrix.md": "2487c4abb4d51fb6827cc05b0b81a1240d42f716a93519ae7e8e5a4980db920b"
+      }
+    },
+    "self-evolve": {
+      "id": "self-evolve",
+      "rel_path": "skills/self-evolve/SKILL.md",
+      "file_sha256": "87ade64246777b1cf70e3efcb8f342305a2f393c15ecd887ed657466afebc7bd",
+      "version": "2.10.0",
+      "section_hashes": {
+        "preamble": "b0cf5493aec03bd8eb33addadbb22b1538c549029ea8ce7a347b56177645b1ef",
+        "1. Primary Goal & The 5-Rung Structural Correction Ladder (`pstack/correct`)": "9445dc26144f4916bc83a15bc310b7aa129ff45ce32b6ba706fd2d39615d7840",
+        "2. Four-Node Evolution Spine & Non-Negotiable Safety Locks": "96bf996715e84653e09ca29f049c483710e8fec3cdf6ab11603346c2db757ce3",
+        "3. References (Progressive Disclosure)": "6989565fd81ade2d1f3377a6c4dc88c7f359c10222a4146b3bed7ed7adabdbef"
+      },
+      "references": {
+        "skills/self-evolve/references/react-pathology-and-7target-rubric.md": "b9ff1cd16ae3a07ca2574cfe0b7aee5ad7692ce24fc902b4898e8cea4141d056"
+      }
+    },
+    "sentinel": {
+      "id": "sentinel",
+      "rel_path": "skills/sentinel/SKILL.md",
+      "file_sha256": "d983112ad4049b74cbe914190df4ae74db6ded2e5e85ba91997d35dc11020766",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "3abfb65f3b8c8be1ae7f99b8a548280df199c9a077500df36b7a74bea1392e44",
+        "1. Constitutional Purpose & Out-of-Band Dual-Zone Isolation (`[@pattern:SENTINEL-DUAL-ZONE-WATCHDOG]`)": "59b49f7c84a1178bb150c85f991bf06ce1233d38baa031ed43c2866320ef500d",
+        "2. Eight Declarative Sentinel Flags (`state: on | conditional | off`)": "a7dd5d8b8bd0d62dbc8819b9653d9489af5f783d805f26a82c50917acba89f09",
+        "3. Standardized Dual-Surface Callout (Prefer `iwish-mcp` -> CLI Fallback)": "b27b31ff013dc87b761aa2daf63d6ebd285af73a32d4bdb3f9f418ecd2bde8ef"
+      },
+      "references": {
+        "skills/sentinel/references/sentinel-flag-matrix-and-boundary-protocol.md": "9f15e8d1838659cdd96c74042bcbe7e73f63e82e2cd62017f4aeb1149a7964e2"
+      }
+    },
+    "setup-verification": {
+      "id": "setup-verification",
+      "rel_path": "skills/setup-verification/SKILL.md",
+      "file_sha256": "c255c1a895c1bb6d0ee8257f9505c896a3ff6aa286c42487329b8b0bbe8a4365",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "b35450798a038db4365af48b092beb91fef35d67080e550b2d091a17a23b1ab8",
+        "1. Primary Goal": "284e357b940f281fa4f3dcdd5a3d493e026f17702b2889d4d275ff3c3cf2dd5c",
+        "2. Four-Node Verification Infrastructure Spine (`.iwish/flows/setup-verification.yaml`)": "b5c84f31159442cdc3435759037cb976251aa29542d85a53131e35d6b27b60f6"
+      },
+      "references": {}
+    },
+    "ship-verify": {
+      "id": "ship-verify",
+      "rel_path": "skills/ship-verify/SKILL.md",
+      "file_sha256": "30fc865091ba73859e226030667b178a40993afda5e02827ca8fe32fa49c2346",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "6684a7b4d1a80cdee7b098442b239d951b8c086c255170c951f7f966bbff8d95",
+        "1. Primary Goal": "3dc8a489abc0a3763082d903cfcb309ff74759266b6c3dbaf3a18c60e4a3115c",
+        "2. Four-Node Execution Spine (`.iwish/flows/ship-verify.yaml`)": "b6d13a66f93a5f866973a5165d49a490074ec38f6bf85bf5e164d1d442b74a09",
+        "3. Point-of-Need References": "ee9bf50aadcc714545b061343b4a94b1d124fe8d6ac05484529ee1ca1da125ef"
+      },
+      "references": {
+        "skills/ship-verify/references/anti-mock-browser-qa-and-pr-gate-rubric.md": "df397e9fcc6c2957547d1c463c6b3519ac43878894443b180f9e11a80d098611"
+      }
+    },
+    "simulate-user": {
+      "id": "simulate-user",
+      "rel_path": "skills/simulate-user/SKILL.md",
+      "file_sha256": "c85fca2410f21d1480e280eacc9f45c44f5e5f8c792d1f952b82c0d8fe50b163",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "66feb4e85ecc2a772b995209166281bb60979f24c1b9165e5bb101f6ba3de944",
+        "1. Primary Goal": "060a80089441c64595fb15f7b8a0d059a1322a9a9a9aabfc829231256f5b2aeb",
+        "2. Execution Modes & 4 Human UX Surfaces": "cc2d1f3bdf2f8f6d1fcf10dbaa4b084951af8e4f2181cac3c59c98c94db66c84",
+        "3. Point-of-Need References": "8310f2b2139be7c8507f480e2302ef9c0e5e6a28ef41a929530536e720ab9899"
+      },
+      "references": {
+        "skills/simulate-user/references/real-user-dimensions-and-quick-mode.md": "926532baaa1648182e3f834bcc6388211a7e45d12b780489b2c6be4c0e71f045"
+      }
+    },
+    "skill-architect-and-migrator": {
+      "id": "skill-architect-and-migrator",
+      "rel_path": "skills/skill-architect-and-migrator/SKILL.md",
+      "file_sha256": "c5560adac5491f529e0e1ad9d40de203ea006b86e50db743f023307b85aa8be6",
+      "version": "2.10.0",
+      "section_hashes": {
+        "preamble": "17171fcf66f2814ed0ec261e88d95d4a5b45505a86f9c9566c1c52ac2ea8b22b",
+        "1. Primary Goal & Protocol SSOT Pre-Read (`Framework Dev Mode` vs `Project Mode`)": "cf52c73477938867830292f0d18499912a921aca2fa346d9b7a846bb2216db34",
+        "2. Default Tools & V10 8-Gate Asset Packaging Workflow": "7e4e3783bea6c76968d1de37e53e1df03929eb44348d12a2ec48ee4ac1bb03a3",
+        "3. Domain Minimum Floor": "25696f0d8150301dfddf012994e25bb14bd26a48ba8e21c8c64687f618516c2e",
+        "4. References (Progressive Disclosure)": "3fa8426bd25f17e9dcd50ac01fc000eaf8df71d053b909ba252cfe7d37aaa9e8"
+      },
+      "references": {
+        "skills/skill-architect-and-migrator/references/agent-usage-flow-audit.md": "885eb144c902438c26bc42a0e9c4afb5a44a9f6ecf97f03787f12aa806936d37",
+        "skills/skill-architect-and-migrator/references/ast-vs-regex-rubric.md": "5d5e64839725cf03f304c8f80baf8839737d67f7cd9c177f9cc6e3e198891048",
+        "skills/skill-architect-and-migrator/references/composite-skill-and-flow-blueprint.md": "fa64dac34989c020525db47472c1e25461276c1ef51aa10f93497c1a7c90a358",
+        "skills/skill-architect-and-migrator/references/execution-profiles-and-runtime-bindings.md": "ba03ef69d5f5ad61b4738cbadbb45e46fcda3219765b11d6bfeb6225136b26a2",
+        "skills/skill-architect-and-migrator/references/mcp-wrapper-operational-governance-standard.md": "23c520dfcc1708d1015e1d5d1142295d539ed340c0f13be17265831641729145",
+        "skills/skill-architect-and-migrator/references/minimum-floor-anti-ceiling-rubric.md": "2d03bcc271728feb9a25dc06de302e0f49886c711aa203481e916a74d7046a71",
+        "skills/skill-architect-and-migrator/references/nlm-grounded-packaging-and-anti-gigo-rubric.md": "90630272f55adf104adc4e4803f7301bd3b5a59351e42940121e52f835b334c4"
+      }
+    },
+    "slice-cgc": {
+      "id": "slice-cgc",
+      "rel_path": "skills/slice-cgc/SKILL.md",
+      "file_sha256": "860f884ff001e2dc7068216f34726d0cad8b71129e8a7e7ba54683f5dfe81f61",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "829ff90e82516c2edda5fa17eecc98d90856be0995dfcc0c33a2d15ddb1515b4",
+        "1. Primary Goal & 5-Slot Prefix-Cache Architecture": "a06a13dadebc5462c3230a28e50af80b7728daa54a8d4c3204a5c2a81767677d",
+        "2. Boundary Resolution, UTF-8 Pointer Slicing & `SUPERSEDED` Filtering": "dd852589f139ddcf35a66b39c1b90bbd87a99dbf2387c57e5b7277681edf5e43",
+        "3. Domain Minimum Floor & Unified Inline Ask": "24d7fbdef6bc42c6086e7d47145dfd4758ce2ee72e7f280d0f4fd640855ec646",
+        "4. References (Progressive Disclosure)": "7054d4a3a321c548023ce4a77f2d2f768840f2ba2f081bccf85c7594debb116b"
+      },
+      "references": {
+        "skills/slice-cgc/references/five-slot-cache-and-superseded-filter.md": "955b47bfe2a10c0e3193faecfd4ea50086ccba14736c600923e3747f078e3c8c"
+      }
+    },
+    "spec-story": {
+      "id": "spec-story",
+      "rel_path": "skills/spec-story/SKILL.md",
+      "file_sha256": "bddb6caee7f12e48e48c1ecd19649f1a4696ddefc407f773ddad1ebf282f7575",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "a669ee492c14c00315760433c04d55314ff1b9b8482d5e9cecdecfd6eb74e791",
+        "1. Primary Goal": "022893bbd47d64adfb76996a4c3c4b9afcebc0ce88720475415a6e6f266f0fc0",
+        "2. Domain Principles & Minimum Quality Floor": "6cc1c2b9befef3cc3a5cd2de1884006527c04f3c86cf94504dac3016221738ec",
+        "3. Point-of-Need References": "08569272a2d0bfa09c5aaa6fe61cfeace0ab6e6e00e95c4ffac686bc902aceae"
+      },
+      "references": {
+        "skills/spec-story/references/ears-oracle-and-spoke-thresholds.md": "36d2ddeb8a36d9aaf9f774c1e80c6b7d2f2845812517fece49af9a72c1634629"
+      }
+    },
+    "sync-harness": {
+      "id": "sync-harness",
+      "rel_path": "skills/sync-harness/SKILL.md",
+      "file_sha256": "8a902a07c27dcde8151825b944757ff154604a5b4a784ab7de468bfa271922be",
+      "version": "2.10.0",
+      "section_hashes": {
+        "preamble": "625c7d8d588bbfb090fbd0804973d53fc24d5e126a07198a88b6ff1435d22021",
+        "1. Primary Goal & Wave-Stepped Execution": "0732111a3eb3fe2cdf279b8d847b4ffc42ecd133cc5c004a1556697e97191aec",
+        "2. Four-Pillar V10 Harness Governance Floor": "5a205ec6aa60839626738986b1dd1c77ff50dc07b6df810bfbc3588dd85dddc2",
+        "3. References (Progressive Disclosure)": "46f9128dc1c5913505cacdce929a3d0610c91c63ad1844082a33870817ed0805"
+      },
+      "references": {
+        "skills/sync-harness/references/harness-probe-and-core4-routing-rubric.md": "42bc33880e9c0399ff5aa4c4d261d7ca9d701b80904a013e308a90d1ad0eea70"
+      }
+    },
+    "sync-hub": {
+      "id": "sync-hub",
+      "rel_path": "skills/sync-hub/SKILL.md",
+      "file_sha256": "bcc257ab2040f699f6e1c824cf146bb6a7257e2ad86c16876bb5a56b646ef629",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "81ca7a2dce940836bed96960cd656bd420e46a5e2df17e542e52d315c3a81e5a",
+        "1. Spoke-First 8-Hub Synthesis vs. `Same-PR 4-Axis Fast Reconcile` (`< 2s`)": "07680523463fbc893a7693deeafb6151273eaf130b95798eb0b1fbe4682c97e7",
+        "2. Non-Negotiable Domain & Governance Invariants": "b01dd1d0ae49a0e4ab65f39d8aff7b913f3688d5ba032b3cfae7417844acd4a1",
+        "3. Point-of-Need References": "6aabebf64378a11c26f5223c38c5ad3eaf8b0342baff7a0938eb201abc65b4ee"
+      },
+      "references": {
+        "skills/sync-hub/references/hubs-5-6-7-domain-synthesis-rubric.md": "be02eaf963da8c850805b02d6bc1c370f8942db6ed9a24f6ae3bfe9a206cbfe3",
+        "skills/sync-hub/references/spoke-first-ssot-and-drift-rubric.md": "b30b20e4d17649eb57b229ecb58d2bfefc0d0ee059950e44c7504d82fc11e8a4"
+      }
+    },
+    "sync-prd-roadmap": {
+      "id": "sync-prd-roadmap",
+      "rel_path": "skills/sync-prd-roadmap/SKILL.md",
+      "file_sha256": "9697ddcb66bb8cc65f2378200122aec943aa35aa40988ad7518b9573686f47e6",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "0febc36a5c0a27b28011b67330a0603dfcbc1ae705c0e53130c614a230a5db1a",
+        "1. Five-Node Mission, `PROJECT_OVERVIEW.md` Chapters & Standalone-First Parity": "39b2b43c7f0b5fa0124fc0ab92365d5fdf4b230a78a471dbc48bd02750e9d62f",
+        "2. Atomic FR Law, Anti-Goals & Weighted Mechanical `WCS` Fan-Out": "b6e57caf41962ab9da79743c01c1930cd2260b6618a7723f4422d0684b9a356e",
+        "3. Point-of-Need References": "e6183337cabe45b254bf12d3501abb893d93ba7bf15fc6dd6a33805f586a0ca8"
+      },
+      "references": {
+        "skills/sync-prd-roadmap/references/gold-standard-exemplar.md": "da4801a14217871b70984b1e73df1454b3d3da6273fd1942919f873e4299131a",
+        "skills/sync-prd-roadmap/references/prd-fr-matrix-and-epic-dag-rubric.md": "4702a4ea4df480a1145d5b01bbd2d0d4e07fa20596dae1734d7b84ecbd6655a4"
+      }
+    },
+    "system-atlas": {
+      "id": "system-atlas",
+      "rel_path": "skills/system-atlas/SKILL.md",
+      "file_sha256": "109fb7a8701d19dc40d700ecba9f7d7e74d6c74cbc85cb40510883b15b913088",
+      "version": "3.0.0",
+      "section_hashes": {
+        "preamble": "c60a5f9441962ac4a0148ddb2b2162cb34021805d65a8fc53c91ab167ed2a6f4",
+        "1. Primary Goal & 4-Stage Neutral Pipeline": "24660891b11dc761bcee0333d0194968c740abfbda68fbf62d91b5f4d28fe501",
+        "2. Deterministic Planning & Cross-Skill Integration Discipline": "142bdbeafdad557d5faad4f085915ffd0a9ff6d1e36a3394cec634a6fd9e1c6e",
+        "3. Domain Minimum Floor": "99f808ea99e1c6771ca11c3d6da856125a708e336c913afdf2d8b3bb8a17b24a",
+        "4. References": "57376b0696056f1e04dccebfdf9c6ddfd80bc3d71562ab00d30c5e8927c90414"
+      },
+      "references": {
+        "skills/system-atlas/references/grounding-and-archetype-matrix.md": "b63d1f8877a50b417e2cea74e499d86c33220a95752aca7a962d28f3de315330",
+        "skills/system-atlas/references/render-surfaces-and-sanitizer.md": "de6e74f41c648e9832afa3637e99c286185caf5ad5ab68eb5cfa46d6b7eed949"
+      }
+    },
+    "teach": {
+      "id": "teach",
+      "rel_path": "skills/teach/SKILL.md",
+      "file_sha256": "6a18d25286463537e31211ea385030f9800cf15175126d7cd12861da39d96b95",
+      "version": "2.10.0",
+      "section_hashes": {
+        "preamble": "324393f3b32667d7076e528affd114349702fd1fcc7ab743d2c031651361fd3c",
+        "1. Primary Goal & Strict Read-Only Discipline": "aad7c155fb8870a67b9b8795be0af6017e26e0050a44c752b011bef64dd184fe",
+        "2. Five-Source Grounded Synthesis & Citation Floor": "6a118f4e37652d5795985746c69462ce2c2cdf98952a92f34b3e53bd86960d7e",
+        "3. Progressive Diagram Build-Up & Optional Suggested Companions (`Floor + Freedom`)": "e71f365e3d2577c8bf8e175ed8e4c82625a65a119023018272422fcd027f1815",
+        "4. References (Progressive Disclosure)": "85f38dac0195a26b81954cc7e973205ca6e58998605c281fd0c31917e7417be1"
+      },
+      "references": {
+        "skills/teach/references/progressive-diagram-and-multisource-citation-rubric.md": "d2c47a68ecd005377dd4d8a523f52b68dc1e3eeda693596ddc4c4627e1e8a142"
+      }
+    },
+    "tech-solution-research": {
+      "id": "tech-solution-research",
+      "rel_path": "skills/tech-solution-research/SKILL.md",
+      "file_sha256": "f2e1d2a41d94c33218c3b1eff1d992a4a6ff989af7bba6bb58c8cf0a616d5eb2",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "382ca79eed9ec2c11f0348b4bf45b3dfc945e8e6585f0ce2d27282bd3fd3c154",
+        "1. Primary Goal & Standalone-First Parity": "e3c9f3af96fcb3bc05ede88355ed455ffd56b080a9c0f58dd465e6fa70fe272e",
+        "2. 5-Stage `Solution-Sources` Funnel & Empirical Micro-Probe Rule": "6c9687a15637e043c3b815f4462a689cbcfa38e01bb4a4fa8ad91fa12cf1f188",
+        "3. References": "04716b688cc31b401aa171eda71f6858b000719a1d915858646d79ce25803382"
+      },
+      "references": {
+        "skills/tech-solution-research/references/solution-sources-funnel-and-verdicts.md": "2fc48d38a0accd8a495cb1f8a8f5a2d758fb7ba07d73d14aea65d82fde345f9c"
+      }
+    },
+    "trace-rca": {
+      "id": "trace-rca",
+      "rel_path": "skills/trace-rca/SKILL.md",
+      "file_sha256": "67128b42f59d1e51b58b4d23c84d4d4b153c8ddd69ef1f4f3e33a39484e79d38",
+      "version": "2.10.0",
+      "section_hashes": {
+        "preamble": "8a8caa0eb6937275d324bae10d8fc918f1ed449114d41c9d4eaf42a688dc1edb",
+        "1. Primary Goal & Mandatory Transparency Contracts": "7a348de6f6dc8222e2e8e5593695c0d3fe97334f6559f73e14eb6c6915a31dec",
+        "2. Three-Wave Execution Spine (`.iwish/flows/execution-forensics.yaml`)": "169a1b666fbe60483b272c724cb18ab88abe6839405dbd17aee8ccd665947334",
+        "3. References (Progressive Disclosure)": "cb2f38882c3dc568d31297449eb5817b169c2856fec521da48dcc1d08ef213a1"
+      },
+      "references": {
+        "skills/trace-rca/references/causal-rca-and-epistemic-rubric.md": "3d032070d4e685c443f3f8de7a8d83f908857f84c9cd5ba1b4ba9f5802b4a6d7"
+      }
+    },
+    "unknowns": {
+      "id": "unknowns",
+      "rel_path": "skills/unknowns/SKILL.md",
+      "file_sha256": "f024756744b0ad06c35bd355c826ca2a0f403d4500c00b6ac9ff296145650c62",
+      "version": "3.0.0",
+      "section_hashes": {
+        "preamble": "32a7dd80885792d536acce3f8e066d98f71d36b785763b961e4f3e435d30ab93",
+        "1. Primary Goal & Standalone-First Parity": "90cefb870436f8564da6de190f7c365857805f4b4134c3e6283551890d797875",
+        "2. Four Operational Modes (`scan | probe | reconcile | escalate`)": "063b91986de5242551295968fcaa0507abd43b21ba7b32659f301c47fab7b6a5",
+        "3. Trigger Points & Point-of-Need Reference": "5ff472874c2dc486b5e2e59aa690536019af4e762d8da160b9672f931ab7808e"
+      },
+      "references": {
+        "skills/unknowns/references/macro-meso-micro-unknowns-rubric.md": "82e6ba4a4fa3ae6ed959cedd21f17c50304bb67eda4acfb933940329bb522f76"
+      }
+    },
+    "unslop": {
+      "id": "unslop",
+      "rel_path": "skills/unslop/SKILL.md",
+      "file_sha256": "99b85305320d58f41b22212e47561c0c882df7469bc21c7990832f1ca7c2a833",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "a40af404965186c37f51ef9ba2f15807f5811ac887a6d77d5e4ad699ca5ae6d2",
+        "1. Primary Goal & Deterministic Sensor Trigger": "006bf60e6e43b233fe42c9659499ea5d33f05310f5eabd70e19352f89e95c0c5",
+        "2. Semantic Editing Protocol (Beyond Blind Regex)": "f20c172f2bda2f47ade160058204eb1096505a75297191b5861387d12f1ede7d",
+        "3. Point-of-Need References": "a7e18bf4f6add2b5808f8eb74ac47c9424f3fc2c6d781b3a8d03ac03b94eb263"
+      },
+      "references": {
+        "skills/unslop/references/33-slop-patterns-and-ste-guide.md": "a7ea2b7fc3cbe5135e6958bdb761bc6ae93b6ad90eece67563e80295de50715a"
+      }
+    },
+    "viz-spec": {
+      "id": "viz-spec",
+      "rel_path": "skills/viz-spec/SKILL.md",
+      "file_sha256": "72cfc89e66d0a0b41b32e7722d2c770624833c549cf232b69c35ad825cbd161d",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "37d08a81d8b832aff1000b0ceb35a05fe066b454a7490f006317272384ad1dc2",
+        "1. Three-Node B+C Execution Spine, Compact Summary & `Auxiliary Craft Slot`": "f67bf609fdd9aa1f7c33d94b1d51ad5ab5798eefe7a4e1b0615986593aebc914",
+        "2. `Minimum Floor` vs. `Open Guidance` (`G-ANTI-CEILING`)": "d11e81e1321d0f2582b52f5162f0280bf2f8059f12ffc1fb85afb1799acdbf2b",
+        "3. 5-Point HTML5 Builder Pre-Flight & Offline `file://` Guardrails": "ad7ab448ff21ea946d87587ea206517647bfa1232d453eb79c1a22540826b9e5",
+        "4. Pre-Read Craft References (Mandatory Read as Baseline & Inspiration — Never a Rigid Template or Ceiling)": "36debe2bd4d999aa80b6765a2c5eb40888b2bc74d47b329961a5ee6c5ca19a44"
+      },
+      "references": {
+        "skills/viz-spec/references/anonymized-interactive-viz-idioms.md": "015fc2c2a8d5266dbf174d0802ba4211e63d47efbd39ab2e3aa865e1eadb7469",
+        "skills/viz-spec/references/project-spec-storytelling-rubric.md": "27a7d41036d6953713715b04dbd210058b01aa19abc0bf89c16db89fccac7e96"
+      }
+    },
+    "why": {
+      "id": "why",
+      "rel_path": "skills/why/SKILL.md",
+      "file_sha256": "cb4c6ba6e237a448779eca17c41d7f3bbf5dc1c13b7cea3d4f74c8b918bd0a3b",
+      "version": "2.10.0",
+      "section_hashes": {
+        "preamble": "0113d7c5c0f2acda30e23239e3469f0fe5665c12d4d73253d4b142d55215772a",
+        "1. Primary Goal & Fact-vs-Inference Separation": "fef21fbe58d2db9bded65c5929a5ae4f40bcd9b96549ff4dd69a8c500faab712",
+        "2. Four-Step Archaeology Protocol": "6e7bbf2052489ddf86b18c617ebb270c258e432171ac4be41bd136eef638a21d",
+        "3. References (Progressive Disclosure)": "8d2ac41b9de64150b7c1711c5082d74204b8970866a6ee47ab7fcf520b3bae42"
+      },
+      "references": {
+        "skills/why/references/archaeology-and-chestertons-fence-rubric.md": "613108e63cbcda1c5c77b9d38e1420d1338912f549460769b89e2987ee013049"
+      }
+    },
+    "worktree": {
+      "id": "worktree",
+      "rel_path": "skills/worktree/SKILL.md",
+      "file_sha256": "c0ad3aefb08f32fbfde48c1b5f5c8903f298ec70ee0ad09cf2adba6c007b7bc7",
+      "version": "2.9.0",
+      "section_hashes": {
+        "preamble": "e8abf5551810f2b0597c83edc72a7e8fa89cec04152ed83b3d6afd5c5246d577",
+        "1. Architectural Mission & Capabilities": "1721a89ec6c5202547d7fb9d0f267f4bc41c509348792b6ff240bd0dd513159d",
+        "2. Multi-Worktree Operational Pillars": "45b08903a3caad9726f5bbeb54f582991755ed3679468ebf36b413e454220d7c"
+      },
+      "references": {
+        "skills/worktree/references/multi-worktree-e2e-lifecycle-and-upstream-sync.md": "99bcce0d9fc9c1beefaa2adc8dec4bded5cdd7f42097314beef4f30699876e7e"
+      }
+    }
+  },
+  "flows": {
+    "architect": {
+      "id": "architect",
+      "rel_path": ".iwish/flows/architect.yaml",
+      "file_sha256": "3dbc117c4ed49ab395fadc9698be8fe7e5819f932d690acc4eac9193bc7649ab",
+      "node_hashes": {
+        "prior_art_and_tradeoff_grounding": "3e77d0c502c0cde060278995bca0890fd0fa2d38cdffc4256c9c8c2837fe2a7b",
+        "party_mode_socratic_review": "b922ff94b9276b6de083eb8a113355e723fb0641b7f121b9b9b0c3cd43fb105d",
+        "user_alignment_inline_ask": "ad53721401c671b051a4ec48d303abe5cc7321d83704aaefd23a47cb2bee4bbc",
+        "phasing_and_simulator_compilation": "7f21065fa011acc0e69eb8e04ce824e8a61a3ace9a70afd0b092b89258f699ce"
+      }
+    },
+    "audit-360": {
+      "id": "audit-360",
+      "rel_path": ".iwish/flows/audit-360.yaml",
+      "file_sha256": "5afae7697c0c69d7738a447f0eea49c2dee3fdf604c6949e889154738900a778",
+      "node_hashes": {
+        "scope_and_1hop_closure_resolution": "beaa18147e8ffe18d68498f125b9da90086f2fbf91814bbf267d5d9d1ec37cb4",
+        "deterministic_7pillar_static_wave": "711ea14743c7342da6ea8e8cd4e36757fb343ebe542ecd859ace13ad07407f2f",
+        "adversarial_synthesis_and_remediation_gate": "1e4df7b6eb20ae87427781b55eb056cffb46edeab2ba748f7fcaf1afed45636d",
+        "empirical_falsification_and_adjudication": "07f5a6997cd0445c78b311dd8c2478c82f5ecebf46a05ef3a8ed7662c7aed657",
+        "bounded_convergence_fix_loop": "ba8fc0466b58b798acdc3d1bccde594d35e36dc9b2891aa141bfb3a6f9dd010c",
+        "audit_report_and_ssot_closeout": "b5f3dcc8d7cac937a8ec1bc057566b40fb5c41e7feeb0bb43dca4ee3de19392b"
+      }
+    },
+    "bootstrap": {
+      "id": "bootstrap",
+      "rel_path": ".iwish/flows/bootstrap.yaml",
+      "file_sha256": "4f7f6acde41a68aac4658881be9fd04f66d05b67884652c7460d1e577ac6a0a2",
+      "node_hashes": {
+        "brownfield_state_triage_and_depth_gate": "0674dfde86f33aa157c5038953366811d133cc301e46f4688789605074c0d396",
+        "plane_b_init_cgc_and_tooling_probe": "573277826271bb9aa239fc4d6c7f1c3267a16db55a7ae5caf0d9dca235dc4110",
+        "parallel_brownfield_foundation_wave": "165724ba28260d5b6cf9afb8e28f6f6107819a784cb8d589b5cf6ffc7a64ceda",
+        "parallel_brownfield_core_domain_wave": "656b49d0899451635d55f2baebe7177adeb31bad5c87025adfd2dfc3c77ba2a1",
+        "brownfield_ai_security_quality_wave": "7fba569d14b7cb458c0700ddf05b78abf76a0c659bf65b5b015ad30e41c4417d",
+        "brownfield_roadmap_and_first_draft_epics_wave": "988bd3c69ddf16e8e5e105147356e7ee8e4b58392e906909ff2125ca06c01a66",
+        "hub_sync_and_editorial_review": "d1b3f9a9b9185cd6a3e2687a3f9e80561d07a1067722cc52f57c0c232df11784",
+        "pre_development_radar_setup": "59fa12a5c3548133012241b261403d7dd4d757ac470a7b3d07687f251d63341f",
+        "bootstrap_readiness_and_next_steps": "2dda8a38b3543d2fbc5b59161c02aeb53b73d68991c2110cbac484064f91d22e"
+      }
+    },
+    "build-epic": {
+      "id": "build-epic",
+      "rel_path": ".iwish/flows/build-epic.yaml",
+      "file_sha256": "9a30032d5404fa5bf769c65e08d557149d71e377792d6a314c4aeb9958ea3f0a",
+      "node_hashes": {
+        "epic_readiness_and_sprint_schedule": "5743a933e24a47b99df9aeefaba2aff9b0712f71bac042edfe200cf9821fcdd7",
+        "sprint_wave_guarded_dispatch": "2f4ff2b522d4fc6a7c3f0021b87a4e86b4b87570bd90564d72efbe87688fb5d2",
+        "epic_post_merge_horizontal_audit": "150c6839a4e0441124eeb18f864a10f9f9341b7caec866a2fb2f8295ebb271c7",
+        "epic_horizontal_convergence_loop": "c00236b5bfcc6776ecf2de387deec8d63fff08ee569a345bf9a45ce9ae0054dd",
+        "epic_metric_hillclimb_loop": "8ae51ea11a0adcb2825d28322c9b898179fb3f443476ff1835d5923d4d149c76",
+        "epic_retro_reflect": "74cd8c661f2176f0828e7eeb0a50bdd9ac993f1ee5d317440afa1415d4e04b18",
+        "epic_self_evolve_closeout": "c6029e0817e92ad55bd3f5f3117294d73a23951e4778c57ca754e808b0ef8eff",
+        "epic_pr_gate_and_roadmap_unblock": "f52b6b1906e8e493a50f0e0d6cfa149934fec782a66183a1e26523d1cc5512a3"
+      }
+    },
+    "build-story": {
+      "id": "build-story",
+      "rel_path": ".iwish/flows/build-story.yaml",
+      "file_sha256": "d49f1578b915395215025c336e9e287f532c68a9d6edf2047c922c2246897328",
+      "node_hashes": {
+        "spec_and_design_readiness_wave": "da3964ff6f351a7078d2a2fcb1b82918241263cc57dbe2f8ce3665d939348fee",
+        "proven_safe_planning": "2b0e4ae53ba441e385d60997babd7d37244dbea6bdf6253ae7cea73d870747a7",
+        "hermetic_tdd_and_code_implementation": "562397abc7b291750c75d739f1e47097e11425f3e8605bc743586369d430ecb0",
+        "post_code_anti_cheat_and_wave0_sieve": "fb29151f8129418f53e4d1b5831258787bcc218109f666bb67f8134d2ff0b2d5",
+        "plan_blind_dual_arena_review": "3cc21fbf7ec0c37591663520d5b5f4c07c896e851ab937bc273f7b4df3c500aa",
+        "story_verify_and_closeout": "31877a4f6ba8edc8acde671e12622b50eb6aaacb62e1eb39bf9e080ec97e58ee"
+      }
+    },
+    "context-catalog-and-async-evolve": {
+      "id": "context-catalog-and-async-evolve",
+      "rel_path": ".iwish/flows/context-catalog-and-async-evolve.yaml",
+      "file_sha256": "59a618a91b335ec569b689d6ffb48b20b876401bbdb08348b9a59ceb0e866dfa",
+      "node_hashes": {
+        "dynamic_skill_telemetry_and_routing_audit": "b5819f967f0e86db2b91cb3e7121cdc3f57374f06599cb0f3ba34c7cb4fef1e4",
+        "memory_admission_scoring": "2c2e45c843d700583cbd85160f33d0ea1cd8dbdce376d946914ca8f083d15a36",
+        "self_evolve_refinement_loop": "acba2aa5bbd8ddc35a3a65c24a695c2ccbb32193ebdb85b0239892b0d1bfeb53",
+        "self_evolve_bounty_gate": "434fdd8e423791847346b831c476c9a7bd63a63e8e05fffeee43e3620150f5f3"
+      }
+    },
+    "deep-research": {
+      "id": "deep-research",
+      "rel_path": ".iwish/flows/deep-research.yaml",
+      "file_sha256": "d1edda38ba0f95f7a9f7b45928613ba003335cee672d89ee5138b7bb48453683",
+      "node_hashes": {
+        "wave1_market_and_domain": "872fe6a9fe14d8c7a586a6746cae3fbed04efefd4fa21deec5077e68f36d5646",
+        "wave2_competitor_teardown": "b9ccef24370c156baa0b7527bff800774d2667e1639c6802e4f0c1deefa089ae",
+        "wave2b_re_empirical_wave": "f957bf4d61483fae9d08c68e589fd2d5bd77b2f54a8079dfc3bb5b2f2fe39956",
+        "wave3_tech_solution_research": "7dfac482049d65a5271effdabb477251959fa519518f75330623d5c3bf4f45e7",
+        "wave4_composite_research_synthesis": "7990fb0c2af378ddfe82bd01907386efb33b37b4ccbf6e920128cd5b46f1e69e"
+      }
+    },
+    "devops-ci": {
+      "id": "devops-ci",
+      "rel_path": ".iwish/flows/devops-ci.yaml",
+      "file_sha256": "ccb4f3771af6cb22dc9919410b1274f61f4d9744039c8a50474ad9cfeb8da193",
+      "node_hashes": {
+        "ci_skeleton_and_supply_chain_audit": "c6c7327bf7c4be9e1eee20eaa76f9876e8149658883715361b8dd9ae8eb453db",
+        "pr_gate_and_2strike_watch_pr_loop": "40980566127c2c8ad86befc5a93065b168789d72a55f9c1f5512ff64f0d2e02f",
+        "canary_slo_and_prod_hotl_gate": "b408019e510cfc2bd8a80b0b3ce0f906e451430751312e66569c0287d314aa04"
+      }
+    },
+    "discovery-and-elicitation": {
+      "id": "discovery-and-elicitation",
+      "rel_path": ".iwish/flows/discovery-and-elicitation.yaml",
+      "file_sha256": "8ce122c05ded973f2d89fadc5d9752a89e7b2eaddd1c3a6b008dc4a88df5670b",
+      "node_hashes": {
+        "d0_runtime_and_repo_grounding": "0a41c40e4bfb7b609f3df62af2313689df77136b27d33cf4bd559c4474012ecb",
+        "d0b_clarify_intent_and_reuse_guard": "b9bdb524c4d2158cd6596525a07a4d1a6784660f5ae2ae739aaa6cbc9434f514",
+        "d1a_elicitation_and_premise": "7d34ef4629554b9f3af372a6a4992a084c71e1f763e7c732195ea4c16b3ffc7d",
+        "d1b_d2_deep_research": "163af6f63696057f8f97fb23d83be3274c42a41c89b11dca43d36d5ed7567829",
+        "d2_premise_challenge_and_brainstorm": "adc5033bd1f5179546167c8a1124886575b896057bfbe50dc1d6467291c9b243",
+        "d3_socratic_hardening_gate": "3446ee20d14fa4177af7c6cbb0c1fc159c488cb244876da6744acb135e9581c3"
+      }
+    },
+    "execution-forensics": {
+      "id": "execution-forensics",
+      "rel_path": ".iwish/flows/execution-forensics.yaml",
+      "file_sha256": "6f71e01db6fb52125c85db70b6a19a95d9971a89181e3e5388063592f9675dec",
+      "node_hashes": {
+        "forensics_evidence_pack": "aedffcfed856a08e60c4ed5156c7d655ad553d6981367400d5d1223521db6704",
+        "independent_causal_rca_wave": "40c5221109319c7e49f16776941a017f4e26f3406c1be0a89408f9ad8e3c2ae8",
+        "forensics_audit_trail_closeout": "40d1e1581fb53e45b08cb4f322adc291e4b69e45ebdfda829e0c6cc494644aaa",
+        "forensics_lesson_admission": "6928272fc352f948d1fed8dce1469682e124a9acaffad19b7f6473c3b5f0f761"
+      }
+    },
+    "fast-patch": {
+      "id": "fast-patch",
+      "rel_path": ".iwish/flows/fast-patch.yaml",
+      "file_sha256": "e04237699f0b9d165ee94ad948978664d95aaaef765cd0ee226a3b6e681ad144",
+      "node_hashes": {
+        "fast_patch_mode_triage": "cdc54dd523756780cf7d000843c577463696fcb594d66d4a892a0d17ed25053f",
+        "patch_execution_and_red_green": "59403f16517a8b6254de80a48c9d17b5fbdcc724b4eaaae4daf5ef23219891ef",
+        "static_and_ssot_reconciliation": "6529f0880e7150a957162452194a1cbc6bcd6f731a8dbec56953624449327ec4",
+        "memory_admission_and_closeout": "e4e28c73028bfb492121612777abb642e359ac7d4c1a6d1bc5049fa5bf1906ae"
+      }
+    },
+    "hub-and-workbench-synthesis": {
+      "id": "hub-and-workbench-synthesis",
+      "rel_path": ".iwish/flows/hub-and-workbench-synthesis.yaml",
+      "file_sha256": "0b3be675ecefaf52e9d483d1612721dd4de18cd6d2640a3a1b8ac829020a37fd",
+      "node_hashes": {
+        "prd_and_roadmap_synthesis": "17731b4555e2f7d4a95ac51a2e57d3192e14e525d27c34b62be1f3c259a2eb4c",
+        "brand_tokens_foundation": "410b8726316db261462e17201153c289ec65ed0f9c78e85305bd1fd19bd04e04",
+        "saas_baseline_surface_audit": "3da39a8210c2aa309f02cc167797d0d77b3d8a1ab420658b17dfa6bc4cba2046",
+        "domain_spokes_enrichment": "8c5b20cdd0b6d0663a4bbad6b12e6af39769d2fd16535125d02efcee3c6510e5",
+        "cross_cutting_hubs_and_persona_wave": "8341aad37959c6f606978ceb9448bd9bb3382377e73c5bb4c620caaac6eb2ea0",
+        "epic_readme_two_phase_sync": "91a466bef0d630de0ae4b726e7225e6a0e81a2121e69756eeb1d4f60ec717d89",
+        "hub_and_spoke_materialization": "b073fb16dfe50fdd929050878f1f78882e0c3ac69505816ac698ea90ecb27865",
+        "hub_architecture_gate": "49ed6adc957447e1c430d5b78e4a5fd37e1a4a3019311b957c965e080578ce97",
+        "visual_workbench_compilation": "a946cf3a73cbd9fe9970e4855d6a0d6797ecca5d43c9a87243f616d14694ee35",
+        "pre_development_radar_setup": "7c153addfab6f590b85625abac030f698b7f07398a8a480861ba86589adb938e"
+      }
+    },
+    "idea-elicitation-and-brainstorm": {
+      "id": "idea-elicitation-and-brainstorm",
+      "rel_path": ".iwish/flows/idea-elicitation-and-brainstorm.yaml",
+      "file_sha256": "b0cf05517b9724f6f99d369ca050b63f7c82b6d19842175599236eda94698c0d",
+      "node_hashes": {
+        "d1_problem_framing_and_triage": "d24082b25019eab0f161298def380a877f5198bf7dc92c066b29fe23884013da",
+        "d1_lateral_divergent_ideation": "75e2c903c7d4183b2e32c5ff77c86c3a2fd7d4067f963bd88dfd14ea76663684",
+        "d1_leaf_synthesis_and_user_checkpoint": "879adc3ce7218e13e6deea8069d20bca35d4578c8688608995fade1ed08071fd"
+      }
+    },
+    "incident-ops": {
+      "id": "incident-ops",
+      "rel_path": ".iwish/flows/incident-ops.yaml",
+      "file_sha256": "1dc2d8edc54a8d954499694cd4ca89577183d57b83ce38a39e4c9ec4e2f3a2fe",
+      "node_hashes": {
+        "alert_storm_log_dedup_and_redaction": "1f283e88a446666ae3a7f0be07d23c722ec347b2fb43885b2b5663268085b3fe",
+        "migration_safe_rollback_veto_gate": "d142ea8d816d81cd4457aa4eb11e554479180b80e3cad8391b5bf4f040e8530b",
+        "blameless_5whys_and_lesson_closeout": "83d6274fc4e4cbf421ad33a4105bc2f8301dfb7dce168f6f24a9dc4cd8d16f1a"
+      }
+    },
+    "plan-proven-safe": {
+      "id": "plan-proven-safe",
+      "rel_path": ".iwish/flows/plan-proven-safe.yaml",
+      "file_sha256": "a63aff3129697746f1efa045aa5d1ceff09348fcde98e6e2c078c42f1b9f4189",
+      "node_hashes": {
+        "static_and_sentinel_verification": "ea14f5feeaa3bc72c7133a231e86934e475619e62269cf1e7e206730b8e45dda",
+        "multi_persona_ux_simulation": "9128f09d5ff45a70d8b6a7e271bfd036b99fdce37a2f22368394e89eccbf1fd0",
+        "bounded_refinement_loop": "d70bae0c57c523949cd9b4cab5d5a7c77a678cc2f833fac58a13078bf9b297e1",
+        "adversarial_party_and_acceptance_gate": "5006671d657dadb79cde98efcc3bc27f0e8f04a4439b20094af62fbce365c079",
+        "plan_approval_gate": "a21ec4dd93b2f59117595132ec3460303134790c09a1b832c9c2931be12dd96c"
+      }
+    },
+    "preview-fe": {
+      "id": "preview-fe",
+      "rel_path": ".iwish/flows/preview-fe.yaml",
+      "file_sha256": "d159d4e747ead6831e023a502bfcdc607be0c38b03cfaf19e09094751d26b284",
+      "node_hashes": {
+        "brand_tokens_preflight": "80cfadf555bd309e418b3d0cfb14b84c3f5f02654c4737d902bb3a5e2acd6fdb",
+        "portal_shell_and_pattern_registry": "721690c831ebb0b94134ab1b8ae965432464690b97b2207a91c729bdc8449ac7",
+        "inline_story_mounting": "09c924cfa877cf32dab6e5fd981ad5f0ef40c69533ffed1295f7b2f590b369a3",
+        "fe_preview_verification_and_alignment": "cc512c77bb2e18592429ac313f0e1d34d65b3ff82f14a1d1080618b9eed667a3"
+      }
+    },
+    "radar": {
+      "id": "radar",
+      "rel_path": ".iwish/flows/radar.yaml",
+      "file_sha256": "b83f93acc2ed1a09216d2d1ce5bc57d8b54fa3e57eab4b80eeb39251c4ba4a2e",
+      "node_hashes": {
+        "radar_init_and_topic_confirmation": "cfb96b0b1669c0071368bd25612b465b881190d59dfe339dffe619508032c90e",
+        "radar_active_scan_and_ingest": "a108fadde89dfc7284edefba17a171916e8cb2409a073209affe2f04ab098d31",
+        "radar_adjudicate_route_and_compact": "e75fd4645002eebd8d1ca5ff0c41fc1b1e970fa7dd494b9233bdd679100f03e5"
+      }
+    },
+    "setup-verification": {
+      "id": "setup-verification",
+      "rel_path": ".iwish/flows/setup-verification.yaml",
+      "file_sha256": "f5e72ab4248a62fd20e408a922b73c035c699a6997224f637e516d96f4f2c944",
+      "node_hashes": {
+        "stack_and_toolchain_probe": "d91728931657b17f281b6fcd9581395886ab26293a65bf31b840ce4031d82084",
+        "e2e_harness_and_smoke_probe": "790918d687e208bef5ee55fda2dac7247f2941486ffef2a7d0efc70bc1fc8f34",
+        "scaffold_4job_ci_and_confirm": "24672e8907d23302301121bd8658b5b44f9409b0408aa134f0d102dd98231599"
+      }
+    },
+    "ship-verify": {
+      "id": "ship-verify",
+      "rel_path": ".iwish/flows/ship-verify.yaml",
+      "file_sha256": "b4fb353462568120af66ec355d61a880bb6a0e7702e960ddbd0f88c5dfb57bd1",
+      "node_hashes": {
+        "worktree_env_and_doctor_preflight": "c281d6ac91891fe7b66583712fcac2b705a255a288a62eeccea7b12ecde4ba28",
+        "adapter_neutral_browser_qa": "9f610b8edca003c09b8deb53fa2439699bd6ed99ecaf28edc65a2055e2aa4ac5",
+        "qa_decision_pr_gate_and_ssot_closeout": "8ea5a50ff5b277d3e0cd6a315c7de871b2d0749857510e16addfc554e5da4a76",
+        "pr_delivery_subflow_handoff": "5ff40e50ec1bba32fead6ab2765bffaef0fc1e80ff499e3a84c2352a435c8408"
+      }
+    },
+    "sync-harness": {
+      "id": "sync-harness",
+      "rel_path": ".iwish/flows/sync-harness.yaml",
+      "file_sha256": "c83a83db636ebe33c4f4b4933425869132a89440eaa195f685eb713a0f8911ba",
+      "node_hashes": {
+        "probe_and_compile_harnesses": "40d8b82f1f0beecf4014d77a221cb430f4962933c962237af224ecf81ead3841",
+        "verify_skill_and_binding_parity": "44ee35bc5967cc6491327a0b261cfa139cf7856ca23b78242f7da2b1a08f1e4c"
+      }
+    },
+    "sync-prd-roadmap": {
+      "id": "sync-prd-roadmap",
+      "rel_path": ".iwish/flows/sync-prd-roadmap.yaml",
+      "file_sha256": "5bbd055992a336cd3aee5c270a15267779733e5b0b42708a31f3fe4036abd7a8",
+      "node_hashes": {
+        "d0_prd_premise_and_unknowns_precheck": "572c2751b7676afc1b081c09d69ec4a5e923c1b134943947c805c291c65bf4e9",
+        "prd_personas_journeys_and_hierarchy_author": "ba6543927f4e6a1eb2975569c623f9f7d8c73d27ce487a4fff53a5bba41f6f16",
+        "saas_baseline_surface_audit": "fd792a4a525d7e35b3de854745db887ee1f6f546e1981bdd9bcb0fd13e46a15f",
+        "prd_adversarial_completeness_gate": "5cbbcf3e219452ffa444137e65ded6a199c0db4225fac43ecc9bd229efbbe63c",
+        "mechanical_cs_epic_and_story_breakdown": "11c1273eff6f2708b1165a1e450ed0239a37afe4ce574dfb6a64413bb148b745",
+        "one_pass_roadmap_scheduler_and_readiness_gate": "8a9a485b83c3f0bd195aee13fec8241281b382e907a57eb07bfa02905ce744b1"
+      }
+    },
+    "viz-spec": {
+      "id": "viz-spec",
+      "rel_path": ".iwish/flows/viz-spec.yaml",
+      "file_sha256": "c63230afc1abe072665abb62eb9be5f2534cd9449e8a30e69f674394357242ce",
+      "node_hashes": {
+        "align_architecture_phasing_and_ssot_bundle": "7666bf5ee8afbe166b708c257e197cf1fdd232279e818450a0593d864767a3af",
+        "compile_derived_project_spec_workbench": "29acdeedacad23185af4542345fb9c7e0de2557fda57b8e9ee1845fe8093c030",
+        "verify_workbench_floors_and_zero_leak": "fa13e872fc4f1f96b70d6559868a5f0d56d30f05eb2aeac3c2dbeae1e1cbeb18"
+      }
+    }
+  },
+  "bindings": {
+    "bindings.yaml": {
+      "rel_path": ".iwish/bindings.yaml",
+      "file_sha256": "b9ab8ddff0e01898208eff8168ef9e94927a52bbea66cea06e07da24535f5a42",
+      "key_hashes": {
+        "schema_version": "f916eaa1d93a7151e1e1e46e06ef2acf840826b046b83c6ae7a2f2afcd22f3d8",
+        "pa4_plus": "1a27c47a855f773d2aa33482c3cc0cbb81762b559079b8388e44e4ba89e0404e",
+        "default_archetype": "3d968599668a5a3674cdc00708112b542504476093ba3b549822c21e180a9f35",
+        "default_binding_mode": "1e88a217cab6ff901212eb161068c52a930a0c59e6d9aba7a770173f236a1c33",
+        "semantic_governance_precedence": "50ed80cecba67cee7794654ef0ac434c8cec5116010a01bfd59a410026f21d1e",
+        "execution_infrastructure_precedence": "61653e79c29f9dfb434cd169264814cb93f5cc5eb23fc354da2993459d253628",
+        "posture_archetypes": "6bdd373e2175edd6369be6491ed7cdca2cfab1f36215c1a740ac47cc656c7f10",
+        "skill_bindings": "738131be54779b5d9ee6b368c6e092f61c4367fda73042be8e140f53b35cdfca",
+        "dev_execution_bindings": "6110cbeec920a2411ce2cf00090649b826353bdfff01479cc233598ce3915c9c"
+      }
+    }
+  },
+  "agents": {
+    "iw-auditor": {
+      "id": "iw-auditor",
+      "rel_path": "agents/iw-auditor.md",
+      "file_sha256": "3b4cf4dd5dd16e9636dad2a55b480c0abb48e1deaff91568c595c09d7db7e15d"
+    },
+    "iw-builder": {
+      "id": "iw-builder",
+      "rel_path": "agents/iw-builder.md",
+      "file_sha256": "7ca27d01268bb73fc8d64e6dcfa55f8011e02e2a4f0aa0a291df3e7d4155b96c"
+    },
+    "iw-planner": {
+      "id": "iw-planner",
+      "rel_path": "agents/iw-planner.md",
+      "file_sha256": "ff59fba19367c113b779e5d656dc1b156e5456bb80dc93c710cb2fb83dda496d"
+    },
+    "iw-scout": {
+      "id": "iw-scout",
+      "rel_path": "agents/iw-scout.md",
+      "file_sha256": "54e946190576a44cb67b110679e670812a4dddbc1283cef5d9fa66477bfef7e3"
+    },
+    "iw-sentinel": {
+      "id": "iw-sentinel",
+      "rel_path": "agents/iw-sentinel.md",
+      "file_sha256": "63eb936b731012d982a1c2d0e1e3420381baeddd1832734517ba2c1cb4137a7c"
+    }
+  },
+  "governance": {
+    "runtime-governance.yaml": {
+      "rel_path": ".iwish/runtime-governance.yaml",
+      "file_sha256": "254c9caaf285a9b875e0c49978afbf8198a7f251f61965756123a23ce4a1eaef"
+    }
+  },
+  "overrides": {}
+}

@@ -1,0 +1,591 @@
+schema_version: "2.8"
+flow_id: "bootstrap"
+title: "Flow: Brownfield Repository Onboarding, Stack-Profile Detection, Causal Specialist Hub Waves, Debt Ratchet & Editorial Spec Review"
+description: "Declarative 7-node GL-4 flow governing source-first brownfield context triage and .iwish/stack-profile.yaml detection (zero rea on readable source), Plane B init/CGC/tooling + brownfield-doc-inventory.json probe, causal specialist Hub reconstruction waves (2A foundation: audit-codebase-drift + sync-prd-roadmap + brand-asset-intake -> 2B core domain: architect + data-contract + design-portal-workbench -> 2C cross-cutting Hubs #5/#6/#7: sync-hub), additive G-NO-WIPE 8-Hub synchronization with editorial_spec_review and single-pass derived workbenches, and Navigator readiness handoff."
+default_hitl_profile: "milestone"
+execution_profile: "causal_phase_gated"
+rubric_pack: "editorial_spec_review"
+rubric_scope: "outcome_only"
+forensics_trigger:
+  mode: "anomaly_or_milestone"
+  standalone_only: false
+  defer_when_nested: false
+  skill_id: "trace-rca"
+primitives_supported:
+  - "skill_node"
+  - "parallel_wave"
+  - "bounded_loop"
+  - "council_and_hitl_gate"
+  - "deterministic_gate"
+leaf_artifacts:
+  - "iwish.config.yaml"
+  - ".iwish/stack-profile.yaml"
+  - ".iwish/state/repo-topology.json"
+  - ".iwish/state/project-scan-census.json"
+  - ".iwish/state/brownfield-doc-inventory.json"
+  - ".iwish/state/project-health-reconciliation.yaml"
+  - ".iwish/state/audit-baseline.json"
+  - "specs/research/deep-research-synthesis.md"
+  - "specs/brand/tokens/tokens.json"
+  - "specs/PRODUCT.md"
+  - "specs/product/prd-and-functional-reqs.md"
+  - "specs/ARCHITECTURE.md"
+  - "specs/DATA_AND_API.md"
+  - "specs/DESIGN.md"
+  - "specs/AI_AND_AGENTS.md"
+  - "specs/SECURITY_AND_OPS.md"
+  - "specs/QUALITY_AND_RELEASE.md"
+  - "specs/ROADMAP.md"
+  - "specs/roadmap/epic-dependency-dag.yaml"
+  - "specs/roadmap/legacy-spec-disposition.yaml"
+  - ".iwish/state/roadmap-lock.json"
+  - "specs/index.yaml"
+composite_outcome_artifact: ".iwish/state/bootstrap-readiness-report.md"
+
+nodes:
+  - node_id: "brownfield_state_triage_and_depth_gate"
+    primitive: "council_and_hitl_gate"
+    title: "Node 0: Source-First Brownfield Triage (context-light | context-partial | context-rich), .iwish/stack-profile.yaml Detection & Scan Depth Gate"
+    skill_id: "bootstrap"
+    role: "planner"
+    capability_route:
+      model_tier: "planner"
+      role: "architect"
+      cognitive_posture: "SYNTHESIZER"
+      effort: "auto"
+      independence_policy: "fresh_subagent"
+    depends_on: []
+    consumes:
+      required: []
+      optional:
+        - "iwish.config.yaml"
+        - ".iwish/stack-profile.yaml"
+        - "specs/index.yaml"
+        - "package.json"
+        - "pyproject.toml"
+        - "Cargo.toml"
+        - "go.mod"
+      fallback_policy: "AUTO_BOOTSTRAP_MINIMUM"
+    provides:
+      artifacts:
+        - ".iwish/stack-profile.yaml"
+      anchors: []
+    gate_config:
+      hitl_flag: "discovery.d2_research_checkpoint"
+      milestone_pause: true
+      autonomous_behavior: "auto_continue_if_clean"
+    acceptance_checks:
+      - "brownfield_context_tier_classified"
+      - "scan_depth_confirmed"
+      - "cleanroom_scope_valid"
+
+  - node_id: "plane_b_init_cgc_and_tooling_probe"
+    primitive: "skill_node"
+    title: "Node 1: Plane B Brownfield Init, CGC Dual-Axis Graph Build, Brownfield Doc Inventory & Tooling/Port Discovery"
+    skill_id: "absorb-repo"
+    role: "scout"
+    capability_route:
+      model_tier: "scout"
+      role: "scout"
+      cognitive_posture: "READ_ONLY_SCOUT"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "fresh_subagent"
+      target_write_allowed: true
+    depends_on:
+      - "brownfield_state_triage_and_depth_gate"
+    consumes:
+      required: []
+      optional:
+        - "iwish.config.yaml"
+        - ".iwish/stack-profile.yaml"
+      fallback_policy: "AUTO_BOOTSTRAP_MINIMUM"
+    provides:
+      artifacts:
+        - "iwish.config.yaml"
+        - ".iwish/state/repo-topology.json"
+        - ".iwish/state/cgc-graph.json"
+        - ".iwish/state/project-scan-census.json"
+        - ".iwish/state/brownfield-doc-inventory.json"
+      anchors: []
+    acceptance_checks:
+      - "plane_b_brownfield_initialized"
+      - "universal_project_census_probed"
+      - "cgc_graph_and_tooling_probed"
+      - "cleanroom_scope_valid"
+
+  - node_id: "parallel_brownfield_foundation_wave"
+    primitive: "parallel_wave"
+    title: "Node 2A: Parallel Foundation Wave — Legacy Debt Ratchet (audit-baseline.json), PRD/DAG Reconstruction & Brand/CSS Token Excavation"
+    skill_id: "sync-prd-roadmap"
+    role: "planner"
+    topology: "parallel_authors_with_verifier"
+    isolation: "shared_disjoint"
+    capability_route:
+      model_tier: "planner"
+      role: "architect"
+      cognitive_posture: "SYNTHESIZER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "same_context"
+    depends_on:
+      - "plane_b_init_cgc_and_tooling_probe"
+    parallel_members:
+      - member_id: "brownfield_drift_and_debt_baseline"
+        skill_id: "audit-codebase-drift"
+        role: "auditor"
+        scoped_write_globs:
+          - ".iwish/state/audit-baseline.json"
+          - ".iwish/state/static-verification-report.json"
+        capability_route:
+          model_tier: "auditor"
+          role: "auditor"
+          cognitive_posture: "INDEPENDENT_VERIFIER"
+          effort: "auto"
+          min_effort: "high"
+          independence_policy: "cross_model_or_cli"
+          allow_weaker_fallback: false
+          target_write_allowed: false
+      - member_id: "brownfield_prd_and_dag_reconstruct"
+        skill_id: "sync-prd-roadmap"
+        role: "architect"
+        scoped_write_globs:
+          - ".iwish/state/project-health-reconciliation.yaml"
+          - "specs/PRODUCT.md"
+          - "specs/product/personas.yaml"
+          - "specs/product/prd-and-functional-reqs.md"
+          - "specs/product/user-journeys.md"
+          - "specs/product/feature-hierarchy-dag.md"
+          - "specs/product/fr-catalog/**"
+        capability_route:
+          model_tier: "planner"
+          role: "architect"
+          cognitive_posture: "SYNTHESIZER"
+          effort: "auto"
+          min_effort: "high"
+          independence_policy: "same_context"
+      - member_id: "brownfield_brand_and_css_intake"
+        skill_id: "brand-asset-intake"
+        role: "builder"
+        scoped_write_globs:
+          - "specs/brand/**"
+        capability_route:
+          model_tier: "builder"
+          role: "builder"
+          cognitive_posture: "GENERATOR"
+          effort: "auto"
+          independence_policy: "same_context"
+      - member_id: "brownfield_fresh_research_and_merge"
+        skill_id: "deep-research"
+        role: "scout"
+        scoped_write_globs:
+          - "specs/research/**"
+        capability_route:
+          model_tier: "scout"
+          role: "scout"
+          cognitive_posture: "READ_ONLY_SCOUT"
+          effort: "auto"
+          min_effort: "high"
+          independence_policy: "fresh_subagent"
+      - member_id: "brownfield_library_reference_curation"
+        skill_id: "curate-references"
+        role: "scout"
+        scoped_write_globs:
+          - "specs/library/**"
+        capability_route:
+          model_tier: "scout"
+          role: "scout"
+          cognitive_posture: "READ_ONLY_SCOUT"
+          effort: "auto"
+          independence_policy: "fresh_subagent"
+      - member_id: "brownfield_saas_baseline_audit"
+        skill_id: "saas-baseline"
+        role: "planner"
+        adaptive_wave_skip: true
+        run_when: "is_saas_project == true"
+        scoped_write_globs:
+          - "specs/product/saas-baseline-checklist.md"
+        capability_route:
+          model_tier: "planner"
+          role: "planner"
+          cognitive_posture: "SYNTHESIZER"
+          effort: "auto"
+          independence_policy: "same_context"
+    consumes:
+      required:
+        - "iwish.config.yaml"
+      optional:
+        - ".iwish/stack-profile.yaml"
+        - ".iwish/state/repo-topology.json"
+        - ".iwish/state/cgc-graph.json"
+        - ".iwish/state/project-scan-census.json"
+        - ".iwish/state/brownfield-doc-inventory.json"
+      fallback_policy: "HARD_BLOCK"
+    provides:
+      artifacts:
+        - ".iwish/state/audit-baseline.json"
+        - ".iwish/state/project-health-reconciliation.yaml"
+        - "specs/PRODUCT.md"
+        - "specs/product/personas.yaml"
+        - "specs/product/prd-and-functional-reqs.md"
+        - "specs/brand/tokens/tokens.json"
+        - "specs/brand/brand-guideline.md"
+        - "specs/research/deep-research-synthesis.md"
+        - "specs/library/library-index.yaml"
+      anchors: []
+    acceptance_checks:
+      - "legacy_debt_ratcheted"
+      - "spec_vs_code_reconciled_zero_silent_drop"
+      - "atomic_frs_reconstructed_from_spec_and_code"
+      - "dtcg_tokens_present"
+      - "cleanroom_scope_valid"
+
+  - node_id: "parallel_brownfield_core_domain_wave"
+    primitive: "parallel_wave"
+    title: "Node 2B: Parallel Core Domain Wave — Architecture/TDR Stack, Data/API Prisma+RLS Contracts & Design Portal Shells (Post-Brand/PRD)"
+    skill_id: "architect"
+    role: "architect"
+    topology: "parallel_authors_with_verifier"
+    isolation: "shared_disjoint"
+    capability_route:
+      model_tier: "planner"
+      role: "architect"
+      cognitive_posture: "SYNTHESIZER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "same_context"
+    depends_on:
+      - "parallel_brownfield_foundation_wave"
+    parallel_members:
+      - member_id: "brownfield_arch_and_stack_reconstruct"
+        skill_id: "architect"
+        role: "architect"
+        scoped_write_globs:
+          - "specs/ARCHITECTURE.md"
+          - "specs/architecture/**"
+          - ".iwish/stack-profile.yaml"
+        capability_route:
+          model_tier: "planner"
+          role: "architect"
+          cognitive_posture: "SYNTHESIZER"
+          effort: "auto"
+          min_effort: "high"
+          independence_policy: "same_context"
+      - member_id: "brownfield_data_contract_reconstruct"
+        skill_id: "data-contract"
+        role: "architect"
+        scoped_write_globs:
+          - "specs/DATA_AND_API.md"
+          - "specs/data/**"
+        capability_route:
+          model_tier: "planner"
+          role: "architect"
+          cognitive_posture: "GENERATOR"
+          effort: "auto"
+          independence_policy: "same_context"
+      - member_id: "brownfield_design_portal_reconstruct"
+        skill_id: "design-portal-workbench"
+        role: "planner"
+        scoped_write_globs:
+          - "specs/DESIGN.md"
+          - "specs/design/*.md"
+          - "specs/design/*.yaml"
+        capability_route:
+          model_tier: "planner"
+          role: "planner"
+          cognitive_posture: "GENERATOR"
+          effort: "auto"
+          independence_policy: "same_context"
+    consumes:
+      required:
+        - "iwish.config.yaml"
+        - "specs/PRODUCT.md"
+        - "specs/brand/tokens/tokens.json"
+      optional:
+        - ".iwish/stack-profile.yaml"
+        - ".iwish/state/repo-topology.json"
+        - ".iwish/state/project-scan-census.json"
+        - ".iwish/state/project-health-reconciliation.yaml"
+        - ".iwish/state/brownfield-doc-inventory.json"
+        - "specs/brand/brand-guideline.md"
+        - "specs/product/personas.yaml"
+        - "specs/product/prd-and-functional-reqs.md"
+        - "specs/research/deep-research-synthesis.md"
+      fallback_policy: "HARD_BLOCK"
+    provides:
+      artifacts:
+        - "specs/ARCHITECTURE.md"
+        - "specs/DATA_AND_API.md"
+        - "specs/DESIGN.md"
+        - ".iwish/stack-profile.yaml"
+      anchors: []
+    acceptance_checks:
+      - "hub_design_portals_aligned"
+      - "cleanroom_scope_valid"
+
+  - node_id: "brownfield_ai_security_quality_wave"
+    primitive: "skill_node"
+    title: "Node 2C: Cross-Cutting Hubs #5 (AI_AND_AGENTS), #6 (SECURITY_AND_OPS PBAC/Ports/Licenses) & #7 (QUALITY_AND_RELEASE Real Test Cmds)"
+    skill_id: "sync-hub"
+    role: "architect"
+    capability_route:
+      model_tier: "planner"
+      role: "architect"
+      cognitive_posture: "SYNTHESIZER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "same_context"
+    depends_on:
+      - "parallel_brownfield_core_domain_wave"
+    consumes:
+      required:
+        - "iwish.config.yaml"
+        - ".iwish/stack-profile.yaml"
+        - "specs/PRODUCT.md"
+        - "specs/ARCHITECTURE.md"
+        - "specs/DATA_AND_API.md"
+        - "specs/DESIGN.md"
+      optional:
+        - ".iwish/state/project-scan-census.json"
+        - ".iwish/state/project-health-reconciliation.yaml"
+        - ".iwish/state/brownfield-doc-inventory.json"
+        - ".iwish/state/repo-topology.json"
+        - "specs/research/deep-research-synthesis.md"
+      fallback_policy: "HARD_BLOCK"
+    provides:
+      artifacts:
+        - "specs/AI_AND_AGENTS.md"
+        - "specs/SECURITY_AND_OPS.md"
+        - "specs/QUALITY_AND_RELEASE.md"
+      anchors: []
+    conditional_triggers:
+      - skill_id: "ai-architect"
+        adaptive_wave_skip: true
+        run_when: "has_ai_or_agent_features == true"
+        description: "Delegates Hub #5 AI/RAG/Agent/LLM FinOps reconstruction to ai-architect ONLY when brownfield code uses LLM/RAG/agent runtimes (0ms skip on non-AI apps)."
+    acceptance_checks:
+      - "hubs_5_6_7_spokes_authored_zero_cli_leaks"
+      - "license_adr_exceptions_consistent"
+      - "cleanroom_scope_valid"
+
+  - node_id: "brownfield_roadmap_and_first_draft_epics_wave"
+    primitive: "parallel_wave"
+    title: "Node 2D: Post-Hubs #2..#7 Sequential Pre-Wave Snapshot/Coordinator -> Parallel Track Epic Writers -> Convergence"
+    skill_id: "sync-prd-roadmap"
+    role: "planner"
+    topology: "parallel_authors_with_verifier"
+    isolation: "shared_disjoint"
+    pre_wave_coordinator: "iwish roadmap shadow-diff --snapshot-only && iwish roadmap infer-status --reconciliation-file .iwish/state/project-health-reconciliation.yaml --json && lock specs/ROADMAP.md & specs/roadmap/epic-dependency-dag.yaml Master Epic/Story Map"
+    post_wave_convergence: "iwish roadmap shadow-diff && iwish roadmap plan-product && iwish sync --summary"
+    capability_route:
+      model_tier: "planner"
+      role: "planner"
+      cognitive_posture: "SYNTHESIZER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "same_context"
+    depends_on:
+      - "brownfield_ai_security_quality_wave"
+    parallel_members:
+      - member_id: "epic_writers_track_a_disjoint_slices"
+        skill_id: "epic-sync"
+        role: "planner"
+        scoped_write_globs:
+          - "specs/epics/VS-01*/**"
+          - "specs/epics/VS-03*/**"
+          - "specs/epics/VS-05*/**"
+          - "specs/epics/VS-07*/**"
+          - "specs/epics/VS-09*/**"
+        description: "Author Coordinator-assigned odd-numbered Value Stream <vs>/<epic>/ slices (disjoint write globs)."
+        capability_route:
+          model_tier: "planner"
+          role: "planner"
+          cognitive_posture: "GENERATOR"
+          effort: "auto"
+          min_effort: "high"
+          independence_policy: "fresh_subagent"
+      - member_id: "epic_writers_track_b_disjoint_slices"
+        skill_id: "epic-sync"
+        role: "planner"
+        scoped_write_globs:
+          - "specs/epics/VS-02*/**"
+          - "specs/epics/VS-04*/**"
+          - "specs/epics/VS-06*/**"
+          - "specs/epics/VS-08*/**"
+          - "specs/epics/VS-1*/**"
+        description: "Author Coordinator-assigned even/double-digit Value Stream <vs>/<epic>/ slices (disjoint write globs)."
+        capability_route:
+          model_tier: "planner"
+          role: "planner"
+          cognitive_posture: "GENERATOR"
+          effort: "auto"
+          min_effort: "high"
+          independence_policy: "fresh_subagent"
+    consumes:
+      required:
+        - "iwish.config.yaml"
+        - "specs/PRODUCT.md"
+        - "specs/product/prd-and-functional-reqs.md"
+        - "specs/ARCHITECTURE.md"
+        - "specs/DATA_AND_API.md"
+        - "specs/DESIGN.md"
+        - "specs/AI_AND_AGENTS.md"
+        - "specs/SECURITY_AND_OPS.md"
+        - "specs/QUALITY_AND_RELEASE.md"
+      optional:
+        - ".iwish/state/project-scan-census.json"
+        - ".iwish/state/project-health-reconciliation.yaml"
+      fallback_policy: "HARD_BLOCK"
+    provides:
+      artifacts:
+        - "specs/ROADMAP.md"
+        - "specs/roadmap/epic-dependency-dag.yaml"
+        - "specs/roadmap/legacy-spec-disposition.yaml"
+        - ".iwish/state/roadmap-lock.json"
+      anchors:
+        - "[@hub:ROADMAP]"
+        - "[@spoke:epic-dependency-dag]"
+    acceptance_checks:
+      - "zero_orphan_frs_in_epic_dag"
+      - "build_ready_granular_epics_and_stories_seeded"
+      - "wcs_and_structural_triggers_verified"
+      - "shadow_rebootstrap_diff_checked_if_legacy_present"
+      - "roadmap_lock_sha256_synced"
+      - "cleanroom_scope_valid"
+
+  - node_id: "hub_sync_and_editorial_review"
+    primitive: "parallel_wave"
+    title: "Node 3: G-NO-WIPE Additive 8-Hub Sync & Cross-Hub Terminology Reconcile -> Post-Sync party-mode Adversarial Audit -> Single-Pass Derived Workbenches"
+    skill_id: "sync-hub"
+    role: "builder"
+    topology: "parallel_authors_with_verifier"
+    isolation: "shared_disjoint"
+    capability_route:
+      model_tier: "builder"
+      role: "builder"
+      cognitive_posture: "SYNTHESIZER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "same_context"
+    depends_on:
+      - "brownfield_roadmap_and_first_draft_epics_wave"
+    parallel_members:
+      - member_id: "core_hubs_additive_sync"
+        skill_id: "sync-hub"
+        role: "builder"
+        scoped_write_globs:
+          - "specs/*.md"
+          - "specs/index.yaml"
+        capability_route:
+          model_tier: "builder"
+          role: "builder"
+          cognitive_posture: "SYNTHESIZER"
+          effort: "auto"
+          min_effort: "high"
+          independence_policy: "same_context"
+      - member_id: "editorial_spec_and_adversarial_review"
+        skill_id: "party-mode"
+        role: "auditor"
+        scoped_write_globs:
+          - ".iwish/state/party-bootstrap-review.json"
+        capability_route:
+          model_tier: "auditor"
+          role: "auditor"
+          cognitive_posture: "ADVERSARIAL_CHALLENGER"
+          effort: "auto"
+          min_effort: "high"
+          independence_policy: "cross_model_or_cli"
+          allow_weaker_fallback: false
+          target_write_allowed: false
+    consumes:
+      required:
+        - "specs/PRODUCT.md"
+        - "specs/ARCHITECTURE.md"
+        - "specs/DATA_AND_API.md"
+        - "specs/DESIGN.md"
+        - "specs/AI_AND_AGENTS.md"
+        - "specs/SECURITY_AND_OPS.md"
+        - "specs/QUALITY_AND_RELEASE.md"
+        - "specs/ROADMAP.md"
+      optional:
+        - ".iwish/state/audit-baseline.json"
+        - ".iwish/state/project-scan-census.json"
+        - ".iwish/state/project-health-reconciliation.yaml"
+        - ".iwish/state/brownfield-doc-inventory.json"
+      fallback_policy: "HARD_BLOCK"
+    provides:
+      artifacts:
+        - "specs/index.yaml"
+        - ".iwish/state/party-bootstrap-review.json"
+      anchors: []
+    visual_triggers:
+      - skill: "viz-spec"
+        artifact_nature: "derived_visual_artifact"
+        ssot_source_of_truth: false
+        output: "specs/architecture/visuals/architecture-phasing-simulator.html"
+      - skill: "preview-fe"
+        artifact_nature: "derived_visual_artifact"
+        ssot_source_of_truth: false
+        output: "specs/design/visuals/design-system-and-portals.html"
+    acceptance_checks:
+      - "no_wipe_additive_merge_verified"
+      - "editorial_spec_review_passed"
+      - "cleanroom_scope_valid"
+
+  - node_id: "pre_development_radar_setup"
+    primitive: "skill_node"
+    title: "Node 3.5: Pre-Development 5-Dimension Horizon Radar Setup & Watchlock Synthesis"
+    skill_id: "radar"
+    role: "scout"
+    adaptive_wave_skip: false
+    capability_route:
+      model_tier: "scout"
+      role: "scout"
+      cognitive_posture: "GENERATOR"
+      effort: "auto"
+      independence_policy: "same_context"
+    depends_on:
+      - "hub_sync_and_editorial_review"
+    consumes:
+      required:
+        - "iwish.config.yaml"
+        - "specs/index.yaml"
+      optional:
+        - "specs/PRODUCT.md"
+        - "specs/ARCHITECTURE.md"
+        - "specs/SECURITY_AND_OPS.md"
+      fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
+    acceptance_checks:
+      - "radar_no_empty_sources"
+      - "cleanroom_scope_valid"
+
+  - node_id: "bootstrap_readiness_and_next_steps"
+    primitive: "deterministic_gate"
+    title: "Node 4: Bootstrap Readiness Report, Sealed Gate Check & DeveloperNavigator Next-Step Routing"
+    skill_id: "bootstrap"
+    role: "planner"
+    rubric_pack: "editorial_spec_review"
+    rubric_scope: "outcome_only"
+    capability_route:
+      model_tier: "planner"
+      role: "planner"
+      cognitive_posture: "SYNTHESIZER"
+      effort: "auto"
+      independence_policy: "same_context"
+    depends_on:
+      - "pre_development_radar_setup"
+    consumes:
+      required:
+        - "specs/index.yaml"
+        - ".iwish/state/audit-baseline.json"
+      optional:
+        - ".iwish/state/party-bootstrap-review.json"
+      fallback_policy: "HARD_BLOCK"
+    provides:
+      artifacts:
+        - ".iwish/state/bootstrap-readiness-report.md"
+      anchors: []
+    acceptance_checks:
+      - "bootstrap_readiness_report_emitted"
+      - "navigator_next_steps_ready"
+      - "cleanroom_scope_valid"

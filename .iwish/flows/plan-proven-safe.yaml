@@ -1,0 +1,212 @@
+schema_version: "2.9"
+flow_id: "plan-proven-safe"
+title: "Proven-Safe Implementation Planning: Stack/Contract Pre-Check, Conditional UX Scout, Plan & M1 Probe Synthesis, Risk-Adaptive Party Challenge & Gate 3A"
+description: "Streamlined GL-4 pre-code planning flow combining 0-token Plane B stack/colocation and sealed-eval verification, conditional READ_ONLY_SCOUT UX simulation, target-file grounded implementation planning with M1 sealed black-box probes, risk-adaptive Plan-Blind R1 + Delta R2 adversarial challenge, and mandatory Gate 3A human sign-off."
+default_hitl_profile: "milestone"
+rubric_scope: "outcome_only"
+primitives_supported:
+  - "deterministic_gate"
+  - "skill_node"
+  - "bounded_loop"
+  - "council_and_hitl_gate"
+
+nodes:
+  - node_id: "static_and_sentinel_verification"
+    primitive: "deterministic_gate"
+    title: "Node 1 (0-Token Plane B Pre-Check): Stack/Colocation Parity, Radar CVE Check, Sealed Eval Locks & Sentinel Boundaries"
+    skill_id: "plan-safe"
+    role: "auditor"
+    skip_if_fresh_within_sha: true
+    capability_route:
+      model_tier: "auditor"
+      role: "sentinel"
+      cognitive_posture: "DETERMINISTIC_GUARD"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "same_context"
+    depends_on: []
+    consumes:
+      required:
+        - "iwish.config.yaml"
+        - "specs/index.yaml"
+      optional:
+        - "specs/ARCHITECTURE.md"
+        - "tests/eval/sealed/"
+        - ".iwish/radar/pending-proposals.jsonl"
+      fallback_policy: "AUTO_BOOTSTRAP_MINIMUM"
+    provides:
+      artifacts:
+        - ".iwish/state/static-verification-report.json"
+      anchors: []
+    acceptance_checks:
+      - "verify_static_pass"
+      - "radar_readiness_checked"
+      - "sentinel_boundaries_clean"
+      - "cleanroom_scope_valid"
+
+  - node_id: "multi_persona_ux_simulation"
+    primitive: "skill_node"
+    title: "Node 2 (Conditional Standalone UX Scout, Skipped When Cached or Non-UI): Independent READ_ONLY_SCOUT Persona Simulation"
+    description: "Runs independent READ_ONLY_SCOUT multi-persona UX simulation when invoked standalone on UI/CLI/workbench surfaces (skipped in 0ms when portal_id == 'none' or fresh within current SHA from build-story Node 0), writing findings exclusively to .iwish/state/scratch/simulate-user-report.md."
+    skill_id: "simulate-user"
+    role: "scout"
+    adaptive_wave_skip: true
+    skip_if_fresh_within_sha: true
+    allowed_write_globs:
+      - ".iwish/state/**"
+      - ".iwish/receipts/**"
+    capability_route:
+      model_tier: "scout"
+      role: "scout"
+      cognitive_posture: "READ_ONLY_SCOUT"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "fresh_subagent"
+    depends_on:
+      - "static_and_sentinel_verification"
+    consumes:
+      required:
+        - "specs/DESIGN.md"
+      optional:
+        - "specs/PRODUCT.md"
+        - "specs/product/personas.yaml"
+      fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
+    provides:
+      artifacts:
+        - ".iwish/state/scratch/simulate-user-report.md"
+      anchors: []
+    acceptance_checks:
+      - "ux_simulation_recorded"
+      - "cleanroom_scope_valid"
+
+  - node_id: "bounded_refinement_loop"
+    primitive: "bounded_loop"
+    title: "Node 3: Target-File Grounded Plan Authoring (>=80% Read Floor), Slot 4 Lessons, 4-Q Checkpoint & M1 SHA-256 Probes"
+    description: "Reads story.md, required data-spec.md/ui-spec.md spokes, DATA_AND_API.md, .iwish/adversarial-profile.yaml, >= 80% of cited target_files, CGC Slot 4 lessons, and 4-layer system-map (`iwish nav --map overview --json`, `iwish nav --map alerts --json`); applies risk_tier==1 fast-path or conditional unknowns/arena for risk_tier>=2; runs 4-Question Throughput Checkpoint; synthesizes M1 SHA-256 sealed probes (.iwish/state/eval-locks.json) + ADP-10 Config-SAT checks; refines story.md §4 or impl-plan.md; auto-triggers preview-fe on UI deltas and viz-spec on ADR deltas."
+    skill_id: "plan-safe"
+    role: "planner"
+    capability_route:
+      model_tier: "planner"
+      role: "planner"
+      cognitive_posture: "GENERATOR"
+      effort: "auto"
+      independence_policy: "same_context"
+    depends_on:
+      - "static_and_sentinel_verification"
+      - "multi_persona_ux_simulation"
+    consumes:
+      required:
+        - "specs/index.yaml"
+      optional:
+        - ".iwish/state/scratch/simulate-user-report.md"
+        - ".iwish/adversarial-profile.yaml"
+        - ".iwish/state/unknowns-ledger.yaml"
+        - "specs/DATA_AND_API.md"
+        - "specs/DESIGN.md"
+        - "specs/epics/<vs>/<epic>/<story>/story.md"
+        - "specs/epics/<vs>/<epic>/<story>/data-spec.md"
+        - "specs/epics/<vs>/<epic>/<story>/ui-spec.md"
+      fallback_policy: "HARD_BLOCK"
+    provides:
+      artifacts:
+        - "specs/epics/<vs>/<epic>/<story>/impl-plan.md|specs/epics/<vs>/<epic>/<story>/story.md"
+      anchors: []
+    visual_triggers:
+      - skill: "preview-fe"
+        trigger_condition: "portal_id != 'none' and (ui_spec_present == true or story_has_ui_delta == true)"
+        artifact_nature: "derived_visual_artifact"
+        ssot_source_of_truth: false
+        forbid_per_story_html_previews: true
+        output: "specs/design/visuals/design-system-and-portals.html"
+      - skill: "viz-spec"
+        trigger_condition: "impl-plan.md or story.md §4 introduces net-new [@adr:*] or tech-stack phasing deltas"
+        artifact_nature: "derived_visual_artifact"
+        ssot_source_of_truth: false
+        output: "specs/architecture/visuals/architecture-phasing-simulator.html"
+    loop_config:
+      preset: "spec_depth_refinement"
+      max_iterations: 3
+      stall_streak_limit: 2
+      stall_limit: 2
+      exit_predicate: "tests_passed == true and guard_regressions == 0"
+    acceptance_checks:
+      - "loop_predicate_satisfied"
+      - "shift_left_visual_preview_synced"
+      - "verify_static_pass"
+      - "cleanroom_scope_valid"
+
+  - node_id: "adversarial_party_and_acceptance_gate"
+    primitive: "council_and_hitl_gate"
+    title: "Node 4: Risk-Adaptive Arena & Plan-Blind R1 + Delta R2 Self-Healing Challenge (<= 3 Cycles + Circuit Breaker)"
+    description: "Executes cross-family/external-CLI Arena challenge via canonical `iwish cli stage-run`, merges Consensus/Complementary/Contradictions via `iwish review adjudicate`, and runs a bounded 3-cycle plan remediation + Delta R2 re-audit loop with same_area_churn circuit breaker before Gate 3A."
+    skill_id: "party-mode"
+    role: "auditor"
+    capability_route:
+      model_tier: "auditor"
+      role: "auditor"
+      cognitive_posture: "ADVERSARIAL_CHALLENGER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "cross_model_or_cli"
+    depends_on:
+      - "multi_persona_ux_simulation"
+      - "bounded_refinement_loop"
+    consumes:
+      required:
+        - ".iwish/state/static-verification-report.json"
+      optional:
+        - ".iwish/state/scratch/simulate-user-report.md"
+        - "specs/DESIGN.md"
+      fallback_policy: "HARD_BLOCK"
+    provides:
+      artifacts:
+        - ".iwish/state/party-plan-challenge-report.json"
+      anchors: []
+    gate_config:
+      party_gate: "planning.impl_plan_socratic_council"
+      stage_cli_binding: "pre_code_review"
+      arena_adjudication: true
+      max_remediation_rounds: 3
+      circuit_breaker_same_area_churn: true
+      milestone_pause: false
+      autonomous_behavior: "auto_continue_if_clean"
+    acceptance_checks:
+      - "independent_verification_logged"
+      - "cleanroom_scope_valid"
+
+  - node_id: "plan_approval_gate"
+    primitive: "council_and_hitl_gate"
+    title: "Node 5: Mandatory Gate 3A Human Sign-Off (Unified Inline Ask) & Sharded .impl-plan.json / .seam-lock.json Compilation"
+    skill_id: "plan-safe"
+    role: "auditor"
+    capability_route:
+      model_tier: "auditor"
+      role: "auditor"
+      cognitive_posture: "INDEPENDENT_VERIFIER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "cross_model_or_cli"
+      execution_profile: "conversational_co_creation"
+    depends_on:
+      - "adversarial_party_and_acceptance_gate"
+    consumes:
+      required:
+        - ".iwish/state/static-verification-report.json"
+        - ".iwish/state/party-plan-challenge-report.json"
+      optional: []
+      fallback_policy: "HARD_BLOCK"
+    provides:
+      artifacts:
+        - ".iwish/state/plans/<story_id>.impl-plan.json"
+        - ".iwish/state/plans/<story_id>.seam-lock.json"
+        - ".iwish/receipts/latest.acceptance.json"
+      anchors: []
+    gate_config:
+      hitl_flag: "planning.approve_impl_plan"
+      party_gate: "planning.impl_plan_socratic_council"
+      milestone_pause: true
+      autonomous_behavior: "require_human_confirm"
+    acceptance_checks:
+      - "independent_verification_logged"
+      - "acceptance_receipt_v2_emitted"
+      - "cleanroom_scope_valid"

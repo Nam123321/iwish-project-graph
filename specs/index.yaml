@@ -1,0 +1,263 @@
+schema_version: '2.0'
+generated_at: '2026-12-08T07:40:37Z'
+hubs:
+  PRODUCT.md:
+    id: HUB-PRODUCT
+    path: specs/PRODUCT.md
+    status: ACTIVE
+    summary: Standalone-First Headless Rust Polyglot Code Graph, Multi-Worktree Base+Delta
+      Overlay & Federated Vault Product Vision (`12` FRs)
+    applies_when: Checking FRs ([@fr:*]), Personas ([@persona:*]), or Standalone vs
+      Host Boundaries
+    apply_to_globs:
+    - src/features/**
+    - specs/product/**
+    token_estimate: 1881
+    anchors_count: 17
+    defines_anchors:
+    - '[@hub:PRODUCT]'
+    - '[@persona:SOLO-DEV]'
+    - '[@persona:SWARM-ORCHESTRATOR]'
+    - '[@persona:HOST-FRAMEWORK]'
+    - '[@fr:FR-01]'
+    - '[@fr:FR-02]'
+    - '[@fr:FR-03]'
+    - '[@fr:FR-04]'
+    - '[@fr:FR-05]'
+    - '[@fr:FR-06]'
+    - '[@fr:FR-07]'
+    - '[@fr:FR-08]'
+    - '[@fr:FR-09]'
+    - '[@fr:FR-10]'
+    - '[@fr:FR-11]'
+    - '[@fr:FR-12]'
+    references_anchors:
+    - '[@research:RE-BASELINE-01]'
+    shard: specs/_index/product.yaml
+  ARCHITECTURE.md:
+    id: HUB-ARCHITECTURE
+    path: specs/ARCHITECTURE.md
+    status: ACTIVE
+    summary: 7-Crate Headless Rust Workspace Architecture, Capacity Contracts & 7
+      MADR ADRs (`Base+Delta`, Dual-Layer Vault, 7 Load-Bearing Invariants)
+    applies_when: Designing crates, checking colocation, capacity budgets, or reviewing
+      ADRs ([@adr:*])
+    apply_to_globs:
+    - crates/**
+    - src/features/**
+    - specs/architecture/**
+    token_estimate: 2109
+    anchors_count: 11
+    defines_anchors:
+    - '[@hub:ARCHITECTURE]'
+    - '[@adr:ADR-01]'
+    - '[@adr:ADR-02]'
+    - '[@adr:ADR-03]'
+    - '[@adr:ADR-04]'
+    - '[@adr:ADR-05]'
+    - '[@adr:ADR-06]'
+    - '[@adr:ADR-07]'
+    references_anchors:
+    - '[@research:RE-BASELINE-01]'
+    - '[@adr:ADR-PG-INVARIANTS]'
+    - '[@adr:ADR-PG-FEDERATED-VAULT]'
+    shard: specs/_index/architecture.yaml
+  DESIGN.md:
+    id: HUB-DESIGN
+    path: specs/DESIGN.md
+    status: ACTIVE
+    summary: Chromeless CLI & Machine-First JSON/Mermaid/DOT UX Contract (Zero Embedded
+      UI)
+    applies_when: Designing CLI subcommands, JSON envelopes, staleness signals, or
+      headless export formats
+    apply_to_globs:
+    - src/features/**
+    - specs/design/**
+    - specs/brand/**
+    token_estimate: 345
+    anchors_count: 2
+    defines_anchors:
+    - '[@hub:DESIGN]'
+    references_anchors:
+    - '[@adr:ADR-01]'
+    shard: specs/_index/design.yaml
+  DATA_AND_API.md:
+    id: HUB-DATA_AND_API
+    path: specs/DATA_AND_API.md
+    status: ACTIVE
+    summary: SQLite Base+Delta & Federated Vault DDL, Crate DDR Ownership (`OWNS/MUTATES/READS`),
+      Canonical Graph JSON IR v1 & Dual-Layer Fallback Contract
+    applies_when: Designing SQLite tables ([@entity:*]), DDR claims, Canonical Graph
+      JSON IR, or Vault Contracts ([@api:*])
+    apply_to_globs:
+    - prisma/schema/**
+    - crates/**
+    - src/api/**
+    - specs/data/**
+    token_estimate: 2231
+    anchors_count: 17
+    defines_anchors:
+    - '[@hub:DATA_AND_API]'
+    - '[@entity:RepoIdentity]'
+    - '[@entity:IndexConfig]'
+    - '[@entity:GraphNode]'
+    - '[@entity:GraphEdge]'
+    - '[@entity:LspSurface]'
+    - '[@entity:FileHash]'
+    - '[@entity:IndexCoverage]'
+    - '[@entity:Annotation]'
+    - '[@entity:ObservedCall]'
+    - '[@entity:Diagnostic]'
+    - '[@entity:WorktreeManifest]'
+    - '[@entity:DeltaTombstone]'
+    - '[@entity:VaultDocument]'
+    - '[@entity:VaultLink]'
+    - '[@api:CanonicalGraphIR]'
+    - '[@api:McpToolSurface]'
+    references_anchors: []
+    shard: specs/_index/data.yaml
+  AI_AND_AGENTS.md:
+    id: HUB-AI_AND_AGENTS
+    path: specs/AI_AND_AGENTS.md
+    status: ACTIVE
+    summary: Agent Token FinOps, 3-Zone KV-Cache Context Slicing & Optional P1 Lazy
+      Semantic Vectors (`RotSQ` 4-Bit)
+    applies_when: Optimizing agent tool context budgets, 3-Zone external CLI context,
+      or P1 offline semantic similarity
+    apply_to_globs:
+    - crates/**
+    - specs/ai/**
+    token_estimate: 423
+    anchors_count: 3
+    defines_anchors:
+    - '[@hub:AI_AND_AGENTS]'
+    references_anchors:
+    - '[@fr:FR-11]'
+    - '[@fr:FR-12]'
+    shard: specs/_index/ai.yaml
+  SECURITY_AND_OPS.md:
+    id: HUB-SECURITY_AND_OPS
+    path: specs/SECURITY_AND_OPS.md
+    status: ACTIVE
+    summary: Security Guardrails, Path Jail, Secret Redaction, IDPI Firewall, `--read-only`
+      PEP & Supply-Chain Policy
+    applies_when: Configuring path sandboxes, secret redaction, MCP PEP, watchdog
+      lifecycle, or license/dependency compliance
+    apply_to_globs:
+    - crates/**
+    - specs/ops/**
+    token_estimate: 758
+    anchors_count: 1
+    defines_anchors:
+    - '[@hub:SECURITY_AND_OPS]'
+    references_anchors: []
+    shard: specs/_index/security.yaml
+  QUALITY_AND_RELEASE.md:
+    id: HUB-QUALITY_AND_RELEASE
+    path: specs/QUALITY_AND_RELEASE.md
+    status: ACTIVE
+    summary: TDD Invariant Suite, Multi-Worktree Canary, 16-Agent Read Stress & Dual-Corpus
+      Benchmarks
+    applies_when: Writing tests, CI gates, invariance regression suites, benchmarks,
+      or release bundles
+    apply_to_globs:
+    - tests/**
+    - specs/quality/**
+    token_estimate: 577
+    anchors_count: 1
+    defines_anchors:
+    - '[@hub:QUALITY_AND_RELEASE]'
+    references_anchors: []
+    shard: specs/_index/quality.yaml
+  ROADMAP.md:
+    id: HUB-ROADMAP
+    path: specs/ROADMAP.md
+    status: ACTIVE
+    summary: 6-Epic Phased Delivery DAG (`3` Waves) Covering `12/12` Atomic FRs (`0`
+      Orphans)
+    applies_when: Planning Epics/Stories ([@epic:*]), checking Wave execution order,
+      or starting Wave 1
+    apply_to_globs:
+    - specs/epics/**
+    - specs/roadmap/**
+    token_estimate: 437
+    anchors_count: 9
+    defines_anchors:
+    - '[@hub:ROADMAP]'
+    references_anchors:
+    - '[@fr:FR-01]'
+    - '[@fr:FR-12]'
+    - '[@epic:E01]'
+    - '[@epic:E02]'
+    - '[@epic:E03]'
+    - '[@epic:E04]'
+    - '[@epic:E05]'
+    - '[@epic:E06]'
+    shard: specs/_index/roadmap.yaml
+shards:
+  product:
+    domain: product
+    path: specs/_index/product.yaml
+    entries_count: 0
+    token_estimate: 0
+  research:
+    domain: research
+    path: specs/_index/research.yaml
+    entries_count: 1
+    token_estimate: 1786
+  architecture:
+    domain: architecture
+    path: specs/_index/architecture.yaml
+    entries_count: 1
+    token_estimate: 835
+  design:
+    domain: design
+    path: specs/_index/design.yaml
+    entries_count: 0
+    token_estimate: 0
+  data:
+    domain: data
+    path: specs/_index/data.yaml
+    entries_count: 0
+    token_estimate: 0
+  ai:
+    domain: ai
+    path: specs/_index/ai.yaml
+    entries_count: 0
+    token_estimate: 0
+  security:
+    domain: security
+    path: specs/_index/security.yaml
+    entries_count: 0
+    token_estimate: 0
+  quality:
+    domain: quality
+    path: specs/_index/quality.yaml
+    entries_count: 0
+    token_estimate: 0
+  roadmap:
+    domain: roadmap
+    path: specs/_index/roadmap.yaml
+    entries_count: 25
+    token_estimate: 12013
+  library:
+    domain: library
+    path: specs/_index/library.yaml
+    entries_count: 0
+    token_estimate: 0
+  memory:
+    domain: memory
+    path: specs/_index/memory.yaml
+    entries_count: 0
+    token_estimate: 0
+visual_workbenches:
+  architecture_phasing_simulator:
+    path: specs/architecture/visuals/architecture-phasing-simulator.html
+    status: NOT_GENERATED
+  design_system_and_portals:
+    path: specs/design/visuals/design-system-and-portals.html
+    status: NOT_GENERATED
+stats:
+  active_hubs: 8/8
+  total_entries: 27
+  total_anchors: 66

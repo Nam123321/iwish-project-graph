@@ -1,0 +1,499 @@
+schema_version: '2.0'
+domain: roadmap
+entries:
+- id: E01
+  title: Core Foundation, Store & Zstd lsp_surface Engine
+  path: specs/epics/E01/epic.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: Core Foundation, Store & Zstd lsp_surface Engine (specs/epics/E01/epic.md)
+  applies_when: Working on roadmap or epic
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - epic
+  token_estimate: 750
+  defines_anchors:
+  - '[@epic:E01]'
+  references_anchors: []
+  links_to: []
+  linked_from: []
+  readme_status: USER_CONFIRMED
+- id: E01-S01
+  title: Workspace Bootstrap, pg-core Repo Discovery, Path Jail & Redactor
+  path: specs/epics/E01/stories/E01-S01/story.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: Workspace Bootstrap, pg-core Repo Discovery, Path Jail & Redactor (specs/epics/E01/stories/E01-S01/story.md)
+  applies_when: Working on roadmap or story
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - story
+  token_estimate: 409
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from: []
+- id: E01-S02
+  title: pg-store SQLite DDL, local_name_gen Dedup & WAL -> DELETE Seal
+  path: specs/epics/E01/stories/E01-S02/story.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: pg-store SQLite DDL, local_name_gen Dedup & WAL -> DELETE Seal (specs/epics/E01/stories/E01-S02/story.md)
+  applies_when: Working on roadmap or story
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - story
+  token_estimate: 315
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from: []
+- id: E01-S03
+  title: Zstd lsp_surface v2 Codec & <15ms Immutable Read-Only Reader
+  path: specs/epics/E01/stories/E01-S03/story.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: Zstd lsp_surface v2 Codec & <15ms Immutable Read-Only Reader (specs/epics/E01/stories/E01-S03/story.md)
+  applies_when: Working on roadmap or story
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - story
+  token_estimate: 269
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from: []
+- id: E02
+  title: Polyglot Tiered AST Extractors & Two-Pass Graph Resolver
+  path: specs/epics/E02/epic.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: Polyglot Tiered AST Extractors & Two-Pass Graph Resolver (specs/epics/E02/epic.md)
+  applies_when: Working on roadmap or epic
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - epic
+  token_estimate: 852
+  defines_anchors:
+  - '[@epic:E02]'
+  references_anchors: []
+  links_to: []
+  linked_from: []
+  readme_status: USER_CONFIRMED
+- id: E02-S01
+  title: Core Extractor Registry & index_coverage Fault Tracker
+  path: specs/epics/E02/stories/E02-S01/story.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: Core Extractor Registry & index_coverage Fault Tracker (specs/epics/E02/stories/E02-S01/story.md)
+  applies_when: Working on roadmap or story
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - story
+  token_estimate: 363
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from: []
+- id: E02-S02
+  title: Code Def, Tiered Variable, SQL/Prisma Table & Route/EnvVar Extractors
+  path: specs/epics/E02/stories/E02-S02/story.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: Code Def, Tiered Variable, SQL/Prisma Table & Route/EnvVar Extractors (specs/epics/E02/stories/E02-S02/story.md)
+  applies_when: Working on roadmap or story
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - story
+  token_estimate: 344
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from: []
+- id: E02-S03
+  title: Universal Markdown Section/MENTIONS, ADR/SUPERSEDES & Config Annotations
+  path: specs/epics/E02/stories/E02-S03/story.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: Universal Markdown Section/MENTIONS, ADR/SUPERSEDES & Config Annotations
+    (specs/epics/E02/stories/E02-S03/story.md)
+  applies_when: Working on roadmap or story
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - story
+  token_estimate: 313
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from: []
+- id: E02-S04
+  title: Two-Pass Cross-File Resolver & Incremental lsp_surface Repair Planner
+  path: specs/epics/E02/stories/E02-S04/story.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: Two-Pass Cross-File Resolver & Incremental lsp_surface Repair Planner (specs/epics/E02/stories/E02-S04/story.md)
+  applies_when: Working on roadmap or story
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - story
+  token_estimate: 403
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from: []
+- id: E03
+  title: Multi-Worktree Base + Git-Delta Overlay & Accurate Diff Engine
+  path: specs/epics/E03/epic.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: Multi-Worktree Base + Git-Delta Overlay & Accurate Diff Engine (specs/epics/E03/epic.md)
+  applies_when: Working on roadmap or epic
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - epic
+  token_estimate: 710
+  defines_anchors:
+  - '[@epic:E03]'
+  references_anchors: []
+  links_to: []
+  linked_from: []
+  readme_status: USER_CONFIRMED
+- id: E03-S01
+  title: Base Commit Resolution, Sealed Base Manifest & Worktree Delta Materializer
+  path: specs/epics/E03/stories/E03-S01/story.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: Base Commit Resolution, Sealed Base Manifest & Worktree Delta Materializer
+    (specs/epics/E03/stories/E03-S01/story.md)
+  applies_when: Working on roadmap or story
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - story
+  token_estimate: 437
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from: []
+- id: E03-S02
+  title: Lock-Free Base + Delta + Tombstones UNION Query Engine
+  path: specs/epics/E03/stories/E03-S02/story.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: Lock-Free Base + Delta + Tombstones UNION Query Engine (specs/epics/E03/stories/E03-S02/story.md)
+  applies_when: Working on roadmap or story
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - story
+  token_estimate: 366
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from: []
+- id: E03-S03
+  title: Repo-Relative Cross-Worktree Compare & External CLI Swarm Env Descriptors
+  path: specs/epics/E03/stories/E03-S03/story.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: Repo-Relative Cross-Worktree Compare & External CLI Swarm Env Descriptors
+    (specs/epics/E03/stories/E03-S03/story.md)
+  applies_when: Working on roadmap or story
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - story
+  token_estimate: 414
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from: []
+- id: E04
+  title: Dual-Layer Federated Vault (Files + FTS5 + VaultLinks)
+  path: specs/epics/E04/epic.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: Dual-Layer Federated Vault (Files + FTS5 + VaultLinks) (specs/epics/E04/epic.md)
+  applies_when: Working on roadmap or epic
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - epic
+  token_estimate: 725
+  defines_anchors:
+  - '[@epic:E04]'
+  references_anchors: []
+  links_to: []
+  linked_from: []
+  readme_status: USER_CONFIRMED
+- id: E04-S01
+  title: Layer 1 Canonical Session Capsule, Path Lease & Handoff Codec
+  path: specs/epics/E04/stories/E04-S01/story.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: Layer 1 Canonical Session Capsule, Path Lease & Handoff Codec (specs/epics/E04/stories/E04-S01/story.md)
+  applies_when: Working on roadmap or story
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - story
+  token_estimate: 390
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from: []
+- id: E04-S02
+  title: Layer 2 vault-index.sqlite FTS5 Indexer & Layer 1 Fallback
+  path: specs/epics/E04/stories/E04-S02/story.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: Layer 2 vault-index.sqlite FTS5 Indexer & Layer 1 Fallback (specs/epics/E04/stories/E04-S02/story.md)
+  applies_when: Working on roadmap or story
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - story
+  token_estimate: 342
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from: []
+- id: E04-S03
+  title: Graph-to-Vault Cross-Linker (vault_links) & IDPI Provenance Envelope
+  path: specs/epics/E04/stories/E04-S03/story.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: Graph-to-Vault Cross-Linker (vault_links) & IDPI Provenance Envelope (specs/epics/E04/stories/E04-S03/story.md)
+  applies_when: Working on roadmap or story
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - story
+  token_estimate: 365
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from: []
+- id: E05
+  title: 2026 Headless STDIO MCP Server, PEP, CLI & IR Export
+  path: specs/epics/E05/epic.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: 2026 Headless STDIO MCP Server, PEP, CLI & IR Export (specs/epics/E05/epic.md)
+  applies_when: Working on roadmap or epic
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - epic
+  token_estimate: 775
+  defines_anchors:
+  - '[@epic:E05]'
+  references_anchors: []
+  links_to: []
+  linked_from: []
+  readme_status: USER_CONFIRMED
+- id: E05-S01
+  title: pg-cli Chromeless Command Router & Canonical Graph IR / Mermaid / DOT Exporters
+  path: specs/epics/E05/stories/E05-S01/story.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: pg-cli Chromeless Command Router & Canonical Graph IR / Mermaid / DOT Exporters
+    (specs/epics/E05/stories/E05-S01/story.md)
+  applies_when: Working on roadmap or story
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - story
+  token_estimate: 580
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from: []
+- id: E05-S02
+  title: pg-mcp 10-Tool 2026 STDIO Server, --read-only PEP & Parent-Exit Watchdog
+  path: specs/epics/E05/stories/E05-S02/story.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: pg-mcp 10-Tool 2026 STDIO Server, --read-only PEP & Parent-Exit Watchdog
+    (specs/epics/E05/stories/E05-S02/story.md)
+  applies_when: Working on roadmap or story
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - story
+  token_estimate: 499
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from: []
+- id: E05-S03
+  title: Idempotent pg_ingest (observed_calls, SARIF, annotations) & Standalone Registry
+    Manifests
+  path: specs/epics/E05/stories/E05-S03/story.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: Idempotent pg_ingest (observed_calls, SARIF, annotations) & Standalone
+    Registry Manifests (specs/epics/E05/stories/E05-S03/story.md)
+  applies_when: Working on roadmap or story
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - story
+  token_estimate: 291
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from: []
+- id: E06
+  title: Optional Lazy Semantic Vectors (P1), Dual-Corpus Benchmarks & Release
+  path: specs/epics/E06/epic.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: Optional Lazy Semantic Vectors (P1), Dual-Corpus Benchmarks & Release (specs/epics/E06/epic.md)
+  applies_when: Working on roadmap or epic
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - epic
+  token_estimate: 606
+  defines_anchors:
+  - '[@epic:E06]'
+  references_anchors: []
+  links_to: []
+  linked_from: []
+  readme_status: USER_CONFIRMED
+- id: E06-S01
+  title: P1 Optional Lazy Semantic Vectors (PGVEC1, MinHash, Random Indexing, RotSQ
+    4-Bit)
+  path: specs/epics/E06/stories/E06-S01/story.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: P1 Optional Lazy Semantic Vectors (PGVEC1, MinHash, Random Indexing, RotSQ
+    4-Bit) (specs/epics/E06/stories/E06-S01/story.md)
+  applies_when: Working on roadmap or story
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - story
+  token_estimate: 503
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from: []
+- id: E06-S02
+  title: Dual-Corpus Benchmarks, 16-Agent Stress & Release CI
+  path: specs/epics/E06/stories/E06-S02/story.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: Dual-Corpus Benchmarks, 16-Agent Stress & Release CI (specs/epics/E06/stories/E06-S02/story.md)
+  applies_when: Working on roadmap or story
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - story
+  token_estimate: 529
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from: []
+- id: epic-dependency-dag
+  title: epic-dependency-dag
+  path: specs/roadmap/epic-dependency-dag.yaml
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: epic-dependency-dag (specs/roadmap/epic-dependency-dag.yaml)
+  applies_when: Working on roadmap or epic-dependency-dag
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - epic-dependency-dag
+  token_estimate: 463
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from: []

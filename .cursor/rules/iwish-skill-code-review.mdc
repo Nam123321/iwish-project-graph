@@ -1,0 +1,8 @@
+---
+description: "Audits changed codebase files with 100% coverage, Dual-Truth specs, ADP-01..14 pathologies, and multi-model adjudication into review reports. Use when reviewing diffs or PRs. For full 4-wave auto-fix audits use audit-360."
+alwaysApply: false
+---
+
+# I-Wish 2.0 Skill: `code-review`
+- Playbook: `../Iwish-2.0/skills/code-review/SKILL.md`
+- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

@@ -1,0 +1,9 @@
+---
+description: "Executes bounded CS<=2 quick-dev micro-changes via TDD, contract checks, code-review, and 4-axis SSOT sync into patch receipts. Use when shipping isolated tweaks. For bugs use fix-bug."
+globs: "specs/**"
+alwaysApply: false
+---
+
+# I-Wish 2.0 Skill: `fast-patch`
+- Playbook: `../Iwish-2.0/skills/fast-patch/SKILL.md`
+- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

@@ -1,0 +1,318 @@
+schema_version: "2.9"
+flow_id: "build-epic"
+title: "Composite Epic Orchestration: Epic Readiness, Pre-Wave Isolated Story Delivery, Epic-Wide audit-360, Seam Convergence & devops-ci Closeout"
+description: "Declarative GL-4 top-level Epic orchestrator combining Plane B pre-flight bindings and worktree hydration hooks, epic-sync readiness and Sprint DAG scheduling, guarded parallel Story execution via subflow_ref build-story with deferred Macro Hub promotion, Epic-wide subflow_ref audit-360 verification, 0-iter fast-path code-tdd seam convergence, opt-in metric hillclimbing, Plane B Reasoning Lessons retrospective capture, and subflow_ref devops-ci PR/CI gate closeout."
+default_hitl_profile: "milestone"
+execution_profile: "causal_phase_gated"
+rubric_scope: "outcome_only"
+adaptive_wave_skip: true
+forensics_trigger:
+  mode: "anomaly_or_milestone"
+  standalone_only: false
+  defer_when_nested: false
+  skill_id: "trace-rca"
+leaf_artifacts:
+  - ".iwish/state/epics/readiness-report.md"
+  - ".iwish/state/roadmap-lock.json"
+  - ".iwish/state/epics/retrospective.md"
+composite_outcome_artifact: "specs/ROADMAP.md"
+primitives_supported:
+  - "skill_node"
+  - "bounded_loop"
+  - "council_and_hitl_gate"
+  - "subflow_ref"
+
+nodes:
+  - node_id: "epic_readiness_and_sprint_schedule"
+    primitive: "council_and_hitl_gate"
+    title: "Stage E0: Pre-Dev Bindings Hook, Epic Deepen-in-Place Confirmation & WCS Escape-Hatch Split Check (`epic-sync --mode confirm`) -> Plane B Sprint 1..K DAG"
+    skill_id: "epic-sync"
+    role: "planner"
+    skip_if_fresh_within_sha: true
+    capability_route:
+      model_tier: "planner"
+      role: "planner"
+      cognitive_posture: "SYNTHESIZER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "same_context"
+    depends_on: []
+    consumes:
+      required:
+        - "iwish.config.yaml"
+        - "specs/index.yaml"
+        - "specs/ROADMAP.md"
+      optional:
+        - ".iwish/bindings.yaml"
+        - ".iwish/state/roadmap-lock.json"
+        - ".iwish/state/unknowns-ledger.yaml"
+        - ".iwish/radar/pending-proposals.jsonl"
+      fallback_policy: "HARD_BLOCK"
+    provides:
+      artifacts:
+        - ".iwish/state/epics/readiness-report.md"
+        - ".iwish/state/roadmap-lock.json"
+      anchors: []
+    gate_config:
+      hitl_flag: "roadmap.confirm_epic_readme"
+      party_gate: "roadmap.epic_scope_alignment_council"
+      split_flag: "planning.approve_story_split"
+      milestone_pause: true
+      autonomous_behavior: "auto_continue_if_clean"
+    acceptance_checks:
+      - "project_bindings_gate_verified"
+      - "radar_readiness_checked"
+      - "story_granularity_and_wcs_verified"
+      - "epic_readme_user_confirmed"
+      - "sprint_lanes_scheduled"
+
+  - node_id: "sprint_wave_guarded_dispatch"
+    primitive: "subflow_ref"
+    subflow_id: "build-story"
+    title: "Stage E1 (Nested Subflow: build-story): Plane B Pre-Wave Workspace Hydration, Guarded Sprint Waves (defer_hub_promotion: true) & Sequential Hub Merge"
+    skill_id: "build-story"
+    role: "builder"
+    capability_route:
+      model_tier: "builder"
+      role: "builder"
+      cognitive_posture: "SYNTHESIZER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "fresh_subagent"
+    depends_on:
+      - "epic_readiness_and_sprint_schedule"
+    consumes:
+      required:
+        - ".iwish/state/epics/readiness-report.md"
+        - ".iwish/state/roadmap-lock.json"
+      optional:
+        - "specs/ARCHITECTURE.md"
+        - "specs/DATA_AND_API.md"
+        - "specs/DESIGN.md"
+      fallback_policy: "HARD_BLOCK"
+    provides:
+      artifacts:
+        - "specs/DATA_AND_API.md"
+        - "specs/DESIGN.md"
+        - "specs/ARCHITECTURE.md"
+      anchors: []
+    acceptance_checks:
+      - "sprint_precheck_4point_verified"
+      - "in_memory_merge_tree_clean"
+      - "deferred_hub_promotion_locked_and_applied"
+      - "sentinel_boundaries_clean"
+
+  - node_id: "epic_post_merge_horizontal_audit"
+    primitive: "subflow_ref"
+    subflow_id: "audit-360"
+    title: "Stage E2a (Nested Subflow: audit-360 --mode epic): Post-Merge Epic-Wide 7-Pillar Audit, 4 Contract Compilers & Cross-Story Journey Check"
+    skill_id: "audit-360"
+    role: "auditor"
+    capability_route:
+      model_tier: "auditor"
+      role: "auditor"
+      cognitive_posture: "INDEPENDENT_VERIFIER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "cross_model_or_cli"
+    depends_on:
+      - "sprint_wave_guarded_dispatch"
+    consumes:
+      required:
+        - "specs/index.yaml"
+      optional:
+        - "specs/DESIGN.md"
+        - "specs/DATA_AND_API.md"
+      fallback_policy: "HARD_BLOCK"
+    provides:
+      artifacts:
+        - ".iwish/state/static-verification-report.json"
+      anchors: []
+    acceptance_checks:
+      - "epic_baseline_audit_recorded"
+      - "sentinel_boundaries_clean"
+
+  - node_id: "epic_horizontal_convergence_loop"
+    primitive: "bounded_loop"
+    title: "Stage E2b (Mode A Default): Post-Merge Surgical Seam Convergence (code-tdd, 0-Iter Fast-Path) & Derived Visual Workbench Sync"
+    description: "Executes post-merge horizontal seam convergence via code-tdd (0-iter fast-path when audit-360 is clean, zero build-story recursion) and triggers preview-fe (specs/design/mounted-stories.json + design-system-and-portals.html) plus conditional viz-spec."
+    skill_id: "code-tdd"
+    role: "builder"
+    adaptive_wave_skip: true
+    capability_route:
+      model_tier: "builder"
+      role: "builder"
+      cognitive_posture: "GENERATOR"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "fresh_subagent"
+    depends_on:
+      - "epic_post_merge_horizontal_audit"
+    consumes:
+      required:
+        - ".iwish/state/static-verification-report.json"
+      optional:
+        - "specs/ARCHITECTURE.md"
+        - "specs/DATA_AND_API.md"
+        - "specs/DESIGN.md"
+        - "specs/design/mounted-stories.json"
+      fallback_policy: "HARD_BLOCK"
+    provides:
+      artifacts:
+        - ".iwish/state/static-verification-report.json"
+      anchors: []
+    visual_triggers:
+      - skill: "preview-fe"
+        trigger_condition: "epic_touches_ui_portals == true (post-merge horizontal convergence)"
+        artifact_nature: "derived_visual_artifact"
+        ssot_source_of_truth: false
+        forbid_per_story_html_previews: true
+        outputs:
+          - "specs/design/visuals/design-system-and-portals.html"
+          - "specs/design/mounted-stories.json"
+      - skill: "viz-spec"
+        trigger_condition: "epic_merges_architecture_or_adr_deltas == true"
+        artifact_nature: "derived_visual_artifact"
+        ssot_source_of_truth: false
+        output: "specs/architecture/visuals/architecture-phasing-simulator.html"
+    loop_config:
+      preset: "epic_horizontal_convergence"
+      max_iterations: 2
+      stall_streak_limit: 1
+      stall_limit: 1
+      exit_predicate: "epic_cross_story_seams_clean == true and integration_tests_passed == true and guard_regressions == 0"
+    acceptance_checks:
+      - "loop_predicate_satisfied"
+      - "zero_build_story_recursion"
+      - "derived_visual_workbenches_synced_post_merge"
+      - "verify_static_pass"
+
+  - node_id: "epic_metric_hillclimb_loop"
+    primitive: "bounded_loop"
+    title: "Stage E2.5 (Mode B Opt-In): Epic Metric Hillclimbing (--optimize or epic_metric_rubric, 0ms Skip by Default)"
+    skill_id: "optimize-loop"
+    role: "builder"
+    adaptive_wave_skip: true
+    capability_route:
+      model_tier: "builder"
+      role: "builder"
+      cognitive_posture: "GENERATOR"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "fresh_subagent"
+    depends_on:
+      - "epic_horizontal_convergence_loop"
+    consumes:
+      required:
+        - ".iwish/state/static-verification-report.json"
+      optional:
+        - "specs/QUALITY_AND_RELEASE.md"
+      fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
+    provides:
+      artifacts:
+        - ".iwish/state/static-verification-report.json"
+      anchors: []
+    loop_config:
+      preset: "autoresearch_metric_hillclimb"
+      max_iterations: 4
+      stall_streak_limit: 2
+      stall_limit: 2
+      exit_predicate: "opt_in_optimize_enabled == false or (metric_target_met == true and guard_regressions == 0)"
+    acceptance_checks:
+      - "guard_suite_zero_regressions"
+      - "zero_build_story_recursion"
+
+  - node_id: "epic_retro_reflect"
+    primitive: "skill_node"
+    title: "Stage E3a (Epic /retrospective & Cross-Sprint Memory): reflect"
+    description: "Executes full Epic /retrospective via reflect across sprint receipts and defects into retrospective.md and scored heuristics."
+    skill_id: "reflect"
+    role: "scout"
+    adaptive_wave_skip: true
+    capability_route:
+      model_tier: "scout"
+      role: "scout"
+      cognitive_posture: "READ_ONLY_SCOUT"
+      effort: "auto"
+      independence_policy: "same_context"
+    depends_on:
+      - "epic_metric_hillclimb_loop"
+    consumes:
+      required:
+        - ".iwish/state/static-verification-report.json"
+      optional:
+        - ".iwish/memory/heuristics.jsonl"
+      fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
+    provides:
+      artifacts:
+        - ".iwish/state/epics/retrospective.md"
+        - ".iwish/memory/lessons-ledger.jsonl"
+      anchors: []
+    acceptance_checks:
+      - "retrospective_written_outside_specs"
+
+  - node_id: "epic_self_evolve_closeout"
+    primitive: "skill_node"
+    title: "Stage E3b (Epic /self-evolve Capability Upgrade & KPI Harvest): self-evolve"
+    description: "Executes post_epic_retro_and_evolve_policy via self-evolve when recurring patterns or KPI anomalies trigger."
+    skill_id: "self-evolve"
+    role: "builder"
+    adaptive_wave_skip: true
+    capability_route:
+      model_tier: "builder"
+      role: "builder"
+      cognitive_posture: "GENERATOR"
+      effort: "auto"
+      independence_policy: "same_context"
+    depends_on:
+      - "epic_retro_reflect"
+    consumes:
+      required:
+        - ".iwish/state/epics/retrospective.md"
+      optional:
+        - ".iwish/memory/lessons-ledger.jsonl"
+      fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
+    provides:
+      artifacts:
+        - ".iwish/skill-registry.yaml"
+      anchors: []
+    acceptance_checks:
+      - "evolve_triggers_checked"
+
+  - node_id: "epic_pr_gate_and_roadmap_unblock"
+    primitive: "subflow_ref"
+    subflow_id: "devops-ci"
+    title: "Stage E3c (Nested Subflow: devops-ci): audit-trail decisions.tsv, babysit-pr & Roadmap Unblock"
+    description: "Executes audit-trail verification (decisions.tsv Attention cross-check), devops-ci PR/CI gate & babysit-pr remediation, and roadmap wave unblock."
+    skill_id: "devops-ci"
+    role: "builder"
+    capability_route:
+      model_tier: "builder"
+      role: "builder"
+      cognitive_posture: "GENERATOR"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "same_context"
+    depends_on:
+      - "epic_self_evolve_closeout"
+    consumes:
+      required:
+        - ".iwish/state/static-verification-report.json"
+        - "specs/ROADMAP.md"
+      optional:
+        - ".iwish/state/roadmap-lock.json"
+      fallback_policy: "HARD_BLOCK"
+    provides:
+      artifacts:
+        - ".iwish/state/epics/retrospective.md"
+        - "specs/ROADMAP.md"
+        - ".iwish/state/roadmap-lock.json"
+      anchors: []
+    gate_config:
+      milestone_pause: true
+      autonomous_behavior: "require_human_confirm"
+    acceptance_checks:
+      - "retrospective_written_outside_specs"
+      - "epic_status_completed"
+      - "downstream_wave_unblocked"
+      - "single_epic_receipt_emitted"

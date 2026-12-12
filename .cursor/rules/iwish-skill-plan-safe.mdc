@@ -1,0 +1,9 @@
+---
+description: "Validates pre-code Story plans via target-file reads, Slot 4 lessons, FMEA, and Gate 3A contracts. Use when hardening plans before coding. For delivery use build-story."
+globs: "specs/**"
+alwaysApply: false
+---
+
+# I-Wish 2.0 Skill: `plan-safe`
+- Playbook: `../Iwish-2.0/skills/plan-safe/SKILL.md`
+- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

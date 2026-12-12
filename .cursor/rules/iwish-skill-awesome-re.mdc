@@ -1,0 +1,8 @@
+---
+description: "Discovers and triages open-source interoperability prior-art catalogs into `re-and-prior-art-evidence.md` in sub-50ms lookup. Use when checking community APIs first. For binary probing use rea; for repo DNA use absorb-repo."
+alwaysApply: false
+---
+
+# I-Wish 2.0 Skill: `awesome-re`
+- Playbook: `../Iwish-2.0/skills/awesome-re/SKILL.md`
+- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

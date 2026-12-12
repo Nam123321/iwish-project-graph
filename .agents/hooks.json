@@ -1,0 +1,31 @@
+{
+  "iwish-guard": {
+    "enabled": true,
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "../bin/iwish hook pre-invoke --harness antigravity -t ..",
+        "timeout": 10
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "../bin/iwish hook pre-tool --harness antigravity -t ..",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "../bin/iwish hook post-turn --harness antigravity -t ..",
+        "timeout": 10
+      }
+    ]
+  }
+}

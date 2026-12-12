@@ -1,0 +1,8 @@
+---
+description: "Orchestrates opt-in dynamic security tests via external ARTEX at staging, wave-end, or release gates. Use when running external ARTEX pentests. For static audits use audit-360; for QA use ship-verify."
+alwaysApply: false
+---
+
+# I-Wish 2.0 Skill: `artex-verify`
+- Playbook: `../Iwish-2.0/skills/artex-verify/SKILL.md`
+- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

@@ -1,0 +1,947 @@
+schema_version: '2.8'
+updated_at: '2026-12-08T04:45:22Z'
+project_root: .
+cli_tools:
+  rg:
+    installed: true
+    binary_path: /opt/homebrew/bin/rg
+  git:
+    installed: true
+    binary_path: /opt/homebrew/bin/git
+  docker:
+    installed: true
+    binary_path: /usr/local/bin/docker
+  playwright:
+    installed: true
+    binary_path: /usr/local/bin/playwright
+  node:
+    installed: true
+    binary_path: /usr/local/bin/node
+    version: v24.22.1
+    re_compatible: true
+  python3:
+    installed: true
+    binary_path: /opt/homebrew/bin/python3
+  agentapi:
+    installed: true
+    binary_path: ~/.gemini/antigravity/bin/agentapi
+  gitleaks:
+    installed: true
+    binary_path: /opt/homebrew/bin/gitleaks
+  osv-scanner:
+    installed: true
+    binary_path: ~/.local/bin/osv-scanner
+  actionlint:
+    installed: true
+    binary_path: ~/.local/bin/actionlint
+  ruff:
+    installed: false
+    binary_path: null
+  ast-grep:
+    installed: true
+    binary_path: /opt/homebrew/bin/ast-grep
+llm_model_providers:
+  description: 'Group A: Stateless stdin/stdout LLM model CLI providers (zero tool
+    loop)'
+  discovered_binaries:
+    llm:
+      installed: false
+      binary_path: null
+    ollama:
+      installed: true
+      binary_path: /usr/local/bin/ollama
+  entries: []
+external_agent_clis:
+  description: 'Group B: Autonomous external agent CLIs with Thin CGC Pointer Brief
+    & 2-Layer runtime-homes isolation'
+  supported_roles:
+  - '*'
+  cli_health_state_file: .iwish/state/cli-health.json
+  discovered_binaries:
+    agy:
+      cli_id: agy
+      harness_id: antigravity
+      installed: true
+      binary_path: ~/.local/bin/agy
+      version: 1.5.25
+      cli_group_kind: provider_subscription_cli
+      helper_only: false
+      ready_to_dispatch: true
+      auth_status: READY_LOGGED_IN
+      supports_browser_login: false
+      login_command: null
+      auth_source: env:GEMINI_API_KEY
+      auth_compliance_policy: api_key_or_native_session_only
+      missing_requirement: null
+      remediation_hint: null
+      status_badge: '[B1 API-Key Ready • GEMINI_API_KEY]'
+      min_node_version: null
+      node_compatible: true
+      rejected_shim: false
+      shim_reason: null
+    antigravity:
+      cli_id: antigravity
+      harness_id: antigravity
+      installed: false
+      binary_path: null
+      version: null
+      cli_group_kind: provider_subscription_cli
+      helper_only: false
+      ready_to_dispatch: false
+      auth_status: NOT_INSTALLED
+      supports_browser_login: false
+      login_command: null
+      auth_source: none
+      auth_compliance_policy: api_key_or_native_session_only
+      missing_requirement: binary_not_installed
+      remediation_hint: null
+      status_badge: '[Not Installed]'
+      min_node_version: null
+      node_compatible: true
+      rejected_shim: false
+      shim_reason: null
+    agentapi:
+      cli_id: agentapi
+      harness_id: antigravity
+      installed: true
+      binary_path: ~/.gemini/antigravity/bin/agentapi
+      version: null
+      cli_group_kind: provider_subscription_cli
+      helper_only: true
+      ready_to_dispatch: false
+      auth_source: host_session
+      auth_compliance_policy: api_key_or_native_session_only
+      missing_requirement: helper_only_binary
+      remediation_hint: null
+      status_badge: '[Host IDE Helper]'
+      min_node_version: null
+      node_compatible: true
+      rejected_shim: false
+      shim_reason: null
+    claude:
+      cli_id: claude
+      harness_id: claude_code
+      installed: true
+      binary_path: claude.exe
+      version: 2.1.241 (Claude Code)
+      cli_group_kind: provider_subscription_cli
+      helper_only: false
+      ready_to_dispatch: true
+      auth_status: READY_LOGGED_IN
+      supports_browser_login: true
+      login_command: iwish cli login claude
+      auth_source: subscription_oauth
+      auth_compliance_policy: standard
+      missing_requirement: null
+      remediation_hint: null
+      status_badge: '[B1 Subscription CLI • Ready]'
+      min_node_version: null
+      node_compatible: true
+      rejected_shim: false
+      shim_reason: null
+    codex:
+      cli_id: codex
+      harness_id: codex
+      installed: true
+      binary_path: codex.js
+      version: codex-cli 0.149.0
+      cli_group_kind: provider_subscription_cli
+      helper_only: false
+      ready_to_dispatch: true
+      auth_status: READY_LOGGED_IN
+      supports_browser_login: true
+      login_command: iwish cli login codex
+      auth_source: subscription_oauth
+      auth_compliance_policy: standard
+      missing_requirement: null
+      remediation_hint: null
+      status_badge: '[B1 Subscription CLI • Ready]'
+      min_node_version: null
+      node_compatible: true
+      rejected_shim: false
+      shim_reason: null
+    grok:
+      cli_id: grok
+      harness_id: grok_build
+      installed: true
+      binary_path: grok
+      version: grok 1.0.5 (5115b46bc909)
+      cli_group_kind: provider_subscription_cli
+      helper_only: false
+      ready_to_dispatch: true
+      auth_status: READY_LOGGED_IN
+      supports_browser_login: false
+      login_command: null
+      auth_source: subscription_oauth
+      auth_compliance_policy: standard
+      missing_requirement: null
+      remediation_hint: null
+      status_badge: '[B1 Subscription CLI • Ready]'
+      min_node_version: null
+      node_compatible: true
+      rejected_shim: false
+      shim_reason: null
+    grok-build:
+      cli_id: grok-build
+      harness_id: grok_build
+      installed: true
+      binary_path: grok-build
+      version: 3.33.23
+      cli_group_kind: provider_subscription_cli
+      helper_only: true
+      ready_to_dispatch: false
+      auth_status: INSTALLED_NEEDS_LOGIN
+      supports_browser_login: false
+      login_command: null
+      auth_source: host_session
+      auth_compliance_policy: standard
+      missing_requirement: helper_only_binary
+      remediation_hint: null
+      status_badge: '[Host IDE Helper]'
+      min_node_version: null
+      node_compatible: true
+      rejected_shim: false
+      shim_reason: null
+    cursor:
+      cli_id: cursor
+      harness_id: grok_build
+      installed: false
+      binary_path: null
+      version: null
+      cli_group_kind: provider_subscription_cli
+      helper_only: true
+      ready_to_dispatch: false
+      auth_status: NOT_INSTALLED
+      supports_browser_login: false
+      login_command: null
+      auth_source: none
+      auth_compliance_policy: standard
+      missing_requirement: binary_not_installed
+      remediation_hint: null
+      status_badge: '[Not Installed]'
+      min_node_version: null
+      node_compatible: true
+      rejected_shim: false
+      shim_reason: null
+    omp:
+      cli_id: omp
+      harness_id: omp
+      installed: true
+      binary_path: ~/.local/bin/omp
+      version: omp/19.4.0
+      cli_group_kind: byok_agent_harness
+      helper_only: false
+      ready_to_dispatch: true
+      auth_status: READY_LOGGED_IN
+      supports_browser_login: false
+      login_command: null
+      auth_source: env:GEMINI_API_KEY
+      auth_compliance_policy: standard
+      missing_requirement: null
+      remediation_hint: null
+      status_badge: '[B2 BYOK Harness • Ready via GEMINI_API_KEY]'
+      min_node_version: null
+      node_compatible: true
+      rejected_shim: false
+      shim_reason: null
+    pi:
+      cli_id: pi
+      harness_id: pi
+      installed: true
+      binary_path: ~/.pi/dist/v1.7.0/pi/pi
+      version: 1.7.0
+      cli_group_kind: byok_agent_harness
+      helper_only: false
+      ready_to_dispatch: true
+      auth_status: READY_LOGGED_IN
+      supports_browser_login: false
+      login_command: null
+      auth_source: env:GEMINI_API_KEY
+      auth_compliance_policy: standard
+      missing_requirement: null
+      remediation_hint: null
+      status_badge: '[B2 BYOK Harness • Ready via GEMINI_API_KEY]'
+      min_node_version: 22.19.0
+      node_compatible: true
+      rejected_shim: false
+      shim_reason: null
+  entries: []
+knowledge_oracles:
+  active_oracle: notebooklm-mcp
+  notebooklm_opt_in_status: ENABLED
+  enabled: true
+  mode: dynamic_hybrid
+  notebooklm_mcp_detected: true
+  notebooklm_cli_detected: true
+  l2_user_registry_present: false
+  local_fts5_packs:
+  - pack_id: ai-and-agent-ops
+    scope: iwish_core
+    path: <framework>/.iwish/knowledge_packs/ai-and-agent-ops.db
+  - pack_id: code-craftsmanship
+    scope: iwish_core
+    path: <framework>/.iwish/knowledge_packs/code-craftsmanship.db
+  - pack_id: guided-journeys
+    scope: iwish_core
+    path: <framework>/.iwish/knowledge_packs/guided-journeys.db
+  - pack_id: nvidia-skill-evaluator
+    scope: iwish_core
+    path: <framework>/.iwish/knowledge_packs/nvidia-skill-evaluator.db
+  - pack_id: product-and-pricing
+    scope: iwish_core
+    path: <framework>/.iwish/knowledge_packs/product-and-pricing.db
+  - pack_id: saas-foundation
+    scope: iwish_core
+    path: <framework>/.iwish/knowledge_packs/saas-foundation.db
+  - pack_id: systems-architecture
+    scope: iwish_core
+    path: <framework>/.iwish/knowledge_packs/systems-architecture.db
+  - pack_id: ux-and-behavioral
+    scope: iwish_core
+    path: <framework>/.iwish/knowledge_packs/ux-and-behavioral.db
+  - pack_id: visual-and-export
+    scope: iwish_core
+    path: <framework>/.iwish/knowledge_packs/visual-and-export.db
+  notebook_catalog_entries:
+  - slug: book-4-system-design
+    title: Distributed Systems & System Design Primer
+    aliases:
+    - book-4-distributed-systems
+    tier: NB-T2_MEDIUM_VAULT
+    source_count_estimate: 63
+    linked_packs:
+    - systems-architecture
+    recommended_mcp_tool: notebook_query
+  - slug: book-5-mlsd-data-science
+    title: Machine Learning System Design & RAG Evaluation
+    aliases:
+    - mlsd-and-rag-evaluation
+    tier: NB-T3_MEGA_VAULT
+    source_count_estimate: 600
+    linked_packs:
+    - ai-and-agent-ops
+    recommended_mcp_tool: notebook_query_start
+  - slug: book-6-llmops-ai-engineering
+    title: LLMOps, Inference Serving & AI-Native Engineering
+    aliases:
+    - ai-and-agent-ops
+    - llmops-and-serving
+    tier: NB-T3_MEGA_VAULT
+    source_count_estimate: 586
+    linked_packs:
+    - ai-and-agent-ops
+    recommended_mcp_tool: notebook_query_start
+  - slug: ai-market-and-pricing-2026
+    title: 2026 AI Economics, Token Unit Costs & Value-Metric Pricing
+    aliases:
+    - product-and-pricing
+    tier: NB-T2_MEDIUM_VAULT
+    source_count_estimate: 97
+    linked_packs:
+    - product-and-pricing
+    recommended_mcp_tool: notebook_query
+  - slug: core-swe-cs-p1
+    title: Core Software Craftsmanship, Legacy Seams & Algorithms
+    aliases:
+    - code-craftsmanship
+    - dsa-patterns
+    tier: NB-T2_MEDIUM_VAULT
+    source_count_estimate: 85
+    linked_packs:
+    - code-craftsmanship
+    - interactive-coding-challenges
+    recommended_mcp_tool: notebook_query
+  notebook_mappings: {}
+  oracles:
+    notebooklm-mcp:
+      installed: true
+      source: path_binary
+      config:
+        command: ~/.local/bin/notebooklm-mcp
+    context7:
+      installed: false
+      source: none
+      config: null
+    karakeep:
+      installed: false
+      source: none
+      config: null
+    trendradar:
+      installed: false
+      source: none
+      config: null
+  cli_tools:
+    nlm:
+      installed: true
+      binary_path: ~/.local/bin/nlm
+  nlm_cli:
+    installed: true
+    binary_path: ~/.local/bin/nlm
+  status: ASK_USER_OPT_IN
+mcp_servers:
+  iwish-mcp:
+    command: iwish
+    args:
+    - mcp
+    - serve
+    - --target
+    - .
+design_platform:
+  active_provider: cowok-design
+  discovered_providers:
+  - stitch
+  - open-design
+  - 1designtool
+  - designos
+  - NATIVE_WORKBENCH_ONLY
+  - headless_spec_only
+  - cowok-design
+  detected_external_design_providers:
+  - stitch
+  - open-design
+  - 1designtool
+  - designos
+  - cowok-design
+  recommended_primary: null
+  resolution_state: BOUND_AND_LOCKED
+  agent_next_action: Multiple design platforms detected (stitch, open-design, 1designtool,
+    designos, cowok-design). MUST call `ask_question` to ask the user which platform
+    to bind as the PRIMARY tool for this project (or choose `NATIVE_WORKBENCH_ONLY`
+    / onboard a custom MCP via `iwish design scaffold-pack`), then run `iwish design
+    bind`.
+  custom_provider_onboarding_supported: true
+  design_plugins:
+  - provider_id: stitch
+    design_tool_binding: stitch_mcp
+    display_name: Google Stitch AI UI & Design System Platform
+    paradigm: CLOUD_SCREEN_AND_VARIANT_GENERATOR
+    mcp_server_names:
+    - stitch
+    - stitch-mcp
+    cli_binary: null
+    daemon_url: null
+    active_context_tool: null
+    project_binding_keys:
+    - project_id
+    - design_system_id
+    mcp_resources: []
+    core_mcp_tools:
+    - list_projects
+    - create_project
+    - get_project
+    - list_design_systems
+    - create_design_system_from_design_md
+    - apply_design_system
+    - upload_design_md
+    - list_screens
+    - get_screen
+    - generate_screen_from_text
+    - edit_screens
+    - generate_variants
+    - download_file
+    companion_skills:
+    - stitch-intake
+    - stitch-first-dev
+    - stitch-to-code
+    anti_failure_rules:
+    - EVERY Stitch MCP call MUST use the locked `project_id` from `.iwish/design-platform.yaml`
+      and `specs/DESIGN.md` frontmatter; never guess or create duplicate projects.
+    - 'Calculate the 5-Factor Design Necessity Score (`F1..F5`, `0-10`) before calling
+      `generate_screen_from_text`: Score `0-3` skips external mockup generation; Score
+      `4-6` generates Tier 1 hero screens only; Score `7-10` generates full screen
+      flow.'
+    - When iterating on an approved v1 screen, link variants via `generate_variants`
+      or `v2` screen links rather than overwriting the baseline screen ID.
+    - Run the Platform AI Consultation & Socratic Debate check on generated screens
+      before sealing `ui-spec.md`.
+    installed: true
+    discovery_tier: TIER_1_ACTIVE_HARNESS_MCP
+    detection_source: tier1_harness_mcp:~/.gemini/antigravity/mcp/stitch, tier1_mcp_config:~/.gemini/antigravity/mcp_config.json
+    detected_mcp_tools_count: 18
+  - provider_id: figma
+    design_tool_binding: figma_mcp
+    display_name: Figma Design & Dev Mode MCP Plugin
+    paradigm: CANVAS_NODE_TREE_AND_VARIABLES
+    mcp_server_names:
+    - figma
+    - figma-mcp
+    - figma-developer-mcp
+    cli_binary: null
+    daemon_url: null
+    active_context_tool: null
+    project_binding_keys:
+    - file_key
+    - node_id
+    - team_id
+    mcp_resources: []
+    core_mcp_tools:
+    - get_file
+    - get_node
+    - get_variables
+    - get_styles
+    - get_code_connect_map
+    companion_skills:
+    - figma-intake
+    - figma-to-code
+    anti_failure_rules:
+    - Always bind the canonical `file_key` and frame `node_id` in `.iwish/design-platform.yaml`
+      before extracting variables or components.
+    - Normalize extracted Figma Variables into W3C DTCG tokens (`specs/brand/design-tokens.dtcg.json`)
+      before writing component code.
+    installed: false
+    discovery_tier: TIER_3_UNINSTALLED_CANDIDATE
+    detection_source: not_detected
+    detected_mcp_tools_count: 0
+  - provider_id: open-design
+    design_tool_binding: open_design_mcp
+    display_name: OpenDesign Agentic Workspace & Design Systems (od)
+    paradigm: LOCAL_AGENTIC_DESIGN_WORKSPACE
+    mcp_server_names:
+    - open-design
+    - opendesign
+    cli_binary: od
+    desktop_app_stems:
+    - Open Design
+    - OpenDesign
+    daemon_url: null
+    active_context_tool: get_active_context
+    project_binding_keys:
+    - project_id
+    - active_file_path
+    - design_system_id
+    mcp_resources:
+    - od://design-systems/<id>/DESIGN.md
+    - od://skills/<id>/SKILL.md
+    core_mcp_tools:
+    - get_active_context
+    - list_projects
+    - create_project
+    - get_project
+    - get_artifact
+    - get_file
+    - write_file
+    - create_artifact
+    - collect_brief
+    - confirm_brief
+    - list_skills
+    - list_plugins
+    - list_agents
+    - start_run
+    - get_run
+    - cancel_run
+    companion_skills:
+    - open-design-intake
+    - open-design-first-dev
+    - open-design-to-code
+    anti_failure_rules:
+    - ALWAYS call `get_active_context()` first before asking the user for a project
+      or file path.
+    - NEVER overwrite files via `write_file()` while an asynchronous `start_run()`
+      inner design agent is `queued` or `running`.
+    - ALWAYS use `get_artifact()` instead of multiple `get_file()` calls when extracting
+      a multi-file HTML/JSX/token artifact bundle.
+    - When starting a new project without a design system, query `od://design-systems/<id>/DESIGN.md`
+      to seed `specs/DESIGN.md`.
+    installed: true
+    discovery_tier: TIER_1_ACTIVE_HARNESS_MCP
+    detection_source: tier1_harness_mcp:~/.gemini/antigravity/mcp/open-design, tier1_mcp_config:~/.gemini/antigravity/mcp_config.json,
+      tier2_desktop_app:/Applications/Open Design.app, tier2_cli:/usr/bin/od, tier2_sandbox:~/.iwish/sandbox/open-design
+    detected_mcp_tools_count: 22
+  - provider_id: pencil
+    design_tool_binding: pencil_mcp
+    display_name: Pencil `.pen` Canvas & Design-to-Code MCP Plugin
+    paradigm: CANVAS_NODE_TREE_AND_VARIABLES
+    mcp_server_names:
+    - pencil
+    - pencil-mcp
+    cli_binary: null
+    desktop_app_stems:
+    - Pencil
+    daemon_url: null
+    active_context_tool: get_editor_state
+    project_binding_keys:
+    - project_id
+    - file_key
+    - design_system_id
+    mcp_resources: []
+    core_mcp_tools:
+    - get_editor_state
+    - open_document
+    - get_guidelines
+    - batch_get
+    - batch_design
+    - get_variables
+    - set_variables
+    - get_screenshot
+    companion_skills:
+    - design-portal-workbench
+    anti_failure_rules:
+    - Inspect active `.pen` state via `get_editor_state()` before executing `batch_design()`
+      mutations.
+    - Synchronize Pencil variables with W3C DTCG tokens in `specs/brand/` and compile
+      `specs/design/visuals/design-system-and-portals.html`.
+    installed: false
+    discovery_tier: TIER_3_UNINSTALLED_CANDIDATE
+    detection_source: not_detected
+    detected_mcp_tools_count: 0
+  - provider_id: 1designtool
+    design_tool_binding: 1designtool
+    display_name: 1DesignTool Studio & Design-Kit
+    paradigm: LOCAL_STUDIO_AND_DESIGN_KIT
+    mcp_server_names:
+    - 1designtool
+    - 1designtool-mcp
+    cli_binary: 1designtool
+    daemon_url: null
+    active_context_tool: null
+    kit_path: /Applications/1DesignTool.app/Contents/Resources/design-kit
+    desktop_app_stems:
+    - 1DesignTool
+    supported_scripts:
+    - tokens.mjs
+    - plan-check.mjs
+    - gate.mjs
+    - scan-ui.mjs
+    - design-system-export.mjs
+    supported_modes:
+      build_mode: SKILL.md
+      brownfield_mode: CODEBASE.md
+    ssot_bridge_targets:
+    - specs/brand/
+    - specs/design/
+    project_binding_keys:
+    - project_id
+    - kit_path
+    - design_system_id
+    mcp_resources: []
+    core_mcp_tools: []
+    companion_skills:
+    - brand-asset-intake
+    - design-portal-workbench
+    - visual-fidelity-gate
+    anti_failure_rules:
+    - Use `SKILL.md` mode for greenfield/feature UI builds and `CODEBASE.md` mode
+      (`scan-ui.mjs`) for brownfield UI audits.
+    - Bridge `tokens.mjs` and `design-system-export.mjs` outputs directly into `specs/brand/`
+      and `specs/design/` before running `iwish sync && iwish viz design`.
+    - Execute `plan-check.mjs` prior to UI implementation and `gate.mjs` prior to
+      story completion.
+    detected_kit_scripts:
+    - tokens.mjs
+    - plan-check.mjs
+    - gate.mjs
+    - scan-ui.mjs
+    - design-system-export.mjs
+    detected_kit_modes:
+    - SKILL.md
+    - CODEBASE.md
+    installed: true
+    discovery_tier: TIER_2_MACHINE_AND_SANDBOX
+    detection_source: tier2_desktop_app:/Applications/1DesignTool.app, tier2_design_kit:/Applications/1DesignTool.app/Contents/Resources/design-kit
+    detected_mcp_tools_count: 0
+  - provider_id: designos
+    design_tool_binding: designos
+    display_name: DesignOS Desktop Studio
+    paradigm: LOCAL_AGENTIC_DESIGN_WORKSPACE
+    mcp_server_names:
+    - designos
+    - design-os
+    - designos-mcp
+    cli_binary: designos
+    desktop_app_stems:
+    - designos
+    - DesignOS
+    daemon_url: null
+    active_context_tool: null
+    project_binding_keys:
+    - project_id
+    - design_system_id
+    mcp_resources: []
+    core_mcp_tools: []
+    companion_skills:
+    - design-portal-workbench
+    anti_failure_rules:
+    - Normalize exported DesignOS tokens into `specs/brand/` W3C DTCG files and run
+      `iwish sync && iwish viz design`.
+    installed: true
+    discovery_tier: TIER_2_MACHINE_AND_SANDBOX
+    detection_source: tier2_desktop_app:/Applications/designos.app
+    detected_mcp_tools_count: 0
+  - provider_id: canva
+    design_tool_binding: canva
+    display_name: Canva Brand Kit & Design MCP Plugin
+    paradigm: BRAND_KIT_AND_ASSET_BOARD
+    mcp_server_names:
+    - canva
+    - canva-mcp
+    cli_binary: null
+    daemon_url: null
+    active_context_tool: null
+    project_binding_keys:
+    - brand_kit_id
+    - folder_id
+    mcp_resources: []
+    core_mcp_tools:
+    - list_brand_kits
+    - get_brand_kit
+    - search_designs
+    - export_design
+    companion_skills:
+    - canva-brand-intake
+    anti_failure_rules:
+    - Sync Canva Brand Kit palettes, typography, and logos through `iwish brand ingest`
+      into `specs/brand/` before updating `specs/DESIGN.md`.
+    installed: false
+    discovery_tier: TIER_3_UNINSTALLED_CANDIDATE
+    detection_source: not_detected
+    detected_mcp_tools_count: 0
+  - provider_id: NATIVE_WORKBENCH_ONLY
+    design_tool_binding: native_html_workbench
+    display_name: I-Wish 2.0 Native W3C DTCG & Living HTML Workbench (Zero External
+      MCP)
+    paradigm: NATIVE_HTML_WORKBENCH
+    mcp_server_names: []
+    cli_binary: iwish
+    daemon_url: null
+    active_context_tool: null
+    project_binding_keys:
+    - workbench_path
+    mcp_resources: []
+    core_mcp_tools: []
+    companion_skills:
+    - design-portal-workbench
+    - ui-slice-builder
+    anti_failure_rules:
+    - Do NOT probe or call any external design MCP (Stitch, Figma, OpenDesign, Pencil,
+      Canva) when `mode` is `NATIVE_WORKBENCH_ONLY`.
+    - Synthesize all W3C DTCG tokens in `specs/brand/design-tokens.dtcg.json`, document
+      component patterns (`[@pattern:*]`) in `specs/DESIGN.md`, and compile `specs/design/visuals/design-system-and-portals.html`
+      via `iwish viz design`.
+    installed: true
+    discovery_tier: TIER_3_NATIVE_FALLBACK
+    detection_source: builtin_iwish_workbench
+    detected_mcp_tools_count: 0
+  - provider_id: headless_spec_only
+    design_tool_binding: headless_spec_only
+    display_name: Headless Spec-Only Contract Mode (Zero External Design Tool or HTML
+      Mockup)
+    paradigm: HEADLESS_SPEC_ONLY
+    mcp_server_names: []
+    cli_binary: null
+    daemon_url: null
+    active_context_tool: null
+    project_binding_keys: []
+    mcp_resources: []
+    core_mcp_tools: []
+    companion_skills:
+    - design-portal-workbench
+    anti_failure_rules:
+    - Author pure semantic Markdown/YAML UI delta contracts without invoking external
+      design MCPs or desktop design studios.
+    installed: true
+    discovery_tier: TIER_3_NATIVE_FALLBACK
+    detection_source: builtin_headless_spec
+    detected_mcp_tools_count: 0
+  - provider_id: cowok-design
+    design_tool_binding: cowok_design_mcp
+    display_name: Discovered Design MCP (cowok-design)
+    paradigm: CUSTOM_DESIGN_MCP_PLUGIN
+    mcp_server_names:
+    - cowok-design
+    cli_binary: null
+    daemon_url: null
+    active_context_tool: null
+    project_binding_keys:
+    - project_id
+    mcp_resources: []
+    core_mcp_tools: []
+    companion_skills:
+    - design-portal-workbench
+    anti_failure_rules:
+    - Use dynamically discovered `cowok-design` MCP tools to sync UI tokens/specs
+      into `specs/brand/` and `specs/DESIGN.md`.
+    dynamically_discovered: true
+    installed: true
+    discovery_tier: TIER_1_ACTIVE_HARNESS_MCP
+    detection_source: dynamic_semantic_mcp_config:~/.gemini/antigravity/mcp_config.json
+    detected_mcp_tools_count: 0
+  config_file: .iwish/design-platform.yaml
+graph_and_storage:
+  cgc_mode: lite_file
+  default_backend: lite_file
+  graph_backend: lite_file
+  graph_port: null
+  prompt_required: false
+  detected_storage_services: {}
+  lite_graph_path: .iwish/state/cgc-graph.json
+  floorplan_cache_path: .iwish/state/floorplan-cache.json
+  advanced_opt_in_command: iwish tools bind --category graph_and_storage --provider
+    <backend>
+decision_engine:
+  active_provider: gemini-decision-1
+  wire_protocol: gemini_decisions_v1
+  auth_env_var: GEMINI_API_KEY
+  endpoint: https://generativelanguage.googleapis.com/v1beta/decisions
+  model: gemini-decision-1
+  selection_required: false
+  user_approved_local_fallback: false
+  offline_fallback: offline-local-deterministic
+  supported_providers:
+  - gemini-decision-1
+  - typesafe-jev
+  - openai-compatible-choice
+  - local-http-classifier
+  - offline-local-deterministic
+  provider_probes:
+    gemini-decision-1:
+      provider_id: gemini-decision-1
+      available: true
+      auth_env_var: GEMINI_API_KEY
+      credentials_present: true
+      endpoint: https://generativelanguage.googleapis.com/v1beta/decisions
+      model: gemini-decision-1
+      wire_protocol: gemini_decisions_v1
+      primitives:
+      - noul
+      - choice
+      - score
+      max_batch_questions: 1000
+    typesafe-jev:
+      provider_id: typesafe-jev
+      available: false
+      auth_env_var: TYPESAFE_API_KEY
+      credentials_present: false
+      endpoint: https://api.typesafe.ai/v1/systemone
+      model: jev-latest
+      wire_protocol: systemone_v1
+    openai-compatible-choice:
+      provider_id: openai-compatible-choice
+      available: false
+      auth_env_var: DECISION_LLM_API_KEY
+      credentials_present: false
+      endpoint: https://api.openai.com/v1/chat/completions
+      model: null
+      selection_required: true
+      wire_protocol: openai_structured_choice_v1
+    local-http-classifier:
+      provider_id: local-http-classifier
+      available: false
+      endpoint: unassigned (use `iwish port assign --service decision-daemon`)
+      port_lease: null
+      wire_protocol: local_classifier_v1
+    offline-local-deterministic:
+      provider_id: offline-local-deterministic
+      available: true
+      credentials_present: true
+      endpoint: in-process://sqlite-fts5-bm25
+      wire_protocol: offline_in_process_v1
+  per_harness:
+    antigravity: gemini-decision-1
+    claude_code: gemini-decision-1
+    codex: gemini-decision-1
+    grok_build: gemini-decision-1
+ports:
+  owned_ports: {}
+  owned_containers: []
+  foreign_occupied_prohibited_ports:
+  - 3689
+  - 4195
+  - 4196
+  - 4245
+  - 4250
+  - 5000
+  - 6333
+  - 6334
+  - 6379
+  - 6380
+  - 6381
+  - 6382
+  - 6383
+  - 7000
+  - 8765
+  - 15510
+  - 39813
+  - 54321
+  - 54322
+  - 54323
+  - 54324
+  foreign_port_sources:
+  - port: 39813
+    source: global_iwish_registry
+    owner: ~/Desktop/AI Project/Iwish-2.0
+  - port: 15510
+    source: global_iwish_registry
+    owner: ~/Desktop/AI Project/_sandbox-cowok-iwish2-step06
+  - port: 6383
+    source: foreign_docker_container
+    owner: cowok-redis-cache
+  - port: 6381
+    source: foreign_docker_container
+    owner: cowok-redis-queue
+  - port: 6380
+    source: foreign_docker_container
+    owner: cowok-falkordb
+  - port: 6382
+    source: foreign_docker_container
+    owner: cowok-redis-vector
+  - port: 54323
+    source: foreign_docker_container
+    owner: supabase_studio_distro
+  - port: 54323
+    source: foreign_docker_container
+    owner: supabase_studio_distro
+  - port: 54324
+    source: foreign_docker_container
+    owner: supabase_inbucket_distro
+  - port: 54324
+    source: foreign_docker_container
+    owner: supabase_inbucket_distro
+  - port: 54321
+    source: foreign_docker_container
+    owner: supabase_kong_distro
+  - port: 54321
+    source: foreign_docker_container
+    owner: supabase_kong_distro
+  - port: 54322
+    source: foreign_docker_container
+    owner: supabase_db_distro
+  - port: 54322
+    source: foreign_docker_container
+    owner: supabase_db_distro
+  - port: 6379
+    source: foreign_docker_container
+    owner: distro-redis
+  - port: 6379
+    source: foreign_docker_container
+    owner: distro-redis
+  - port: 8765
+    source: active_host_listener
+    owner: external_host_process
+  - port: 4195
+    source: active_host_listener
+    owner: external_host_process
+  - port: 4196
+    source: active_host_listener
+    owner: external_host_process
+  - port: 5000
+    source: active_host_listener
+    owner: external_host_process
+  - port: 3689
+    source: active_host_listener
+    owner: external_host_process
+  - port: 4245
+    source: active_host_listener
+    owner: external_host_process
+  - port: 7000
+    source: active_host_listener
+    owner: external_host_process
+  - port: 4250
+    source: active_host_listener
+    owner: external_host_process
+  - port: 6333
+    source: active_host_listener
+    owner: external_host_process
+  - port: 6334
+    source: active_host_listener
+    owner: external_host_process
+  dynamic_leases: {}

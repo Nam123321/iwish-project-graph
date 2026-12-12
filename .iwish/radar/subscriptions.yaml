@@ -1,0 +1,97 @@
+schema_version: '2.9'
+initialization_mode: deterministic_seed_only
+hubs_fingerprint: f4aa2d8e2a81722a
+max_queries_per_scan: 20
+cadence_global: weekly
+domain_cadences:
+  D1_COMPETITOR_AND_MARKET: weekly
+  D2_PRODUCT_FRS_AND_COMPLIANCE: monthly
+  D3_ARCHITECTURE_TECH_STACK_AND_AI: weekly
+  D4_SECURITY_AND_SUPPLY_CHAIN: daily
+  D5_HARNESS_SKILLS_AND_TOOLING: weekly
+topics:
+- id: supply-chain-cve-and-idpi
+  domain: D4_SECURITY_AND_SUPPLY_CHAIN
+  title: Supply Chain CVEs, Dependency Vulnerabilities & Indirect Prompt Injection
+  description: Real-time alerts on published CVEs/GHSA advisories, tainted packages,
+    and IDPI attack patterns affecting project dependencies.
+  scope: project_local
+  cadence: daily
+  maturity_state: ADOPT
+  tags:
+  - security
+  - cve
+  - osv
+  - idpi
+  - supply-chain
+  status: active
+  sources:
+    search_queries:
+    - CISA KEV actively exploited vulnerability npm PyPI critical advisory
+    - OWASP LLM indirect prompt injection MCP tool poisoning defense
+    github_repos:
+    - slug: google/osv-scanner
+      track:
+      - releases
+    rss_feeds: []
+    watch_urls:
+    - https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+  last_checked_at: null
+  next_due_at: '2026-12-08T05:02:36.073023+00:00'
+- id: harness-superpowers-and-mcp
+  domain: D5_HARNESS_SKILLS_AND_TOOLING
+  title: Harness Evolution (Antigravity, Claude, Codex, Cursor) & MCP Protocol Updates
+  description: Platform-native IDE capabilities, Model Context Protocol (MCP) schema
+    migrations, and cross-CLI orchestration enhancements.
+  scope: user_global
+  cadence: weekly
+  maturity_state: ADOPT
+  tags:
+  - harness
+  - antigravity
+  - claude-code
+  - cursor
+  - mcp
+  status: active
+  sources:
+    search_queries:
+    - Model Context Protocol MCP specification update and coding agent harness capabilities
+    github_repos:
+    - slug: modelcontextprotocol/modelcontextprotocol
+      track:
+      - releases
+    rss_feeds: []
+    watch_urls: []
+  last_checked_at: null
+  next_due_at: '2026-12-08T05:02:36.073023+00:00'
+- id: product-compliance-and-frs
+  domain: D2_PRODUCT_FRS_AND_COMPLIANCE
+  title: Product Governance, Accessibility & Regulatory Standards
+  description: Regulatory and compliance shifts impacting PRD functional requirements.
+  scope: project_local
+  cadence: monthly
+  maturity_state: ADOPT
+  tags:
+  - compliance
+  - regulatory
+  - accessibility
+  status: active
+  last_checked_at: null
+  next_due_at: '2026-12-08T05:02:36.073023+00:00'
+  sources:
+    search_queries:
+    - GDPR PDPL WCAG 2.2 SaaS privacy accessibility regulatory updates
+    github_repos: []
+    rss_feeds: []
+    watch_urls: []
+upstream_watchlocks:
+- asset_id: oracle:notebooklm-mcp
+  kind: mcp
+  upstream_uri: notebooklm-mcp
+  pinned_ref: ''
+  dependent_assets: []
+  scope: project_local
+  cadence: weekly
+  last_checked_at: null
+  next_due_at: '2026-12-15T05:55:14.710301+00:00'
+  status: active

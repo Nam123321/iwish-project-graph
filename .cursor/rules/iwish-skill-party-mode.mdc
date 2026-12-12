@@ -1,0 +1,8 @@
+---
+description: "Orchestrates risk-adaptive plan-blind adversarial reviews across independent multi-lens personas into adjudicated verdict artifacts. Use when challenging architectures, plans, or diffs. For static scans use audit-360."
+alwaysApply: false
+---
+
+# I-Wish 2.0 Skill: `party-mode`
+- Playbook: `../Iwish-2.0/skills/party-mode/SKILL.md`
+- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

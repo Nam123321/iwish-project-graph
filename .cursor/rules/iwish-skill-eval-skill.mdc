@@ -1,0 +1,8 @@
+---
+description: "Evaluates framework skills independently via unslop checks, 4-bucket VI/EN routing benchmarks, VerdictShield, and blinded paired lift into eval reports. Use when grading skills. For app evals use run-eval-suite."
+alwaysApply: false
+---
+
+# I-Wish 2.0 Skill: `eval-skill`
+- Playbook: `../Iwish-2.0/skills/eval-skill/SKILL.md`
+- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

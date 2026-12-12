@@ -1,0 +1,215 @@
+schema_version: "2.8"
+flow_id: "deep-research"
+title: "Flow: Causal 3-Wave Deep Research & Empirical Reverse Engineering"
+description: "Declarative GL-4 flow governing /deep-research: Wave 1 Market & Domain/Compliance, Wave 2 Empirical 9-Dim Competitor Teardown, Empirical RE Wave (Gate 0 OFFICIAL_API_PREFERRED -> Gate 1 awesome-re prior-art check before rea probing: ADOPT_PRIOR_ART -> absorb-repo vs ESCALATE_TO_REA -> rea), Wave 3 Tech & 5-Stage Solution-Sources, and Pattern 5.1 Composite Synthesis."
+default_hitl_profile: "milestone"
+rubric_pack: "deep_research"
+rubric_scope: "leaf_and_outcome"
+primitives_supported:
+  - "skill_node"
+  - "parallel_wave"
+  - "bounded_loop"
+  - "council_and_hitl_gate"
+adaptive_wave_skip: true
+leaf_artifacts:
+  - "specs/research/market-domain-research.md"
+  - "specs/research/competitor-teardown.md"
+  - "specs/research/re-and-prior-art-evidence.md"
+  - "specs/research/tech-solution-research.md"
+composite_outcome_artifact: "specs/research/deep-research-synthesis.md"
+
+nodes:
+  - node_id: "wave1_market_and_domain"
+    primitive: "skill_node"
+    title: "Wave 1: Market Sizing, WTP & Domain/Compliance Landscape"
+    skill_id: "market-domain-research"
+    role: "planner"
+    adaptive_wave_skip: true
+    capability_route:
+      model_tier: "planner"
+      role: "planner"
+      cognitive_posture: "READ_ONLY_SCOUT"
+      effort: "auto"
+      independence_policy: "fresh_subagent"
+    depends_on: []
+    consumes:
+      required:
+        - "iwish.config.yaml"
+      optional:
+        - "specs/product/d1-elicitation-and-brainstorm.md"
+        - "specs/_index/library.yaml"
+        - ".iwish/radar/subscriptions.yaml"
+        - ".iwish/state/brownfield-doc-inventory.json"
+      fallback_policy: "AUTO_BOOTSTRAP_MINIMUM"
+    provides:
+      artifacts:
+        - "specs/research/market-domain-research.md"
+      anchors:
+        - "[@spoke:market-domain-research]"
+        - "[@research:MKT-01]"
+        - "[@research:DOM-01]"
+    acceptance_checks:
+      - "research_artifacts_present"
+      - "cleanroom_scope_valid"
+
+  - node_id: "wave2_competitor_teardown"
+    primitive: "skill_node"
+    title: "Wave 2: Empirical 9-Dimension Competitor Teardown"
+    skill_id: "competitor-teardown"
+    role: "planner"
+    adaptive_wave_skip: true
+    capability_route:
+      model_tier: "planner"
+      role: "planner"
+      cognitive_posture: "READ_ONLY_SCOUT"
+      effort: "auto"
+      independence_policy: "fresh_subagent"
+    depends_on:
+      - "wave1_market_and_domain"
+    consumes:
+      required:
+        - "specs/research/market-domain-research.md"
+      optional:
+        - "specs/_index/library.yaml"
+      fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
+    provides:
+      artifacts:
+        - "specs/research/competitor-teardown.md"
+      anchors:
+        - "[@spoke:competitor-teardown]"
+        - "[@research:COMP-01]"
+        - "[@research:COMP-3TIER-GTM]"
+    acceptance_checks:
+      - "research_artifacts_present"
+      - "cleanroom_scope_valid"
+
+  - node_id: "wave2b_re_empirical_wave"
+    primitive: "parallel_wave"
+    title: "Empirical RE Wave: Gate 0 OFFICIAL_API_PREFERRED -> Gate 1 awesome-re Prior-Art Before rea (ADOPT_PRIOR_ART -> absorb-repo | ESCALATE_TO_REA -> rea)"
+    skill_id: "deep-research"
+    role: "scout"
+    topology: "parallel_authors_with_verifier"
+    isolation: "isolated_workspace"
+    adaptive_wave_skip: true
+    capability_route:
+      model_tier: "scout"
+      role: "scout"
+      cognitive_posture: "READ_ONLY_SCOUT"
+      effort: "auto"
+      independence_policy: "fresh_subagent"
+    depends_on:
+      - "wave1_market_and_domain"
+    consumes:
+      required:
+        - "iwish.config.yaml"
+      optional:
+        - "specs/research/market-domain-research.md"
+        - "specs/_index/library.yaml"
+      fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
+    provides:
+      artifacts:
+        - "specs/research/re-and-prior-art-evidence.md"
+      anchors:
+        - "[@spoke:re-and-prior-art-evidence]"
+        - "[@research:RE-01]"
+    parallel_members:
+      - member_id: "re_awesome_prior_art"
+        skill_id: "awesome-re"
+        role: "scout"
+        capability_route:
+          model_tier: "scout"
+          role: "scout"
+          cognitive_posture: "READ_ONLY_SCOUT"
+          effort: "auto"
+          independence_policy: "fresh_subagent"
+      - member_id: "re_artifact_binary_probe"
+        skill_id: "rea"
+        role: "scout"
+        capability_route:
+          model_tier: "scout"
+          role: "scout"
+          cognitive_posture: "READ_ONLY_SCOUT"
+          effort: "auto"
+          independence_policy: "fresh_subagent"
+      - member_id: "re_oss_repo_absorber"
+        skill_id: "absorb-repo"
+        role: "scout"
+        capability_route:
+          model_tier: "scout"
+          role: "scout"
+          cognitive_posture: "READ_ONLY_SCOUT"
+          effort: "auto"
+          independence_policy: "fresh_subagent"
+    acceptance_checks:
+      - "research_artifacts_present"
+      - "cleanroom_scope_valid"
+
+  - node_id: "wave3_tech_solution_research"
+    primitive: "skill_node"
+    title: "Wave 3: Technical Architecture & 5-Stage Solution-Sources Funnel"
+    skill_id: "tech-solution-research"
+    role: "architect"
+    adaptive_wave_skip: true
+    capability_route:
+      model_tier: "planner"
+      role: "architect"
+      cognitive_posture: "READ_ONLY_SCOUT"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "fresh_subagent"
+    depends_on:
+      - "wave2_competitor_teardown"
+      - "wave2b_re_empirical_wave"
+    consumes:
+      required:
+        - "specs/research/market-domain-research.md"
+      optional:
+        - "specs/research/competitor-teardown.md"
+        - "specs/research/re-and-prior-art-evidence.md"
+        - "specs/ARCHITECTURE.md"
+      fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
+    provides:
+      artifacts:
+        - "specs/research/tech-solution-research.md"
+      anchors:
+        - "[@spoke:tech-solution-research]"
+        - "[@research:TECH-01]"
+    acceptance_checks:
+      - "research_artifacts_present"
+      - "cleanroom_scope_valid"
+
+  - node_id: "wave4_composite_research_synthesis"
+    primitive: "skill_node"
+    title: "Pattern 5.1 Composite Synthesis & Epistemic Evidence Delta"
+    skill_id: "deep-research"
+    role: "planner"
+    rubric_pack: "deep_research"
+    rubric_scope: "leaf_and_outcome"
+    capability_route:
+      model_tier: "planner"
+      role: "planner"
+      cognitive_posture: "SYNTHESIZER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "same_context"
+    depends_on:
+      - "wave3_tech_solution_research"
+    consumes:
+      required:
+        - "specs/research/tech-solution-research.md"
+      optional:
+        - "specs/research/market-domain-research.md"
+        - "specs/research/competitor-teardown.md"
+        - "specs/research/re-and-prior-art-evidence.md"
+        - "specs/product/d1-elicitation-and-brainstorm.md"
+        - ".iwish/state/brownfield-doc-inventory.json"
+      fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
+    provides:
+      artifacts:
+        - "specs/research/deep-research-synthesis.md"
+      anchors:
+        - "[@spoke:deep-research-synthesis]"
+        - "[@research:SYNTH-01]"
+    acceptance_checks:
+      - "research_artifacts_present"
+      - "cleanroom_scope_valid"

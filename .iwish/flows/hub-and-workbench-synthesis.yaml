@@ -1,0 +1,545 @@
+schema_version: "2.8"
+flow_id: "hub-and-workbench-synthesis"
+title: "Flow 2: 8-Hub Materialization, Full Domain Spokes (#1..#8), Same-PR 4-Axis Fast Reconcile, HITL Architecture Gate & Interactive HTML Workbenches"
+description: "Declarative GL-4 flow governing Spoke-First 8-Hub materialization (plus < 2s Same-PR 4-Axis Fast Reconcile when anchor_deprecation_count == 0 and no 1-Way Door ADR changed), parallel domain spoke authoring (Brand, Architecture, Data/API, Design, AI/Agents, Security/Ops, Quality/Release & Persona Simulation), mandatory hub_architecture_gate, derived HTML visual workbench compilation (viz-spec & preview-fe), and 2-Phase Epic README alignment."
+default_hitl_profile: "milestone"
+rubric_pack: "spec_prose"
+rubric_scope: "leaf_and_outcome"
+forensics_trigger:
+  mode: "anomaly_or_milestone"
+  standalone_only: false
+  defer_when_nested: false
+  skill_id: "trace-rca"
+leaf_artifacts:
+  - "specs/product/*.md"
+  - "specs/architecture/*.md"
+  - "specs/design/*.md"
+  - "specs/brand/*.md"
+  - "specs/brand/brand-manifest.yaml"
+  - "specs/brand/tokens/tokens.json"
+  - "specs/data/domain-ontology.yaml"
+  - "specs/data/entities-and-ddr.md"
+  - "specs/data/api-contracts.md"
+  - "specs/data/events-and-queues.md"
+  - "specs/ai/model-routing-policy.yaml"
+  - "specs/ai/rag-and-graph-topology.md"
+  - "specs/ai/prompt-templates-registry.md"
+  - "specs/ops/access-control-policy.yaml"
+  - "specs/ops/privacy-and-audit-trace.md"
+  - "specs/ops/infra-and-ports.yaml"
+  - "specs/ops/dependency-and-license-policy.yaml"
+  - "specs/quality/test-strategy.md"
+  - "specs/quality/quality-gates.yaml"
+  - "specs/quality/release-and-rollback.md"
+  - "specs/quality/qa-scenarios-index.yaml"
+  - "specs/roadmap/epic-dependency-dag.yaml"
+  - ".iwish/state/roadmap-lock.json"
+  - "specs/architecture/visuals/architecture-phasing-simulator.html"
+  - "specs/design/visuals/design-system-and-portals.html"
+  - ".iwish/radar/subscriptions.yaml"
+composite_outcome_artifact: "specs/index.yaml"
+adaptive_wave_skip: true
+primitives_supported:
+  - "skill_node"
+  - "parallel_wave"
+  - "bounded_loop"
+  - "council_and_hitl_gate"
+
+nodes:
+  - node_id: "prd_and_roadmap_synthesis"
+    primitive: "skill_node"
+    title: "Node 1A: Adaptive PRD, Atomic FR Matrix, Value Streams & Feature Hierarchy Foundation (WHAT Before HOW)"
+    skill_id: "sync-prd-roadmap"
+    role: "planner"
+    adaptive_wave_skip: true
+    capability_route:
+      model_tier: "planner"
+      role: "planner"
+      cognitive_posture: "SYNTHESIZER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "same_context"
+    depends_on: []
+    consumes:
+      required:
+        - "iwish.config.yaml"
+      optional:
+        - "specs/product/strategy-and-discovery.md"
+        - "specs/PRODUCT.md"
+      fallback_policy: "AUTO_BOOTSTRAP_MINIMUM"
+    provides:
+      artifacts:
+        - "specs/PRODUCT.md"
+        - "specs/product/prd-and-functional-reqs.md"
+        - "specs/product/personas.yaml"
+        - "specs/product/user-journeys.md"
+        - "specs/product/feature-hierarchy-dag.md"
+      anchors:
+        - "[@fr:FR-01]"
+    acceptance_checks:
+      - "atomic_fr_law_verified"
+      - "cleanroom_scope_valid"
+
+  - node_id: "brand_tokens_foundation"
+    primitive: "skill_node"
+    title: "Node 1B: Brand Guideline & Dual-Theme W3C DTCG Token Foundation (brand-asset-intake)"
+    skill_id: "brand-asset-intake"
+    role: "builder"
+    adaptive_wave_skip: true
+    capability_route:
+      model_tier: "builder"
+      role: "builder"
+      cognitive_posture: "GENERATOR"
+      effort: "auto"
+      independence_policy: "same_context"
+    depends_on: []
+    consumes:
+      required:
+        - "iwish.config.yaml"
+      optional:
+        - "specs/product/strategy-and-discovery.md"
+        - ".iwish/stack-profile.yaml"
+        - ".iwish/state/brownfield-doc-inventory.json"
+        - "specs/brand/brand-guideline.md"
+        - "specs/brand/tokens/tokens.json"
+      fallback_policy: "AUTO_BOOTSTRAP_MINIMUM"
+    provides:
+      artifacts:
+        - "specs/brand/tokens/tokens.json"
+        - "specs/brand/brand-guideline.md"
+        - "specs/brand/brand-manifest.yaml"
+      anchors:
+        - "[@brand:tokens]"
+    acceptance_checks:
+      - "dtcg_tokens_present"
+      - "cleanroom_scope_valid"
+
+  - node_id: "saas_baseline_surface_audit"
+    primitive: "skill_node"
+    title: "Node 1C: 11-Group SaaS Baseline Audit & Checklist (`saas-baseline` when `project_archetype == 'saas'`)"
+    skill_id: "saas-baseline"
+    role: "planner"
+    adaptive_wave_skip: true
+    run_when: "is_saas_project == true"
+    capability_route:
+      model_tier: "planner"
+      role: "planner"
+      cognitive_posture: "SYNTHESIZER"
+      effort: "auto"
+      independence_policy: "same_context"
+    depends_on:
+      - "prd_and_roadmap_synthesis"
+    consumes:
+      required:
+        - "iwish.config.yaml"
+        - "specs/PRODUCT.md"
+      optional:
+        - "specs/product/prd-and-functional-reqs.md"
+      fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
+    provides:
+      artifacts:
+        - "specs/product/saas-baseline-checklist.md"
+      anchors:
+        - "[@pattern:SAAS-11-GROUP-BASELINE]"
+    acceptance_checks:
+      - "saas_baseline_accounted_when_saas"
+      - "cleanroom_scope_valid"
+
+  - node_id: "domain_spokes_enrichment"
+    primitive: "parallel_wave"
+    title: "Node 2: Parallel Core Domain Spokes (Architecture/Stack, Data/API Ontology & Events, Design Portal Shells — Post PRD & Brand Tokens)"
+    skill_id: "sync-hub"
+    role: "builder"
+    topology: "parallel_authors_with_verifier"
+    isolation: "isolated_workspace"
+    adaptive_wave_skip: true
+    capability_route:
+      model_tier: "builder"
+      role: "builder"
+      cognitive_posture: "GENERATOR"
+      effort: "auto"
+      independence_policy: "same_context"
+    depends_on:
+      - "prd_and_roadmap_synthesis"
+      - "brand_tokens_foundation"
+      - "saas_baseline_surface_audit"
+    consumes:
+      required:
+        - "iwish.config.yaml"
+        - "specs/PRODUCT.md"
+        - "specs/brand/tokens/tokens.json"
+      optional:
+        - "specs/product/strategy-and-discovery.md"
+        - "specs/product/saas-baseline-checklist.md"
+        - "specs/product/personas.yaml"
+        - "specs/brand/brand-guideline.md"
+        - ".iwish/stack-profile.yaml"
+        - ".iwish/state/brownfield-doc-inventory.json"
+      fallback_policy: "AUTO_BOOTSTRAP_MINIMUM"
+    provides:
+      artifacts:
+        - "specs/ARCHITECTURE.md"
+        - "specs/architecture/tech-stack-phasing.yaml"
+        - "specs/architecture/colocation-profile.yaml"
+        - "specs/DATA_AND_API.md"
+        - "specs/data/domain-ontology.yaml"
+        - "specs/data/entities-and-ddr.md"
+        - "specs/data/api-contracts.md"
+        - "specs/data/events-and-queues.md"
+        - "specs/DESIGN.md"
+        - "specs/design/tokens-and-brand.md"
+        - "specs/design/host-shell-contract.md"
+        - "specs/design/layout-contract.yaml"
+        - "specs/design/ux-patterns-registry.md"
+      anchors:
+        - "[@adr:ADR-001]"
+        - "[@entity:*]"
+        - "[@api:*]"
+    parallel_members:
+      - member_id: "architecture_phasing_spokes"
+        skill_id: "architect"
+        role: "architect"
+        capability_route:
+          model_tier: "planner"
+          role: "architect"
+          cognitive_posture: "GENERATOR"
+          effort: "auto"
+          independence_policy: "same_context"
+      - member_id: "data_api_contracts"
+        skill_id: "data-contract"
+        role: "architect"
+        capability_route:
+          model_tier: "planner"
+          role: "architect"
+          cognitive_posture: "GENERATOR"
+          effort: "auto"
+          independence_policy: "same_context"
+      - member_id: "design_portal_spokes"
+        skill_id: "design-portal-workbench"
+        role: "planner"
+        capability_route:
+          model_tier: "planner"
+          role: "planner"
+          cognitive_posture: "GENERATOR"
+          effort: "auto"
+          independence_policy: "same_context"
+    acceptance_checks:
+      - "domain_spoke_leaves_present"
+      - "cleanroom_scope_valid"
+
+  - node_id: "cross_cutting_hubs_and_persona_wave"
+    primitive: "parallel_wave"
+    title: "Node 3: Cross-Cutting Hubs #5/#6/#7 Spokes & Multi-Persona Simulation Wave (Post Core Domain Hubs)"
+    skill_id: "sync-hub"
+    role: "architect"
+    topology: "parallel_authors_with_verifier"
+    isolation: "isolated_workspace"
+    adaptive_wave_skip: true
+    capability_route:
+      model_tier: "planner"
+      role: "architect"
+      cognitive_posture: "SYNTHESIZER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "same_context"
+    depends_on:
+      - "domain_spokes_enrichment"
+    consumes:
+      required:
+        - "iwish.config.yaml"
+        - "specs/PRODUCT.md"
+        - "specs/product/personas.yaml"
+        - "specs/ARCHITECTURE.md"
+        - "specs/DATA_AND_API.md"
+        - "specs/DESIGN.md"
+      optional:
+        - ".iwish/stack-profile.yaml"
+        - ".iwish/state/brownfield-doc-inventory.json"
+      fallback_policy: "AUTO_BOOTSTRAP_MINIMUM"
+    provides:
+      artifacts:
+        - "specs/ai/model-routing-policy.yaml"
+        - "specs/ai/rag-and-graph-topology.md"
+        - "specs/ai/prompt-templates-registry.md"
+        - "specs/ops/access-control-policy.yaml"
+        - "specs/ops/privacy-and-audit-trace.md"
+        - "specs/ops/infra-and-ports.yaml"
+        - "specs/ops/dependency-and-license-policy.yaml"
+        - "specs/quality/test-strategy.md"
+        - "specs/quality/quality-gates.yaml"
+        - "specs/quality/release-and-rollback.md"
+        - "specs/quality/qa-scenarios-index.yaml"
+      anchors: []
+    parallel_members:
+      - member_id: "hubs_5_6_7_spokes_author"
+        skill_id: "sync-hub"
+        role: "architect"
+        capability_route:
+          model_tier: "planner"
+          role: "architect"
+          cognitive_posture: "GENERATOR"
+          effort: "auto"
+          min_effort: "high"
+          independence_policy: "same_context"
+      - member_id: "ai_inference_and_rag_spokes"
+        skill_id: "ai-architect"
+        role: "architect"
+        adaptive_wave_skip: true
+        run_when: "has_ai_or_agent_features == true"
+        capability_route:
+          model_tier: "planner"
+          role: "architect"
+          cognitive_posture: "GENERATOR"
+          effort: "auto"
+          min_effort: "high"
+          independence_policy: "same_context"
+      - member_id: "persona_quality_leaf"
+        skill_id: "simulate-user"
+        role: "scout"
+        capability_route:
+          model_tier: "scout"
+          role: "scout"
+          cognitive_posture: "READ_ONLY_SCOUT"
+          effort: "auto"
+          min_effort: "high"
+          independence_policy: "fresh_subagent"
+          target_write_allowed: false
+    acceptance_checks:
+      - "hubs_5_6_7_spokes_authored_zero_cli_leaks"
+      - "cleanroom_scope_valid"
+
+  - node_id: "epic_readme_two_phase_sync"
+    primitive: "council_and_hitl_gate"
+    title: "Node 4: Post-Hubs #2..#7 Roadmap Synthesis, WCS Build-Ready Granular Epic & Story Fan-Out & DAG Lock"
+    skill_id: "epic-sync"
+    role: "planner"
+    capability_route:
+      model_tier: "planner"
+      role: "planner"
+      cognitive_posture: "SYNTHESIZER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "same_context"
+    depends_on:
+      - "cross_cutting_hubs_and_persona_wave"
+    consumes:
+      required:
+        - "iwish.config.yaml"
+        - "specs/PRODUCT.md"
+        - "specs/product/prd-and-functional-reqs.md"
+      optional:
+        - "specs/ARCHITECTURE.md"
+        - "specs/DATA_AND_API.md"
+        - "specs/DESIGN.md"
+        - "specs/AI_AND_AGENTS.md"
+        - "specs/SECURITY_AND_OPS.md"
+        - "specs/QUALITY_AND_RELEASE.md"
+      fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
+    provides:
+      artifacts:
+        - "specs/ROADMAP.md"
+        - "specs/roadmap/epic-dependency-dag.yaml"
+        - ".iwish/state/roadmap-lock.json"
+      anchors:
+        - "[@hub:ROADMAP]"
+        - "[@spoke:epic-dependency-dag]"
+        - "[@epic:EPIC-01]"
+    gate_config:
+      hitl_flag: "roadmap.confirm_epic_readme"
+      party_gate: "roadmap.epic_scope_alignment_council"
+      milestone_pause: true
+      autonomous_behavior: "require_human_confirm"
+    acceptance_checks:
+      - "epic_readme_fresh_and_confirmed"
+      - "cleanroom_scope_valid"
+
+  - node_id: "hub_and_spoke_materialization"
+    primitive: "skill_node"
+    title: "Node 5: 8 Core Hubs Projection (#1..#8), PROJECT_OVERVIEW.md Chapters, License-vs-ADR Parity & Context Index Materialization"
+    skill_id: "sync-hub"
+    role: "builder"
+    rubric_pack: "spec_prose"
+    capability_route:
+      model_tier: "builder"
+      role: "builder"
+      cognitive_posture: "SYNTHESIZER"
+      effort: "auto"
+      independence_policy: "same_context"
+    depends_on:
+      - "epic_readme_two_phase_sync"
+    consumes:
+      required:
+        - "iwish.config.yaml"
+        - "specs/brand/tokens/tokens.json"
+      optional:
+        - "specs/PROJECT_OVERVIEW.md"
+        - "specs/product/strategy-and-discovery.md"
+        - "specs/data/entities-and-ddr.md"
+        - "specs/ai/model-routing-policy.yaml"
+        - "specs/ops/access-control-policy.yaml"
+        - "specs/ops/dependency-and-license-policy.yaml"
+        - "specs/quality/test-strategy.md"
+        - "specs/quality/quality-gates.yaml"
+      fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
+    provides:
+      artifacts:
+        - "specs/PRODUCT.md"
+        - "specs/ARCHITECTURE.md"
+        - "specs/DESIGN.md"
+        - "specs/DATA_AND_API.md"
+        - "specs/AI_AND_AGENTS.md"
+        - "specs/SECURITY_AND_OPS.md"
+        - "specs/QUALITY_AND_RELEASE.md"
+        - "specs/ROADMAP.md"
+        - "specs/PROJECT_OVERVIEW.md"
+        - "specs/index.yaml"
+      anchors:
+        - "[@fr:FR-01]"
+        - "[@adr:ADR-001]"
+    acceptance_checks:
+      - "all_8_hubs_present"
+      - "hubs_5_6_7_parity_verified"
+      - "index_freshness_valid"
+      - "cleanroom_scope_valid"
+
+  - node_id: "hub_architecture_gate"
+    primitive: "council_and_hitl_gate"
+    title: "Node 5B: Mandatory 8-Hub Architecture, AI/Security/Quality & License-vs-ADR HITL Gate (ask_question)"
+    skill_id: "sync-hub"
+    role: "architect"
+    capability_route:
+      model_tier: "planner"
+      role: "architect"
+      cognitive_posture: "INDEPENDENT_VERIFIER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "fresh_subagent"
+      target_write_allowed: false
+    depends_on:
+      - "hub_and_spoke_materialization"
+    consumes:
+      required:
+        - "specs/ARCHITECTURE.md"
+        - "specs/AI_AND_AGENTS.md"
+        - "specs/SECURITY_AND_OPS.md"
+        - "specs/QUALITY_AND_RELEASE.md"
+      optional:
+        - "specs/ops/dependency-and-license-policy.yaml"
+      fallback_policy: "HARD_BLOCK"
+    provides:
+      artifacts: []
+      anchors: []
+    gate_config:
+      hitl_flag: "hub_sync.on_destructive_anchor_deprecation"
+      party_gate: "architecture.phasing_and_adr_council"
+      milestone_pause: true
+      autonomous_behavior: "require_human_confirm"
+    acceptance_checks:
+      - "hub_architecture_hitl_confirmed"
+      - "license_adr_exceptions_consistent"
+      - "cleanroom_scope_valid"
+
+  - node_id: "visual_workbench_compilation"
+    primitive: "parallel_wave"
+    title: "Node 6: Derived Visual Workbenches Compilation (viz-spec & preview-fe Post Brand-Intake & Hub Gate)"
+    description: "Triggers composite viz-spec (architect) and preview-fe (design-portal-workbench + brand-asset-intake) in parallel to export SSOT bundles + compact summaries and author bespoke Derived Visual Artifacts (specs/architecture/visuals/architecture-phasing-simulator.html and specs/design/visuals/design-system-and-portals.html) synced from SSOT Hubs/Spokes (never SSOT)."
+    skill_id: "sync-hub"
+    role: "builder"
+    topology: "parallel_authors_with_verifier"
+    isolation: "isolated_workspace"
+    capability_route:
+      model_tier: "builder"
+      role: "builder"
+      cognitive_posture: "GENERATOR"
+      effort: "auto"
+      independence_policy: "same_context"
+    depends_on:
+      - "hub_architecture_gate"
+    consumes:
+      required:
+        - "specs/brand/tokens/tokens.json"
+        - "specs/ARCHITECTURE.md"
+        - "specs/DESIGN.md"
+      optional:
+        - "specs/PROJECT_OVERVIEW.md"
+        - "specs/brand/brand-guideline.md"
+        - "specs/PRODUCT.md"
+        - "specs/ROADMAP.md"
+        - "specs/DATA_AND_API.md"
+        - "specs/product/feature-hierarchy-dag.md"
+      fallback_policy: "HARD_BLOCK"
+    provides:
+      artifacts:
+        - "specs/architecture/visuals/architecture-phasing-simulator.html"
+        - "specs/design/visuals/design-system-and-portals.html"
+      anchors: []
+    visual_triggers:
+      - skill: "viz-spec"
+        composed_from:
+          - "architect"
+        artifact_nature: "derived_visual_artifact"
+        ssot_source_of_truth: false
+        output: "specs/architecture/visuals/architecture-phasing-simulator.html"
+      - skill: "preview-fe"
+        composed_from:
+          - "design-portal-workbench"
+          - "brand-asset-intake"
+        artifact_nature: "derived_visual_artifact"
+        ssot_source_of_truth: false
+        output: "specs/design/visuals/design-system-and-portals.html"
+    parallel_members:
+      - member_id: "arch_workbench_builder"
+        skill_id: "viz-spec"
+        role: "builder"
+        visual_trigger_skill: "viz-spec"
+        capability_route:
+          model_tier: "builder"
+          role: "builder"
+          cognitive_posture: "GENERATOR"
+          effort: "auto"
+          independence_policy: "same_context"
+      - member_id: "design_workbench_builder"
+        skill_id: "preview-fe"
+        role: "builder"
+        visual_trigger_skill: "preview-fe"
+        capability_route:
+          model_tier: "builder"
+          role: "builder"
+          cognitive_posture: "GENERATOR"
+          effort: "auto"
+          independence_policy: "same_context"
+    acceptance_checks:
+      - "workbenches_compiled"
+      - "derived_visual_workbenches_parity_verified"
+      - "cleanroom_scope_valid"
+
+  - node_id: "pre_development_radar_setup"
+    primitive: "skill_node"
+    title: "Pre-Development Horizon Radar Setup & Upstream Watchlock Synthesis"
+    skill_id: "radar"
+    role: "scout"
+    adaptive_wave_skip: false
+    capability_route:
+      model_tier: "scout"
+      role: "scout"
+      cognitive_posture: "GENERATOR"
+      effort: "auto"
+      independence_policy: "same_context"
+    depends_on:
+      - "visual_workbench_compilation"
+    consumes:
+      required:
+        - "iwish.config.yaml"
+        - "specs/ROADMAP.md"
+      optional:
+        - "specs/PRODUCT.md"
+        - "specs/ARCHITECTURE.md"
+        - "specs/index.yaml"
+      fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
+    provides:
+      artifacts:
+        - ".iwish/radar/subscriptions.yaml"
+      anchors: []
+    acceptance_checks:
+      - "radar_no_empty_sources"
+      - "cleanroom_scope_valid"

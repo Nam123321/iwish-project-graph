@@ -1,0 +1,8 @@
+---
+description: "Monitors out-of-band Dual-Zone capability jails, scope leases, loop bounds, and non-disruptive AST guardrails in sentinel event logs. Use when enforcing continuous runtime boundaries. For full PR audits use audit-360."
+alwaysApply: false
+---
+
+# I-Wish 2.0 Skill: `sentinel`
+- Playbook: `../Iwish-2.0/skills/sentinel/SKILL.md`
+- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

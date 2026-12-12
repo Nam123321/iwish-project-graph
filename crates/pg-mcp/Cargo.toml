@@ -1,0 +1,20 @@
+[package]
+name = "pg-mcp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+pg-core = { path = "../pg-core" }
+pg-store = { path = "../pg-store" }
+pg-extract = { path = "../pg-extract" }
+pg-worktree = { path = "../pg-worktree" }
+pg-vault = { path = "../pg-vault" }
+rusqlite.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

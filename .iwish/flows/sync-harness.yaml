@@ -1,0 +1,71 @@
+schema_version: "2.9"
+flow_id: "sync-harness"
+title: "Flow: Multi-Harness Environment Probe, Agent/Hook Compilation & Skill Parity Verification"
+description: "Declarative 2-node GL-4 flow probing installed AI coding harnesses, compiling Core-5 agents, 2-tier skills, and 4/4 native lifecycle hooks (.agents/hooks.json, .claude/settings.json, .codex/hooks.json, .cursor/hooks.json), and verifying skill/binding parity via skill-architect-and-migrator."
+default_hitl_profile: "milestone"
+execution_profile: "causal_phase_gated"
+rubric_scope: "outcome_only"
+adaptive_wave_skip: true
+primitives_supported:
+  - "skill_node"
+leaf_artifacts:
+  - ".iwish/harness-profile.yaml"
+  - ".iwish/skill-registry.yaml"
+composite_outcome_artifact: ".iwish/state/reports/harness-leverage-report.md"
+
+nodes:
+  - node_id: "probe_and_compile_harnesses"
+    primitive: "skill_node"
+    title: "Node 1: Probe Harnesses, Sync Model Catalog & Compile Core-5 Agents + 4/4 Lifecycle Hooks"
+    skill_id: "sync-harness"
+    role: "builder"
+    capability_route:
+      model_tier: "builder"
+      role: "builder"
+      cognitive_posture: "SYNTHESIZER"
+      effort: "auto"
+      independence_policy: "same_context"
+    depends_on: []
+    consumes:
+      required:
+        - "iwish.config.yaml"
+      optional:
+        - ".iwish/bindings.yaml"
+        - ".iwish/agent-model-routing.yaml"
+      fallback_policy: "AUTO_BOOTSTRAP_MINIMUM"
+    provides:
+      artifacts:
+        - ".iwish/harness-profile.yaml"
+        - ".iwish/skill-registry.yaml"
+      anchors: []
+    acceptance_checks:
+      - "cleanroom_scope_valid"
+
+  - node_id: "verify_skill_and_binding_parity"
+    primitive: "skill_node"
+    title: "Node 2: Audit Mounted Skills, LeverageQuarantine & Binding Parity via skill-architect-and-migrator"
+    skill_id: "skill-architect-and-migrator"
+    role: "architect"
+    capability_route:
+      model_tier: "planner"
+      role: "architect"
+      cognitive_posture: "SYNTHESIZER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "same_context"
+    depends_on:
+      - "probe_and_compile_harnesses"
+    consumes:
+      required:
+        - ".iwish/harness-profile.yaml"
+        - ".iwish/skill-registry.yaml"
+      optional:
+        - ".iwish/bindings.yaml"
+      fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
+    provides:
+      artifacts:
+        - ".iwish/state/reports/harness-leverage-report.md"
+      anchors: []
+    acceptance_checks:
+      - "sentinel_boundaries_clean"
+      - "cleanroom_scope_valid"

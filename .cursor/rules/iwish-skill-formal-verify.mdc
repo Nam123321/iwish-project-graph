@@ -1,0 +1,8 @@
+---
+description: "Authors and runs formal TLA+, Alloy, or property-based invariant checks into verifiable proof artifacts for critical state machines. Use when validating billing or RLS invariants. For unit tests use code-tdd; for audits use audit-360."
+alwaysApply: false
+---
+
+# I-Wish 2.0 Skill: `formal-verify`
+- Playbook: `../Iwish-2.0/skills/formal-verify/SKILL.md`
+- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

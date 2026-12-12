@@ -1,0 +1,9 @@
+---
+description: "Orchestrates Stage 1 product discovery from intent clarification and deep research through PR/FAQ challenge into verified artifacts. Use when taking a new idea to PRD readiness. For brownfield repos use bootstrap."
+globs: "specs/**"
+alwaysApply: false
+---
+
+# I-Wish 2.0 Skill: `discover-and-research`
+- Playbook: `../Iwish-2.0/skills/discover-and-research/SKILL.md`
+- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

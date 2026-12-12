@@ -1,0 +1,8 @@
+---
+description: "Evaluates direct and indirect rivals across 9 empirical dimensions, pricing, and Strategy Canvas into `competitor-teardown.md` artifacts. Use when benchmarking competitors. For market sizing use market-domain-research."
+alwaysApply: false
+---
+
+# I-Wish 2.0 Skill: `competitor-teardown`
+- Playbook: `../Iwish-2.0/skills/competitor-teardown/SKILL.md`
+- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

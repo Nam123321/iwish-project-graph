@@ -1,0 +1,234 @@
+skill_api_version: '2.1'
+dry_run: false
+synced_at: '2026-12-08T07:40:39.344006+00:00'
+caller_harness: antigravity
+installed_harnesses:
+- antigravity
+- claude_code
+- codex
+- grok_build
+- omp
+- pi
+execution_modes:
+  MODE_1_IWISH_CANONICAL_ONLY:
+    id: IWISH_CANONICAL_ONLY
+    description: Execute strictly using the canonical I-Wish 2.0 SKILL.md playbook
+      and templates.
+  MODE_2_PLATFORM_NATIVE_WRAPPED:
+    id: PLATFORM_NATIVE_WRAPPED
+    description: Execute a platform-native skill/tool wrapped in the Universal Post-Skill
+      Output & SSOT Constitutional Rule.
+  MODE_3_HYBRID_COMPARE_AND_ADJUDICATE:
+    id: HYBRID_COMPARE_AND_ADJUDICATE
+    description: 'Run I-Wish canonical skill and Platform-Native skill in parallel,
+      then produce a 3-part report: 1. Consensus, 2. Complementary Additions, 3. Contradictions.'
+constitutional_post_skill_rule:
+  enforce_canonical_placement: true
+  enforce_semantic_anchors: true
+  mandatory_commands:
+  - iwish sync
+  - iwish gate
+mounted_targets:
+- harness_id: antigravity
+  kind: copy_dir
+  target_dir: .agents/skills
+  mounted_skills_count: 79
+- harness_id: claude_code
+  kind: copy_dir
+  target_dir: .claude/skills
+  mounted_skills_count: 79
+- harness_id: grok_build
+  kind: mdc_compile
+  target_dir: .cursor/rules
+  mounted_skills_count: 79
+mounted_agent_targets:
+- harness_id: antigravity
+  kind: antigravity_agent_md
+  target_dir: .agents/agents
+  mounted_agents_count: 5
+- harness_id: claude_code
+  kind: claude_agent_md
+  target_dir: .claude/agents
+  mounted_agents_count: 5
+- harness_id: codex
+  kind: codex_agent_toml
+  target_dir: .codex/agents
+  mounted_agents_count: 5
+- harness_id: grok_build
+  kind: cursor_agent_md
+  target_dir: .cursor/agents
+  mounted_agents_count: 5
+mounted_skill_ids:
+- absorb-repo
+- ai-architect
+- architect
+- arena
+- artex-verify
+- audit-360
+- audit-codebase-drift
+- audit-trail
+- awesome-re
+- babysit-pr
+- benchmark-check
+- blast-radius
+- bootstrap
+- brand-asset-intake
+- bughunter
+- build-epic
+- build-story
+- clarify-intent
+- code-review
+- code-tdd
+- competitor-teardown
+- console
+- curate-references
+- data-contract
+- data-factory
+- deep-research
+- design-portal-workbench
+- devops-ci
+- discover-and-research
+- diverge-idea
+- epic-sync
+- eval-skill
+- fast-patch
+- fe-story-mounter
+- fix-bug
+- formal-verify
+- how
+- idea-challenger
+- idea-elicitor-and-brainstormer
+- incident-ops
+- interrogate
+- ketchup
+- market-domain-research
+- mcp-architect
+- no-comments
+- optimize-loop
+- party-mode
+- pivot-scope
+- plan-safe
+- preview-fe
+- prototype-spike
+- radar
+- rd-evaluate
+- rea
+- recall
+- refactor-code
+- reflect
+- run-eval-suite
+- saas-baseline
+- self-evolve
+- sentinel
+- setup-verification
+- ship-verify
+- simulate-user
+- skill-architect-and-migrator
+- slice-cgc
+- spec-story
+- sync-harness
+- sync-hub
+- sync-prd-roadmap
+- system-atlas
+- teach
+- tech-solution-research
+- trace-rca
+- unknowns
+- unslop
+- viz-spec
+- why
+- worktree
+skill_exposure:
+  absorb-repo: jit_only
+  ai-architect: jit_only
+  architect: entrypoint
+  arena: jit_only
+  artex-verify: jit_only
+  audit-360: entrypoint
+  audit-codebase-drift: jit_only
+  audit-trail: jit_only
+  awesome-re: jit_only
+  babysit-pr: jit_only
+  benchmark-check: jit_only
+  blast-radius: jit_only
+  bootstrap: entrypoint
+  brand-asset-intake: jit_only
+  bughunter: jit_only
+  build-epic: entrypoint
+  build-story: entrypoint
+  clarify-intent: entrypoint
+  code-review: jit_only
+  code-tdd: jit_only
+  competitor-teardown: jit_only
+  console: jit_only
+  curate-references: jit_only
+  data-contract: jit_only
+  data-factory: jit_only
+  deep-research: jit_only
+  design-portal-workbench: entrypoint
+  devops-ci: jit_only
+  discover-and-research: entrypoint
+  diverge-idea: jit_only
+  epic-sync: jit_only
+  eval-skill: jit_only
+  fast-patch: entrypoint
+  fe-story-mounter: jit_only
+  fix-bug: entrypoint
+  formal-verify: jit_only
+  how: jit_only
+  idea-challenger: jit_only
+  idea-elicitor-and-brainstormer: jit_only
+  incident-ops: jit_only
+  interrogate: jit_only
+  ketchup: entrypoint
+  market-domain-research: jit_only
+  mcp-architect: jit_only
+  no-comments: jit_only
+  optimize-loop: jit_only
+  party-mode: jit_only
+  pivot-scope: jit_only
+  plan-safe: entrypoint
+  preview-fe: jit_only
+  prototype-spike: jit_only
+  radar: jit_only
+  rd-evaluate: jit_only
+  rea: jit_only
+  recall: jit_only
+  refactor-code: jit_only
+  reflect: jit_only
+  run-eval-suite: jit_only
+  saas-baseline: jit_only
+  self-evolve: entrypoint
+  sentinel: jit_only
+  setup-verification: jit_only
+  ship-verify: entrypoint
+  simulate-user: jit_only
+  skill-architect-and-migrator: entrypoint
+  slice-cgc: jit_only
+  spec-story: jit_only
+  sync-harness: jit_only
+  sync-hub: entrypoint
+  sync-prd-roadmap: entrypoint
+  system-atlas: jit_only
+  teach: jit_only
+  tech-solution-research: jit_only
+  trace-rca: jit_only
+  unknowns: jit_only
+  unslop: jit_only
+  viz-spec: jit_only
+  why: jit_only
+  worktree: jit_only
+approved_companion_native_skills:
+- generative_ui
+namespace_collisions: []
+pruned_stale_mounts: []
+counts:
+  canonical_iwish: 79
+  canonical_iwish_agents: 5
+  entrypoint_skills: 17
+  jit_only_skills: 62
+  platform_native: 11
+  project_local: 0
+  user_global: 0
+  active_merged: 79
+  namespace_collisions: 0

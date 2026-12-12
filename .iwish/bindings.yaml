@@ -1,0 +1,1923 @@
+schema_version: '2.8'
+pa4_plus: 'on'
+default_archetype: generator_spec
+default_binding_mode: dynamic_per_request
+semantic_governance_precedence:
+- event_flow
+- sparse_skill_default
+- project_governance
+execution_infrastructure_precedence:
+- native_harness_superpowers
+- cross_cli_delegated_runner
+- iwish_plane_b_fallback
+posture_archetypes:
+  generator_spec:
+    binding_mode: dynamic_per_request
+    execution_mode: main_process
+    target_write_allowed: true
+    execution_profile: conversational_co_creation
+    model_tier: planner
+    role: planner
+    cognitive_posture: GENERATOR
+    effort: auto
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+  conversational_synthesizer:
+    binding_mode: dynamic_per_request
+    execution_mode: main_process
+    target_write_allowed: true
+    execution_profile: conversational_co_creation
+    model_tier: planner
+    role: planner
+    cognitive_posture: SYNTHESIZER
+    effort: auto
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+  generator_code:
+    binding_mode: dynamic_per_request
+    execution_mode: main_process
+    target_write_allowed: true
+    execution_profile: outcome_autonomous
+    model_tier: builder
+    role: builder
+    cognitive_posture: GENERATOR
+    effort: auto
+  synthesizer_hub:
+    binding_mode: dynamic_per_request
+    execution_mode: main_process
+    target_write_allowed: true
+    execution_profile: causal_phase_gated
+    model_tier: builder
+    role: builder
+    cognitive_posture: SYNTHESIZER
+    effort: auto
+    sentinel_boundaries:
+    - stage_transition
+    - iwish_sync
+    - iwish_gate
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: leaf_and_outcome
+  adversarial_challenger:
+    binding_mode: dynamic_per_request
+    execution_mode: main_process
+    target_write_allowed: false
+    allow_weaker_fallback: false
+    execution_profile: zero_trust_precheck
+    model_tier: auditor
+    role: auditor
+    cognitive_posture: ADVERSARIAL_CHALLENGER
+    effort: auto
+    min_effort: high
+    independence_policy: cross_model_or_cli
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+  independent_verifier:
+    binding_mode: dynamic_per_request
+    execution_mode: main_process
+    target_write_allowed: false
+    allow_weaker_fallback: false
+    execution_profile: zero_trust_precheck
+    model_tier: auditor
+    role: auditor
+    cognitive_posture: INDEPENDENT_VERIFIER
+    effort: auto
+    min_effort: high
+    independence_policy: fresh_subagent
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+  read_only_scout:
+    binding_mode: dynamic_per_request
+    execution_mode: main_process
+    target_write_allowed: false
+    execution_profile: outcome_autonomous
+    model_tier: scout
+    role: scout
+    cognitive_posture: READ_ONLY_SCOUT
+    effort: auto
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+  scoped_research_scout:
+    binding_mode: dynamic_per_request
+    execution_mode: main_process
+    target_write_allowed: true
+    scoped_write_globs:
+    - specs/research/**
+    - .iwish/state/**
+    - .iwish/receipts/**
+    execution_profile: outcome_autonomous
+    model_tier: scout
+    role: scout
+    cognitive_posture: READ_ONLY_SCOUT
+    effort: auto
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+  deterministic_guard:
+    binding_mode: pinned_archetype
+    execution_mode: out_of_band_parallel
+    target_write_allowed: false
+    allow_weaker_fallback: false
+    execution_profile: zero_trust_precheck
+    model_tier: auditor
+    role: sentinel
+    cognitive_posture: DETERMINISTIC_GUARD
+    effort: auto
+    min_effort: high
+    independence_policy: cross_model_or_cli
+    sentinel_boundaries:
+    - stage_transition
+    - iwish_sync
+    - iwish_gate
+    - worktree_merge
+    rubric_mode: none
+skill_bindings:
+  clarify-intent:
+    archetype: conversational_synthesizer
+    exposure: entrypoint
+    tier0_priority: 1
+    binding_mode: dynamic_per_request
+    role: planner
+    model_tier: planner
+    companion_native_skills:
+    - generative_ui
+    rubric_pack: spec_prose
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: low
+    last_reviewed_at: '2026-11-30'
+  sentinel:
+    archetype: deterministic_guard
+    exposure: jit_only
+    binding_mode: pinned_archetype
+    execution_mode: out_of_band_parallel
+    target_write_allowed: false
+    allow_weaker_fallback: false
+    sentinel_flags:
+    - sync.bidirectional_anchor_guard
+    - skill.meta_anti_ceiling_and_ast_guard
+    - loop.oscillation_and_seal_guard
+    - worktree.scope_isolation_guard
+    rubric_mode: none
+    tech_volatility: low
+    last_reviewed_at: '2026-11-30'
+    consumes_knowledge_tiers:
+    - packs_fts5
+    - memory_slot4
+  discover-and-research:
+    archetype: synthesizer_hub
+    exposure: entrypoint
+    tier0_priority: 3
+    binding_mode: dynamic_per_request
+    flow_id: discovery-and-elicitation
+    model_tier: planner
+    role: planner
+    hitl_flags:
+    - discovery.d1_brainstorm_checkpoint
+    - discovery.d2_research_checkpoint
+    - discovery.d3_prfaq_forged_checkpoint
+    party_gates:
+    - discovery.d3_red_team_council
+    sentinel_flags:
+    - discovery.d1_epistemic_scope_guard
+    - discovery.d2_research_citation_and_scope_guard
+    - discovery.d3_socratic_anti_sycophancy_guard
+    eval_suite: discovery_epistemic_gate
+    rubric_pack: discovery_strategy
+    rubric_mode: full_paired_eval
+    rubric_scope: leaf_and_outcome
+    tech_volatility: low
+    last_reviewed_at: '2026-11-30'
+    assumptions:
+    - Pure process/methodology orchestrator; external tech-volatility is watched via
+      underlying leaf skills and L1 packs.
+  idea-elicitor-and-brainstormer:
+    archetype: generator_spec
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    flow_id: idea-elicitation-and-brainstorm
+    hitl_flags:
+    - discovery.d1_brainstorm_checkpoint
+    sentinel_flags:
+    - discovery.d1_epistemic_scope_guard
+    eval_suite: discovery_epistemic_gate
+    rubric_pack: d1_elicitation
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: leaf_and_outcome
+    tech_volatility: low
+    last_reviewed_at: '2026-11-30'
+    consumes_knowledge_tiers:
+    - packs_fts5
+  diverge-idea:
+    archetype: read_only_scout
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: planner
+    model_tier: planner
+    sentinel_flags:
+    - ideation.strict_read_only_guard
+    decision_policies:
+    - discovery_ambiguity_triage
+    rubric_pack: d1_elicitation
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: low
+    last_reviewed_at: '2026-11-30'
+  idea-challenger:
+    archetype: adversarial_challenger
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    allow_weaker_fallback: false
+    hitl_flags:
+    - discovery.d3_prfaq_forged_checkpoint
+    party_gates:
+    - discovery.d3_red_team_council
+    sentinel_flags:
+    - discovery.d3_socratic_anti_sycophancy_guard
+    eval_suite: debias_counter_evidence_gate
+    rubric_pack: discovery_strategy
+    rubric_mode: full_paired_eval
+    rubric_scope: outcome_only
+    tech_volatility: low
+    last_reviewed_at: '2026-11-30'
+    consumes_knowledge_tiers:
+    - packs_fts5
+  deep-research:
+    archetype: scoped_research_scout
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    flow_id: deep-research
+    hitl_flags:
+    - discovery.d2_research_checkpoint
+    sentinel_flags:
+    - discovery.d2_research_citation_and_scope_guard
+    decision_policies:
+    - research_track_routing
+    eval_suite: research_citation_gate
+    rubric_pack: deep_research
+    rubric_mode: full_paired_eval
+    rubric_scope: leaf_and_outcome
+    tech_volatility: high
+    last_reviewed_at: '2026-11-30'
+    consumes_knowledge_tiers:
+    - curated_library_nlm
+    - packs_fts5
+  market-domain-research:
+    archetype: scoped_research_scout
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: scout
+    model_tier: scout
+    independence_policy: fresh_subagent
+    sentinel_flags:
+    - discovery.d2_research_citation_and_scope_guard
+    eval_suite: research_citation_gate
+    rubric_pack: deep_research
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: medium
+    last_reviewed_at: '2026-11-30'
+    consumes_knowledge_tiers:
+    - packs_fts5
+    - curated_library_nlm
+  competitor-teardown:
+    archetype: scoped_research_scout
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: scout
+    model_tier: scout
+    independence_policy: fresh_subagent
+    sentinel_flags:
+    - discovery.d2_research_citation_and_scope_guard
+    eval_suite: research_citation_gate
+    rubric_pack: deep_research
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: low
+    last_reviewed_at: '2026-11-30'
+    assumptions:
+    - Pure process/methodology orchestrator; external tech-volatility is watched via
+      underlying leaf skills and L1 packs.
+  tech-solution-research:
+    archetype: scoped_research_scout
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: scout
+    model_tier: scout
+    min_effort: high
+    independence_policy: fresh_subagent
+    decision_policies:
+    - research_track_routing
+    sentinel_flags:
+    - discovery.d2_research_citation_and_scope_guard
+    eval_suite: research_citation_gate
+    rubric_pack: deep_research
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: high
+    last_reviewed_at: '2026-11-30'
+    consumes_knowledge_tiers:
+    - curated_library_nlm
+  absorb-repo:
+    archetype: read_only_scout
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: planner
+    model_tier: planner
+    sentinel_flags:
+    - discovery.d2_research_citation_and_scope_guard
+    eval_suite: research_citation_gate
+    rubric_pack: spec_prose
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: high
+    last_reviewed_at: '2026-11-30'
+    consumes_knowledge_tiers:
+    - curated_library_nlm
+    - packs_fts5
+  curate-references:
+    archetype: scoped_research_scout
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: scout
+    model_tier: scout
+    sentinel_flags:
+    - discovery.d2_research_citation_and_scope_guard
+    eval_suite: research_citation_gate
+    rubric_pack: deep_research
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: medium
+    last_reviewed_at: '2026-11-30'
+    consumes_knowledge_tiers:
+    - curated_library_nlm
+    - packs_fts5
+  sync-prd-roadmap:
+    archetype: synthesizer_hub
+    exposure: entrypoint
+    tier0_priority: 4
+    binding_mode: dynamic_per_request
+    role: architect
+    model_tier: planner
+    min_effort: high
+    sentinel_flags:
+    - discovery.d4_hub_and_workbench_floor_guard
+    - sync.bidirectional_anchor_guard
+    eval_suite: epic_readme_gate
+    rubric_pack: spec_prose
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: low
+    last_reviewed_at: '2026-11-30'
+    consumes_knowledge_tiers:
+    - packs_fts5
+  slice-cgc:
+    archetype: read_only_scout
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: scout
+    model_tier: scout
+    eval_suite: cgc_budget_gate
+    rubric_mode: none
+    rubric_scope: outcome_only
+    tech_volatility: low
+    last_reviewed_at: '2026-11-30'
+    consumes_knowledge_tiers:
+    - packs_fts5
+    - memory_slot4
+  reflect:
+    archetype: read_only_scout
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: scout
+    model_tier: scout
+    scoped_write_globs:
+    - .iwish/memory/**
+    - .iwish/state/epics/retrospective.md
+    - .iwish/state/scratch/**
+    - .iwish/receipts/**
+    eval_suite: memory_provenance_gate
+    rubric_mode: none
+    rubric_scope: outcome_only
+    tech_volatility: low
+    last_reviewed_at: '2026-11-30'
+    consumes_knowledge_tiers:
+    - memory_slot4
+  audit-trail:
+    archetype: independent_verifier
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: auditor
+    model_tier: auditor
+    allow_weaker_fallback: false
+    sentinel_flags:
+    - loop.oscillation_and_seal_guard
+    - sync.bidirectional_anchor_guard
+    scoped_write_globs:
+    - .iwish/state/decisions.tsv
+    - .iwish/state/scratch/**
+    - .iwish/receipts/**
+    eval_suite: static_and_contract_gate
+    rubric_mode: none
+    rubric_scope: outcome_only
+    tech_volatility: low
+    last_reviewed_at: '2026-11-30'
+  babysit-pr:
+    archetype: generator_code
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: builder
+    model_tier: builder
+    scoped_write_globs:
+    - .iwish/state/babysit-pr-report.json
+    - .iwish/state/devops-ci-report.json
+    - .iwish/state/scratch/**
+    - .iwish/receipts/**
+    eval_suite: static_and_contract_gate
+    rubric_mode: none
+    rubric_scope: outcome_only
+    tech_volatility: high
+    last_reviewed_at: '2026-11-30'
+  radar:
+    archetype: scoped_research_scout
+    exposure: jit_only
+    binds_flow: radar
+    flow_id: radar
+    binding_mode: dynamic_per_request
+    role: scout
+    model_tier: scout
+    scoped_write_globs:
+    - .iwish/radar/**
+    - specs/library/radar/**
+    - .iwish/state/**
+    - .iwish/receipts/**
+    eval_suite: research_citation_gate
+    rubric_pack: deep_research
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: low
+    last_reviewed_at: '2026-11-30'
+    assumptions:
+    - Pure process/methodology orchestrator; external tech-volatility is watched via
+      underlying leaf skills and L1 packs.
+  unknowns:
+    archetype: read_only_scout
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: scout
+    model_tier: scout
+    scoped_write_globs:
+    - .iwish/state/unknowns-ledger.yaml
+    - .iwish/state/scratch/**
+    - .iwish/receipts/**
+    eval_suite: discovery_epistemic_gate
+    rubric_pack: spec_prose
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: low
+    last_reviewed_at: '2026-11-30'
+  arena:
+    archetype: synthesizer_hub
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: planner
+    model_tier: planner
+    min_effort: high
+    rubric_pack: spec_prose
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    hitl_flags:
+    - planning.approve_impl_plan
+    party_gates:
+    - planning.impl_plan_socratic_council
+    tech_volatility: low
+    last_reviewed_at: '2026-11-30'
+    assumptions:
+    - Pure process/methodology orchestrator; external tech-volatility is watched via
+      underlying leaf skills and L1 packs.
+  sync-harness:
+    archetype: synthesizer_hub
+    exposure: jit_only
+    binds_flow: sync-harness
+    flow_id: sync-harness
+    binding_mode: dynamic_per_request
+    role: builder
+    model_tier: builder
+    composes_skills:
+    - skill-architect-and-migrator
+    eval_suite: model_catalog_gate
+    rubric_mode: none
+    rubric_scope: outcome_only
+    hitl_flags:
+    - planning.approve_impl_plan
+    tech_volatility: high
+    last_reviewed_at: '2026-11-30'
+  party-mode:
+    archetype: adversarial_challenger
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    allow_weaker_fallback: false
+    hitl_flags:
+    - party.on_unresolved_deadlock
+    party_gates:
+    - planning.impl_plan_socratic_council
+    sentinel_flags:
+    - discovery.d3_socratic_anti_sycophancy_guard
+    decision_policies:
+    - party_member_selection
+    eval_suite: debias_counter_evidence_gate
+    rubric_pack: discovery_strategy
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: low
+    last_reviewed_at: '2026-11-30'
+  simulate-user:
+    archetype: independent_verifier
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    allow_weaker_fallback: false
+    sentinel_flags:
+    - discovery.d4_hub_and_workbench_floor_guard
+    scoped_write_globs:
+    - .iwish/state/scratch/simulate-user-report.md
+    - .iwish/state/qa-evidence/**
+    - .iwish/receipts/**
+    eval_suite: ux_empathy_scorecard
+    rubric_pack: discovery_strategy
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: low
+    last_reviewed_at: '2026-11-30'
+    assumptions:
+    - Pure process/methodology orchestrator; external tech-volatility is watched via
+      underlying leaf skills and L1 packs.
+    consumes_knowledge_tiers:
+    - packs_fts5
+  sync-hub:
+    archetype: synthesizer_hub
+    exposure: entrypoint
+    tier0_priority: 7
+    binding_mode: dynamic_per_request
+    flow_id: hub-and-workbench-synthesis
+    hitl_flags:
+    - sync_hub.on_workbench_publish
+    - hub_sync.on_hub_conflict
+    sentinel_flags:
+    - discovery.d4_hub_and_workbench_floor_guard
+    - sync.bidirectional_anchor_guard
+    eval_suite: hub_sync_parity_gate
+    rubric_pack: spec_prose
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: leaf_and_outcome
+    tech_volatility: medium
+    last_reviewed_at: '2026-11-30'
+    spec_baseline: 'Hub #5 AI/RAG/FinOps + Hub #6 RBAC/PBAC/Privacy/License (2026)'
+    consumes_knowledge_tiers:
+    - packs_fts5
+    - curated_library_nlm
+    - memory_slot4
+  self-evolve:
+    archetype: generator_code
+    exposure: entrypoint
+    tier0_priority: 14
+    binding_mode: dynamic_per_request
+    flow_id: context-catalog-and-async-evolve
+    hitl_flags:
+    - evolve.on_bounty_promotion
+    party_gates:
+    - evolution.capability_bounty_socratic_gate
+    sentinel_flags:
+    - skill.meta_anti_ceiling_and_ast_guard
+    eval_suite: skill_logic_preservation_ratio
+    rubric_pack: skill_lineage
+    rubric_mode: full_paired_eval
+    rubric_scope: outcome_only
+    tech_volatility: high
+    last_reviewed_at: '2026-11-30'
+    consumes_knowledge_tiers:
+    - memory_slot4
+    - curated_library_nlm
+  audit-codebase-drift:
+    archetype: independent_verifier
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: auditor
+    model_tier: auditor
+    allow_weaker_fallback: false
+    sentinel_flags:
+    - loop.oscillation_and_seal_guard
+    - worktree.scope_isolation_guard
+    eval_suite: static_and_contract_gate
+    rubric_mode: none
+    rubric_scope: outcome_only
+    tech_volatility: medium
+    last_reviewed_at: '2026-11-30'
+    consumes_knowledge_tiers:
+    - packs_fts5
+    - memory_slot4
+  optimize-loop:
+    archetype: generator_code
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: builder
+    model_tier: builder
+    loop_preset: autoresearch_metric_hillclimb
+    hitl_flags:
+    - loop.on_loop_stalled
+    decision_policies:
+    - loop_keep_or_discard
+    sentinel_flags:
+    - loop.oscillation_and_seal_guard
+    eval_suite: loop_convergence_gate
+    rubric_mode: none
+    rubric_scope: outcome_only
+    tech_volatility: low
+    consumes_knowledge_tiers:
+    - curated_library_nlm
+    last_reviewed_at: '2026-12-04'
+    upstream_repo: https://github.com/EL4CTEO/fast-anything
+    assumptions:
+    - Consumes clean-room hold-out replay, failure redaction & stale-source auto-disable
+      rubrics from absorbed DNA (EL4CTEO/fast-anything).
+  run-eval-suite:
+    archetype: independent_verifier
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: auditor
+    model_tier: auditor
+    allow_weaker_fallback: false
+    sentinel_flags:
+    - loop.oscillation_and_seal_guard
+    - skill.meta_anti_ceiling_and_ast_guard
+    eval_suite: static_and_contract_gate
+    rubric_mode: none
+    rubric_scope: outcome_only
+    tech_volatility: medium
+    last_reviewed_at: '2026-11-30'
+    consumes_knowledge_tiers:
+    - packs_fts5
+    - memory_slot4
+  skill-architect-and-migrator:
+    archetype: generator_code
+    exposure: entrypoint
+    tier0_priority: 15
+    binding_mode: dynamic_per_request
+    role: architect
+    model_tier: planner
+    min_effort: high
+    sentinel_flags:
+    - skill.meta_anti_ceiling_and_ast_guard
+    eval_suite: skill_logic_preservation_ratio
+    rubric_pack: skill_lineage
+    rubric_mode: full_paired_eval
+    rubric_scope: outcome_only
+    tech_volatility: high
+    last_reviewed_at: '2026-11-30'
+    consumes_knowledge_tiers:
+    - packs_fts5
+    - curated_library_nlm
+    - memory_slot4
+  architect:
+    archetype: synthesizer_hub
+    exposure: entrypoint
+    tier0_priority: 5
+    binds_flow: architect
+    flow_id: architect
+    binding_mode: dynamic_per_request
+    role: architect
+    model_tier: planner
+    min_effort: high
+    sentinel_flags:
+    - sync.bidirectional_anchor_guard
+    - discovery.d4_hub_and_workbench_floor_guard
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: medium
+    last_reviewed_at: '2026-11-30'
+    consumes_knowledge_tiers:
+    - packs_fts5
+    - curated_library_nlm
+    - memory_slot4
+  formal-verify:
+    archetype: independent_verifier
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: auditor
+    model_tier: auditor
+    allow_weaker_fallback: false
+    sentinel_flags:
+    - loop.oscillation_and_seal_guard
+    - sync.bidirectional_anchor_guard
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: high
+    last_reviewed_at: '2026-11-30'
+    consumes_knowledge_tiers:
+    - packs_fts5
+  worktree:
+    archetype: generator_code
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: builder
+    model_tier: builder
+    sentinel_flags:
+    - worktree.scope_isolation_guard
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: low
+    last_reviewed_at: '2026-11-30'
+  system-atlas:
+    archetype: generator_code
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: builder
+    model_tier: builder
+    sentinel_flags:
+    - discovery.d4_hub_and_workbench_floor_guard
+    eval_suite: hub_sync_parity_gate
+    rubric_pack: architecture
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: high
+    last_reviewed_at: '2026-12-08'
+    consumes_knowledge_tiers:
+    - packs_fts5
+    upstream_repo: https://github.com/haydenschmitty/floorplan
+  awesome-re:
+    archetype: read_only_scout
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: scout
+    model_tier: scout
+    sentinel_flags:
+    - discovery.d2_research_citation_and_scope_guard
+    eval_suite: research_citation_gate
+    rubric_pack: deep_research
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: high
+    last_reviewed_at: '2026-11-30'
+    consumes_knowledge_tiers:
+    - curated_library_nlm
+    upstream_repo: https://github.com/alexgaoth/awesome-reverse-engineered
+  brand-asset-intake:
+    archetype: generator_spec
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: builder
+    model_tier: builder
+    sentinel_flags:
+    - discovery.d4_hub_and_workbench_floor_guard
+    - sync.bidirectional_anchor_guard
+    eval_suite: hub_sync_parity_gate
+    rubric_pack: spec_prose
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: medium
+    last_reviewed_at: '2026-11-30'
+    consumes_knowledge_tiers:
+    - packs_fts5
+    - curated_library_nlm
+  data-contract:
+    archetype: generator_spec
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: architect
+    model_tier: planner
+    sentinel_flags:
+    - sync.bidirectional_anchor_guard
+    eval_suite: hub_sync_parity_gate
+    rubric_pack: spec_prose
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: medium
+    last_reviewed_at: '2026-11-30'
+    consumes_knowledge_tiers:
+    - packs_fts5
+  design-portal-workbench:
+    archetype: generator_spec
+    exposure: entrypoint
+    tier0_priority: 6
+    binding_mode: dynamic_per_request
+    role: planner
+    model_tier: planner
+    sentinel_flags:
+    - discovery.d4_hub_and_workbench_floor_guard
+    - sync.bidirectional_anchor_guard
+    eval_suite: hub_sync_parity_gate
+    rubric_pack: spec_prose
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: high
+    last_reviewed_at: '2026-11-30'
+    consumes_knowledge_tiers:
+    - packs_fts5
+    - curated_library_nlm
+  epic-sync:
+    archetype: synthesizer_hub
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: planner
+    model_tier: planner
+    hitl_flags:
+    - roadmap.confirm_epic_readme
+    party_gates:
+    - roadmap.epic_scope_alignment_council
+    sentinel_flags:
+    - sync.bidirectional_anchor_guard
+    eval_suite: epic_readme_gate
+    rubric_pack: spec_prose
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: low
+    last_reviewed_at: '2026-11-30'
+  spec-story:
+    archetype: generator_spec
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: planner
+    model_tier: planner
+    sentinel_flags:
+    - sync.bidirectional_anchor_guard
+    eval_suite: epic_readme_gate
+    rubric_pack: spec_prose
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: low
+    last_reviewed_at: '2026-11-30'
+  code-tdd:
+    archetype: generator_code
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: builder
+    model_tier: builder
+    loop_preset: tdd_red_green_refactor
+    sentinel_flags:
+    - loop.oscillation_and_seal_guard
+    - worktree.scope_isolation_guard
+    eval_suite: unit_test_pass_rate
+    rubric_mode: none
+    rubric_scope: outcome_only
+    tech_volatility: low
+    last_reviewed_at: '2026-11-30'
+    assumptions:
+    - Pure process/methodology orchestrator; external tech-volatility is watched via
+      underlying leaf skills and L1 packs.
+  benchmark-check:
+    archetype: independent_verifier
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: auditor
+    model_tier: auditor
+    cognitive_posture: INDEPENDENT_VERIFIER
+    independence_policy: fresh_subagent
+    allow_weaker_fallback: false
+    target_write_allowed: false
+    sentinel_flags:
+    - loop.oscillation_and_seal_guard
+    - sync.bidirectional_anchor_guard
+    scoped_write_globs:
+    - .iwish/state/scratch/benchmark-check-report.md
+    - .iwish/receipts/**
+    rubric_mode: none
+    tech_volatility: medium
+    last_reviewed_at: '2026-12-04'
+    consumes_knowledge_tiers:
+    - curated_library_nlm
+    upstream_repo: https://github.com/EL4CTEO/fast-anything
+  no-comments:
+    archetype: independent_verifier
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: auditor
+    model_tier: auditor
+    cognitive_posture: INDEPENDENT_VERIFIER
+    independence_policy: same_context
+    allow_weaker_fallback: false
+    sentinel_flags:
+    - loop.oscillation_and_seal_guard
+    - sync.bidirectional_anchor_guard
+    scoped_write_globs:
+    - .iwish/state/scratch/no-comments-report.md
+    - .iwish/receipts/**
+    eval_suite: static_and_contract_gate
+    rubric_mode: none
+    tech_volatility: low
+    last_reviewed_at: '2026-11-30'
+  unslop:
+    archetype: generator_spec
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: builder
+    model_tier: builder
+    cognitive_posture: GENERATOR
+    independence_policy: same_context
+    scoped_write_globs:
+    - .iwish/state/scratch/unslop-report.md
+    - specs/**
+    - docs/**
+    rubric_mode: none
+    sentinel_flags:
+    - sync.bidirectional_anchor_guard
+    tech_volatility: low
+    last_reviewed_at: '2026-11-30'
+  code-review:
+    archetype: independent_verifier
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: auditor
+    model_tier: auditor
+    cognitive_posture: INDEPENDENT_VERIFIER
+    independence_policy: cross_model_or_cli
+    allow_weaker_fallback: false
+    target_write_allowed: false
+    sentinel_flags:
+    - loop.oscillation_and_seal_guard
+    - sync.bidirectional_anchor_guard
+    scoped_write_globs:
+    - .iwish/state/scratch/code-review-report.json
+    - .iwish/state/audit-360-report.json
+    - .iwish/receipts/**
+    eval_suite: static_and_contract_gate
+    rubric_mode: none
+    tech_volatility: medium
+    last_reviewed_at: '2026-12-04'
+    consumes_knowledge_tiers:
+    - packs_fts5
+    - curated_library_nlm
+    - memory_slot4
+    upstream_repo: https://github.com/alibaba/open-code-review
+    optional_parallel_challengers:
+    - id: fast-anything
+      repo: https://github.com/EL4CTEO/fast-anything
+      parallel_review_when_installed: true
+      require_user_installed: true
+      install_group: optional_ecosystem_repos
+  blast-radius:
+    archetype: independent_verifier
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: auditor
+    model_tier: auditor
+    cognitive_posture: INDEPENDENT_VERIFIER
+    independence_policy: fresh_subagent
+    allow_weaker_fallback: false
+    target_write_allowed: false
+    sentinel_flags:
+    - loop.oscillation_and_seal_guard
+    - sync.bidirectional_anchor_guard
+    scoped_write_globs:
+    - .iwish/state/scratch/blast-radius-report.md
+    - .iwish/receipts/**
+    eval_suite: static_and_contract_gate
+    rubric_mode: none
+    tech_volatility: low
+    last_reviewed_at: '2026-11-30'
+    optional_parallel_challengers:
+    - id: jevgrep
+      repo: https://github.com/dzhng/jevgrep
+      require_user_installed: true
+      install_group: helper_cli_typesafe_jev
+  interrogate:
+    archetype: adversarial_challenger
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: auditor
+    model_tier: auditor
+    cognitive_posture: ADVERSARIAL_CHALLENGER
+    independence_policy: cross_model_or_cli
+    allow_weaker_fallback: false
+    target_write_allowed: false
+    sentinel_flags:
+    - loop.oscillation_and_seal_guard
+    - sync.bidirectional_anchor_guard
+    scoped_write_globs:
+    - .iwish/state/scratch/interrogate-report.json
+    - .iwish/state/scratch/repro_*
+    - .iwish/receipts/**
+    eval_suite: static_and_contract_gate
+    rubric_mode: none
+    tech_volatility: low
+    last_reviewed_at: '2026-11-30'
+    optional_parallel_challengers:
+    - id: iwish-bughunter
+      repo: https://github.com/Nam123321/iwish-bughunter
+      require_user_installed: true
+      install_group: optional_ecosystem_repos
+  rea:
+    archetype: read_only_scout
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: scout
+    model_tier: scout
+    sentinel_flags:
+    - discovery.d2_research_citation_and_scope_guard
+    eval_suite: research_citation_gate
+    rubric_pack: deep_research
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: high
+    last_reviewed_at: '2026-11-30'
+    consumes_knowledge_tiers:
+    - curated_library_nlm
+    upstream_repo: https://github.com/morluto/rea
+  plan-safe:
+    archetype: independent_verifier
+    exposure: entrypoint
+    tier0_priority: 8
+    binds_flow: plan-proven-safe
+    flow_id: plan-proven-safe
+    binding_mode: dynamic_per_request
+    role: auditor
+    model_tier: auditor
+    allow_weaker_fallback: false
+    hitl_flags:
+    - planning.approve_impl_plan
+    party_gates:
+    - planning.impl_plan_socratic_council
+    sentinel_flags:
+    - loop.oscillation_and_seal_guard
+    - sync.bidirectional_anchor_guard
+    eval_suite: static_and_contract_gate
+    rubric_pack: spec_prose
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: low
+    last_reviewed_at: '2026-11-30'
+    assumptions:
+    - Pure process/methodology orchestrator; external tech-volatility is watched via
+      underlying leaf skills and L1 packs.
+    consumes_knowledge_tiers:
+    - packs_fts5
+    - memory_slot4
+  build-story:
+    archetype: synthesizer_hub
+    exposure: entrypoint
+    tier0_priority: 9
+    binds_flow: build-story
+    flow_id: build-story
+    binding_mode: dynamic_per_request
+    role: builder
+    model_tier: builder
+    scoped_write_globs:
+    - specs/**
+    - .iwish/state/**
+    - .iwish/receipts/**
+    - src/**
+    - tests/**
+    hitl_flags:
+    - planning.approve_impl_plan
+    - loop.on_loop_stalled
+    party_gates:
+    - planning.impl_plan_socratic_council
+    sentinel_flags:
+    - loop.oscillation_and_seal_guard
+    - worktree.scope_isolation_guard
+    - sync.bidirectional_anchor_guard
+    eval_suite: unit_test_pass_rate
+    loop_preset: tdd_red_green_refactor
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: leaf_and_outcome
+    tech_volatility: low
+    last_reviewed_at: '2026-12-04'
+    step_overrides:
+      plan_blind_dual_arena_review:
+        capability_mode: arena_graft
+        capability_arms:
+        - mcp:fast-anything
+        - mcp:iwish-bughunter
+        cli_target: native_harness
+        hitl_override: inherit
+        engine_mode: inherit
+        arena_override: inherit
+        effort: auto
+        arena_arms:
+        - cli:codex
+        arena_judge: auto_cross_vendor
+        companion_role: inherit
+      spec_and_design_readiness_wave:
+        cli_target: native_harness
+        hitl_override: inherit
+        engine_mode: single
+        arena_override: 'off'
+        capability_mode: inherit
+        capability_arms:
+        - chrome-devtools
+        - a11y-debugging
+        effort: auto
+        arena_arms:
+        - cli:codex
+        arena_judge: auto_cross_vendor
+        companion_role: inherit
+      proven_safe_planning:
+        cli_target: native_harness
+        hitl_override: inherit
+        engine_mode: inherit
+        arena_override: inherit
+        capability_mode: inherit
+        capability_arms: []
+        effort: auto
+        arena_arms:
+        - cli:codex
+        arena_judge: auto_cross_vendor
+        companion_role: inherit
+      hermetic_tdd_and_code_implementation:
+        cli_target: native_harness
+        hitl_override: inherit
+        engine_mode: arena_best
+        arena_override: winner_take_all
+        capability_mode: inherit
+        capability_arms: []
+        effort: auto
+        arena_arms:
+        - cli:pi
+        arena_judge: auto_cross_vendor
+        companion_role: inherit
+    optional_parallel_challengers:
+    - id: fast-anything
+      repo: https://github.com/EL4CTEO/fast-anything
+      story_epic_review_arena_when_installed: true
+      parallel_review_when_installed: true
+      require_user_installed: true
+      install_group: optional_ecosystem_repos
+    - id: iwish-bughunter
+      repo: https://github.com/Nam123321/iwish-bughunter
+      story_epic_review_arena_when_installed: true
+      parallel_review_when_installed: true
+      require_user_installed: true
+      install_group: optional_ecosystem_repos
+    assumptions:
+    - Pure process/methodology orchestrator; external tech-volatility is watched via
+      underlying leaf skills and L1 packs.
+  build-epic:
+    archetype: synthesizer_hub
+    exposure: entrypoint
+    tier0_priority: 10
+    binds_flow: build-epic
+    flow_id: build-epic
+    binding_mode: dynamic_per_request
+    role: architect
+    model_tier: planner
+    min_effort: high
+    hitl_flags:
+    - roadmap.confirm_epic_readme
+    - loop.on_loop_stalled
+    party_gates:
+    - roadmap.epic_scope_alignment_council
+    sentinel_flags:
+    - loop.oscillation_and_seal_guard
+    - worktree.scope_isolation_guard
+    - sync.bidirectional_anchor_guard
+    eval_suite: unit_test_pass_rate
+    loop_preset: epic_horizontal_convergence
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: leaf_and_outcome
+    tech_volatility: low
+    last_reviewed_at: '2026-12-04'
+    step_overrides:
+      epic_post_merge_horizontal_audit:
+        capability_mode: arena_graft
+        capability_arms:
+        - mcp:fast-anything
+        - mcp:iwish-bughunter
+        cli_target: native_harness
+        hitl_override: inherit
+        engine_mode: inherit
+        arena_override: inherit
+        effort: auto
+        arena_arms:
+        - cli:codex
+        arena_judge: auto_cross_vendor
+        companion_role: inherit
+      epic_horizontal_convergence_loop:
+        cli_target: native_harness
+        hitl_override: inherit
+        engine_mode: single
+        arena_override: 'off'
+        capability_mode: inherit
+        capability_arms: []
+        effort: auto
+        arena_arms: []
+        arena_judge: auto_cross_vendor
+        companion_role: inherit
+    optional_parallel_challengers:
+    - id: fast-anything
+      repo: https://github.com/EL4CTEO/fast-anything
+      story_epic_review_arena_when_installed: true
+      parallel_review_when_installed: true
+      require_user_installed: true
+      install_group: optional_ecosystem_repos
+    - id: iwish-bughunter
+      repo: https://github.com/Nam123321/iwish-bughunter
+      story_epic_review_arena_when_installed: true
+      parallel_review_when_installed: true
+      require_user_installed: true
+      install_group: optional_ecosystem_repos
+    - id: artex
+      repo: https://github.com/BaaRai/ARTEX
+      require_user_installed: true
+      install_group: standalone_external_runners
+    assumptions:
+    - Pure process/methodology orchestrator; external tech-volatility is watched via
+      underlying leaf skills and L1 packs.
+  ship-verify:
+    archetype: independent_verifier
+    exposure: entrypoint
+    tier0_priority: 12
+    binds_flow: ship-verify
+    flow_id: ship-verify
+    binding_mode: dynamic_per_request
+    role: auditor
+    model_tier: auditor
+    allow_weaker_fallback: false
+    hitl_flags:
+    - qa.accept_or_reject
+    sentinel_flags:
+    - worktree.scope_isolation_guard
+    - sync.bidirectional_anchor_guard
+    eval_suite: unit_test_pass_rate
+    rubric_pack: spec_prose
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: high
+    last_reviewed_at: '2026-11-30'
+    optional_parallel_challengers:
+    - id: iwish-bughunter
+      repo: https://github.com/Nam123321/iwish-bughunter
+      require_user_installed: true
+      install_group: optional_ecosystem_repos
+    - id: artex
+      repo: https://github.com/BaaRai/ARTEX
+      require_user_installed: true
+      install_group: standalone_external_runners
+  fast-patch:
+    archetype: synthesizer_hub
+    exposure: entrypoint
+    tier0_priority: 13
+    binds_flow: fast-patch
+    flow_id: fast-patch
+    binding_mode: dynamic_per_request
+    role: builder
+    model_tier: builder
+    hitl_flags:
+    - hub_sync.on_hub_conflict
+    - loop.on_loop_stalled
+    sentinel_flags:
+    - loop.oscillation_and_seal_guard
+    - sync.bidirectional_anchor_guard
+    eval_suite: unit_test_pass_rate
+    loop_preset: tdd_red_green_refactor
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: low
+    last_reviewed_at: '2026-11-30'
+    assumptions:
+    - Pure process/methodology orchestrator; external tech-volatility is watched via
+      underlying leaf skills and L1 packs.
+    consumes_knowledge_tiers:
+    - packs_fts5
+    - memory_slot4
+  audit-360:
+    archetype: independent_verifier
+    exposure: entrypoint
+    tier0_priority: 11
+    binds_flow: audit-360
+    flow_id: audit-360
+    binding_mode: dynamic_per_request
+    role: auditor
+    model_tier: auditor
+    min_effort: high
+    allow_weaker_fallback: false
+    party_gates:
+    - planning.impl_plan_socratic_council
+    sentinel_flags:
+    - loop.oscillation_and_seal_guard
+    - worktree.scope_isolation_guard
+    - sync.bidirectional_anchor_guard
+    eval_suite: static_and_contract_gate
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: medium
+    last_reviewed_at: '2026-12-04'
+    consumes_knowledge_tiers:
+    - packs_fts5
+    - memory_slot4
+    optional_parallel_challengers:
+    - id: fast-anything
+      repo: https://github.com/EL4CTEO/fast-anything
+      parallel_review_when_installed: true
+      require_user_installed: true
+      install_group: optional_ecosystem_repos
+    - id: iwish-bughunter
+      repo: https://github.com/Nam123321/iwish-bughunter
+      parallel_review_when_installed: true
+      require_user_installed: true
+      install_group: optional_ecosystem_repos
+  bootstrap:
+    archetype: synthesizer_hub
+    exposure: entrypoint
+    tier0_priority: 2
+    binds_flow: bootstrap
+    flow_id: bootstrap
+    binding_mode: dynamic_per_request
+    role: architect
+    model_tier: planner
+    min_effort: high
+    hitl_flags:
+    - discovery.d2_research_checkpoint
+    - hub_sync.on_hub_conflict
+    party_gates:
+    - roadmap.epic_scope_alignment_council
+    sentinel_flags:
+    - discovery.d4_hub_and_workbench_floor_guard
+    - sync.bidirectional_anchor_guard
+    eval_suite: brownfield_parity_gate
+    rubric_pack: editorial_spec_review
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: low
+    last_reviewed_at: '2026-11-30'
+    assumptions:
+    - Pure process/methodology orchestrator; external tech-volatility is watched via
+      underlying leaf skills and L1 packs.
+    optional_parallel_challengers:
+    - id: jevgrep
+      repo: https://github.com/dzhng/jevgrep
+      require_user_installed: true
+      install_group: helper_cli_typesafe_jev
+  incident-ops:
+    archetype: independent_verifier
+    exposure: jit_only
+    binds_flow: incident-ops
+    flow_id: incident-ops
+    binding_mode: dynamic_per_request
+    role: security
+    model_tier: auditor
+    min_effort: high
+    allow_weaker_fallback: false
+    hitl_flags:
+    - ops.destructive_migration
+    sentinel_flags:
+    - sync.bidirectional_anchor_guard
+    - loop.oscillation_and_seal_guard
+    eval_suite: memory_provenance_gate
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: medium
+    last_reviewed_at: '2026-11-30'
+    consumes_knowledge_tiers:
+    - packs_fts5
+    - memory_slot4
+  devops-ci:
+    archetype: synthesizer_hub
+    exposure: jit_only
+    binds_flow: devops-ci
+    flow_id: devops-ci
+    binding_mode: dynamic_per_request
+    role: builder
+    model_tier: builder
+    min_effort: high
+    hitl_flags:
+    - ops.destructive_migration
+    sentinel_flags:
+    - loop.oscillation_and_seal_guard
+    - sync.bidirectional_anchor_guard
+    scoped_write_globs:
+    - .github/workflows/**
+    - .iwish/state/**
+    - .iwish/receipts/**
+    eval_suite: static_and_contract_gate
+    loop_preset: tdd_red_green_refactor
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: high
+    last_reviewed_at: '2026-11-30'
+    consumes_knowledge_tiers:
+    - packs_fts5
+    - memory_slot4
+    optional_parallel_challengers:
+    - id: artex
+      repo: https://github.com/BaaRai/ARTEX
+      require_user_installed: true
+      install_group: standalone_external_runners
+  artex-verify:
+    archetype: independent_verifier
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: auditor
+    model_tier: auditor
+    allow_weaker_fallback: false
+    hitl_flags:
+    - qa.accept_or_reject
+    sentinel_flags:
+    - worktree.scope_isolation_guard
+    - sync.bidirectional_anchor_guard
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: high
+    last_reviewed_at: '2026-12-04'
+    consumes_knowledge_tiers:
+    - curated_library_nlm
+    upstream_repo: https://github.com/BaaRai/ARTEX
+    optional_parallel_challengers:
+    - id: artex
+      repo: https://github.com/BaaRai/ARTEX
+      require_user_installed: true
+      install_group: standalone_external_runners
+    assumptions:
+    - Strictly loose-coupled external standalone runner (AGPL-3.0 isolated outside
+      I-Wish); inert until user installs ARTEX and enables .iwish/artex.yaml.
+  bughunter:
+    archetype: independent_verifier
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: auditor
+    model_tier: auditor
+    allow_weaker_fallback: false
+    hitl_flags:
+    - qa.accept_or_reject
+    sentinel_flags:
+    - worktree.scope_isolation_guard
+    - sync.bidirectional_anchor_guard
+    scoped_write_globs:
+    - .iwish/state/bughunter/**
+    - .iwish/receipts/bughunter-*.receipt.json
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: high
+    last_reviewed_at: '2026-12-05'
+    consumes_knowledge_tiers:
+    - curated_library_nlm
+    upstream_repo: https://github.com/Nam123321/iwish-bughunter
+    optional_parallel_challengers:
+    - id: iwish-bughunter
+      repo: https://github.com/Nam123321/iwish-bughunter
+      require_user_installed: true
+      install_group: optional_ecosystem_repos
+    assumptions:
+    - Opt-in MCP operational security wrapper (MCP-WRAPPER-GOV-v1) governing Nam123321/iwish-bughunter
+      (`bh`); runs read-only `defensive` checks when installed and keeps `authorized-pentest`
+      locked behind fail-closed SOW HITL approval.
+  setup-verification:
+    archetype: synthesizer_hub
+    exposure: jit_only
+    binds_flow: setup-verification
+    flow_id: setup-verification
+    binding_mode: dynamic_per_request
+    role: builder
+    model_tier: builder
+    min_effort: high
+    sentinel_flags:
+    - loop.oscillation_and_seal_guard
+    - sync.bidirectional_anchor_guard
+    scoped_write_globs:
+    - .iwish/**
+    - .github/workflows/**
+    - .iwish/state/**
+    - .iwish/receipts/**
+    eval_suite: static_and_contract_gate
+    rubric_mode: none
+    rubric_scope: outcome_only
+    hitl_flags:
+    - planning.approve_impl_plan
+    tech_volatility: high
+    last_reviewed_at: '2026-11-30'
+  viz-spec:
+    archetype: synthesizer_hub
+    exposure: jit_only
+    binds_flow: viz-spec
+    flow_id: viz-spec
+    binding_mode: dynamic_per_request
+    role: builder
+    model_tier: builder
+    hitl_flags:
+    - sync_hub.on_workbench_publish
+    sentinel_flags:
+    - discovery.d4_hub_and_workbench_floor_guard
+    - sync.bidirectional_anchor_guard
+    eval_suite: hub_sync_parity_gate
+    rubric_pack: spec_prose
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: high
+    last_reviewed_at: '2026-11-30'
+    consumes_knowledge_tiers:
+    - packs_fts5
+  fe-story-mounter:
+    archetype: synthesizer_hub
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: builder
+    model_tier: builder
+    sentinel_flags:
+    - discovery.d4_hub_and_workbench_floor_guard
+    - sync.bidirectional_anchor_guard
+    eval_suite: hub_sync_parity_gate
+    rubric_pack: spec_prose
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: medium
+    last_reviewed_at: '2026-11-30'
+    consumes_knowledge_tiers:
+    - packs_fts5
+  preview-fe:
+    archetype: synthesizer_hub
+    exposure: jit_only
+    binds_flow: preview-fe
+    flow_id: preview-fe
+    binding_mode: dynamic_per_request
+    role: builder
+    model_tier: builder
+    hitl_flags:
+    - sync_hub.on_workbench_publish
+    sentinel_flags:
+    - discovery.d4_hub_and_workbench_floor_guard
+    - sync.bidirectional_anchor_guard
+    eval_suite: hub_sync_parity_gate
+    rubric_pack: spec_prose
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: high
+    last_reviewed_at: '2026-11-30'
+    consumes_knowledge_tiers:
+    - packs_fts5
+  fix-bug:
+    archetype: generator_code
+    exposure: entrypoint
+    tier0_priority: 16
+    binding_mode: dynamic_per_request
+    role: builder
+    model_tier: builder
+    hitl_flags:
+    - hub_sync.on_hub_conflict
+    sentinel_flags:
+    - sync.bidirectional_anchor_guard
+    eval_suite: unit_test_pass_rate
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: low
+    last_reviewed_at: '2026-11-30'
+    assumptions:
+    - Pure process/methodology orchestrator; external tech-volatility is watched via
+      underlying leaf skills and L1 packs.
+    consumes_knowledge_tiers:
+    - memory_slot4
+  refactor-code:
+    archetype: generator_code
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: builder
+    model_tier: builder
+    sentinel_flags:
+    - sync.bidirectional_anchor_guard
+    eval_suite: unit_test_pass_rate
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: low
+    last_reviewed_at: '2026-11-30'
+  prototype-spike:
+    archetype: generator_code
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: builder
+    model_tier: builder
+    rubric_mode: none
+    rubric_scope: outcome_only
+    tech_volatility: low
+    last_reviewed_at: '2026-11-30'
+  pivot-scope:
+    archetype: synthesizer_hub
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: planner
+    model_tier: planner
+    min_effort: high
+    hitl_flags:
+    - hub_sync.on_hub_conflict
+    sentinel_flags:
+    - sync.bidirectional_anchor_guard
+    eval_suite: hub_sync_parity_gate
+    rubric_pack: spec_prose
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: low
+    last_reviewed_at: '2026-11-30'
+  how:
+    archetype: read_only_scout
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    target_write_allowed: false
+    role: scout
+    model_tier: scout
+    rubric_mode: none
+    rubric_scope: outcome_only
+    tech_volatility: low
+    last_reviewed_at: '2026-11-30'
+    optional_parallel_challengers:
+    - id: jevgrep
+      repo: https://github.com/dzhng/jevgrep
+      require_user_installed: true
+      install_group: helper_cli_typesafe_jev
+  why:
+    archetype: read_only_scout
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    target_write_allowed: false
+    role: scout
+    model_tier: scout
+    rubric_mode: none
+    rubric_scope: outcome_only
+    tech_volatility: low
+    last_reviewed_at: '2026-11-30'
+  teach:
+    archetype: read_only_scout
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    target_write_allowed: false
+    role: scout
+    model_tier: planner
+    cognitive_posture: READ_ONLY_SCOUT
+    companion_native_skills:
+    - generative_ui
+    rubric_mode: none
+    rubric_scope: outcome_only
+    tech_volatility: low
+    last_reviewed_at: '2026-11-30'
+    consumes_knowledge_tiers:
+    - packs_fts5
+    - curated_library_nlm
+    - memory_slot4
+  ketchup:
+    archetype: read_only_scout
+    exposure: entrypoint
+    tier0_priority: 17
+    binding_mode: dynamic_per_request
+    target_write_allowed: false
+    role: scout
+  console:
+    archetype: read_only_scout
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    target_write_allowed: false
+    role: scout
+    model_tier: scout
+    rubric_mode: none
+    rubric_scope: outcome_only
+    tech_volatility: low
+    last_reviewed_at: '2026-11-30'
+  recall:
+    archetype: read_only_scout
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    target_write_allowed: false
+    role: scout
+    model_tier: scout
+    rubric_mode: none
+    rubric_scope: outcome_only
+    tech_volatility: low
+    last_reviewed_at: '2026-11-30'
+  eval-skill:
+    archetype: independent_verifier
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    target_write_allowed: false
+    allow_weaker_fallback: false
+    role: auditor
+    model_tier: auditor
+    min_effort: high
+    sentinel_flags:
+    - skill.meta_anti_ceiling_and_ast_guard
+    - sync.bidirectional_anchor_guard
+    eval_suite: static_and_contract_gate
+    rubric_pack: skill_lineage
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: high
+    last_reviewed_at: '2026-11-30'
+    consumes_knowledge_tiers:
+    - curated_library_nlm
+    - memory_slot4
+    upstream_repo: https://github.com/NVIDIA/SkillEvaluator
+  rd-evaluate:
+    archetype: scoped_research_scout
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: scout
+    model_tier: scout
+    scoped_write_globs:
+    - specs/library/rd-benchmarks/**
+    - .iwish/state/scratch/**
+    party_gates:
+    - discovery.d3_red_team_council
+    rubric_pack: deep_research
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: high
+    spec_baseline: GoodAIList REST API + 6-round sandbox R&D (2026)
+    assumptions:
+    - goodailist.com /api/repos public JSON endpoint remains available
+    last_reviewed_at: '2026-11-30'
+    consumes_knowledge_tiers:
+    - curated_library_nlm
+    - packs_fts5
+  mcp-architect:
+    archetype: generator_spec
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: architect
+    model_tier: planner
+    hitl_flags:
+    - planning.approve_impl_plan
+    sentinel_flags:
+    - sync.bidirectional_anchor_guard
+    rubric_pack: spec_prose
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: high
+    spec_baseline: MCP 2026-07-28 (Streamable HTTP, OAuth 2.1 + RFC 9728 + CIMD, Elicitation,
+      Async Tasks, MCP Apps, server.json)
+    assumptions:
+    - Streamable HTTP supersedes legacy dual-endpoint SSE
+    - OAuth token passthrough remains prohibited
+    last_reviewed_at: '2026-11-30'
+    consumes_knowledge_tiers:
+    - packs_fts5
+    - curated_library_nlm
+  ai-architect:
+    archetype: generator_spec
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: architect
+    model_tier: planner
+    hitl_flags:
+    - planning.approve_impl_plan
+    sentinel_flags:
+    - sync.bidirectional_anchor_guard
+    rubric_pack: spec_prose
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: high
+    spec_baseline: 2026 6-Layer Product AI Architecture (Model Routing & Prompt Caching,
+      Hybrid/GraphRAG, Bounded Agent Harnesses, NL2SQL Guardrails, Fine-Tuning/Distillation
+      & LLM FinOps)
+    assumptions:
+    - Prompt-cache prefix stability and pre-filtered tenant retrieval are mandatory
+      defaults
+    - Fine-tuning requires offline golden-set evidence over prompting/RAG baselines
+    last_reviewed_at: '2026-11-30'
+    consumes_knowledge_tiers:
+    - packs_fts5
+    - curated_library_nlm
+    - memory_slot4
+  saas-baseline:
+    archetype: generator_spec
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: planner
+    model_tier: planner
+    hitl_flags:
+    - discovery.d3_prfaq_forged_checkpoint
+    rubric_pack: spec_prose
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: medium
+    spec_baseline: 11-Group SaaS Industry Surface, Portability (Google Sheets/.md)
+      & Unified Telemetry Control Plane
+    assumptions:
+    - B2B/B2C SaaS compliance requires explicit adopt-or-defer across all 11 groups
+    last_reviewed_at: '2026-11-30'
+    consumes_knowledge_tiers:
+    - packs_fts5
+    - curated_library_nlm
+  data-factory:
+    archetype: generator_code
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: builder
+    model_tier: builder
+    scoped_write_globs:
+    - tests/factories/**
+    - scripts/seed/**
+    - .iwish/state/**
+    sentinel_flags:
+    - loop.oscillation_and_seal_guard
+    rubric_mode: none
+    tech_volatility: medium
+    spec_baseline: Polyglot seeded factories (Fishery/Faker/factory_boy) triggered
+      conditionally when needs_data_factory == true
+    last_reviewed_at: '2026-11-30'
+    consumes_knowledge_tiers:
+    - packs_fts5
+    - memory_slot4
+  trace-rca:
+    archetype: independent_verifier
+    exposure: jit_only
+    binds_flow: execution-forensics
+    flow_id: execution-forensics
+    binding_mode: dynamic_per_request
+    role: auditor
+    model_tier: auditor
+    min_effort: high
+    allow_weaker_fallback: false
+    scoped_write_globs:
+    - .iwish/state/forensics/**
+    - .iwish/state/decisions.tsv
+    - .iwish/memory/**
+    - .iwish/state/scratch/**
+    sentinel_flags:
+    - loop.oscillation_and_seal_guard
+    - worktree.scope_isolation_guard
+    eval_suite: static_and_contract_gate
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: high
+    last_reviewed_at: '2026-12-07'
+    consumes_knowledge_tiers:
+    - memory_slot4
+dev_execution_bindings:
+  configured: true
+  external_cli_setup_state: CONFIGURED
+  prefer_cross_vendor_review: true
+  capsule_delegation_mode: native_default
+  bindings_policy:
+    must_ask_keys:
+    - pr_github_gate.checkpoint_rule
+    - sprint_parallelism.mode
+    - orchestration_driver
+    - hitl_autonomy_preset
+    conditional_must_ask_keys:
+    - design_tool_binding.active_provider
+    - cli_stage_bindings
+  pr_github_gate:
+    checkpoint_rule: per_epic
+    draft_pr_by_default: true
+    worktree_cleanup_policy: archive_patch_then_prune
+    target_base_branch: main
+    require_hitl_confirm_before_pr: true
+    run_2strike_ci_remediator: true
+  sprint_parallelism:
+    mode: auto_by_dag
+    max_parallel_stories: 3
+    require_4point_precheck: true
+    fallback_chain:
+    - native_isolated_workspace
+    - plane_b_git_worktree
+    - sequential_in_place
+  orchestration_driver: auto_native_first
+  default_external_cli: native_harness
+  cli_stage_bindings:
+    brainstorm_and_ideation: native_harness
+    adversarial_challenge: native_harness
+    pre_code_review: native_harness
+    code_implementation: native_harness
+    post_code_review: native_harness
+  design_tool_binding:
+    active_provider: cowok-design
+  browser_qa_driver: auto
+  qa_evidence_retention_days: 7
+  post_approve_retention_days: 3
+  arena_policy: conditional
+  optimize_loop_policy: conditional
+  post_story_reflect_policy: light_non_blocking
+  post_epic_retro_and_evolve_policy: full_retro_and_evolve
+  native_skill_composition_mode: hybrid_auto_mode3
+  hitl_autonomy_preset: co_pilot_gates
+  epic_overrides: {}
+  capability_routing_policies:
+    harness_cli_matrix:
+      antigravity:
+        claude: false
+        codex: true
+        grok: false
+        omp: true
+        pi: true
+      claude_code:
+        agy: true
+        codex: true
+        grok: true
+        omp: true
+        pi: true
+      codex:
+        agy: true
+        claude: true
+        grok: true
+        omp: true
+        pi: true
+      grok_build:
+        agy: true
+        claude: true
+        codex: true
+        omp: true
+        pi: true
+  formal_arena_challengers:
+    consent_state: native_only
+    challenger_repos: []
+  byok_cli_bridges: {}
+  arena_resolution_mode: gem_graft_synthesis
+  auto_arena_on_uncertainty: true
+  approved_global_repo_skills: []
+  approved_dormant_plugins: []
+  enabled_ecosystem_repos:
+  - iwish-bughunter
+  - rea
+  - chrome-devtools-mcp
+  - open-code-review
+  - fast-anything

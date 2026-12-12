@@ -1,0 +1,232 @@
+schema_version: "2.8"
+flow_id: "discovery-and-elicitation"
+title: "Flow 1: Discovery, Causal Deep Research & Socratic Hardening (D0 -> D3)"
+description: "Declarative GL-4 flow governing D0 Repo DNA Baseline, D0b Convergent Intent Sharpening (clarify-intent) & Idempotent USER_ALIGNED Reuse Guard, D1a Elicitation & Brainstorm, D1b/D2 Causal Deep Research, and D3 Working Backwards PR/FAQ & Socratic Hardening into Pattern 5.1 Composite Outcome `specs/product/strategy-and-discovery.md`."
+default_hitl_profile: "interactive"
+rubric_pack: "discovery_strategy"
+rubric_scope: "leaf_and_outcome"
+adaptive_wave_skip:
+  reuse_when_epistemic_state: "USER_ALIGNED"
+  skip_checkpoint_if_scope_matches: "discovery.d1_brainstorm_checkpoint"
+  fresh_artifacts:
+    - ".iwish/state/scratch/intent-brief.md"
+    - "specs/product/d1-elicitation-and-brainstorm.md"
+primitives_supported:
+  - "skill_node"
+  - "parallel_wave"
+  - "bounded_loop"
+  - "council_and_hitl_gate"
+leaf_artifacts:
+  - ".iwish/state/scratch/intent-brief.md"
+  - "specs/research/repo-dna-baseline.md"
+  - "specs/product/d1-elicitation-and-brainstorm.md"
+  - "specs/research/deep-research-synthesis.md"
+  - "specs/product/d3-challenge-and-prfaq.md"
+  - "specs/research/ae-rounds/AE-R01-initial.md"
+composite_outcome_artifact: "specs/product/strategy-and-discovery.md"
+
+nodes:
+  - node_id: "d0_runtime_and_repo_grounding"
+    primitive: "skill_node"
+    title: "D0 Runtime, Decision Provider & Brownfield/Greenfield Repo DNA Baseline"
+    skill_id: "absorb-repo"
+    role: "scout"
+    capability_route:
+      model_tier: "scout"
+      role: "scout"
+      cognitive_posture: "READ_ONLY_SCOUT"
+      effort: "auto"
+      independence_policy: "fresh_subagent"
+    depends_on: []
+    consumes:
+      required:
+        - "iwish.config.yaml"
+      optional:
+        - "specs/index.yaml"
+      fallback_policy: "AUTO_BOOTSTRAP_MINIMUM"
+    provides:
+      artifacts:
+        - "specs/research/repo-dna-baseline.md"
+        - ".iwish/state/discovery-session.yaml"
+      anchors:
+        - "[@spoke:repo-dna-baseline]"
+    acceptance_checks:
+      - "epistemic_stage_d0_or_higher"
+      - "cleanroom_scope_valid"
+
+  - node_id: "d0b_clarify_intent_and_reuse_guard"
+    primitive: "skill_node"
+    title: "D0b Convergent Intent Sharpening & Idempotent USER_ALIGNED Reuse Guard (clarify-intent)"
+    skill_id: "clarify-intent"
+    role: "planner"
+    skip_if_fresh_within_sha: true
+    adaptive_wave_skip:
+      reuse_when_epistemic_state: "USER_ALIGNED"
+      skip_checkpoint_if_scope_matches: "discovery.d1_brainstorm_checkpoint"
+      fresh_artifacts:
+        - ".iwish/state/scratch/intent-brief.md"
+        - "specs/product/d1-elicitation-and-brainstorm.md"
+    capability_route:
+      model_tier: "planner"
+      role: "planner"
+      cognitive_posture: "GENERATOR"
+      effort: "auto"
+      independence_policy: "same_context"
+    depends_on:
+      - "d0_runtime_and_repo_grounding"
+    consumes:
+      required:
+        - "specs/research/repo-dna-baseline.md"
+      optional:
+        - ".iwish/state/discovery-session.yaml"
+        - ".iwish/state/scratch/intent-brief.md"
+      fallback_policy: "AUTO_BOOTSTRAP_MINIMUM"
+    provides:
+      artifacts:
+        - ".iwish/state/scratch/intent-brief.md"
+      anchors:
+        - "[@strategy:PROBLEM]"
+    acceptance_checks:
+      - "cleanroom_scope_valid"
+
+  - node_id: "d1a_elicitation_and_premise"
+    primitive: "skill_node"
+    title: "D1a Problem Premise Elicitation, Divergent Options & Reverse Cost-Pricing"
+    skill_id: "idea-elicitor-and-brainstormer"
+    role: "planner"
+    skip_if_fresh_within_sha: true
+    adaptive_wave_skip:
+      reuse_when_epistemic_state: "USER_ALIGNED"
+      skip_checkpoint_if_scope_matches: "discovery.d1_brainstorm_checkpoint"
+      fresh_artifacts:
+        - "specs/product/d1-elicitation-and-brainstorm.md"
+    capability_route:
+      model_tier: "planner"
+      role: "planner"
+      cognitive_posture: "GENERATOR"
+      effort: "auto"
+      independence_policy: "same_context"
+    depends_on:
+      - "d0b_clarify_intent_and_reuse_guard"
+    consumes:
+      required:
+        - "specs/research/repo-dna-baseline.md"
+      optional:
+        - ".iwish/state/discovery-session.yaml"
+        - ".iwish/state/scratch/intent-brief.md"
+      fallback_policy: "AUTO_BOOTSTRAP_MINIMUM"
+    provides:
+      artifacts:
+        - "specs/product/d1-elicitation-and-brainstorm.md"
+      anchors:
+        - "[@spoke:d1-elicitation-and-brainstorm]"
+        - "[@strategy:PROBLEM]"
+    acceptance_checks:
+      - "epistemic_claims_present"
+      - "cleanroom_scope_valid"
+
+  - node_id: "d1b_d2_deep_research"
+    primitive: "skill_node"
+    title: "D1b/D2 Causal 3-Wave Deep Research & Empirical RE Synthesis"
+    skill_id: "deep-research"
+    role: "planner"
+    capability_route:
+      model_tier: "planner"
+      role: "planner"
+      cognitive_posture: "READ_ONLY_SCOUT"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "fresh_subagent"
+    depends_on:
+      - "d1a_elicitation_and_premise"
+    consumes:
+      required:
+        - "specs/product/d1-elicitation-and-brainstorm.md"
+      optional:
+        - "specs/research/repo-dna-baseline.md"
+      fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
+    provides:
+      artifacts:
+        - "specs/research/deep-research-synthesis.md"
+      anchors:
+        - "[@spoke:deep-research-synthesis]"
+        - "[@research:SYNTH-01]"
+    acceptance_checks:
+      - "research_artifacts_present"
+      - "cleanroom_scope_valid"
+
+  - node_id: "d2_premise_challenge_and_brainstorm"
+    primitive: "skill_node"
+    title: "D3 Working Backwards PR/FAQ, Biz-Stack & Premise Challenge Leaf"
+    skill_id: "idea-challenger"
+    role: "auditor"
+    capability_route:
+      model_tier: "auditor"
+      role: "auditor"
+      cognitive_posture: "ADVERSARIAL_CHALLENGER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "fresh_subagent"
+    depends_on:
+      - "d1b_d2_deep_research"
+    consumes:
+      required:
+        - "specs/product/d1-elicitation-and-brainstorm.md"
+        - "specs/research/deep-research-synthesis.md"
+      optional:
+        - "specs/research/market-domain-research.md"
+        - "specs/research/competitor-teardown.md"
+      fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
+    provides:
+      artifacts:
+        - "specs/product/d3-challenge-and-prfaq.md"
+        - "specs/research/ae-rounds/AE-R01-initial.md"
+      anchors:
+        - "[@spoke:d3-challenge-and-prfaq]"
+        - "[@strategy:PR-HEADLINE]"
+        - "[@strategy:VALUE-PROP]"
+    acceptance_checks:
+      - "counter_evidence_documented"
+      - "cleanroom_scope_valid"
+
+  - node_id: "d3_socratic_hardening_gate"
+    primitive: "council_and_hitl_gate"
+    title: "D3 Socratic Hardening, Composite Strategy Synthesis & User Alignment Gate"
+    skill_id: "discover-and-research"
+    role: "auditor"
+    rubric_pack: "discovery_strategy"
+    rubric_scope: "leaf_and_outcome"
+    capability_route:
+      model_tier: "auditor"
+      role: "auditor"
+      cognitive_posture: "ADVERSARIAL_CHALLENGER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "cross_model_or_cli"
+      allow_weaker_fallback: false
+    depends_on:
+      - "d2_premise_challenge_and_brainstorm"
+    consumes:
+      required:
+        - "specs/product/d1-elicitation-and-brainstorm.md"
+        - "specs/research/deep-research-synthesis.md"
+        - "specs/product/d3-challenge-and-prfaq.md"
+      optional:
+        - "specs/research/repo-dna-baseline.md"
+        - "specs/research/ae-rounds/AE-R01-initial.md"
+      fallback_policy: "HARD_BLOCK"
+    provides:
+      artifacts:
+        - "specs/product/strategy-and-discovery.md"
+      anchors:
+        - "[@spoke:strategy-and-discovery]"
+        - "[@epistemic:strategy-and-discovery]"
+    gate_config:
+      hitl_flag: "discovery.d3_prfaq_forged_checkpoint"
+      party_gate: "discovery.d3_red_team_council"
+      milestone_pause: true
+      autonomous_behavior: "require_human_confirm"
+    acceptance_checks:
+      - "epistemic_d3_ready_for_prd"
+      - "zero_unresolved_agent_inferred"
+      - "cleanroom_scope_valid"

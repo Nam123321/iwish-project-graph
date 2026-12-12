@@ -1,0 +1,18 @@
+# Build & OS artifacts
+target/
+.DS_Store
+*.log
+
+# I-Wish 2.0 local runtime state (never commit)
+.iwish/state/
+.iwish/vault/
+.iwish/telemetry/
+*.lock
+
+# Local graph / vault databases
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm

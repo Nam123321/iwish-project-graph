@@ -1,0 +1,342 @@
+schema_version: "2.9"
+flow_id: "build-story"
+title: "Flow: Vertical Story Delivery via Adaptive Spec, Nested plan-safe, Behavior-First TDD, 0-Token Contract Compilers, Nested audit-360 & ship-verify"
+description: "Declarative GL-4 vertical Story orchestrator composing spec-story and conditional delta spokes, nested plan-proven-safe subflow, code-tdd vertical-slice coding, 0-LLM-token Plane B Contract Compilers and M1..M4 dynamic oracles, nested cross-family audit-360 review, and nested ship-verify live acceptance closeout."
+default_hitl_profile: "milestone"
+rubric_scope: "outcome_only"
+forensics_trigger:
+  mode: "anomaly_only"
+  standalone_only: true
+  defer_when_nested: true
+  skill_id: "trace-rca"
+primitives_supported:
+  - "deterministic_gate"
+  - "skill_node"
+  - "parallel_wave"
+  - "bounded_loop"
+  - "council_and_hitl_gate"
+  - "subflow_ref"
+leaf_artifacts:
+  - ".iwish/state/plans/active.impl-plan.json"
+  - ".iwish/state/plans/active.seam-lock.json"
+  - ".iwish/state/eval-report.json"
+  - ".iwish/state/static-verification-report.json"
+composite_outcome_artifact: ".iwish/receipts/latest.acceptance.json"
+
+nodes:
+  - node_id: "spec_and_design_readiness_wave"
+    primitive: "parallel_wave"
+    title: "Stage S1: Pre-Dev Bindings Hook, Deepen-in-Place Story Spec (spec-story), WCS Split Escape Hatch & Conditional Delta-Only Spokes"
+    skill_id: "spec-story"
+    role: "planner"
+    skip_if_fresh_within_sha: true
+    topology: "parallel_authors_with_verifier"
+    isolation: "shared_disjoint"
+    capability_route:
+      model_tier: "planner"
+      role: "planner"
+      cognitive_posture: "SYNTHESIZER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "same_context"
+    parallel_members:
+      - member_id: "story_readme_and_scope_classifier"
+        skill_id: "spec-story"
+        role: "planner"
+        scoped_write_globs:
+          - "specs/epics/**/story.md"
+        capability_route:
+          model_tier: "planner"
+          role: "planner"
+          cognitive_posture: "SYNTHESIZER"
+          effort: "auto"
+          min_effort: "high"
+          independence_policy: "same_context"
+      - member_id: "conditional_data_api_delta"
+        skill_id: "data-contract"
+        role: "architect"
+        adaptive_wave_skip: true
+        run_when: "has_data_or_api_delta == true"
+        scoped_write_globs:
+          - "specs/epics/**/data-spec.md"
+        capability_route:
+          model_tier: "planner"
+          role: "architect"
+          cognitive_posture: "GENERATOR"
+          effort: "auto"
+          min_effort: "high"
+          independence_policy: "fresh_subagent"
+      - member_id: "conditional_ai_agent_delta"
+        skill_id: "ai-architect"
+        role: "architect"
+        adaptive_wave_skip: true
+        run_when: "has_ai_or_llm_delta == true"
+        scoped_write_globs:
+          - "specs/epics/**/ai-spec.md"
+          - "specs/ai/**"
+        capability_route:
+          model_tier: "planner"
+          role: "architect"
+          cognitive_posture: "GENERATOR"
+          effort: "auto"
+          min_effort: "high"
+          independence_policy: "fresh_subagent"
+      - member_id: "conditional_ui_spec_delta"
+        skill_id: "design-portal-workbench"
+        role: "planner"
+        adaptive_wave_skip: true
+        run_when: "has_ui_delta == true"
+        visual_trigger_skill: "preview-fe"
+        description: "Authors ui-spec.md when classified as required_spokes (iwish plan classify-scope --apply), invokes linked design_tool_binding mock first if configured, then syncs design-system-and-portals.html via preview-fe."
+        scoped_write_globs:
+          - "specs/epics/**/ui-spec.md"
+        capability_route:
+          model_tier: "planner"
+          role: "planner"
+          cognitive_posture: "GENERATOR"
+          effort: "auto"
+          min_effort: "high"
+          independence_policy: "fresh_subagent"
+      - member_id: "persona_ux_simulation_scout"
+        skill_id: "simulate-user"
+        role: "scout"
+        adaptive_wave_skip: true
+        run_when: "ui_or_ux_touch == true"
+        scoped_write_globs:
+          - ".iwish/state/scratch/simulate-user-report.md"
+        capability_route:
+          model_tier: "scout"
+          role: "scout"
+          cognitive_posture: "READ_ONLY_SCOUT"
+          effort: "auto"
+          min_effort: "high"
+          independence_policy: "fresh_subagent"
+    depends_on: []
+    consumes:
+      required:
+        - "iwish.config.yaml"
+        - "specs/index.yaml"
+      optional:
+        - "specs/PRODUCT.md"
+        - "specs/DATA_AND_API.md"
+        - "specs/DESIGN.md"
+        - "specs/ROADMAP.md"
+        - "specs/design/mounted-stories.json"
+      fallback_policy: "AUTO_BOOTSTRAP_MINIMUM"
+    provides:
+      artifacts:
+        - "specs/index.yaml"
+      anchors: []
+    visual_triggers:
+      - skill: "preview-fe"
+        composed_from:
+          - "design-portal-workbench"
+          - "fe-story-mounter"
+        trigger_condition: "portal_id != 'none' and (ui_spec_present == true or story_has_ui_delta == true)"
+        artifact_nature: "derived_visual_artifact"
+        ssot_source_of_truth: false
+        forbid_per_story_html_previews: true
+        outputs:
+          - "specs/design/visuals/design-system-and-portals.html"
+          - "specs/design/mounted-stories.json"
+    acceptance_checks:
+      - "story_spec_readiness_verified"
+      - "unified_fe_preview_inline_synced_zero_per_story_html"
+      - "cleanroom_scope_valid"
+
+  - node_id: "proven_safe_planning"
+    primitive: "subflow_ref"
+    subflow_id: "plan-proven-safe"
+    title: "Stage S2 (Nested Subflow: plan-proven-safe): Target-File Plan, M1 Sealed Probes, FMEA Challenge & Mandatory Gate 3A"
+    skill_id: "plan-safe"
+    role: "auditor"
+    skip_if_fresh_within_sha: true
+    capability_route:
+      model_tier: "auditor"
+      role: "auditor"
+      cognitive_posture: "INDEPENDENT_VERIFIER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "cross_model_or_cli"
+      allow_weaker_fallback: false
+      execution_profile: "conversational_co_creation"
+    depends_on:
+      - "spec_and_design_readiness_wave"
+    consumes:
+      required:
+        - "specs/index.yaml"
+      optional:
+        - "specs/ARCHITECTURE.md"
+        - "specs/DATA_AND_API.md"
+        - "specs/DESIGN.md"
+      fallback_policy: "HARD_BLOCK"
+    provides:
+      artifacts:
+        - ".iwish/state/plans/active.impl-plan.json"
+        - ".iwish/state/plans/active.seam-lock.json"
+      anchors: []
+    gate_config:
+      hitl_flag: "planning.approve_impl_plan"
+      party_gate: "planning.impl_plan_socratic_council"
+      milestone_pause: true
+      autonomous_behavior: "require_human_confirm"
+    acceptance_checks:
+      - "independent_verification_logged"
+      - "acceptance_receipt_v2_emitted"
+      - "cleanroom_scope_valid"
+
+  - node_id: "hermetic_tdd_and_code_implementation"
+    primitive: "bounded_loop"
+    title: "Stage S3: Plane B 5-Slot CGC Pre-Hook, Vertical-Slice TDD (code-tdd: Native Builder or External CLI OutcomeCapsule) & Post-Green UI Preview"
+    skill_id: "code-tdd"
+    role: "builder"
+    capability_route:
+      model_tier: "builder"
+      role: "builder"
+      cognitive_posture: "GENERATOR"
+      effort: "auto"
+      independence_policy: "same_context"
+    depends_on:
+      - "proven_safe_planning"
+    consumes:
+      required:
+        - ".iwish/state/plans/active.impl-plan.json"
+      optional:
+        - ".iwish/state/plans/active.seam-lock.json"
+      fallback_policy: "HARD_BLOCK"
+    provides:
+      artifacts:
+        - ".iwish/state/eval-report.json"
+      anchors: []
+    conditional_triggers:
+      - skill_id: "data-factory"
+        adaptive_wave_skip: true
+        run_when: "needs_data_factory == true"
+        description: "Generates deterministic polyglot test data factories/fixtures ONLY when ScopeAndSpokeClassifier flags needs_data_factory == true (0ms skip otherwise)."
+    visual_triggers:
+      - skill: "preview-fe"
+        trigger_condition: "portal_id != 'none' (single post-green CODE_ALIGNED inline portal sync)"
+        artifact_nature: "derived_visual_artifact"
+        ssot_source_of_truth: false
+        forbid_per_story_html_previews: true
+        outputs:
+          - "specs/design/visuals/design-system-and-portals.html"
+          - "specs/design/mounted-stories.json"
+    loop_config:
+      preset: "tdd_red_green_refactor"
+      max_iterations: 5
+      stall_streak_limit: 2
+      stall_limit: 2
+      exit_predicate: "tests_passed == true and guard_regressions == 0"
+    acceptance_checks:
+      - "loop_predicate_satisfied"
+      - "verify_static_pass"
+      - "cleanroom_scope_valid"
+
+  - node_id: "post_code_anti_cheat_and_wave0_sieve"
+    primitive: "deterministic_gate"
+    title: "Stage S3.5 (0-Token Plane B Sieve): 4 Contract Compilers (Split-Brain, Entity/RLS, API, Host Shell), M1..M4 Oracles, Static AST & Sentinel"
+    skill_id: "code-tdd"
+    role: "auditor"
+    capability_route:
+      model_tier: "auditor"
+      role: "sentinel"
+      cognitive_posture: "DETERMINISTIC_GUARD"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "same_context"
+      allow_weaker_fallback: false
+    depends_on:
+      - "hermetic_tdd_and_code_implementation"
+    consumes:
+      required:
+        - ".iwish/state/eval-report.json"
+      optional:
+        - "tests/eval/sealed/"
+      fallback_policy: "HARD_BLOCK"
+    provides:
+      artifacts:
+        - ".iwish/state/static-verification-report.json"
+      anchors: []
+    acceptance_checks:
+      - "verify_static_pass"
+      - "sentinel_boundaries_clean"
+      - "cleanroom_scope_valid"
+
+  - node_id: "plan_blind_dual_arena_review"
+    primitive: "subflow_ref"
+    subflow_id: "audit-360"
+    title: "Stage S4a (Nested Subflow: audit-360 --mode story): Plan-Blind Cross-Family Audit, Root-Cause Clustering, Scope-Locked Delta+1-Hop & <=6 Ceiling"
+    skill_id: "audit-360"
+    role: "auditor"
+    capability_route:
+      model_tier: "auditor"
+      role: "auditor"
+      cognitive_posture: "ADVERSARIAL_CHALLENGER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "cross_model_or_cli"
+      allow_weaker_fallback: false
+    depends_on:
+      - "post_code_anti_cheat_and_wave0_sieve"
+    consumes:
+      required:
+        - ".iwish/state/static-verification-report.json"
+      optional:
+        - ".iwish/state/eval-report.json"
+      fallback_policy: "HARD_BLOCK"
+    provides:
+      artifacts:
+        - ".iwish/state/party-story-review-report.json"
+      anchors: []
+    acceptance_checks:
+      - "independent_verification_logged"
+      - "counter_evidence_documented"
+      - "cleanroom_scope_valid"
+
+  - node_id: "story_verify_and_closeout"
+    primitive: "subflow_ref"
+    subflow_id: "ship-verify"
+    title: "Stage S4b (Nested Subflow: ship-verify + light reflect): Live Browser/API QA (G-QA-06 + .webm), preview-fe Parity, Light reflect & Conditional Hub Promotion"
+    description: "Executes nested ship-verify live runtime QA (G-QA-06 recursive crawl + .webm only, read-only on src/**), verifies read-only preview-fe parity on specs/design/visuals/design-system-and-portals.html + specs/design/mounted-stories.json, runs light non-blocking reflect via iwish evolve admit-lesson, and promotes Story deltas (unless deferred by build-epic)."
+    skill_id: "ship-verify"
+    role: "auditor"
+    adaptive_wave_skip: true
+    capability_route:
+      model_tier: "auditor"
+      role: "auditor"
+      cognitive_posture: "INDEPENDENT_VERIFIER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "cross_model_or_cli"
+      allow_weaker_fallback: false
+    depends_on:
+      - "plan_blind_dual_arena_review"
+    consumes:
+      required:
+        - ".iwish/state/party-story-review-report.json"
+        - ".iwish/state/static-verification-report.json"
+      optional:
+        - ".iwish/state/eval-report.json"
+        - "specs/design/mounted-stories.json"
+        - "specs/design/visuals/design-system-and-portals.html"
+      fallback_policy: "HARD_BLOCK"
+    provides:
+      artifacts:
+        - ".iwish/receipts/latest.acceptance.json"
+      anchors: []
+    visual_parity_checks:
+      read_only: true
+      verifier: "SemanticRenderHealthVerifier"
+      artifact_nature: "derived_visual_artifact"
+      ssot_source_of_truth: false
+      forbid_per_story_html_previews: true
+      skills:
+        - "preview-fe"
+      inspected_artifacts:
+        - "specs/design/visuals/design-system-and-portals.html"
+        - "specs/design/mounted-stories.json"
+    acceptance_checks:
+      - "acceptance_receipt_v2_emitted"
+      - "unified_fe_preview_inline_synced_zero_per_story_html"
+      - "cleanroom_scope_valid"

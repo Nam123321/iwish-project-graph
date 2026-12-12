@@ -1,0 +1,8 @@
+---
+description: "Generates deterministic polyglot test data factories, fixture graphs, and contract seed scripts into test artifacts. Use when stories add entities or mocks. For TDD execution use code-tdd."
+alwaysApply: false
+---
+
+# I-Wish 2.0 Skill: `data-factory`
+- Playbook: `../Iwish-2.0/skills/data-factory/SKILL.md`
+- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.
