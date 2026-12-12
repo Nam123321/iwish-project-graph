@@ -70,8 +70,7 @@ nodes:
         - "specs/ARCHITECTURE.md"
       fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
     provides:
-      artifacts:
-        - ".iwish/state/scratch/party-mode-arch-review.jsonl"
+      artifacts: []
       anchors: []
     acceptance_checks:
       - "counter_evidence_documented"

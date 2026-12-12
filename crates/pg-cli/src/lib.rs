@@ -2,7 +2,10 @@
 
 pub mod context_pack;
 pub mod export;
+pub mod html_export;
+pub mod markdown_vault_export;
 pub mod router;
+pub mod ui_server;
 
 pub use router::{run_cli_args, GlobalOptions};
 
@@ -48,10 +51,15 @@ impl CliError {
     /// - `1`: runtime / store / extraction / I/O failure
     pub fn exit_code(&self) -> i32 {
         match self {
-            Self::InvalidArgs(_) => 2,
+            Self::InvalidArgs(_)
+            | Self::Vault(pg_vault::VaultError::InvalidId(_))
+            | Self::Vault(pg_vault::VaultError::InvalidFormat(_)) => 2,
             Self::ReadOnlyForbidden(_) => 3,
             Self::Core(pg_core::CoreError::PathEscape(_))
+            | Self::Extract(pg_extract::ExtractError::Core(pg_core::CoreError::PathEscape(_)))
+            | Self::Worktree(pg_worktree::WorktreeError::Core(pg_core::CoreError::PathEscape(_)))
             | Self::Vault(pg_vault::VaultError::PathEscape(_))
+            | Self::Vault(pg_vault::VaultError::Core(pg_core::CoreError::PathEscape(_)))
             | Self::Mcp(pg_mcp::McpError::Core(pg_core::CoreError::PathEscape(_))) => 4,
             _ => 1,
         }

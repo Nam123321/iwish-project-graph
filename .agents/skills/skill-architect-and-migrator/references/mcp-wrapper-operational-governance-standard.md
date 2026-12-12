@@ -43,7 +43,7 @@ Every Operational MCP Wrapper Skill MUST satisfy all 8 pillars below:
 
 ### Pillar 4 — Secret Hygiene & Zero Token Passthrough (`OWASP MCP01`, `MCP07`, `RFC 9728`)
 - Never pass raw API keys, session cookies, JWTs, or user credentials through LLM prompts, shell arguments, or persisted reports.
-- Redact `Authorization`, `Cookie`, `Set-Cookie`, bearer/API tokens, private keys, PII, and local workstation home paths (`/Users/...` / `C:\Users\...`) before staging artifacts in `.iwish/state/<wrapper>/` or receipts.
+- Redact `Authorization`, `Cookie`, `Set-Cookie`, bearer/API tokens, private keys, PII, and local workstation home paths (`~/...` / `<HOME>/...`) before staging artifacts in `.iwish/state/<wrapper>/` or receipts.
 
 ### Pillar 5 — Argument Boundary & Execution Sandbox (`OWASP MCP05`)
 - Confine filesystem arguments to `project_root` (reject `..` path traversal and symlink escapes).

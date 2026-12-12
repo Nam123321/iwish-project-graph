@@ -5,7 +5,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use walkdir::WalkDir;
 
-const IGNORED_INTERNAL_DIRS: &[&str] = &[
+pub const IGNORED_INTERNAL_DIRS: &[&str] = &[
     ".git",
     ".project-graph",
     ".codegraph",
@@ -18,9 +18,18 @@ const IGNORED_INTERNAL_DIRS: &[&str] = &[
     ".pytest_cache",
     "dist",
     "build",
+    ".agents",
+    ".claude",
+    ".cursor",
+    ".codex",
     ".iwish/state",
     ".iwish/vault",
     ".iwish/telemetry",
+    ".iwish/flows",
+    ".iwish/skills",
+    ".iwish/references",
+    ".iwish/tools",
+    ".iwish/receipts",
 ];
 
 /// Honest accounting category matching `index_coverage.kind` for skipped/partial workspace files.
@@ -30,6 +39,7 @@ pub enum CoverageKind {
     SkippedCatalog,
     SkippedOversized,
     SkippedSymlink,
+    SkippedHardlink,
     SkippedExcluded,
 }
 
@@ -40,6 +50,7 @@ impl CoverageKind {
             Self::SkippedCatalog => "skipped_catalog",
             Self::SkippedOversized => "skipped_oversized",
             Self::SkippedSymlink => "skipped_symlink",
+            Self::SkippedHardlink => "skipped_hardlink",
             Self::SkippedExcluded => "skipped_excluded",
         }
     }
@@ -69,7 +80,7 @@ pub struct WalkResult {
     pub skipped: Vec<CoverageRecord>,
 }
 
-fn is_sensitive_filename(rel_posix: &str) -> bool {
+pub fn is_sensitive_filename(rel_posix: &str) -> bool {
     let base = rel_posix
         .rsplit('/')
         .next()
@@ -85,7 +96,7 @@ fn is_sensitive_filename(rel_posix: &str) -> bool {
         || base.contains("secret")
 }
 
-fn is_internal_excluded_dir(rel_posix: &str, extra_excludes: &[String]) -> bool {
+pub fn is_internal_excluded_dir(rel_posix: &str, extra_excludes: &[String]) -> bool {
     for pat in IGNORED_INTERNAL_DIRS {
         if rel_posix == *pat || rel_posix.starts_with(&format!("{pat}/")) {
             return true;
@@ -199,10 +210,27 @@ pub fn walk_workspace(root: &Path, config: &ProjectGraphConfig) -> Result<WalkRe
             });
             continue;
         }
-        let meta = match fs::metadata(&abs) {
+        let meta = match fs::symlink_metadata(&abs) {
             Ok(m) => m,
             Err(_) => continue,
         };
+        if meta.file_type().is_symlink() {
+            result.skipped.push(CoverageRecord {
+                rel_path,
+                kind: CoverageKind::SkippedSymlink,
+                detail: "symlink skipped under sandbox policy".to_string(),
+            });
+            continue;
+        }
+        if crate::is_hardlinked_regular_file(&meta) {
+            result.skipped.push(CoverageRecord {
+                rel_path,
+                kind: CoverageKind::SkippedHardlink,
+                detail: "hardlinked regular file (nlink > 1) skipped under sandbox policy"
+                    .to_string(),
+            });
+            continue;
+        }
         let size_bytes = meta.len();
         let ext = abs
             .extension()

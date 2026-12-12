@@ -478,6 +478,228 @@ entries:
   references_anchors: []
   links_to: []
   linked_from: []
+- id: E07
+  title: Leiden Community Detection, God Nodes & EXTRACTED | INFERRED Edge Confidence
+  path: specs/epics/E07/epic.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: Leiden Community Detection, God Nodes & EXTRACTED | INFERRED Edge Confidence
+    (specs/epics/E07/epic.md)
+  applies_when: Working on roadmap or epic
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - epic
+  token_estimate: 781
+  defines_anchors:
+  - '[@epic:E07]'
+  references_anchors: []
+  links_to: []
+  linked_from: []
+  readme_status: USER_CONFIRMED
+- id: E07-S01
+  title: EXTRACTED | INFERRED Edge Confidence Classifier & Pass-2 Stamping
+  path: specs/epics/E07/stories/E07-S01/story.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: EXTRACTED | INFERRED Edge Confidence Classifier & Pass-2 Stamping (specs/epics/E07/stories/E07-S01/story.md)
+  applies_when: Working on roadmap or story
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - story
+  token_estimate: 349
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from: []
+- id: E07-S02
+  title: Pure-Rust Deterministic Leiden Community Detection & God Node Scorer
+  path: specs/epics/E07/stories/E07-S02/story.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: Pure-Rust Deterministic Leiden Community Detection & God Node Scorer (specs/epics/E07/stories/E07-S02/story.md)
+  applies_when: Working on roadmap or story
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - story
+  token_estimate: 304
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from: []
+- id: E07-S03
+  title: CLI (communities, god-nodes), MCP (pg_analyze) & IR v1.1 Enrichment
+  path: specs/epics/E07/stories/E07-S03/story.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: CLI (communities, god-nodes), MCP (pg_analyze) & IR v1.1 Enrichment (specs/epics/E07/stories/E07-S03/story.md)
+  applies_when: Working on roadmap or story
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - story
+  token_estimate: 308
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from: []
+- id: E08
+  title: 6 Vault Patterns & 4-Layer Cross-App Artifact Bridge (pg_context / pg_checkpoint)
+  path: specs/epics/E08/epic.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: 6 Vault Patterns & 4-Layer Cross-App Artifact Bridge (pg_context / pg_checkpoint)
+    (specs/epics/E08/epic.md)
+  applies_when: Working on roadmap or epic
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - epic
+  token_estimate: 798
+  defines_anchors:
+  - '[@epic:E08]'
+  references_anchors: []
+  links_to: []
+  linked_from: []
+  readme_status: USER_CONFIRMED
+- id: E08-S01
+  title: 6 Vault Patterns (decisions, lessons, runbooks, checkpoints, profiles, garden)
+  path: specs/epics/E08/stories/E08-S01/story.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: 6 Vault Patterns (decisions, lessons, runbooks, checkpoints, profiles,
+    garden) (specs/epics/E08/stories/E08-S01/story.md)
+  applies_when: Working on roadmap or story
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - story
+  token_estimate: 280
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from: []
+- id: E08-S02
+  title: 4-Layer Cross-App Artifact Bridge & STALE_BY_CODE_CHANGE Freshness Engine
+  path: specs/epics/E08/stories/E08-S02/story.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: 4-Layer Cross-App Artifact Bridge & STALE_BY_CODE_CHANGE Freshness Engine
+    (specs/epics/E08/stories/E08-S02/story.md)
+  applies_when: Working on roadmap or story
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - story
+  token_estimate: 313
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from: []
+- id: E08-S03
+  title: pg_context & pg_checkpoint MCP Tools, CLI & Non-Iwish Repo E2E
+  path: specs/epics/E08/stories/E08-S03/story.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: pg_context & pg_checkpoint MCP Tools, CLI & Non-Iwish Repo E2E (specs/epics/E08/stories/E08-S03/story.md)
+  applies_when: Working on roadmap or story
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - story
+  token_estimate: 375
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from: []
+- id: E09
+  title: 3-Tab Standalone Offline HTML Export & graph-vault-ui Skill
+  path: specs/epics/E09/epic.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: 3-Tab Standalone Offline HTML Export & graph-vault-ui Skill (specs/epics/E09/epic.md)
+  applies_when: Working on roadmap or epic
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - epic
+  token_estimate: 655
+  defines_anchors:
+  - '[@epic:E09]'
+  references_anchors: []
+  links_to: []
+  linked_from: []
+  readme_status: USER_CONFIRMED
+- id: E09-S01
+  title: 3-Tab Standalone Offline HTML Exporter (Map | Timeline & Artifacts | Garden
+    & Profile)
+  path: specs/epics/E09/stories/E09-S01/story.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: 3-Tab Standalone Offline HTML Exporter (Map | Timeline & Artifacts | Garden
+    & Profile) (specs/epics/E09/stories/E09-S01/story.md)
+  applies_when: Working on roadmap or story
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - story
+  token_estimate: 535
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from: []
+- id: E09-S02
+  title: skills/graph-vault-ui/SKILL.md, Release Build (< 30 MiB) & Self-Dogfooding
+  path: specs/epics/E09/stories/E09-S02/story.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: skills/graph-vault-ui/SKILL.md, Release Build (< 30 MiB) & Self-Dogfooding
+    (specs/epics/E09/stories/E09-S02/story.md)
+  applies_when: Working on roadmap or story
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - story
+  token_estimate: 253
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from: []
 - id: epic-dependency-dag
   title: epic-dependency-dag
   path: specs/roadmap/epic-dependency-dag.yaml
@@ -492,7 +714,7 @@ entries:
   tags:
   - roadmap
   - epic-dependency-dag
-  token_estimate: 463
+  token_estimate: 679
   defines_anchors: []
   references_anchors: []
   links_to: []

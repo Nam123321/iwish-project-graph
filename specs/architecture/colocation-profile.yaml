@@ -1,0 +1,16 @@
+schema_version: "2.0"
+id: "spoke:colocation-profile"
+hub: "ARCHITECTURE.md"
+status: "ACTIVE"
+summary: "Feature Colocation Directory Contract, Module Boundaries & Micro-Router Bindings"
+applies_when: "Creating new source files, enforcing module boundaries, or generating colocation micro-routers"
+colocation:
+  frontend_features_dir: "src/features"
+  backend_dir: "crates"
+  prisma_schema_dir: "prisma/schema"
+  client_sdk_dir: "src/api"
+boundary_rules:
+  - id: "R-COLOC-01"
+    rule: "Feature modules must communicate via public index exports or typed Client SDK contracts."
+  - id: "R-COLOC-02"
+    rule: "Database queries must reside within repository/service layers, never inside UI components."

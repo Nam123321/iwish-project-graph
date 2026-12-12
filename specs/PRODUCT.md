@@ -2,7 +2,7 @@
 id: "HUB-PRODUCT"
 type: "core-hub"
 status: "ACTIVE"
-summary: "Standalone-First Headless Rust Polyglot Code Graph, Multi-Worktree Base+Delta Overlay & Federated Vault Product Vision (`12` FRs)"
+summary: "Standalone-First Headless Rust Polyglot Code Graph, Multi-Worktree Base+Delta Overlay & Federated Vault Product Vision (`15` FRs)"
 applies_when: "Checking FRs ([@fr:*]), Personas ([@persona:*]), or Standalone vs Host Boundaries"
 tags: ["product", "prd", "fr", "personas", "rust", "code-graph", "multi-worktree", "vault", "mcp"]
 ---
@@ -23,7 +23,7 @@ tags: ["product", "prd", "fr", "personas", "rust", "code-graph", "multi-worktree
 
 ## 2. Explicit Scope Boundaries & Anti-Goals (`Headless Engine Rule`)
 
-1. **Zero Embedded WebUI or HTTP Asset Bloat:** Never ship an embedded Three.js/React WebUI (`-29 MiB`) or bind local web ports by default. Output deterministic `Canonical Graph JSON`, `Mermaid`, and `Graphviz DOT` for host UI tools or agent-native rendering.
+1. **Zero Embedded WebUI Server or React SPA Bloat:** Never bind local HTTP server ports or ship a Node/React SPA runtime (`< 30 MiB` release binary ceiling). Emit deterministic `Canonical Graph JSON`, `Mermaid`, `Graphviz DOT`, and zero-CDN offline `HTML` snapshots (`export --format html`, optionally inlining gzip-packed MIT `3d-force-graph` WebGL 3D/2D visualization inside `<script>` with Canvas fallback and zero external network calls).
 2. **Zero Hardcoded Host-Framework Coupling:** Never hardcode vendor-specific spec frameworks (e.g., proprietary SDLC anchors or `specs/*.md` conventions) inside the Rust engine; expose neutral config-driven `annotations` and `ingest_links`.
 3. **Zero Runtime `dlopen` Plugin Fragility:** Never download or `dlopen` native `.so`/`.dylib` grammars at runtime; ship offline single-binary tiered static/Zstd-packed grammars.
 4. **Zero `$HOME` or Working-Tree Pollution:** Isolate all caches/DBs under `<git_common_dir>` or explicit `PG_CACHE_DIR`; never write stray state inside `$HOME` or dirty `git status`.
@@ -32,8 +32,8 @@ tags: ["product", "prd", "fr", "personas", "rust", "code-graph", "multi-worktree
 
 ## 3. Standalone Chromeless Surface Topology (`portal_id: none` UI)
 
-- **`cli`:** Self-contained binary `project-graph` (`index | query | callers | trace | impact | compare | export | vault | ingest | mcp | doctor`, chromeless stdout/JSON).
-- **`mcp`:** 2026 Model Context Protocol Server (`STDIO` only by default, `10` intent-aggregated tools, `--read-only` mode).
+- **`cli`:** Self-contained binary `project-graph` (`index | query | callers | trace | impact | communities | god-nodes | compare | status | export | vault | context | checkpoint | ingest | doctor | mcp`, chromeless stdout/JSON + single-renderer offline HTML export).
+- **`mcp`:** 2026 Model Context Protocol Server (`STDIO` only by default, streamlined `10` intent-aggregated tools with `pg_context` entry + `pg_checkpoint` exit, `--read-only` mode).
 
 ---
 
@@ -50,6 +50,9 @@ tags: ["product", "prd", "fr", "personas", "rust", "code-graph", "multi-worktree
 | `[@fr:FR-07]` | **Dual-Layer Federated Cross-Harness Vault (`Layer 1 Files + Layer 2 FTS5`):** Persist secret-redacted immutable session capsules & handoff cards in plain Markdown/JSONL under `PG_VAULT_DIR` (default `<git_common_dir>/project-graph-vault/`, SSOT fallback layer) and index them with BM25 + `vault_links` to Axis-2 symbols in `vault-index.sqlite`. | `P0` | `ACTIVE` | `pg-vault` |
 | `[@fr:FR-08]` | **Config-Driven Annotations & External Link/Trace Ingestion:** Extract custom tag patterns (e.g., Jira/RFC/host anchors) defined in `.project-graph.yaml` and support idempotent `ingest` for runtime `observed_calls`, SARIF diagnostics, and external link batches keyed by repo-relative `qualified_name`. | `P0` | `ACTIVE` | `pg-extract` + `pg-store` |
 | `[@fr:FR-09]` | **Headless IR & Diagram Export (`JSON IR` / `Mermaid` / `DOT`):** Export deterministic byte-identical Canonical Graph JSON IR v1 (including `base_sha`, delta flags, layer hints, `index_coverage`), filtered Mermaid, and Graphviz DOT slices for host visual renderers or agent-native diagrams. | `P0` | `ACTIVE` | `pg-cli` + `pg-mcp` |
-| `[@fr:FR-10]` | **2026 `10`-Tool STDIO MCP Server + `--read-only` PEP + Parent Watchdog:** Expose `10` intent-aggregated MCP tools with accurate `readOnlyHint`/`destructiveHint` annotations, IDPI output wrapping, secret redaction, `5,000`-char response caps, `--read-only` write lock, and parent-exit watchdog cleanup. | `P0` | `ACTIVE` | `pg-mcp` |
+| `[@fr:FR-10]` | **2026 `10`-Tool STDIO MCP Server + `--read-only` PEP + Parent Watchdog:** Expose `10` streamlined intent-aggregated MCP tools (`7` RO + `3` RW, zero legacy aliases) with accurate `readOnlyHint`/`destructiveHint` annotations, IDPI output wrapping, secret redaction, `5,000`-char response caps, `--read-only` write lock, and parent-exit watchdog cleanup. | `P0` | `ACTIVE` | `pg-mcp` |
 | `[@fr:FR-11]` | **External CLI Swarm Projection Helper (`doctor` / `env`):** Output isolated read-only env descriptors (`PG_CACHE_DIR`, `PG_BASE_DB`, `PG_DELTA_DB`, `PG_VAULT_DIR`) and pre-sliced 3-Zone context JSON for external headless coding CLIs (`0` redundant indexing). | `P1` | `ACTIVE` | `pg-cli` + `pg-worktree` |
 | `[@fr:FR-12]` | **Lazy `mmap` Semantic Vector Pack (`RotSQ` 4-Bit):** Optional external pretrained token embedding pack (`0` bytes in core binary, `0` RAM when disabled) enabling multi-signal semantic similarity discovery (`SEMANTICALLY_RELATED`). | `P1` | `ACTIVE` | `pg-extract` + `pg-store` |
+| `[@fr:FR-13]` | **Leiden Community Detection, God Nodes & Edge Confidence (`EXTRACTED | INFERRED`):** Run pure-Rust deterministic Leiden modularity+refinement clustering, identify cross-community God Nodes via adaptive degree/betweenness-proxy hub scoring, and stamp every graph edge with `EXTRACTED` vs `INFERRED` provenance confidence across CLI (`communities`, `god-nodes`), MCP (`pg_analyze`), and IR v1.1. | `P0` | `ACTIVE` | `pg-store` + `pg-extract` + `pg-worktree` + `pg-mcp` + `pg-cli` |
+| `[@fr:FR-14]` | **6 Vault Patterns & 4-Layer Cross-App Artifact Bridge (`pg_context` / `pg_checkpoint` / `STALE_BY_CODE_CHANGE`):** Persist 6 Layer-1 Vault Patterns (`decisions`, `lessons`, `runbooks`, `checkpoints`, `profiles`, `garden`), bridge native Antigravity/Claude/Codex/Generic artifacts via pointer+hash without split-brain, detect `STALE_BY_CODE_CHANGE` on live code edits, and expose `pg_context`/`pg_checkpoint` working cleanly even on repos without `.iwish/` or `specs/`. | `P0` | `ACTIVE` | `pg-vault` + `pg-mcp` + `pg-cli` |
+| `[@fr:FR-15]` | **3-Tab Standalone Offline HTML Export (`Map | Timeline & Artifacts | Garden & Profile`) & `graph-vault-ui` Skill:** Render deterministic, zero-CDN, CSP-locked, XSS-escaped single-file HTML (`export --format html`) combining Leiden communities, God Nodes, `EXTRACTED`/`INFERRED` edges, Timeline/Handoffs, 4-Layer Artifact Bridge (`STALE_BY_CODE_CHANGE`), and 6 Vault Patterns alongside `skills/graph-vault-ui/SKILL.md`. | `P0` | `ACTIVE` | `pg-cli` + `skills/graph-vault-ui` |

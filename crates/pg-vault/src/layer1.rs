@@ -342,6 +342,12 @@ pub(crate) fn ensure_no_symlink_child(
                             cur.display()
                         )));
                     }
+                    Ok(meta) if pg_core::is_hardlinked_regular_file(&meta) => {
+                        return Err(VaultError::PathEscape(format!(
+                            "hardlinked file inside vault rejected: {}",
+                            cur.display()
+                        )));
+                    }
                     Ok(_) => {}
                     Err(e) if e.kind() == ErrorKind::NotFound => {}
                     Err(e) => return Err(VaultError::Io(e)),
@@ -368,11 +374,11 @@ pub(crate) fn acquire_vault_lock(jail: &WorkspaceJail) -> Result<File, VaultErro
     Ok(lock_file)
 }
 
-fn atomic_write_bytes(target_path: &Path, bytes: &[u8]) -> Result<(), VaultError> {
+pub(crate) fn atomic_write_bytes(target_path: &Path, bytes: &[u8]) -> Result<(), VaultError> {
     if let Ok(meta) = fs::symlink_metadata(target_path) {
-        if meta.file_type().is_symlink() {
+        if meta.file_type().is_symlink() || pg_core::is_hardlinked_regular_file(&meta) {
             return Err(VaultError::PathEscape(format!(
-                "refusing to overwrite symlink: {}",
+                "refusing to overwrite symlink or hardlink: {}",
                 target_path.display()
             )));
         }
@@ -644,7 +650,7 @@ pub fn release_paths(
     Ok(state)
 }
 
-fn read_jsonl<T: for<'de> Deserialize<'de>>(
+pub(crate) fn read_jsonl<T: for<'de> Deserialize<'de>>(
     jail: &WorkspaceJail,
     rel: &str,
 ) -> Result<Vec<T>, VaultError> {
@@ -659,12 +665,14 @@ fn read_jsonl<T: for<'de> Deserialize<'de>>(
         if trimmed.is_empty() {
             continue;
         }
-        items.push(serde_json::from_str::<T>(trimmed)?);
+        if let Ok(parsed) = serde_json::from_str::<T>(trimmed) {
+            items.push(parsed);
+        }
     }
     Ok(items)
 }
 
-fn write_jsonl<T: Serialize>(
+pub(crate) fn write_jsonl<T: Serialize>(
     jail: &WorkspaceJail,
     rel: &str,
     items: &[T],
@@ -678,7 +686,7 @@ fn write_jsonl<T: Serialize>(
     atomic_write_bytes(&path, buf.as_bytes())
 }
 
-fn append_timeline_event_locked(
+pub(crate) fn append_timeline_event_locked(
     jail: &WorkspaceJail,
     event: &TimelineEvent,
 ) -> Result<(), VaultError> {
@@ -1047,6 +1055,9 @@ pub(crate) fn scan_layer1_docs(jail: &WorkspaceJail) -> Result<Vec<ScannedVaultD
             annotations: h.annotations,
         });
     }
+
+    docs.extend(crate::patterns::scan_pattern_docs(jail)?);
+    docs.extend(crate::bridge::scan_bridge_docs(jail)?);
 
     Ok(docs)
 }

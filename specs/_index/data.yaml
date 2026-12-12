@@ -1,3 +1,125 @@
 schema_version: '2.0'
 domain: data
-entries: []
+entries:
+- id: spoke:api-contracts
+  title: 🔌 API Contracts & Client SDK Registry (`[@spoke:api-contracts]`)
+  path: specs/data/api-contracts.md
+  hub: DATA_AND_API.md
+  status: ACTIVE
+  task_status: completed
+  summary: Full Read+Write CRUD Lifecycle Endpoint Registry ([@api:*]), Single-Prefix
+    Client SDK Bindings, Pagination & Error Envelopes
+  applies_when: Adding or modifying API routes, client SDK methods, request/response
+    DTOs, idempotency keys, or rate limits
+  apply_to_globs:
+  - prisma/schema/**
+  - crates/**
+  - src/api/**
+  - specs/data/**
+  tags:
+  - data
+  - api
+  - endpoints
+  - sdk
+  - dto
+  - idempotency
+  token_estimate: 436
+  defines_anchors:
+  - '[@spoke:api-contracts]'
+  - '[@api:health-check]'
+  - '[@epic:EPIC-01]'
+  references_anchors:
+  - '[@hub:DATA]'
+  links_to:
+  - '[@hub:DATA]'
+  linked_from:
+  - specs/data/entities-and-ddr.md
+  - specs/product/prd-and-functional-reqs.md
+- id: spoke:domain-ontology
+  title: domain-ontology
+  path: specs/data/domain-ontology.yaml
+  hub: DATA_AND_API.md
+  status: ACTIVE
+  task_status: completed
+  summary: Bounded Contexts, Stateful Epic Ownership, Ubiquitous Language Glossary
+    & Cross-Domain API/Event Seams
+  applies_when: Naming entities, defining bounded contexts, verifying stateful Epic
+    ownership, or checking cross-domain data access
+  apply_to_globs:
+  - prisma/schema/**
+  - crates/**
+  - src/api/**
+  - specs/data/**
+  tags:
+  - data
+  - domain-ontology
+  token_estimate: 136
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from:
+  - specs/research/domain-research.md
+- id: spoke:entities-and-ddr
+  title: 🗃️ Entities & Data Decision Records (`[@spoke:entities-and-ddr]`)
+  path: specs/data/entities-and-ddr.md
+  hub: DATA_AND_API.md
+  status: ACTIVE
+  task_status: completed
+  summary: Canonical Database Entities ([@entity:*]), Full-Column Schemas, Fail-Closed
+    RLS & Single-Owner DDR Matrix (OWNS / MUTATES / READS)
+  applies_when: Creating or modifying database schemas, checking stateful Epic table
+    ownership, or auditing cross-epic mutations
+  apply_to_globs:
+  - prisma/schema/**
+  - crates/**
+  - src/api/**
+  - specs/data/**
+  tags:
+  - data
+  - entities
+  - ddr
+  - schema
+  - rls
+  - indexes
+  token_estimate: 446
+  defines_anchors:
+  - '[@spoke:entities-and-ddr]'
+  - '[@entity:CoreRecord]'
+  references_anchors:
+  - '[@hub:DATA]'
+  - '[@epic:EPIC-01]'
+  links_to:
+  - '[@hub:DATA]'
+  - '[@epic:EPIC-01]'
+  linked_from: []
+- id: spoke:events-and-queues
+  title: 📨 Domain Events, Queues & Outbox Topology (`[@spoke:events-and-queues]`)
+  path: specs/data/events-and-queues.md
+  hub: DATA_AND_API.md
+  status: ACTIVE
+  task_status: completed
+  summary: Async Domain Events, Transactional Outbox, Partitioning Keys, Idempotent
+    Consumers, Retry Backoff & DLQ Topologies
+  applies_when: Designing background jobs, domain events, webhooks, async indexing
+    pipelines, or outbox workers
+  apply_to_globs:
+  - prisma/schema/**
+  - crates/**
+  - src/api/**
+  - specs/data/**
+  tags:
+  - data
+  - events
+  - queues
+  - outbox
+  - dlq
+  - idempotency
+  token_estimate: 302
+  defines_anchors:
+  - '[@spoke:events-and-queues]'
+  - '[@event:spec.synced]'
+  references_anchors:
+  - '[@hub:DATA]'
+  links_to:
+  - '[@hub:DATA]'
+  linked_from: []

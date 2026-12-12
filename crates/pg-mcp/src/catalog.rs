@@ -22,11 +22,51 @@ pub struct ToolDefinition {
 }
 
 pub fn is_mutating_tool(name: &str) -> bool {
-    matches!(name, "pg_index" | "pg_vault_publish" | "pg_ingest")
+    matches!(name, "pg_checkpoint" | "pg_index" | "pg_ingest")
 }
 
+/// Clean 10-tool MCP catalog (7 read-only + 3 mutating; zero legacy aliases).
 pub fn full_tool_catalog() -> Vec<ToolDefinition> {
     vec![
+        ToolDefinition {
+            name: "pg_context",
+            description: "Primary read entry door: unified 4-layer context (Code Graph + Cross-App Native Artifacts & STALE_BY_CODE_CHANGE + Bi-Temporal Sessions/Decisions + Profile & Living Implicit Spec).",
+            input_schema: json!({
+                "type": "object",
+                "properties": {
+                    "task": { "type": "string", "description": "Task description, symbol, or topic query." },
+                    "mode": { "type": "string", "enum": ["full", "vault", "bridge"], "default": "full" },
+                    "files": { "type": "array", "items": { "type": "string" } },
+                    "harness_id": { "type": "string" },
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "decision",
+                            "lesson",
+                            "runbook",
+                            "checkpoint",
+                            "profile",
+                            "garden",
+                            "session_capsule",
+                            "handoff",
+                            "native_artifact"
+                        ]
+                    },
+                    "branch": { "type": "string" },
+                    "worktree_id": { "type": "string" },
+                    "limit": { "type": "integer", "minimum": 1, "maximum": 20, "default": 6 },
+                    "max_chars": { "type": "integer", "minimum": 500, "maximum": 5000, "default": 4000 }
+                },
+                "required": ["task"],
+                "additionalProperties": false
+            }),
+            annotations: ToolAnnotations {
+                read_only_hint: true,
+                destructive_hint: false,
+                idempotent_hint: true,
+                open_world_hint: false,
+            },
+        },
         ToolDefinition {
             name: "pg_search",
             description: "FTS5 + label + file-glob search across merged Base+Delta graph nodes with staleness flags.",
@@ -50,7 +90,7 @@ pub fn full_tool_catalog() -> Vec<ToolDefinition> {
         },
         ToolDefinition {
             name: "pg_callers",
-            description: "1-hop inbound and outbound neighbors (CALLS, HTTP_CALLS, READS_TABLE, IMPORTS, TESTS) with provenance.",
+            description: "1-hop inbound and outbound neighbors (CALLS, HTTP_CALLS, READS_TABLE, IMPORTS, TESTS) with provenance and EXTRACTED|INFERRED confidence.",
             input_schema: json!({
                 "type": "object",
                 "properties": {
@@ -71,7 +111,7 @@ pub fn full_tool_catalog() -> Vec<ToolDefinition> {
         },
         ToolDefinition {
             name: "pg_trace",
-            description: "Bounded BFS call/data path (max_depth <= 6) from source symbol to optional target sink, overlaying observed_calls hit counts.",
+            description: "Bounded BFS call/data path (max_depth <= 6) from source symbol to optional target sink, overlaying observed_calls hit counts and confidence.",
             input_schema: json!({
                 "type": "object",
                 "properties": {
@@ -100,7 +140,11 @@ pub fn full_tool_catalog() -> Vec<ToolDefinition> {
                     "files": { "type": "array", "items": { "type": "string" } },
                     "max_depth": { "type": "integer", "minimum": 1, "maximum": 6, "default": 4 }
                 },
-                "additionalProperties": false
+                "additionalProperties": false,
+                "anyOf": [
+                    { "required": ["symbols"] },
+                    { "required": ["files"] }
+                ]
             }),
             annotations: ToolAnnotations {
                 read_only_hint: true,
@@ -110,12 +154,16 @@ pub fn full_tool_catalog() -> Vec<ToolDefinition> {
             },
         },
         ToolDefinition {
-            name: "pg_compare",
-            description: "Repo-relative semantic diff between sealed base snapshot and current worktree delta (or another worktree).",
+            name: "pg_analyze",
+            description: "Graph intelligence: deterministic Leiden communities, LOC*(degree+churn) God Nodes, EXTRACTED|INFERRED confidence counts, and Base+Delta/worktree semantic compare.",
             input_schema: json!({
                 "type": "object",
                 "properties": {
-                    "other_worktree_root": { "type": "string", "description": "Optional secondary worktree root path to compare against." }
+                    "mode": { "type": "string", "enum": ["communities", "god_nodes", "compare", "full"], "default": "full" },
+                    "resolution": { "type": "number", "minimum": 0.1, "maximum": 5.0, "default": 1.0 },
+                    "top": { "type": "integer", "minimum": 1, "maximum": 50, "default": 15 },
+                    "min_degree": { "type": "integer", "minimum": 1 },
+                    "other_worktree_root": { "type": "string", "description": "Optional secondary worktree root path for mode=compare." }
                 },
                 "additionalProperties": false
             }),
@@ -128,14 +176,15 @@ pub fn full_tool_catalog() -> Vec<ToolDefinition> {
         },
         ToolDefinition {
             name: "pg_export",
-            description: "Deterministic scoped subgraph export in Canonical Graph JSON IR v1, Mermaid, or Graphviz DOT (<= 150 nodes).",
+            description: "Deterministic scoped subgraph export in Canonical Graph JSON IR v1, lightweight KPI summary (--summary), Mermaid, or Graphviz DOT (<= 150 nodes).",
             input_schema: json!({
                 "type": "object",
                 "properties": {
                     "format": { "type": "string", "enum": ["json", "mermaid", "dot"], "default": "json" },
+                    "summary": { "type": "boolean", "default": false, "description": "When true with format=json, emit compact KPI counts (< 30ms)." },
                     "root_qn": { "type": "string", "description": "Optional root symbol qualified_name for BFS slice." },
                     "file_prefix": { "type": "string", "description": "Optional repo-relative file prefix filter." },
-                    "max_nodes": { "type": "integer", "minimum": 1, "maximum": 150, "default": 100 }
+                    "max_nodes": { "type": "integer", "minimum": 1, "maximum": 150, "default": 25 }
                 },
                 "additionalProperties": false
             }),
@@ -147,25 +196,43 @@ pub fn full_tool_catalog() -> Vec<ToolDefinition> {
             },
         },
         ToolDefinition {
-            name: "pg_vault_search",
-            description: "FTS5 BM25 + Layer 1 fallback search across federated vault capsules and handoffs with IDPI provenance fences.",
+            name: "pg_checkpoint",
+            description: "Primary write exit door: save checkpoint, session capsule, or any of the 6 Vault Patterns (decision|lesson|runbook|checkpoint|profile|garden) with SHA-256 code_refs, bi-temporal lineage, and zero-copy native artifact bridge. Rejected under --read-only.",
             input_schema: json!({
                 "type": "object",
                 "properties": {
-                    "query": { "type": "string" },
+                    "pattern": { "type": "string", "enum": ["checkpoint", "session", "decision", "lesson", "runbook", "profile", "garden"], "default": "checkpoint" },
                     "harness_id": { "type": "string" },
-                    "kind": { "type": "string" },
+                    "session_id": { "type": "string" },
+                    "goal": { "type": "string" },
+                    "summary": { "type": "string" },
+                    "checkpoint_id": { "type": "string" },
+                    "id": { "type": "string" },
+                    "title": { "type": "string" },
+                    "body": { "type": "string" },
+                    "status": { "type": "string" },
+                    "supersedes": { "type": "string", "description": "Optional prior Decision or Checkpoint ID marked superseded with valid_to_sha." },
+                    "story_id": { "type": "string" },
+                    "completed_steps": { "type": "array", "items": { "type": "string" } },
+                    "next_steps": { "type": "array", "items": { "type": "string" } },
+                    "blockers": { "type": "array", "items": { "type": "string" } },
+                    "touched_files": { "type": "array", "items": { "type": "string" } },
+                    "touched_symbols": { "type": "array", "items": { "type": "string" } },
+                    "annotations": { "type": "array", "items": { "type": "string" } },
+                    "tags": { "type": "array", "items": { "type": "string" } },
+                    "native_artifact_path": { "type": "string" },
                     "branch": { "type": "string" },
                     "worktree_id": { "type": "string" },
-                    "limit": { "type": "integer", "minimum": 1, "maximum": 20, "default": 10 }
+                    "updated_at": { "type": "string" },
+                    "sync_index": { "type": "boolean", "default": true }
                 },
-                "required": ["query"],
+                "required": ["harness_id", "session_id"],
                 "additionalProperties": false
             }),
             annotations: ToolAnnotations {
-                read_only_hint: true,
+                read_only_hint: false,
                 destructive_hint: false,
-                idempotent_hint: true,
+                idempotent_hint: false,
                 open_world_hint: false,
             },
         },
@@ -184,35 +251,6 @@ pub fn full_tool_catalog() -> Vec<ToolDefinition> {
                 read_only_hint: false,
                 destructive_hint: false,
                 idempotent_hint: true,
-                open_world_hint: false,
-            },
-        },
-        ToolDefinition {
-            name: "pg_vault_publish",
-            description: "Secret-redact and publish a session capsule into Layer 1 Markdown + Layer 2 vault-index.sqlite. Rejected under --read-only.",
-            input_schema: json!({
-                "type": "object",
-                "properties": {
-                    "harness_id": { "type": "string" },
-                    "session_id": { "type": "string" },
-                    "summary": { "type": "string" },
-                    "body": { "type": "string" },
-                    "branch": { "type": "string" },
-                    "worktree_id": { "type": "string" },
-                    "story_id": { "type": "string" },
-                    "touched_files": { "type": "array", "items": { "type": "string" } },
-                    "touched_symbols": { "type": "array", "items": { "type": "string" } },
-                    "annotations": { "type": "array", "items": { "type": "string" } },
-                    "updated_at": { "type": "string" },
-                    "sync_index": { "type": "boolean", "default": true }
-                },
-                "required": ["harness_id", "session_id", "summary"],
-                "additionalProperties": false
-            }),
-            annotations: ToolAnnotations {
-                read_only_hint: false,
-                destructive_hint: false,
-                idempotent_hint: false,
                 open_world_hint: false,
             },
         },

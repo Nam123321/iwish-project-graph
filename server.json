@@ -53,9 +53,13 @@
     "readOnlyPepErrorCode": -32003,
     "maxInlinePayloadChars": 5000,
     "parentWatchdogIntervalMs": 500,
-    "toolCatalogSha256": "7edebae2e2a105525c49312e916ef8f3a69e74a45401e1768f75decb7ca1d97d"
+    "toolCatalogSha256": "b4b0c8a049e47fba4ad303a9f1664d5debcb5c3129b491f218cc03e85dfe6281"
   },
   "tools": [
+    {
+      "name": "pg_context",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false }
+    },
     {
       "name": "pg_search",
       "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false }
@@ -73,7 +77,7 @@
       "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false }
     },
     {
-      "name": "pg_compare",
+      "name": "pg_analyze",
       "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false }
     },
     {
@@ -81,16 +85,12 @@
       "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false }
     },
     {
-      "name": "pg_vault_search",
-      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false }
+      "name": "pg_checkpoint",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false }
     },
     {
       "name": "pg_index",
       "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false }
-    },
-    {
-      "name": "pg_vault_publish",
-      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false }
     },
     {
       "name": "pg_ingest",

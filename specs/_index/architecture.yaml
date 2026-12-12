@@ -1,6 +1,55 @@
 schema_version: '2.0'
 domain: architecture
 entries:
+- id: adr:ADR-001
+  title: '`[@adr:ADR-001]`: Initial Architecture & Colocation Baseline'
+  path: specs/architecture/adr/ADR-001-initial-stack.md
+  hub: ARCHITECTURE.md
+  status: ACTIVE
+  task_status: completed
+  summary: Initial Architecture & Colocation Baseline
+  applies_when: Consulting reference library prior to external search
+  apply_to_globs:
+  - crates/**
+  - src/features/**
+  - specs/architecture/**
+  tags:
+  - adr
+  - architecture
+  - decision
+  token_estimate: 243
+  defines_anchors:
+  - '[@adr:ADR-001]'
+  references_anchors:
+  - '[@hub:ARCHITECTURE]'
+  links_to:
+  - '[@hub:ARCHITECTURE]'
+  linked_from:
+  - specs/product/strategy-and-discovery.md
+  - specs/research/ae-rounds/AE-R01-initial.md
+  - specs/research/technical-research.md
+- id: spoke:colocation-profile
+  title: colocation-profile
+  path: specs/architecture/colocation-profile.yaml
+  hub: ARCHITECTURE.md
+  status: ACTIVE
+  task_status: completed
+  summary: Feature Colocation Directory Contract, Module Boundaries & Micro-Router
+    Bindings
+  applies_when: Creating new source files, enforcing module boundaries, or generating
+    colocation micro-routers
+  apply_to_globs:
+  - crates/**
+  - src/features/**
+  - specs/architecture/**
+  tags:
+  - architecture
+  - colocation-profile
+  token_estimate: 174
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from: []
 - id: mcp-server-spec
   title: 2026 Headless MCP Server & Dual-Harness Plugin Specification (`iwish-project-graph`)
   path: specs/architecture/mcp-server-spec.md
@@ -20,6 +69,27 @@ entries:
   token_estimate: 835
   defines_anchors:
   - '[@adr:MCP-SERVER-ARCH]'
+  references_anchors: []
+  links_to: []
+  linked_from: []
+- id: spoke:tech-stack-phasing
+  title: tech-stack-phasing
+  path: specs/architecture/tech-stack-phasing.yaml
+  hub: ARCHITECTURE.md
+  status: ACTIVE
+  task_status: completed
+  summary: Capacity-Driven Phasing Topology, Bottleneck Thresholds & Upgrade Triggers
+  applies_when: Selecting infrastructure components, evaluating scaling triggers,
+    or compiling the Architecture Simulator
+  apply_to_globs:
+  - crates/**
+  - src/features/**
+  - specs/architecture/**
+  tags:
+  - architecture
+  - tech-stack-phasing
+  token_estimate: 128
+  defines_anchors: []
   references_anchors: []
   links_to: []
   linked_from: []

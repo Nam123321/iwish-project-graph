@@ -1,0 +1,1 @@
+{"id": "LESSON-GATE-001", "rule": "Enforce Zero-Hardcode and Zero-Hardlink Purity across all templates, skills, and specs", "validator_id": "G-ZERO-LEAK", "status": "ENFORCED", "created_at": "2026-12-12T04:26:50.465347+00:00"}

@@ -1,5 +1,5 @@
 schema_version: '2.8'
-pa4_plus: 'on'
+pa4_plus: "on"
 default_archetype: generator_spec
 default_binding_mode: dynamic_per_request
 semantic_governance_precedence:

@@ -1,3 +1,107 @@
 schema_version: '2.0'
 domain: quality
-entries: []
+entries:
+- id: spoke:qa-scenarios-index
+  title: qa-scenarios-index
+  path: specs/quality/qa-scenarios-index.yaml
+  hub: QUALITY_AND_RELEASE.md
+  status: ACTIVE
+  task_status: completed
+  summary: Index of Cross-Portal E2E QA Scenarios, High-RPN FMEA Regression Checks
+    & Multi-Persona Simulation Suites
+  applies_when: Running cross-story E2E regression suites, verifying FMEA RPN >= 120
+    mitigations, or executing /simulate-user
+  apply_to_globs:
+  - tests/**
+  - specs/quality/**
+  tags:
+  - quality
+  - qa-scenarios-index
+  token_estimate: 121
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from: []
+- id: spoke:quality-gates
+  title: quality-gates
+  path: specs/quality/quality-gates.yaml
+  hub: QUALITY_AND_RELEASE.md
+  status: ACTIVE
+  task_status: completed
+  summary: Deterministic Quality Gate Thresholds (Mechanical CS, Quantitative FMEA
+    RPN, Stack-Synced Test Parity, RLS & User Simulation)
+  applies_when: Running iwish gate, evaluating Story impl-plan.md FMEA RPN matrices,
+    pre-PR verification, or /audit-360
+  apply_to_globs:
+  - tests/**
+  - specs/quality/**
+  tags:
+  - quality
+  - quality-gates
+  token_estimate: 275
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from:
+  - specs/quality/release-and-rollback.md
+  - specs/quality/test-strategy.md
+- id: spoke:release-and-rollback
+  title: 🚀 Release Readiness, Migration Safety & Rollback Runbook (`[@spoke:release-and-rollback]`)
+  path: specs/quality/release-and-rollback.md
+  hub: QUALITY_AND_RELEASE.md
+  status: ACTIVE
+  task_status: completed
+  summary: Expand-Contract DB Migration Safety, Progressive Canary Rollout, Quantitative
+    SLO Triggers & <5-Min Rollback Runbook
+  applies_when: Preparing production deployments, reviewing DDL schema migrations,
+    configuring canary stages, or executing incident rollbacks
+  apply_to_globs:
+  - tests/**
+  - specs/quality/**
+  tags:
+  - quality
+  - release
+  - rollback
+  - migrations
+  - canary
+  - sre
+  token_estimate: 669
+  defines_anchors:
+  - '[@spoke:release-and-rollback]'
+  references_anchors:
+  - '[@hub:QUALITY]'
+  - '[@spoke:quality-gates]'
+  links_to:
+  - '[@hub:QUALITY]'
+  - '[@spoke:quality-gates]'
+  linked_from: []
+- id: spoke:test-strategy
+  title: 🧪 Test Strategy & Stack-Synced Verification Pyramid (`[@spoke:test-strategy]`)
+  path: specs/quality/test-strategy.md
+  hub: QUALITY_AND_RELEASE.md
+  status: ACTIVE
+  task_status: completed
+  summary: Stack-Synced Verification Pyramid (UT, IT/RLS, Contract, Live E2E, User
+    Simulation) & Zero-Mock Domain Testing Rules
+  applies_when: Planning story verification (`impl-plan.md`), running stack-synced
+    tests (`iwish.config.yaml`), or auditing behavioral coverage
+  apply_to_globs:
+  - tests/**
+  - specs/quality/**
+  tags:
+  - quality
+  - testing
+  - tdd
+  - rls
+  - e2e
+  - simulation
+  token_estimate: 751
+  defines_anchors:
+  - '[@spoke:test-strategy]'
+  references_anchors:
+  - '[@hub:QUALITY]'
+  - '[@spoke:quality-gates]'
+  links_to:
+  - '[@hub:QUALITY]'
+  - '[@spoke:quality-gates]'
+  linked_from: []

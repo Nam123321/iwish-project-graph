@@ -53,21 +53,42 @@ impl Default for ProjectGraphConfig {
 }
 
 impl ProjectGraphConfig {
-    /// Loads `.project-graph.yaml` (or `.yml` / `.json`) from `root` if present; otherwise defaults.
+    /// Loads `.project-graph.yaml` (or `.yml` / `.json`) strictly inside `root` if present; otherwise defaults.
     pub fn load_from_root(root: &Path) -> Result<Self, CoreError> {
-        for name in [".project-graph.yaml", ".project-graph.yml"] {
-            let p = root.join(name);
-            if p.is_file() {
-                let raw = fs::read_to_string(&p)?;
-                return serde_yaml::from_str(&raw)
-                    .map_err(|e| CoreError::Config(format!("{name}: {e}")));
+        let Ok(jail) = crate::WorkspaceJail::new(root) else {
+            return Ok(Self::default());
+        };
+        for (name, is_yaml) in [
+            (".project-graph.yaml", true),
+            (".project-graph.yml", true),
+            (".project-graph.json", false),
+        ] {
+            let raw_cand = jail.root().join(name);
+            let meta = match fs::symlink_metadata(&raw_cand) {
+                Ok(m) => m,
+                Err(_) => continue,
+            };
+            if meta.file_type().is_symlink()
+                || !meta.is_file()
+                || crate::is_hardlinked_regular_file(&meta)
+            {
+                return Err(CoreError::PathEscape(format!(
+                    "refusing symlinked or hardlinked config file: {name}"
+                )));
             }
-        }
-        let json_p = root.join(".project-graph.json");
-        if json_p.is_file() {
-            let raw = fs::read_to_string(&json_p)?;
-            return serde_json::from_str(&raw)
-                .map_err(|e| CoreError::Config(format!(".project-graph.json: {e}")));
+            if meta.len() > DEFAULT_CATALOG_MAX_BYTES {
+                return Err(CoreError::Config(format!(
+                    "{name}: exceeds {} B max config size",
+                    DEFAULT_CATALOG_MAX_BYTES
+                )));
+            }
+            let safe_p = jail.resolve(Path::new(name))?;
+            let raw = fs::read_to_string(&safe_p)?;
+            return if is_yaml {
+                serde_yaml::from_str(&raw).map_err(|e| CoreError::Config(format!("{name}: {e}")))
+            } else {
+                serde_json::from_str(&raw).map_err(|e| CoreError::Config(format!("{name}: {e}")))
+            };
         }
         Ok(Self::default())
     }

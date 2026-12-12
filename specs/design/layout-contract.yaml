@@ -1,0 +1,14 @@
+schema_version: "2.0"
+id: "spoke:layout-contract"
+hub: "DESIGN.md"
+status: "ACTIVE"
+summary: "Machine-readable viewport breakpoints, container queries, and layout archetypes for UI validators"
+applies_when: "Validating responsive UI specs, Playwright viewport matrices, or workbench layout simulation"
+evidence_source: "iwish.config.yaml + specs/brand/brand-manifest.yaml" # e.g., tailwind.config, tokens.json, or user_confirmed
+breakpoints:
+  mobile: "375px"
+  tablet: "768px"
+  desktop: "1280px"
+  wide: "1920px"
+container_queries: []
+archetypes: []

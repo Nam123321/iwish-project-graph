@@ -8,8 +8,6 @@ rubric_scope: "outcome_only"
 primitives_supported:
   - "skill_node"
   - "council_and_hitl_gate"
-leaf_artifacts:
-  - ".iwish/state/scratch/incident-dedup-summary.json"
 composite_outcome_artifact: ".iwish/state/incidents/latest-postmortem.md"
 
 nodes:
@@ -34,8 +32,7 @@ nodes:
         - "specs/SECURITY_AND_OPS.md"
       fallback_policy: "AUTO_BOOTSTRAP_MINIMUM"
     provides:
-      artifacts:
-        - ".iwish/state/scratch/incident-dedup-summary.json"
+      artifacts: []
       anchors: []
     acceptance_checks:
       - "cleanroom_scope_valid"
@@ -56,9 +53,9 @@ nodes:
     depends_on:
       - "alert_storm_log_dedup_and_redaction"
     consumes:
-      required:
-        - ".iwish/state/scratch/incident-dedup-summary.json"
+      required: []
       optional:
+        - ".iwish/state/scratch/incident-dedup-summary.json"
         - "specs/DATA_AND_API.md"
       fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
     provides:
@@ -85,9 +82,9 @@ nodes:
     depends_on:
       - "migration_safe_rollback_veto_gate"
     consumes:
-      required:
-        - ".iwish/state/scratch/incident-dedup-summary.json"
+      required: []
       optional:
+        - ".iwish/state/scratch/incident-dedup-summary.json"
         - ".iwish/memory/heuristics.jsonl"
       fallback_policy: "AUTO_BOOTSTRAP_MINIMUM"
     provides:

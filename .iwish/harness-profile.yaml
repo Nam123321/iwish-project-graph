@@ -1,5 +1,5 @@
 schema_version: '2.0'
-probed_at: '2026-12-08T05:55:09.693240+00:00'
+probed_at: '2026-12-12T04:26:47.520028+00:00'
 merge_precedence: Preset < Live_Probe < User_Override
 caller_harness: antigravity
 active_harness: antigravity
@@ -64,6 +64,7 @@ active_manual_trigger_superpowers:
   recommended_for_skills: &id005
   - discover-and-research
   - party-mode
+  - build-epic
   value_prop: Autonomous multi-agent team exploration for open-ended strategy, domain
     discovery, or multi-lens critique.
   copy_paste_template: '/teamwork Thực thi /{skill_id} ({node_id}): {goal}'
@@ -129,9 +130,9 @@ harness_capabilities:
     display_name: Google DeepMind Antigravity 2.0 (v2.37.0)
     short_label: Google DeepMind Antigravity 2.0
     installed: true
-    version: desktop:2.38.0 | cli:1.5.26
-    desktop_version: 2.38.0
-    cli_version: 1.5.26
+    version: desktop:2.39.0 | cli:1.5.29
+    desktop_version: 2.39.0
+    cli_version: 1.5.29
     status: installed
     shim_reason: null
     host_kind: ide
@@ -931,9 +932,9 @@ harness_capabilities:
     display_name: Oh-My-Pi BYOK Coding Agent CLI (omp)
     short_label: Oh-My-Pi BYOK Coding Agent CLI
     installed: true
-    version: omp/19.4.0
+    version: omp/19.4.10
     desktop_version: null
-    cli_version: omp/19.4.0
+    cli_version: omp/19.4.10
     status: installed
     shim_reason: null
     host_kind: external_cli
@@ -1005,9 +1006,9 @@ harness_capabilities:
     display_name: Pi Coding Agent CLI (earendil-works/pi)
     short_label: Pi Coding Agent CLI
     installed: true
-    version: 1.7.0
+    version: 1.9.0
     desktop_version: null
-    cli_version: 1.7.0
+    cli_version: 1.9.0
     status: installed
     shim_reason: null
     host_kind: external_cli
@@ -1109,7 +1110,7 @@ decision_model_registry:
       native_fast_schema_capable: false
       native_classifier: null
   fallback_engine:
-    provider: gemini-decision-1
+    provider: offline-local-deterministic
     tier2_resolution: project_tooling_registry
     endpoint: /v1/systemone
     offline_fallback: offline-local-deterministic
@@ -1117,9 +1118,3 @@ active_tool_mapping: *id017
 receipts_dir: .iwish/receipts
 memory_dir: .iwish/memory
 state_dir: .iwish/state
-dry_run: false
-jevgrep_auth_sync:
-  status: SKIPPED
-  reason: typesafe_api_key_missing
-  synced: false
-  provider: typesafe

@@ -81,7 +81,7 @@ impl GraphWriter {
         if let Some(parent) = db_path.parent() {
             fs::create_dir_all(parent)?;
         }
-        let lock_path = db_path.with_extension("writer.lock");
+        let lock_path = PathBuf::from(format!("{}.writer.lock", db_path.display()));
         let lock_file = OpenOptions::new()
             .create(true)
             .read(true)
@@ -255,6 +255,7 @@ impl GraphWriter {
                 config_ctx,
             ],
         )?;
+        Self::bump_mutation_gen(&tx)?;
         tx.commit()?;
         Ok(())
     }
@@ -275,6 +276,7 @@ impl GraphWriter {
                 stmt.execute(params![r.rel_path, r.sha256, r.mtime_ns, r.size_bytes, r.lang])?;
             }
         }
+        Self::bump_mutation_gen(&tx)?;
         tx.commit()?;
         Ok(())
     }
@@ -291,6 +293,7 @@ impl GraphWriter {
                 stmt.execute(params![r.rel_path, r.kind, r.detail])?;
             }
         }
+        Self::bump_mutation_gen(&tx)?;
         tx.commit()?;
         Ok(())
     }
@@ -333,6 +336,7 @@ impl GraphWriter {
                 ])?;
             }
         }
+        Self::bump_mutation_gen(&tx)?;
         tx.commit()?;
         Ok(())
     }
@@ -369,20 +373,183 @@ impl GraphWriter {
         Ok(())
     }
 
-    fn bump_mutation_gen(conn: &Connection) -> Result<(), StoreError> {
-        let cur: String = conn
+    pub fn connection(&self) -> &Connection {
+        &self.conn
+    }
+
+    /// Carries forward persisted runtime ingestion state (`observed_calls`, `diagnostics`,
+    /// external non-AST annotations such as `ingest` / SARIF, and `ingest_*` idempotency keys)
+    /// from an existing database snapshot into this writer inside a single transaction.
+    pub fn carry_forward_ingest_state(&mut self, prev_db_path: &Path) -> Result<(), StoreError> {
+        if !prev_db_path.is_file() {
+            return Ok(());
+        }
+        let prev = crate::GraphReader::open_immutable_readonly(prev_db_path)?;
+        let prev_conn = prev.connection();
+
+        let mut obs_stmt = prev_conn.prepare(
+            "SELECT caller_qn, callee_qn, label, hit_count, last_seen FROM observed_calls",
+        )?;
+        let obs_rows: Vec<(String, String, String, i64, String)> = obs_stmt
+            .query_map([], |r| {
+                Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?))
+            })?
+            .collect::<Result<Vec<_>, _>>()?;
+
+        struct CarriedDiagRow {
+            tool: String,
+            rule_id: String,
+            severity: String,
+            file_path: String,
+            line: i64,
+            target_qn: Option<String>,
+            message: String,
+        }
+        let mut diag_stmt = prev_conn.prepare(
+            "SELECT tool, rule_id, severity, file_path, line, target_qn, message FROM diagnostics",
+        )?;
+        let diag_rows: Vec<CarriedDiagRow> = diag_stmt
+            .query_map([], |r| {
+                Ok(CarriedDiagRow {
+                    tool: r.get(0)?,
+                    rule_id: r.get(1)?,
+                    severity: r.get(2)?,
+                    file_path: r.get(3)?,
+                    line: r.get(4)?,
+                    target_qn: r.get(5)?,
+                    message: r.get(6)?,
+                })
+            })?
+            .collect::<Result<Vec<_>, _>>()?;
+
+        let mut ann_stmt = prev_conn.prepare(
+            "SELECT namespace, key, file_path, line, target_qn
+             FROM annotations
+             WHERE namespace LIKE 'ingest%'
+                OR namespace = 'sarif'
+                OR namespace = 'runtime'
+                OR EXISTS (
+                    SELECT 1 FROM store_meta m
+                    WHERE m.k = ('ingest_ns:' || annotations.namespace)
+                )",
+        )?;
+        let ann_rows: Vec<(String, String, String, i64, Option<String>)> = ann_stmt
+            .query_map([], |r| {
+                Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?))
+            })?
+            .collect::<Result<Vec<_>, _>>()?;
+
+        let mut meta_stmt = prev_conn.prepare(
+            "SELECT k, v FROM store_meta WHERE k LIKE 'ingest_%'",
+        )?;
+        let meta_rows: Vec<(String, String)> = meta_stmt
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
+            .collect::<Result<Vec<_>, _>>()?;
+
+        drop(obs_stmt);
+        drop(diag_stmt);
+        drop(ann_stmt);
+        drop(meta_stmt);
+        drop(prev);
+
+        if obs_rows.is_empty() && diag_rows.is_empty() && ann_rows.is_empty() && meta_rows.is_empty() {
+            return Ok(());
+        }
+
+        let tx = self.conn.transaction()?;
+        {
+            let mut ins_obs = tx.prepare_cached(
+                "INSERT INTO observed_calls (caller_qn, callee_qn, label, hit_count, last_seen)
+                 VALUES (?1, ?2, ?3, ?4, ?5)
+                 ON CONFLICT(caller_qn, callee_qn, label) DO UPDATE SET
+                   hit_count = MAX(observed_calls.hit_count, excluded.hit_count),
+                   last_seen = excluded.last_seen",
+            )?;
+            for (c1, c2, lbl, hc, ls) in obs_rows {
+                ins_obs.execute(params![c1, c2, lbl, hc, ls])?;
+            }
+
+            let mut exists_diag = tx.prepare_cached(
+                "SELECT COUNT(*) FROM diagnostics
+                 WHERE tool = ?1 AND rule_id = ?2 AND severity = ?3
+                   AND file_path = ?4 AND line = ?5 AND message = ?6",
+            )?;
+            let mut ins_diag = tx.prepare_cached(
+                "INSERT INTO diagnostics (tool, rule_id, severity, file_path, line, target_qn, message)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+            )?;
+            for row in diag_rows {
+                let count: i64 = exists_diag.query_row(
+                    params![row.tool, row.rule_id, row.severity, row.file_path, row.line, row.message],
+                    |r| r.get(0),
+                )?;
+                if count == 0 {
+                    ins_diag.execute(params![
+                        row.tool,
+                        row.rule_id,
+                        row.severity,
+                        row.file_path,
+                        row.line,
+                        row.target_qn,
+                        row.message
+                    ])?;
+                }
+            }
+
+            let mut ins_ann = tx.prepare_cached(
+                "INSERT INTO annotations (namespace, key, file_path, line, target_qn)
+                 VALUES (?1, ?2, ?3, ?4, ?5)
+                 ON CONFLICT(namespace, key, file_path, line) DO UPDATE SET
+                   target_qn = COALESCE(excluded.target_qn, annotations.target_qn)",
+            )?;
+            for (ns, k, fp, ln, tqn) in ann_rows {
+                ins_ann.execute(params![ns, k, fp, ln, tqn])?;
+            }
+
+            let mut ins_meta = tx.prepare_cached(
+                "INSERT INTO store_meta(k, v) VALUES (?1, ?2)
+                 ON CONFLICT(k) DO UPDATE SET v = excluded.v",
+            )?;
+            for (k, v) in meta_rows {
+                ins_meta.execute(params![k, v])?;
+            }
+        }
+        Self::bump_mutation_gen(&tx)?;
+        tx.commit()?;
+        Ok(())
+    }
+
+    pub fn bump_mutation_gen(conn: &Connection) -> Result<(), StoreError> {
+        use rusqlite::OptionalExtension;
+        let cur: Option<String> = conn
             .query_row(
                 "SELECT v FROM store_meta WHERE k = 'mutation_gen'",
                 [],
                 |r| r.get(0),
             )
-            .unwrap_or_else(|_| "0".to_string());
-        let next = cur.parse::<u64>().unwrap_or(0).saturating_add(1);
+            .optional()?;
+        let next = cur
+            .as_deref()
+            .and_then(|s| s.parse::<u64>().ok())
+            .unwrap_or(0)
+            .saturating_add(1);
         conn.execute(
             "INSERT INTO store_meta(k, v) VALUES ('mutation_gen', ?1)
              ON CONFLICT(k) DO UPDATE SET v = excluded.v",
             params![next.to_string()],
         )?;
+        Ok(())
+    }
+
+    pub fn set_meta(&mut self, key: &str, value: &str) -> Result<(), StoreError> {
+        let tx = self.conn.transaction()?;
+        tx.execute(
+            "INSERT INTO store_meta(k, v) VALUES (?1, ?2)
+             ON CONFLICT(k) DO UPDATE SET v = excluded.v",
+            params![key, value],
+        )?;
+        Self::bump_mutation_gen(&tx)?;
+        tx.commit()?;
         Ok(())
     }
 }

@@ -1,6 +1,106 @@
 schema_version: '2.0'
 domain: research
 entries:
+- id: ae-round:AE-R01
+  title: '⚡ Adversarial Exploration Round `AE-R01`: Initial Architecture & Scope Elicitation'
+  path: specs/research/ae-rounds/AE-R01-initial.md
+  hub: PRODUCT.md
+  status: ACTIVE
+  task_status: completed
+  summary: 'Adversarial Exploration Round (AE-R01): Multi-Agent Socratic Stress-Test
+    before locking ADRs/FRs'
+  applies_when: Resolving high-uncertainty architectural or product trade-offs prior
+    to ADR/FR promotion
+  apply_to_globs:
+  - specs/research/**
+  tags:
+  - ae-round
+  - adversarial
+  - debate
+  - trade-offs
+  token_estimate: 326
+  defines_anchors: []
+  references_anchors:
+  - '[@adr:ADR-001]'
+  links_to:
+  - '[@adr:ADR-001]'
+  linked_from: []
+- id: spoke:competitor-analysis
+  title: ⚔️ Competitor Analysis & Feature Matrix (`[@spoke:competitor-analysis]`)
+  path: specs/research/competitor-analysis.md
+  hub: PRODUCT.md
+  status: ACTIVE
+  task_status: completed
+  summary: Competitor Landscape, Feature Parity Matrix, UX Benchmarks & Strategic
+    Wedges
+  applies_when: Comparing competitor capabilities, identifying differentiation wedges,
+    or avoiding anti-patterns
+  apply_to_globs:
+  - specs/research/**
+  tags:
+  - research
+  - competitors
+  - benchmarks
+  - differentiation
+  token_estimate: 530
+  defines_anchors:
+  - '[@spoke:competitor-analysis]'
+  - '[@research:COMP-3TIER-GTM]'
+  references_anchors:
+  - '[@spoke:strategy-and-discovery]'
+  links_to:
+  - '[@spoke:strategy-and-discovery]'
+  linked_from: []
+- id: spoke:domain-research
+  title: 📚 Domain Research & Regulatory Landscape (`[@spoke:domain-research]`)
+  path: specs/research/domain-research.md
+  hub: PRODUCT.md
+  status: ACTIVE
+  task_status: completed
+  summary: Domain Rules, Regulatory/Compliance Standards, Ubiquitous Language & Edge
+    Cases
+  applies_when: Modeling domain entities, state machines, compliance rules, or industry
+    standards
+  apply_to_globs:
+  - specs/research/**
+  tags:
+  - research
+  - domain
+  - ontology
+  - compliance
+  token_estimate: 180
+  defines_anchors:
+  - '[@spoke:domain-research]'
+  references_anchors:
+  - '[@spoke:domain-ontology]'
+  links_to:
+  - '[@spoke:domain-ontology]'
+  linked_from: []
+- id: spoke:market-research
+  title: 📈 Market Research & Sizing (`[@spoke:market-research]`)
+  path: specs/research/market-research.md
+  hub: PRODUCT.md
+  status: ACTIVE
+  task_status: completed
+  summary: Market Sizing (TAM/SAM/SOM), Industry Trends, Customer Segments & Pricing
+    Benchmarks
+  applies_when: Validating market demand, pricing tiers, or target customer segments
+  apply_to_globs:
+  - specs/research/**
+  tags:
+  - research
+  - market
+  - pricing
+  - segments
+  token_estimate: 326
+  defines_anchors:
+  - '[@spoke:market-research]'
+  - '[@research:REVERSE-COST-PRICING]'
+  references_anchors:
+  - '[@spoke:strategy-and-discovery]'
+  links_to:
+  - '[@spoke:strategy-and-discovery]'
+  linked_from: []
 - id: re-and-prior-art-baseline
   title: Clean-Room RE & Architectural Baseline for `iwish-project-graph`
   path: specs/research/re-and-prior-art-baseline.md
@@ -23,4 +123,52 @@ entries:
   - '[@adr:ADR-PG-INVARIANTS]'
   references_anchors: []
   links_to: []
+  linked_from: []
+- id: re-and-prior-art-evidence
+  title: Clean-Room Prior-Art & RE Evidence Ledger (Obsidian + Graphify v3 Visualization
+    & Vault)
+  path: specs/research/re-and-prior-art-evidence.md
+  hub: PRODUCT.md
+  status: ACTIVE
+  task_status: completed
+  summary: Clean-Room Prior-Art & RE Evidence Ledger (Obsidian + Graphify v3 Visualization
+    & Vault) (specs/research/re-and-prior-art-evidence.md)
+  applies_when: Working on research or re-and-prior-art-evidence
+  apply_to_globs:
+  - specs/research/**
+  tags:
+  - research
+  - re-and-prior-art-evidence
+  token_estimate: 1867
+  defines_anchors:
+  - '[@research:RE-V3-GRAPH-VAULT]'
+  references_anchors: []
+  links_to: []
+  linked_from: []
+- id: spoke:technical-research
+  title: 🔬 Technical Research & Feasibility Spikes (`[@spoke:technical-research]`)
+  path: specs/research/technical-research.md
+  hub: PRODUCT.md
+  status: ACTIVE
+  task_status: completed
+  summary: Architecture Trade-Off Studies, Protocol Benchmarks & Feasibility Spike
+    Findings
+  applies_when: Evaluating infrastructure stacks, protocols, databases, or performance
+    bottlenecks
+  apply_to_globs:
+  - specs/research/**
+  tags:
+  - research
+  - technical
+  - benchmarks
+  - feasibility
+  token_estimate: 262
+  defines_anchors:
+  - '[@spoke:technical-research]'
+  references_anchors:
+  - '[@hub:ARCHITECTURE]'
+  - '[@adr:ADR-001]'
+  links_to:
+  - '[@hub:ARCHITECTURE]'
+  - '[@adr:ADR-001]'
   linked_from: []

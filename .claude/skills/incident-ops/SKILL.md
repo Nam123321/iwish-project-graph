@@ -44,7 +44,7 @@ references:
 
 ## 1. Primary Goal
 Stabilize `--env staging | prod` incidents without destructive DB rollbacks or credential leaks (`binds_flow: incident-ops`, `default_hitl_profile: milestone`), producing a PII-redacted 5-Whys post-mortem and reasoning-lesson RCA entry before handing off a bounded Hotfix Brief to **`/fix-bug`** (or `/fast-patch` for `CS <= 2`).
-- **Wave-Stepped Dispatch (`Pattern 5.3`):** Run `iwish brief incident-ops` to load the active triage/rollback/postmortem wave into the Turn-Tail Recency Zone, require `<= 15`-line `mode:return-to-caller` receipts, and step fail-closed via `iwish brief incident-ops --wave next`.
+- **Wave-Stepped Dispatch (`Pattern 5.3`):** Run `iwish brief incident-ops` to load the active triage/rollback/postmortem wave into the Turn-Tail Recency Zone, require concise `mode:return-to-caller` receipts (record 1-line `skip_rationale` if skipped), and step fail-closed via `iwish brief incident-ops --wave next`.
 
 ## 2. Three-Node Execution Spine (`.iwish/flows/incident-ops.yaml`)
 1. **Node 0 (`alert_storm_log_dedup_and_redaction` — Log Dedup, Runtime Forensics & Secret Scrubbing):**

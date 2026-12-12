@@ -52,7 +52,7 @@ Wrap the external `Nam123321/iwish-bughunter` MCP server (`bh`) under the **8-pi
      - `bh_scope_validate`: validate target hosts/CIDRs against deny-wins SOW rules before any live probe.
      - `bh_verify_finding`: safe replay / soft-404 & encoded-XSS falsification oracle (allowed only on explicitly scoped sandbox/staging targets after HITL SOW confirmation).
 4. **Pillar 4 — Secret Hygiene & Redaction (`OWASP MCP01/07`):**
-   - Scrub all bearer tokens, cookies, API keys, JWTs, PII, and local home paths (`/Users/...`) before writing `.iwish/state/bughunter/findings-redacted.json` or `.iwish/receipts/bughunter-latest.receipt.json`. Never commit raw HTTP exchange captures into `specs/` or `src/`.
+   - Scrub all bearer tokens, cookies, API keys, JWTs, PII, and local home paths (`~/...` or `<HOME>/...`) before writing `.iwish/state/bughunter/findings-redacted.json` or `.iwish/receipts/bughunter-latest.receipt.json`. Never commit raw HTTP exchange captures into `specs/` or `src/`.
 5. **Pillar 5 — Argument Sandbox & `PROHIBITED PORTS` (`OWASP MCP05`):**
    - Confine every path argument inside `project_root`; reject `..` traversal, out-of-scope domains/CIDRs, and every port in `AGENTS.md §2.3` (`PROHIBITED PORTS`). Enforce `read-only` access to `src/**` and `specs/**`.
 6. **Pillar 6 — IDPI Data-Only Firewall & Context Cap (`OWASP MCP06/10`):**

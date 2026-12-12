@@ -9,8 +9,8 @@ use pg_core::{
     sha256_hex, to_posix_rel, walk_workspace, ProjectGraphConfig, WalkedFile, WorkspaceJail,
 };
 use pg_store::{
-    diff_surface, encode_surface, AnnotationInput, CoverageInput, EdgeInput, FileHashInput,
-    GraphReader, GraphWriter, LspSurfacePayload, NodeInput,
+    classify_edge_props, diff_surface, encode_surface, AnnotationInput, CoverageInput, EdgeInput,
+    FileHashInput, GraphReader, GraphWriter, LspSurfacePayload, NodeInput,
 };
 use std::collections::{HashMap, HashSet};
 use std::fs;
@@ -164,7 +164,11 @@ pub fn plan_surface_repair(
 
     let mut plans = Vec::with_capacity(normalized.len());
     for (idx, (rel_path, abs_path, ext)) in normalized.iter().enumerate() {
-        let source = fs::read_to_string(abs_path).unwrap_or_default();
+        let source = match fs::read_to_string(abs_path) {
+            Ok(s) => s,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => String::new(),
+            Err(e) => return Err(e.into()),
+        };
         let module_qn = &module_qns[idx];
         let extraction = extract_single_file(&registry, rel_path, ext, module_qn, config, &source);
         let (lsp, reg) = extraction.to_surface_defs();
@@ -430,7 +434,7 @@ fn run_two_pass(
     }
 
     // ========================= PASS 2: Cross-File Resolution =========================
-    let sym_index = SymbolIndex::build(&records, reader);
+    let sym_index = SymbolIndex::build(&records, reader)?;
     let mut resolved_edges: Vec<EdgeInput> = Vec::new();
     let mut valid_contains: Vec<EdgeInput> = Vec::new();
     for ce in contains_edges {
@@ -673,6 +677,22 @@ fn run_two_pass(
         }
     }
 
+    for edge in &mut resolved_edges {
+        let (conf, score) = classify_edge_props(&edge.edge_type, &edge.props_json);
+        let mut obj = serde_json::from_str::<serde_json::Value>(&edge.props_json)
+            .ok()
+            .and_then(|v| v.as_object().cloned())
+            .unwrap_or_default();
+        obj.insert(
+            "confidence".to_string(),
+            serde_json::Value::String(conf.as_str().to_string()),
+        );
+        if let Some(num) = serde_json::Number::from_f64((score * 100.0).round() / 100.0) {
+            obj.insert("confidence_score".to_string(), serde_json::Value::Number(num));
+        }
+        edge.props_json = serde_json::Value::Object(obj).to_string();
+    }
+
     let edges_count = if !resolved_edges.is_empty() {
         writer.upsert_edges(&resolved_edges)?
     } else {
@@ -703,7 +723,7 @@ struct SymbolIndex {
 }
 
 impl SymbolIndex {
-    fn build(records: &[ExtractedFileRecord], reader: Option<&GraphReader>) -> Self {
+    fn build(records: &[ExtractedFileRecord], reader: Option<&GraphReader>) -> Result<Self, ExtractError> {
         let mut idx = Self {
             known_qns: HashSet::new(),
             qn_labels: HashMap::new(),
@@ -717,22 +737,23 @@ impl SymbolIndex {
         };
 
         if let Some(r) = reader {
-            if let Ok(mut stmt) = r
+            let mut stmt = r
                 .connection()
                 .prepare("SELECT qualified_name, label, name, file_path FROM nodes")
-            {
-                if let Ok(rows) = stmt.query_map([], |row| {
+                .map_err(pg_store::StoreError::from)?;
+            let rows = stmt
+                .query_map([], |row| {
                     Ok((
                         row.get::<_, String>(0)?,
                         row.get::<_, String>(1)?,
                         row.get::<_, String>(2)?,
                         row.get::<_, String>(3)?,
                     ))
-                }) {
-                    for row in rows.flatten() {
-                        idx.index_raw_node(&row.0, &row.1, &row.2, &row.3, &[]);
-                    }
-                }
+                })
+                .map_err(pg_store::StoreError::from)?;
+            for row_res in rows {
+                let row = row_res.map_err(pg_store::StoreError::from)?;
+                idx.index_raw_node(&row.0, &row.1, &row.2, &row.3, &[]);
             }
         }
 
@@ -763,7 +784,7 @@ impl SymbolIndex {
                 );
             }
         }
-        idx
+        Ok(idx)
     }
 
     fn index_raw_node(
@@ -830,13 +851,14 @@ impl SymbolIndex {
             let base_dir = Path::new(source_rel_path)
                 .parent()
                 .unwrap_or_else(|| Path::new(""));
-            let joined = normalize_rel_posix(&base_dir.join(spec));
-            if let Some(m) = self.file_to_module.get(&joined) {
-                return Some(m.clone());
-            }
-            let stem = strip_ext(&joined);
-            if let Some(m) = self.module_by_stem.get(stem) {
-                return Some(m.clone());
+            if let Some(joined) = normalize_rel_posix(&base_dir.join(spec)) {
+                if let Some(m) = self.file_to_module.get(&joined) {
+                    return Some(m.clone());
+                }
+                let stem = strip_ext(&joined);
+                if let Some(m) = self.module_by_stem.get(stem) {
+                    return Some(m.clone());
+                }
             }
         }
 
@@ -858,9 +880,10 @@ impl SymbolIndex {
             } else {
                 dir.join(rest.replace('.', "/"))
             };
-            let norm = normalize_rel_posix(&candidate);
-            if let Some(m) = self.module_by_stem.get(&norm) {
-                return Some(m.clone());
+            if let Some(norm) = normalize_rel_posix(&candidate) {
+                if let Some(m) = self.module_by_stem.get(&norm) {
+                    return Some(m.clone());
+                }
             }
         }
 
@@ -1070,8 +1093,13 @@ impl SymbolIndex {
             let base_dir = Path::new(source_rel_path)
                 .parent()
                 .unwrap_or_else(|| Path::new(""));
+            let mut candidates: Vec<&str> = Vec::with_capacity(2);
             let rel_candidate = normalize_rel_posix(&base_dir.join(path_part));
-            for candidate_file in [rel_candidate.as_str(), path_part] {
+            if let Some(ref rc) = rel_candidate {
+                candidates.push(rc.as_str());
+            }
+            candidates.push(path_part);
+            for candidate_file in candidates {
                 if let Some(a) = anchor_part {
                     let sec_qn = format!("{candidate_file}#{a}");
                     if self.known_qns.contains(&sec_qn) {
@@ -1126,18 +1154,18 @@ fn strip_ext(p: &str) -> &str {
     }
 }
 
-fn normalize_rel_posix(path: &Path) -> String {
+fn normalize_rel_posix(path: &Path) -> Option<String> {
     let mut stack: Vec<String> = Vec::new();
     for comp in path.components() {
         match comp {
             Component::Normal(s) => stack.push(s.to_string_lossy().to_string()),
             Component::ParentDir => {
-                stack.pop();
+                stack.pop()?;
             }
             Component::CurDir | Component::RootDir | Component::Prefix(_) => {}
         }
     }
-    stack.join("/")
+    Some(stack.join("/"))
 }
 
 fn url_paths_match(route_path: &str, call_path: &str) -> bool {

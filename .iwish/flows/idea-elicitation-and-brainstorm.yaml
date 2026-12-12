@@ -5,12 +5,8 @@ description: "Declarative GL-4 flow for Stage D1 convergent intent sharpening vi
 default_hitl_profile: "interactive"
 rubric_pack: "d1_elicitation"
 rubric_scope: "outcome_only"
-adaptive_wave_skip:
-  reuse_when_epistemic_state: "USER_ALIGNED"
-  skip_checkpoint_if_scope_matches: "discovery.d1_brainstorm_checkpoint"
+adaptive_wave_skip: true
 leaf_artifacts:
-  - ".iwish/state/scratch/intent-brief.md"
-  - ".iwish/state/scratch/ideation-*.jsonl"
   - "specs/product/d1-elicitation-and-brainstorm.md"
 composite_outcome_artifact: "specs/product/d1-elicitation-and-brainstorm.md"
 primitives_supported:
@@ -24,10 +20,7 @@ nodes:
     skill_id: "clarify-intent"
     role: "planner"
     skip_if_fresh_within_sha: true
-    adaptive_wave_skip:
-      reuse_when_epistemic_state: "USER_ALIGNED"
-      fresh_artifacts:
-        - ".iwish/state/scratch/intent-brief.md"
+    adaptive_wave_skip: true
     capability_route:
       model_tier: "planner"
       role: "planner"
@@ -46,7 +39,6 @@ nodes:
     provides:
       artifacts:
         - ".iwish/state/discovery-session.yaml"
-        - ".iwish/state/scratch/intent-brief.md"
       anchors:
         - "[@strategy:PROBLEM]"
     acceptance_checks:
@@ -73,8 +65,7 @@ nodes:
         - "specs/ARCHITECTURE.md"
       fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
     provides:
-      artifacts:
-        - ".iwish/state/scratch/ideation-*.jsonl"
+      artifacts: []
       anchors:
         - "[@insight:PREMISE_CHALLENGE]"
     acceptance_checks:
@@ -97,9 +88,9 @@ nodes:
     depends_on:
       - "d1_lateral_divergent_ideation"
     consumes:
-      required:
-        - ".iwish/state/scratch/ideation-*.jsonl"
+      required: []
       optional:
+        - ".iwish/state/scratch/ideation-*.jsonl"
         - "templates/spokes/product/d1-elicitation-and-brainstorm.template.md"
       fallback_policy: "AUTO_BOOTSTRAP_MINIMUM"
     provides:

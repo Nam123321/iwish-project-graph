@@ -1,10 +1,15 @@
 //! SQLite persistence, Zstd `lsp_surface` closure-repair codec, `local_name_gen` edge
 //! deduplication, single-writer WAL -> `DELETE` sealing, and `< 15 ms` immutable direct reads.
 
+pub mod confidence;
 pub mod lsp_surface;
 pub mod reader;
 pub mod schema;
 pub mod writer;
+
+pub use confidence::{
+    classify_edge_confidence, classify_edge_props, extract_provenance_from_props, EdgeConfidence,
+};
 
 pub use lsp_surface::{
     decode_surface, diff_surface, encode_surface, EncodedSurface, LspSurfacePayload, SurfaceDef,

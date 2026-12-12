@@ -50,7 +50,7 @@ references:
 
 ## 1. Primary Goal & Wave-Stepped Execution
 Maintain a zero-hardcode, empirically probed registry of installed harnesses, exposure-tiered skill mounts (`mount_tier: auto`, Tier-0 `<= 3,600` chars + SQLite FTS5 `jit-index.db`), Core-5 agents, lifecycle hooks, `HostMCPInventory`, and Cross-Vendor Core-4 model routing across **`antigravity`**, **`claude` (`claude_code`)**, **`codex`**, and **`cursor`** (`[@adr:ADR-MODEL-ROUTING]`).
-- **Wave-Stepped Dispatch (`Pattern 5.3`):** Run `iwish brief sync-harness` to load Node 1 (Probe & Compile), require `<= 15`-line `mode:return-to-caller` worker receipts, and advance fail-closed via `iwish brief sync-harness --wave next` to Node 2 (`skill-architect-and-migrator` parity audit).
+- **Wave-Stepped Dispatch (`Pattern 5.3`):** Run `iwish brief sync-harness` to load Node 1 (Probe & Compile), require concise `mode:return-to-caller` worker receipts (record 1-line `skip_rationale` if skipped), and advance fail-closed via `iwish brief sync-harness --wave next` to Node 2 (`skill-architect-and-migrator` parity audit).
 - **Standalone-First Parity:** Bootstraps safely from `src/iwish/harnesses/*.yaml` even when `.iwish/harness-profile.yaml` or `.iwish/agent-model-routing.yaml` is missing (`degraded_inputs` logged).
 
 ## 2. Four-Pillar V10 Harness Governance Floor

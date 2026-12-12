@@ -1,6 +1,6 @@
 skill_api_version: '2.1'
 dry_run: false
-synced_at: '2026-12-08T07:40:39.344006+00:00'
+synced_at: '2026-12-12T10:23:31.882249+00:00'
 caller_harness: antigravity
 installed_harnesses:
 - antigravity
@@ -32,15 +32,15 @@ mounted_targets:
 - harness_id: antigravity
   kind: copy_dir
   target_dir: .agents/skills
-  mounted_skills_count: 79
+  mounted_skills_count: 82
 - harness_id: claude_code
   kind: copy_dir
   target_dir: .claude/skills
-  mounted_skills_count: 79
+  mounted_skills_count: 82
 - harness_id: grok_build
   kind: mdc_compile
   target_dir: .cursor/rules
-  mounted_skills_count: 79
+  mounted_skills_count: 82
 mounted_agent_targets:
 - harness_id: antigravity
   kind: antigravity_agent_md
@@ -87,6 +87,7 @@ mounted_skill_ids:
 - deep-research
 - design-portal-workbench
 - devops-ci
+- diagnose-system
 - discover-and-research
 - diverge-idea
 - epic-sync
@@ -95,6 +96,8 @@ mounted_skill_ids:
 - fe-story-mounter
 - fix-bug
 - formal-verify
+- garden-repo
+- graph-vault-ui
 - how
 - idea-challenger
 - idea-elicitor-and-brainstormer
@@ -167,6 +170,7 @@ skill_exposure:
   deep-research: jit_only
   design-portal-workbench: entrypoint
   devops-ci: jit_only
+  diagnose-system: entrypoint
   discover-and-research: entrypoint
   diverge-idea: jit_only
   epic-sync: jit_only
@@ -175,6 +179,8 @@ skill_exposure:
   fe-story-mounter: jit_only
   fix-bug: entrypoint
   formal-verify: jit_only
+  garden-repo: entrypoint
+  graph-vault-ui: entrypoint
   how: jit_only
   idea-challenger: jit_only
   idea-elicitor-and-brainstormer: jit_only
@@ -223,12 +229,12 @@ approved_companion_native_skills:
 namespace_collisions: []
 pruned_stale_mounts: []
 counts:
-  canonical_iwish: 79
+  canonical_iwish: 81
   canonical_iwish_agents: 5
-  entrypoint_skills: 17
+  entrypoint_skills: 20
   jit_only_skills: 62
   platform_native: 11
-  project_local: 0
+  project_local: 1
   user_global: 0
-  active_merged: 79
+  active_merged: 82
   namespace_collisions: 0

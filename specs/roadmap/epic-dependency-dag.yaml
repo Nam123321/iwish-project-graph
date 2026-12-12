@@ -1,5 +1,5 @@
 schema_version: "2.0"
-updated_at: "2026-12-08"
+updated_at: "2026-12-12"
 waves:
   - wave: 1
     epics: ["E01"]
@@ -10,6 +10,12 @@ waves:
   - wave: 3
     epics: ["E05", "E06"]
     parallel_tracks: 2
+  - wave: 4
+    epics: ["E07", "E08"]
+    parallel_tracks: 2
+  - wave: 5
+    epics: ["E09"]
+    parallel_tracks: 1
 epics:
   - id: E01
     title: "Core Foundation, Store & Zstd lsp_surface Engine"
@@ -58,5 +64,29 @@ epics:
     owns_entities: []
     fr_refs: ["FR-12"]
     wcs: 5
+    stories_count: 2
+    status: completed
+  - id: E07
+    title: "Leiden Community Detection, God Nodes & EXTRACTED | INFERRED Confidence"
+    depends_on: ["E06"]
+    owns_entities: ["EdgeConfidence", "LeidenCommunity", "GodNode"]
+    fr_refs: ["FR-13"]
+    wcs: 7
+    stories_count: 3
+    status: completed
+  - id: E08
+    title: "6 Vault Patterns & 4-Layer Cross-App Artifact Bridge (pg_context / pg_checkpoint)"
+    depends_on: ["E06"]
+    owns_entities: ["VaultPattern", "ArtifactBridgePointer"]
+    fr_refs: ["FR-14"]
+    wcs: 8
+    stories_count: 3
+    status: completed
+  - id: E09
+    title: "3-Tab Standalone Offline HTML Export & graph-vault-ui Skill"
+    depends_on: ["E07", "E08"]
+    owns_entities: []
+    fr_refs: ["FR-15"]
+    wcs: 6
     stories_count: 2
     status: completed

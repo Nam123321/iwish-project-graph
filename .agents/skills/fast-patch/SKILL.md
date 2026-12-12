@@ -52,7 +52,7 @@ references:
 
 ## 1. Primary Goal & Atomic Escalation Router
 `/fast-patch` (aliases: `/quick-dev`, `/quick-spec`) is the ultra-lean 4-node delivery lane bound to **`.iwish/flows/fast-patch.yaml`** exclusively for small, unambiguous `CS <= 2` changes (`<= 2` touched files, zero DB schema migrations, zero auth/RBAC/billing mutations).
-- **Wave-Stepped Dispatch (`Pattern 5.3`):** Run `iwish brief fast-patch` to load the active wave into the Turn-Tail Recency Zone, require `<= 15`-line `mode:return-to-caller` worker receipts, and advance fail-closed via `iwish brief fast-patch --wave next`.
+- **Wave-Stepped Dispatch (`Pattern 5.3`):** Run `iwish brief fast-patch` to load the active wave into the Turn-Tail Recency Zone, require concise `mode:return-to-caller` worker receipts (record 1-line `skip_rationale` if skipped), and advance fail-closed via `iwish brief fast-patch --wave next`.
 - **Automatic Specialist Escalation (Zero Monolith):** In Node 0, immediately route out-of-scope requests to their dedicated Day-2 Atomic Skill: bug investigation -> **`/fix-bug`**, behavior-preserving cleanup -> **`/refactor-code`**, throwaway multi-variant experiment -> **`/prototype-spike`**, requirement/stack pivot -> **`/pivot-scope`**, or `CS >= 3` feature -> **`/build-story`**.
 
 ## 2. Four-Node Execution Spine (`N0 .. N3`)

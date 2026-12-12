@@ -1,0 +1,54 @@
+schema_version: '2.0'
+id: spoke:access-control-policy
+hub: SECURITY_AND_OPS.md
+status: ACTIVE
+summary: Multi-Portal Authentication, RBAC/PBAC Permission Matrix, Step-Up Auth &
+  Fail-Closed Tenant RLS Invariants
+applies_when: Implementing portal auth guards, RBAC/PBAC permission checks, support
+  impersonation, or PostgreSQL/ORM tenant RLS isolation
+authentication:
+  session_strategy: stateful_revocable_session_or_short_lived_jwt
+  csrf_and_origin_enforcement: true
+  step_up_mfa_required_for:
+  - platform_admin_impersonation
+  - tenant_billing_or_ownership_transfer
+  - api_key_or_webhook_secret_rotation
+roles:
+- role_id: workspace_owner
+  portal_scope: &id001
+  - cli
+  - mcp
+  permissions:
+  - workspace:manage
+  - members:manage
+  - resources:*
+- role_id: workspace_member
+  portal_scope: *id001
+  permissions:
+  - resources:read
+  - resources:write
+- role_id: workspace_viewer
+  portal_scope: *id001
+  permissions:
+  - resources:read
+portal_rbac_pbac_matrix:
+- portal_rule: Public / marketing routes allow unauthenticated GET only; zero tenant
+    data exposure.
+- portal_rule: Tenant / workspace routes require verified session + active membership
+    in target tenant_id + resource PBAC check.
+- portal_rule: Admin control-plane routes require platform_superadmin role + step-up
+    MFA + immutable audit reason.
+isolation_invariants:
+- 'Fail-Closed Tenant Context: Every database transaction on tenant-scoped tables
+  MUST bind `SET LOCAL app.current_tenant_id = <verified_tenant_uuid>` (or equivalent
+  ORM + DB RLS guard); if `app.current_tenant_id` is NULL or empty, RLS MUST deny
+  100% of rows (`0` rows returned, `403` on write).'
+- 'Zero Client-Trusted Tenant ID: Resolve `tenant_id` exclusively from verified server-side
+  session/token membership—never trust raw body/query `tenant_id` without membership
+  verification.'
+- 'Nested Resource Cross-Tenant Guard: Mutations on child resources (`/:parentId/children/:childId`)
+  MUST assert `parent.tenant_id == child.tenant_id == session.tenant_id`, returning
+  `403/404` on mismatch.'
+- 'Cache, Queue & Vector Namespace Isolation: Prefix every cache key, async job payload,
+  and RAG/Graph filter with `tenant_id` and re-verify tenant status inside background
+  workers before execution.'

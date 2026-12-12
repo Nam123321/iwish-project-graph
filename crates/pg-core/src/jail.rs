@@ -40,6 +40,37 @@ impl WorkspaceJail {
             self.root.join(candidate)
         };
 
+        // Walk relative components from `self.root` using `symlink_metadata` so dangling or
+        // intermediate symlinks pointing outside `self.root` cannot hide behind ancestor checks.
+        if let Ok(rel_to_root) = joined.strip_prefix(&self.root) {
+            let mut probe = self.root.clone();
+            for comp in rel_to_root.components() {
+                if let Component::Normal(seg) = comp {
+                    probe.push(seg);
+                    match std::fs::symlink_metadata(&probe) {
+                        Ok(meta) if meta.file_type().is_symlink() => {
+                            let canon_link = probe.canonicalize().map_err(|_| {
+                                CoreError::PathEscape(format!(
+                                    "dangling symlink rejected: {}",
+                                    candidate.display()
+                                ))
+                            })?;
+                            if !canon_link.starts_with(&self.root) {
+                                return Err(CoreError::PathEscape(candidate.display().to_string()));
+                            }
+                        }
+                        Ok(_) => {}
+                        Err(_) => break,
+                    }
+                }
+            }
+        } else {
+            // Candidate is absolute and not lexically inside `self.root`.
+            if !joined.exists() && !joined.is_symlink() {
+                return Err(CoreError::PathEscape(candidate.display().to_string()));
+            }
+        }
+
         if joined.exists() || joined.is_symlink() {
             let canon = joined.canonicalize().map_err(|_| {
                 CoreError::PathEscape(format!("unresolvable path: {}", candidate.display()))
