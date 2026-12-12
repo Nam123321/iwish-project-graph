@@ -15,7 +15,7 @@ references:
 # Multi-Persona Behavioral UX Simulation (`simulate-user`)
 
 ## 1. Primary Goal
-Uncover confusing workflows, dead-end errors, patience-budget exhaustion, screen-share privacy leaks, and narrow-viewport friction by walking real domain Personas across the product's human-facing surfaces **once per UX change** — never rubber-stamping layouts with generic praise.
+Uncover confusing workflows, dead-end errors, patience-budget exhaustion, screen-share privacy leaks, and narrow-viewport friction by walking real domain Personas across the product's human-facing surfaces **once per UX change** — never rubber-stamping layouts with generic praise. Under **Explain-or-Run (`G-SIM-REQUIRED`)**, skipping `simulate-user` requires a valid 1-line `skip_rationale` in `skipped_skills` and is deterministically rejected (`false_skip` BLOCKER) if UI/FE files were touched or **Decision-1 Hinge 2** (`iwish eval-rubric hinge --hinge-stage live_outcome`) flags a Spec-Reality Gap.
 
 ## 2. Execution Modes & 4 Human UX Surfaces
 
@@ -30,8 +30,12 @@ Uncover confusing workflows, dead-end errors, patience-budget exhaustion, screen
    - **CLI / TUI / Slash Commands:** Discoverable `--help` / `--dry-run` / `--json`, typo recovery, deterministic exit codes, non-TTY safety.
    - **Agent Reports & `Unified Inline Ask`:** `UCLI`-calibrated cognitive density and clear default-first trade-offs.
 
-3. **8 `REAL-USER` Behavioral Floor:**
+3. **8 `REAL-USER` Behavioral Floor + SaaS UX Hardening Checks:**
    - Walk `>= 3` domain personas from `specs/product/personas.yaml` (or synthesize `[AGENT_INFERRED]` domain personas when absent) across First-Time Onboarding, Day-30 Repeat/Batch, and `>= 1` Stress/Concurrency scenario covering **Reality, Emotion, Action (`JUMP/ABANDON/COPY-PASTE`), Language/Telex, Unexpected Paths, Social Screen-Share Privacy, Extreme Data Volume (`0 / 1 / 100+`), and Repeat Shortcuts**.
+   - **Mandatory 3 SaaS Product Checks:**
+     1. **Zero Dev-Jargon / Internal-ID Leak Audit:** Flag internal spec/engineering identifiers (`ADR-\d+`, `I-Wish`, `KV Prefix Hash`, `SHA-256`, `Scratchpad`, raw `SCREAMING_ENUM` tokens) exposed on tenant/end-user UI labels or empty/error states.
+     2. **Multi-Locale & Natural Prose Dead-End Check:** Inspect actual locale bundles (`i18n/locales/*`) vs `personas.yaml`; test natural non-English prose inputs (Latin/Vietnamese, CJK, Hangul) so parsers or rule builders never fail-closed on non-English syntax.
+     3. **Dual-Consumer Check (Human Author vs AI Agent Consumer):** Whenever a feature produces workspace instructions, templates, or agent rules, audit both human setup clarity (`<= 4` clicks, Quick-Start/ChatOps) AND downstream AI agent runtime compliance (token budget, primacy/recency structure, secret/IDPI guardrails).
 
 ## 3. Point-of-Need References
 - [8 REAL-USER Dimensions, Anti-Rubber-Stamp Mutation Ledger, Stress Scenarios & Quick Mode](references/real-user-dimensions-and-quick-mode.md)

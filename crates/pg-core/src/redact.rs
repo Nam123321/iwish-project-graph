@@ -88,12 +88,16 @@ fn scrub_high_entropy_tokens(input: &str) -> String {
     let bytes = input.as_bytes();
     let mut i = 0usize;
     while i < bytes.len() {
-        let ch = input[i..].chars().next().unwrap();
+        let Some(ch) = input[i..].chars().next() else {
+            break;
+        };
         if ch.is_ascii_alphanumeric() || matches!(ch, '-' | '_' | '+') {
             let start = i;
             let mut end = i;
             while end < bytes.len() {
-                let c = input[end..].chars().next().unwrap();
+                let Some(c) = input[end..].chars().next() else {
+                    break;
+                };
                 if c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '+' | '.') {
                     end += c.len_utf8();
                 } else {

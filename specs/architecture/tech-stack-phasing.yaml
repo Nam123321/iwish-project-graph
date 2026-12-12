@@ -1,0 +1,11 @@
+schema_version: "2.0"
+id: "spoke:tech-stack-phasing"
+hub: "ARCHITECTURE.md"
+status: "ACTIVE"
+summary: "Capacity-Driven Phasing Topology, Bottleneck Thresholds & Upgrade Triggers"
+applies_when: "Selecting infrastructure components, evaluating scaling triggers, or compiling the Architecture Simulator"
+project: "iwish-project-graph"
+# Authoring Contract (`architect`): Populate domain-calibrated capacity phases, candidate topologies, and ADR-backed scaling triggers below.
+phases: []
+arch_options: []
+decisions: []

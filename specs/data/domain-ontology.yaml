@@ -1,0 +1,12 @@
+schema_version: "2.0"
+id: "spoke:domain-ontology"
+hub: "DATA_AND_API.md"
+status: "ACTIVE"
+summary: "Bounded Contexts, Stateful Epic Ownership, Ubiquitous Language Glossary & Cross-Domain API/Event Seams"
+applies_when: "Naming entities, defining bounded contexts, verifying stateful Epic ownership, or checking cross-domain data access"
+cross_domain_rules:
+  forbid_cross_context_orm_relations: true
+  forbid_cross_context_internal_imports: true
+  require_service_or_outbox_event_for_mutations: true
+bounded_contexts: []
+ubiquitous_language: []

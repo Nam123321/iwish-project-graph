@@ -1,11 +1,20 @@
 //! Dual-Layer Federated Vault combining plain Markdown/JSONL session & handoff files
 //! (`PG_VAULT_DIR`) with SQLite FTS5 indexing, `vault_links`, and IDPI provenance tagging.
 
+pub mod bridge;
 pub mod index;
 pub mod layer1;
 pub mod links;
+pub mod patterns;
 pub mod provenance;
 
+pub use bridge::{
+    bridge_native_artifacts, bridge_native_artifacts_with_axis, create_checkpoint,
+    create_checkpoint_with_options, evaluate_freshness, read_artifact_bridge,
+    refresh_bridge_pointer, register_native_artifact_pointer, scan_native_artifacts,
+    ArtifactBridgeRecord, BridgeRefreshInput, BridgeSyncReport, CheckpointInput, CheckpointOutcome,
+    FreshnessItem, FreshnessReport, FreshnessStatus, NativeArtifactPointer,
+};
 pub use index::{search_vault, sync_vault_index, VaultSearchFilters, VaultSearchHit, VaultSyncStats};
 pub use layer1::{
     claim_paths, enqueue_handoff, format_session_capsule_md, parse_session_capsule_md,
@@ -17,6 +26,11 @@ pub use layer1::{
 pub use links::{
     link_vault_to_graph, query_vault_links, query_vault_links_filtered, VaultLinkHit,
     VaultLinkStats,
+};
+pub use patterns::{
+    format_pattern_entry_md, list_pattern_entries, parse_pattern_entry_md, publish_pattern_entry,
+    read_pattern_entry, snapshot_code_refs, supersede_pattern_entry, CodeRefSnapshot,
+    VaultPatternEntry, VaultPatternKind,
 };
 pub use provenance::{
     scrub_and_cap_text, truncate_chars, ProvenanceEnvelope, MAX_INLINE_TEXT_CHARS,

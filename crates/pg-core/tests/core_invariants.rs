@@ -1,6 +1,7 @@
 use pg_core::{
-    redact_secrets_and_paths, resolve_repo_identity, resolve_storage_paths, walk_workspace,
-    CoreError, CoverageKind, ProjectGraphConfig, WorkspaceJail,
+    format_unix_secs_rfc3339, redact_secrets_and_paths, resolve_repo_identity,
+    resolve_storage_paths, walk_workspace, CoreError, CoverageKind, ProjectGraphConfig,
+    WorkspaceJail,
 };
 use std::fs;
 use std::os::unix::fs::symlink;
@@ -138,4 +139,33 @@ fn test_redactor_scrubs_high_entropy_secret_but_keeps_sha256_and_symbols() {
     assert!(clean.contains("[REDACTED_HIGH_ENTROPY]"));
     assert!(clean.contains(sha), "hex SHA should not be scrubbed: {clean}");
     assert!(clean.contains(sym), "code symbol should not be scrubbed: {clean}");
+}
+
+#[test]
+fn test_hardlinks_dangling_symlink_and_rfc3339_formatting() {
+    assert_eq!(format_unix_secs_rfc3339(0), "1970-01-01T00:00:00Z");
+    assert_eq!(format_unix_secs_rfc3339(1_709_164_800), "2024-02-29T00:00:00Z");
+
+    let tmp = TempDir::new().expect("tempdir");
+    let root = tmp.path().join("repo");
+    fs::create_dir_all(root.join("src")).unwrap();
+    fs::write(root.join("src/orig.rs"), "pub fn orig() {}\n").unwrap();
+    fs::hard_link(root.join("src/orig.rs"), root.join("src/linked.rs")).unwrap();
+
+    // Dangling symlink pointing outside the workspace root must be rejected cleanly.
+    symlink("/nonexistent/secret.rs", root.join("src/dangling.rs")).unwrap();
+    let jail = WorkspaceJail::new(&root).unwrap();
+    assert!(matches!(
+        jail.resolve(Path::new("src/dangling.rs")),
+        Err(CoreError::PathEscape(_))
+    ));
+
+    let res = walk_workspace(&root, &ProjectGraphConfig::default()).expect("walk");
+    assert!(
+        res.skipped
+            .iter()
+            .any(|s| s.kind == CoverageKind::SkippedHardlink),
+        "hardlinked regular files must be recorded as SkippedHardlink: {:?}",
+        res.skipped
+    );
 }

@@ -20,7 +20,7 @@ references:
 
 ## 1. Primary Goal
 Guarantee hardened, supply-chain-pinned CI/CD pipelines, deterministic pull-request readiness, and SLO-gated Canary/Production promotions (`binds_flow: devops-ci`, `default_hitl_profile: milestone`) backed by `DevOpsOpsEngine` (`src/iwish/runtime/devops_ops_engine.py`), operating with **Standalone-First Parity** across `--setup-ci`, `--audit-ci`, `--babysit-pr`, `--deploy-staging`, `--canary`, `--deploy-prod`, and `--rollback`.
-- **Wave-Stepped Dispatch (`Pattern 5.3`):** Run `iwish brief devops-ci` to load the active CI/PR/Canary wave into the Turn-Tail Recency Zone, require `<= 15`-line `mode:return-to-caller` worker receipts, and advance fail-closed via `iwish brief devops-ci --wave next`.
+- **Wave-Stepped Dispatch (`Pattern 5.3`):** Run `iwish brief devops-ci` to load the active CI/PR/Canary wave into the Turn-Tail Recency Zone, require concise `mode:return-to-caller` worker receipts (record 1-line `skip_rationale` if skipped), and advance fail-closed via `iwish brief devops-ci --wave next`.
 
 ## 2. Three-Node Execution Spine (`.iwish/flows/devops-ci.yaml`)
 
@@ -34,6 +34,7 @@ Guarantee hardened, supply-chain-pinned CI/CD pipelines, deterministic pull-requ
 3. **Node 2 (`canary_slo_and_prod_hotl_gate` — `M5..M6`):**
    - Require `@sha256:` image digests (never `:latest`), block destructive DB resets (`prisma migrate reset` / `dropdb`), step Canary weights (`5% -> 25% -> 50% -> 100%`) against error/latency/FinOps budgets, require `Unified Inline Ask` (`(Recommended)` first + VI/EN pause-to-read + Manual Input) before `100%` Production promotion, and emit `SCHEMA_ROLLBACK_DETECTED` when forward `_prisma_migrations` / `.sql` migrations exist between tags.
    - **Auto-Triggered Standalone ARTEX Hook (`.iwish/artex.yaml` `hook_points.release`):** When `.iwish/artex.yaml` exists with `enabled: true` and `hook_points.release: true` (`release_mode: full_staging`), automatically run `/artex-verify` (`trigger_point=release`) prior to production promotion (pause fail-closed for SOW HITL confirmation; `0ms` skip when absent/disabled).
+   - **Opt-In `REA -> BLA` Client Bundle Exposure Gate:** Before releasing Desktop/Mobile/WASM client packages, run `iwish ops release-exposure` (`/rea` inspect -> `BLA` harden -> `/rea` re-verify); server-only API/SaaS deployments cleanly return `NOT_WARRANTED`.
 
 ## 3. Point-of-Need References
 - [M0–M6 CI/CD, Tier-Major `watch-pr`, Canary SLO & Rollback Veto Rubric](references/m0-m6-cicd-watchpr-and-canary-rubric.md)

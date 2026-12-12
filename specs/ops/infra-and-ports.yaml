@@ -1,0 +1,48 @@
+schema_version: '2.0'
+id: spoke:infra-and-ports
+hub: SECURITY_AND_OPS.md
+status: ACTIVE
+summary: Service Container Topology, Loopback Isolation, 3-Tier Port Allocation Matrix
+  & Prohibited Cross-Project Ports
+applies_when: Configuring Docker Compose, allocating local dev/test ports, binding
+  Decision/Design/Graph tools, or running E2E servers
+services: []
+owned_ports: {}
+prohibited_ports:
+- 3689
+- 4195
+- 4196
+- 4245
+- 4250
+- 5000
+- 6333
+- 6334
+- 6379
+- 6380
+- 6381
+- 6382
+- 6383
+- 7000
+- 8080
+- 8765
+- 8788
+- 11434
+- 15510
+- 39813
+- 54321
+- 54322
+- 54323
+- 54324
+dynamic_leases: {}
+container_hardening_defaults:
+  bind_host: 127.0.0.1
+  require_healthcheck: true
+  non_root_runtime_user: true
+registered_tools:
+  cli_tools: {}
+  design_platform: {}
+  graph_and_storage: {}
+  decision_engine:
+    active_provider: offline-local-deterministic
+    tier2_fallback_order:
+    - offline-local-deterministic

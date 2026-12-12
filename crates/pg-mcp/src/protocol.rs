@@ -20,60 +20,122 @@ pub enum FrameMode {
     ContentLength,
 }
 
+fn read_bounded_line<R: BufRead>(reader: &mut R, limit: usize) -> Result<Option<String>, McpError> {
+    let mut buf: Vec<u8> = Vec::new();
+    let mut bytes_read = 0usize;
+    loop {
+        let avail = reader.fill_buf()?;
+        if avail.is_empty() {
+            if buf.is_empty() {
+                return Ok(None);
+            }
+            break;
+        }
+        if let Some(nl_pos) = avail.iter().position(|&b| b == b'\n') {
+            let take = nl_pos + 1;
+            bytes_read += take;
+            if bytes_read > limit {
+                return Err(std::io::Error::new(
+                    std::io::ErrorKind::InvalidData,
+                    format!("frame line exceeds max cap {limit} bytes"),
+                )
+                .into());
+            }
+            buf.extend_from_slice(&avail[..take]);
+            reader.consume(take);
+            break;
+        } else {
+            let chunk_len = avail.len();
+            bytes_read += chunk_len;
+            if bytes_read > limit {
+                return Err(std::io::Error::new(
+                    std::io::ErrorKind::InvalidData,
+                    format!("frame line exceeds max cap {limit} bytes"),
+                )
+                .into());
+            }
+            buf.extend_from_slice(avail);
+            reader.consume(chunk_len);
+        }
+    }
+    let s = String::from_utf8(buf)
+        .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e.to_string()))?;
+    Ok(Some(s))
+}
+
 /// Reads the next JSON-RPC 2.0 frame, supporting both newline-delimited JSON and
 /// `Content-Length: N\r\n\r\n` framing. Returns `Ok(None)` on clean EOF.
 pub fn read_frame<R: BufRead>(reader: &mut R) -> Result<Option<(FrameMode, String)>, McpError> {
-    let mut line = String::new();
     loop {
-        line.clear();
-        let n = reader.read_line(&mut line)?;
-        if n == 0 {
+        let Some(first_line) = read_bounded_line(reader, MAX_FRAME_BYTES)? else {
             return Ok(None);
-        }
-        let trimmed = line.trim();
+        };
+        let trimmed = first_line.trim();
         if trimmed.is_empty() {
             continue;
         }
 
-        if let Some((hdr_name, hdr_val)) = trimmed.split_once(':') {
-            if hdr_name.trim().eq_ignore_ascii_case("content-length") {
-                let content_len: usize = hdr_val.trim().parse().map_err(|_| {
-                    std::io::Error::new(
-                        std::io::ErrorKind::InvalidData,
-                        format!("invalid Content-Length header: {trimmed}"),
-                    )
-                })?;
-                if content_len > MAX_FRAME_BYTES {
+        // JSON object/array lines start with `{` or `[`; otherwise parse full MIME header block
+        // cleanly regardless of header order (`Content-Type:` before `Content-Length:`).
+        if !trimmed.starts_with('{') && !trimmed.starts_with('[') && trimmed.contains(':') {
+            let mut content_len: Option<usize> = None;
+            let mut cur_line = first_line;
+            loop {
+                let t = cur_line.trim();
+                if t.is_empty() {
+                    break;
+                }
+                let Some((hdr_name, hdr_val)) = t.split_once(':') else {
                     return Err(std::io::Error::new(
                         std::io::ErrorKind::InvalidData,
-                        format!("Content-Length {content_len} exceeds max frame size"),
+                        format!("malformed MIME header: {t}"),
                     )
                     .into());
-                }
-
-                // Consume remaining headers until the blank separator line.
-                loop {
-                    line.clear();
-                    let hn = reader.read_line(&mut line)?;
-                    if hn == 0 {
+                };
+                if hdr_name.trim().eq_ignore_ascii_case("content-length") {
+                    if content_len.is_some() {
                         return Err(std::io::Error::new(
-                            std::io::ErrorKind::UnexpectedEof,
-                            "EOF before Content-Length body",
+                            std::io::ErrorKind::InvalidData,
+                            "duplicate Content-Length header rejected",
                         )
                         .into());
                     }
-                    if line.trim().is_empty() {
-                        break;
+                    let parsed_len: usize = hdr_val.trim().parse().map_err(|_| {
+                        std::io::Error::new(
+                            std::io::ErrorKind::InvalidData,
+                            format!("invalid Content-Length header: {t}"),
+                        )
+                    })?;
+                    if parsed_len > MAX_FRAME_BYTES {
+                        return Err(std::io::Error::new(
+                            std::io::ErrorKind::InvalidData,
+                            format!("Content-Length {parsed_len} exceeds max frame size"),
+                        )
+                        .into());
                     }
+                    content_len = Some(parsed_len);
                 }
-
-                let mut buf = vec![0u8; content_len];
-                reader.read_exact(&mut buf)?;
-                let body = String::from_utf8(buf).map_err(|e| {
-                    std::io::Error::new(std::io::ErrorKind::InvalidData, e.to_string())
-                })?;
-                return Ok(Some((FrameMode::ContentLength, body)));
+                let Some(next_line) = read_bounded_line(reader, 16 * 1024)? else {
+                    return Err(std::io::Error::new(
+                        std::io::ErrorKind::UnexpectedEof,
+                        "EOF before Content-Length body",
+                    )
+                    .into());
+                };
+                cur_line = next_line;
             }
+
+            let len = content_len.ok_or_else(|| {
+                std::io::Error::new(
+                    std::io::ErrorKind::InvalidData,
+                    "MIME header block missing Content-Length",
+                )
+            })?;
+            let mut buf = vec![0u8; len];
+            reader.read_exact(&mut buf)?;
+            let body = String::from_utf8(buf)
+                .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e.to_string()))?;
+            return Ok(Some((FrameMode::ContentLength, body)));
         }
 
         return Ok(Some((FrameMode::Ndjson, trimmed.to_string())));

@@ -1,0 +1,8 @@
+schema_version: "2.0"
+id: "spoke:qa-scenarios-index"
+hub: "QUALITY_AND_RELEASE.md"
+status: "ACTIVE"
+summary: "Index of Cross-Portal E2E QA Scenarios, High-RPN FMEA Regression Checks & Multi-Persona Simulation Suites"
+applies_when: "Running cross-story E2E regression suites, verifying FMEA RPN >= 120 mitigations, or executing /simulate-user"
+# Invariant: Every active portal in iwish.config.yaml and every RPN >= 120 FMEA risk MUST link to >= 1 executable scenario below.
+scenarios: []

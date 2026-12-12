@@ -1,3 +1,21 @@
 schema_version: '2.0'
 domain: memory
-entries: []
+entries:
+- id: LESSON-GATE-001
+  short_title: Enforce Zero-Hardcode and Zero-Hardlink Purity across all templates,
+    skil...
+  title: '[REASONING_LESSON] Enforce Zero-Hardcode and Zero-Hardlink Purity across
+    all templates, skil...'
+  domain: TEST
+  canonical_scope: L3_project_local
+  path: .iwish/memory/lessons-ledger.jsonl
+  hub: QUALITY_AND_RELEASE.md
+  status: ENFORCED
+  summary: '[REASONING_LESSON] Rule: Enforce Zero-Hardcode and Zero-Hardlink Purity
+    across all templates, skills, and specs (Gate: G-ZERO-LEAK)'
+  applies_when: ''
+  tags: []
+  token_estimate: 56
+  defines_anchors: []
+  links_to: []
+  linked_from: []

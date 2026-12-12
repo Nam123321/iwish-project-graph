@@ -4,37 +4,48 @@ use crate::context_pack::{
     build_context_pack, format_context_pack, DEFAULT_CONTEXT_PACK_MAX_CHARS,
 };
 use crate::export::{
-    build_canonical_ir, render_dot, render_ir_json, render_mermaid, resolve_symbol_qn,
-    ExportFormat,
+    build_canonical_ir, build_kpi_summary, render_dot, render_ir_json, render_kpi_summary_json,
+    render_mermaid, resolve_symbol_qn, ExportFormat,
 };
+use crate::html_export::{build_html_bundle, render_standalone_html};
+use crate::markdown_vault_export::export_markdown_vault;
+use crate::ui_server::{is_prohibited_port, run_ui_server, UiServerConfig};
 use crate::CliError;
 use pg_core::{
-    resolve_repo_identity, resolve_storage_paths, to_posix_rel, ProjectGraphConfig, RepoIdentity,
-    StoragePaths, WorkspaceJail,
+    resolve_repo_identity, resolve_storage_paths, to_posix_rel, utc_now_rfc3339,
+    ProjectGraphConfig, RepoIdentity, StoragePaths, WorkspaceJail,
 };
 use pg_extract::{index_files_with_reader, index_workspace};
-use pg_mcp::{run_stdio_server, McpServerConfig};
-use pg_store::{GraphReader, GraphWriter};
+use pg_mcp::{run_stdio_server, tools::execute_tool, McpServerConfig};
+use pg_store::{classify_edge_props, GraphReader, GraphWriter};
 use pg_vault::{
-    claim_paths, enqueue_handoff, link_vault_to_graph, publish_session_capsule,
-    query_vault_links_filtered, read_handoff_queue, read_timeline_enveloped, read_vault_sessions,
-    release_paths, search_vault, sync_vault_index, transition_handoff, validate_safe_id,
-    HandoffRecord, HandoffStatus, PathClaim, SessionCapsule, VaultSearchFilters,
+    bridge_native_artifacts_with_axis, claim_paths, create_checkpoint_with_options,
+    enqueue_handoff, evaluate_freshness, link_vault_to_graph, list_pattern_entries,
+    publish_pattern_entry, publish_session_capsule, query_vault_links_filtered,
+    read_artifact_bridge, read_handoff_queue, read_timeline_enveloped, read_vault_sessions,
+    release_paths, scan_native_artifacts, search_vault, snapshot_code_refs,
+    supersede_pattern_entry, sync_vault_index, transition_handoff, validate_safe_id,
+    CheckpointInput, HandoffRecord, HandoffStatus, PathClaim, SessionCapsule, VaultPatternEntry,
+    VaultPatternKind, VaultSearchFilters,
 };
 use pg_worktree::{
-    build_swarm_env_descriptor, compare_overlays, detect_git_delta, doctor_overlay,
-    materialize_delta_overlay_with, read_manifest, resolve_base_commit, write_manifest, GitDelta,
+    analyze_overlay_with_repo, build_swarm_env_descriptor, compare_overlays, compute_nongit_delta,
+    detect_git_delta, doctor_overlay, materialize_delta_overlay_with, read_manifest,
+    resolve_base_commit, with_coordinator_lock, write_manifest, LeidenConfig,
     OverlayReader, WorktreeError, WorktreeManifest, WorktreeOverlayEntry,
 };
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::fmt::Write as _;
-use std::fs::{self, OpenOptions};
+use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 static BASE_TMP_SEQ: AtomicU64 = AtomicU64::new(0);
-const DEFAULT_TIMESTAMP: &str = "1970-01-01T00:00:00Z";
+
+fn sha_key12(raw: &str) -> String {
+    raw.chars().take(12).collect()
+}
 
 /// Global CLI flags accepted before or alongside any subcommand.
 #[derive(Debug, Clone)]
@@ -54,6 +65,24 @@ impl Default for GlobalOptions {
     }
 }
 
+impl GlobalOptions {
+    pub fn from_env() -> Self {
+        let ro = std::env::var("PG_READ_ONLY")
+            .ok()
+            .map(|v| {
+                matches!(
+                    v.trim().to_ascii_lowercase().as_str(),
+                    "1" | "true" | "yes"
+                )
+            })
+            .unwrap_or(false);
+        Self {
+            read_only: ro,
+            ..Self::default()
+        }
+    }
+}
+
 pub fn help_text() -> &'static str {
     concat!(
         "project-graph ",
@@ -69,13 +98,19 @@ pub fn help_text() -> &'static str {
         "  -V, --version     Show version\n\n",
         "SUBCOMMANDS:\n",
         "  index [--base] [--worktree <id>]\n",
+        "  status [--json]\n",
         "  query <symbol> [--limit <n>]\n",
         "  callers <symbol> [--depth <n>]\n",
         "  trace <from> <to> [--max-depth <n>]\n",
         "  impact <symbol> [--depth <n>]\n",
+        "  communities [--resolution <f64>] [--limit <n>]\n",
+        "  god-nodes [--top <n>] [--min-degree <n>]\n",
         "  compare <base_wt> <head_wt>\n",
-        "  export --format json|mermaid|dot [--limit <n>] [--entry <symbol>]\n",
-        "  vault <publish|search|sync|claim|release|handoff-enqueue|handoff-transition|timeline|links>\n",
+        "  export --format json|mermaid|dot|html|markdown-vault [--summary] [--embed] [--output <path>] [--limit <n>] [--entry <symbol>]\n",
+        "  ui [--port <n>] [--no-open]\n",
+        "  vault <publish|search|sync|claim|release|handoff-enqueue|handoff-transition|timeline|links|pattern|bridge>\n",
+        "  context <task> [--files <csv>] [--harness <id>] [--max-chars <n>]\n",
+        "  checkpoint --harness <id> --session <id> --goal <text> [--files <csv>] [--native-artifact <path>]\n",
         "  ingest <calls|sarif|annotations> <file>\n",
         "  context-pack <task> [--max-chars <n>]\n",
         "  doctor [--worktree <id>]\n",
@@ -137,7 +172,7 @@ where
         return Ok(help_text().to_string());
     }
 
-    let mut opts = GlobalOptions::default();
+    let mut opts = GlobalOptions::from_env();
     let mut remaining: Vec<String> = Vec::with_capacity(raw.len());
     let mut iter = raw.iter();
     let mut found_subcommand = false;
@@ -176,16 +211,22 @@ where
 
     match subcmd {
         "index" => handle_index(&mut opts, sub_args),
+        "status" => handle_status(&mut opts, sub_args),
         "query" => handle_query(&mut opts, sub_args),
         "callers" => handle_callers(&mut opts, sub_args),
         "trace" => handle_trace(&mut opts, sub_args),
         "impact" => handle_impact(&mut opts, sub_args),
+        "communities" => handle_communities(&mut opts, sub_args),
+        "god-nodes" => handle_god_nodes(&mut opts, sub_args),
         "compare" => handle_compare(&mut opts, sub_args),
         "export" => handle_export(&mut opts, sub_args),
         "vault" => handle_vault(&mut opts, sub_args),
+        "context" => handle_context(&mut opts, sub_args),
+        "checkpoint" => handle_checkpoint(&mut opts, sub_args),
         "ingest" => handle_ingest(&mut opts, sub_args),
         "context-pack" => handle_context_pack(&mut opts, sub_args),
         "doctor" => handle_doctor(&mut opts, sub_args),
+        "ui" => handle_ui(&mut opts, sub_args),
         "mcp" => handle_mcp(&mut opts, sub_args),
         "help" => Ok(help_text().to_string()),
         other => Err(CliError::InvalidArgs(format!(
@@ -201,14 +242,15 @@ fn require_writable(opts: &GlobalOptions, command_name: &str) -> Result<(), CliE
     Ok(())
 }
 
-fn resolve_context(
+pub(crate) fn resolve_context(
     root: &Path,
     worktree_override: Option<&str>,
     prefer_manifest_base: bool,
 ) -> Result<(RepoIdentity, String, StoragePaths), CliError> {
     let mut identity = resolve_repo_identity(root)?;
     if let Some(wt_id) = worktree_override {
-        validate_safe_id("worktree_id", wt_id)?;
+        validate_safe_id("worktree_id", wt_id)
+            .map_err(|e| CliError::InvalidArgs(e.to_string()))?;
         identity.worktree_id = wt_id.to_string();
     }
 
@@ -219,21 +261,13 @@ fn resolve_context(
         identity.head_sha.clone()
     };
 
-    let probe_key = if git_base.len() >= 12 {
-        &git_base[..12]
-    } else {
-        git_base.as_str()
-    };
-    let probe_paths = resolve_storage_paths(&identity, probe_key, None, None);
+    let probe_key = sha_key12(&git_base);
+    let probe_paths = resolve_storage_paths(&identity, &probe_key, None, None);
 
     let base_sha = if prefer_manifest_base {
         if let Some(manifest) = read_manifest(&probe_paths.cache_root)? {
-            let m_key = if manifest.base_sha.len() >= 12 {
-                &manifest.base_sha[..12]
-            } else {
-                manifest.base_sha.as_str()
-            };
-            let candidate_paths = resolve_storage_paths(&identity, m_key, None, None);
+            let m_key = sha_key12(&manifest.base_sha);
+            let candidate_paths = resolve_storage_paths(&identity, &m_key, None, None);
             if candidate_paths.base_db_path.is_file() {
                 manifest.base_sha
             } else {
@@ -246,12 +280,8 @@ fn resolve_context(
         git_base
     };
 
-    let base_key = if base_sha.len() >= 12 {
-        &base_sha[..12]
-    } else {
-        base_sha.as_str()
-    };
-    let paths = resolve_storage_paths(&identity, base_key, None, None);
+    let base_key = sha_key12(&base_sha);
+    let paths = resolve_storage_paths(&identity, &base_key, None, None);
     Ok((identity, base_sha, paths))
 }
 
@@ -285,83 +315,103 @@ fn handle_index(opts: &mut GlobalOptions, args: &[String]) -> Result<String, Cli
     let config = ProjectGraphConfig::load_from_root(&identity.worktree_root)?;
 
     if force_base || !paths.base_db_path.is_file() {
-        fs::create_dir_all(&paths.cache_root)?;
         if let Some(parent) = paths.base_db_path.parent() {
             fs::create_dir_all(parent)?;
         }
-        let lock_file = OpenOptions::new()
-            .create(true)
-            .read(true)
-            .write(true)
-            .truncate(false)
-            .open(&paths.coordinator_lock_path)?;
-        lock_file.lock()?;
+        let report = with_coordinator_lock(&paths.cache_root, &paths.coordinator_lock_path, || {
+            let seq = BASE_TMP_SEQ.fetch_add(1, Ordering::Relaxed);
+            let tmp_name = format!(
+                "{}.tmp.{}.{seq}",
+                paths
+                    .base_db_path
+                    .file_name()
+                    .and_then(|s| s.to_str())
+                    .unwrap_or("base.db"),
+                std::process::id()
+            );
+            let tmp_base_path = paths
+                .base_db_path
+                .parent()
+                .unwrap_or(&paths.cache_root)
+                .join(tmp_name);
+            let tmp_lock = PathBuf::from(format!("{}.writer.lock", tmp_base_path.display()));
 
-        let seq = BASE_TMP_SEQ.fetch_add(1, Ordering::Relaxed);
-        let tmp_name = format!(
-            "{}.tmp.{}.{seq}",
-            paths
+            let base_build_id = format!(
+                "{}-{}-{}",
+                std::process::id(),
+                seq,
+                std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .unwrap_or_default()
+                    .as_nanos()
+            );
+
+            let report_res = (|| -> Result<pg_extract::IndexReport, WorktreeError> {
+                let mut writer = GraphWriter::open(&tmp_base_path)?;
+                let rep = index_workspace(&identity.worktree_root, &config, &mut writer)
+                    .map_err(|e| WorktreeError::GitFailed(e.to_string()))?;
+                if paths.base_db_path.is_file() {
+                    writer.carry_forward_ingest_state(&paths.base_db_path)?;
+                }
+                if paths.delta_db_path.is_file() {
+                    writer.carry_forward_ingest_state(&paths.delta_db_path)?;
+                }
+                writer.set_meta("repo_id", &identity.repo_id)?;
+                writer.set_meta("base_sha", &base_sha)?;
+                writer.set_meta("base_build_id", &base_build_id)?;
+                writer.seal_to_delete_mode()?;
+                drop(writer);
+                Ok(rep)
+            })();
+            let _ = fs::remove_file(&tmp_lock);
+
+            let report = match report_res {
+                Ok(r) => r,
+                Err(err) => {
+                    let _ = fs::remove_file(&tmp_base_path);
+                    let _ = fs::remove_file(format!("{}-wal", tmp_base_path.display()));
+                    let _ = fs::remove_file(format!("{}-shm", tmp_base_path.display()));
+                    return Err(err);
+                }
+            };
+
+            fs::rename(&tmp_base_path, &paths.base_db_path)?;
+            let _ = fs::remove_file(format!("{}-wal", paths.base_db_path.display()));
+            let _ = fs::remove_file(format!("{}-shm", paths.base_db_path.display()));
+            let _ = fs::remove_file(&paths.delta_db_path);
+            let _ = fs::remove_file(format!("{}-wal", paths.delta_db_path.display()));
+            let _ = fs::remove_file(format!("{}-shm", paths.delta_db_path.display()));
+
+            let reader = GraphReader::open_immutable_readonly(&paths.base_db_path)?;
+            let stats = reader.get_stats()?;
+            let prev_manifest = read_manifest(&paths.cache_root)?;
+            let mut existing_worktrees = match prev_manifest {
+                Some(m) if m.base_sha == base_sha => m.worktrees,
+                _ => BTreeMap::new(),
+            };
+            existing_worktrees.remove(&identity.worktree_id);
+            let base_db_filename = paths
                 .base_db_path
                 .file_name()
                 .and_then(|s| s.to_str())
-                .unwrap_or("base.db"),
-            std::process::id()
-        );
-        let tmp_base_path = paths
-            .base_db_path
-            .parent()
-            .unwrap_or(&paths.cache_root)
-            .join(tmp_name);
-        let tmp_lock = tmp_base_path.with_extension("writer.lock");
+                .unwrap_or("base.db")
+                .to_string();
 
-        let report_res = (|| -> Result<pg_extract::IndexReport, CliError> {
-            let mut writer = GraphWriter::open(&tmp_base_path)?;
-            let rep = index_workspace(&identity.worktree_root, &config, &mut writer)?;
-            writer.seal_to_delete_mode()?;
-            drop(writer);
-            Ok(rep)
-        })();
-        let _ = fs::remove_file(&tmp_lock);
-
-        let report = match report_res {
-            Ok(r) => r,
-            Err(err) => {
-                let _ = fs::remove_file(&tmp_base_path);
-                let _ = fs::remove_file(format!("{}-wal", tmp_base_path.display()));
-                let _ = fs::remove_file(format!("{}-shm", tmp_base_path.display()));
-                return Err(err);
-            }
-        };
-
-        fs::rename(&tmp_base_path, &paths.base_db_path)?;
-        let _ = fs::remove_file(format!("{}-wal", paths.base_db_path.display()));
-        let _ = fs::remove_file(format!("{}-shm", paths.base_db_path.display()));
-
-        let reader = GraphReader::open_immutable_readonly(&paths.base_db_path)?;
-        let stats = reader.get_stats()?;
-        let existing_worktrees = read_manifest(&paths.cache_root)?
-            .map(|m| m.worktrees)
-            .unwrap_or_default();
-        let base_db_filename = paths
-            .base_db_path
-            .file_name()
-            .and_then(|s| s.to_str())
-            .unwrap_or("base.db")
-            .to_string();
-
-        write_manifest(
-            &paths.cache_root,
-            &WorktreeManifest {
-                schema_version: 1,
-                repo_id: identity.repo_id.clone(),
-                base_sha: base_sha.clone(),
-                base_db_filename,
-                sealed: true,
-                nodes_count: stats.nodes_count,
-                edges_count: stats.edges_count,
-                worktrees: existing_worktrees,
-            },
-        )?;
+            write_manifest(
+                &paths.cache_root,
+                &WorktreeManifest {
+                    schema_version: 1,
+                    repo_id: identity.repo_id.clone(),
+                    base_sha: base_sha.clone(),
+                    base_db_filename,
+                    sealed: true,
+                    nodes_count: stats.nodes_count,
+                    edges_count: stats.edges_count,
+                    worktrees: existing_worktrees,
+                },
+            )?;
+            Ok(report)
+        })?;
 
         if opts.json {
             let payload = serde_json::json!({
@@ -388,29 +438,7 @@ fn handle_index(opts: &mut GlobalOptions, args: &[String]) -> Result<String, Cli
         let delta = if identity.git_common_dir.is_some() && !base_sha.is_empty() {
             detect_git_delta(&identity.worktree_root, &base_sha)?
         } else {
-            let reader = OverlayReader::open(&paths)?;
-            let stale = reader.check_staleness(&identity.worktree_root)?;
-            let jail = WorkspaceJail::new(&identity.worktree_root)?;
-            let mut added_or_modified = Vec::new();
-            let mut deleted = Vec::new();
-            for rel in stale.stale_files {
-                let resolved = jail.resolve(Path::new(&rel))?;
-                if resolved.is_file() {
-                    added_or_modified.push(rel);
-                } else {
-                    deleted.push(rel);
-                }
-            }
-            GitDelta {
-                base_sha: if base_sha.is_empty() {
-                    "head".to_string()
-                } else {
-                    base_sha.clone()
-                },
-                dirty_files: added_or_modified.clone(),
-                added_or_modified,
-                deleted,
-            }
+            compute_nongit_delta(&paths, &identity.worktree_root, &base_sha)?
         };
 
         let base_reader = GraphReader::open_immutable_readonly(&paths.base_db_path)?;
@@ -442,26 +470,29 @@ fn handle_index(opts: &mut GlobalOptions, args: &[String]) -> Result<String, Cli
             },
         )?;
 
-        if let Some(mut manifest) = read_manifest(&paths.cache_root)? {
-            let delta_db_filename = paths
-                .delta_db_path
-                .file_name()
-                .and_then(|s| s.to_str())
-                .unwrap_or("overlay.delta.db")
-                .to_string();
-            manifest.worktrees.insert(
-                identity.worktree_id.clone(),
-                WorktreeOverlayEntry {
-                    worktree_id: identity.worktree_id.clone(),
-                    branch: identity.branch.clone(),
-                    head_sha: identity.head_sha.clone(),
-                    delta_db_filename,
-                    tombstones_count: mat.tombstones_count,
-                    changed_files_count: mat.changed_files_count,
-                },
-            );
-            write_manifest(&paths.cache_root, &manifest)?;
-        }
+        with_coordinator_lock(&paths.cache_root, &paths.coordinator_lock_path, || {
+            if let Some(mut manifest) = read_manifest(&paths.cache_root)? {
+                let delta_db_filename = paths
+                    .delta_db_path
+                    .file_name()
+                    .and_then(|s| s.to_str())
+                    .unwrap_or("overlay.delta.db")
+                    .to_string();
+                manifest.worktrees.insert(
+                    identity.worktree_id.clone(),
+                    WorktreeOverlayEntry {
+                        worktree_id: identity.worktree_id.clone(),
+                        branch: identity.branch.clone(),
+                        head_sha: identity.head_sha.clone(),
+                        delta_db_filename,
+                        tombstones_count: mat.tombstones_count,
+                        changed_files_count: mat.changed_files_count,
+                    },
+                );
+                write_manifest(&paths.cache_root, &manifest)?;
+            }
+            Ok(())
+        })?;
 
         if opts.json {
             let payload = serde_json::json!({
@@ -584,6 +615,7 @@ fn handle_query(opts: &mut GlobalOptions, args: &[String]) -> Result<String, Cli
 struct CallerEntry {
     qualified_name: String,
     edge_type: String,
+    confidence: String,
     target_qn: String,
     depth: usize,
     file_path: String,
@@ -648,9 +680,11 @@ fn handle_callers(opts: &mut GlobalOptions, args: &[String]) -> Result<String, C
                     .get_node_by_qn(&hit.source_qn)?
                     .map(|n| (n.file_path, n.start_line))
                     .unwrap_or_default();
+                let (conf, _) = classify_edge_props(&hit.edge_type, &hit.props_json);
                 callers.push(CallerEntry {
                     qualified_name: hit.source_qn.clone(),
                     edge_type: hit.edge_type,
+                    confidence: conf.as_str().to_string(),
                     target_qn: hit.target_qn,
                     depth: depth + 1,
                     file_path,
@@ -696,6 +730,7 @@ struct TraceStep {
     source_qn: String,
     target_qn: String,
     edge_type: String,
+    confidence: String,
 }
 
 fn handle_trace(opts: &mut GlobalOptions, args: &[String]) -> Result<String, CliError> {
@@ -762,12 +797,14 @@ fn handle_trace(opts: &mut GlobalOptions, args: &[String]) -> Result<String, Cli
                 continue;
             }
             if visited.insert(hit.target_qn.clone()) {
+                let (conf, _) = classify_edge_props(&hit.edge_type, &hit.props_json);
                 parent.insert(
                     hit.target_qn.clone(),
                     TraceStep {
                         source_qn: hit.source_qn,
                         target_qn: hit.target_qn.clone(),
                         edge_type: hit.edge_type,
+                        confidence: conf.as_str().to_string(),
                     },
                 );
                 if hit.target_qn == to_qn {
@@ -928,17 +965,158 @@ fn handle_impact(opts: &mut GlobalOptions, args: &[String]) -> Result<String, Cl
     }
 }
 
+fn handle_communities(opts: &mut GlobalOptions, args: &[String]) -> Result<String, CliError> {
+    let mut cfg = LeidenConfig::default();
+    let mut limit: usize = 30;
+    let mut iter = args.iter();
+    while let Some(arg) = iter.next() {
+        if try_consume_global_flag(arg, &mut iter, opts)? {
+            continue;
+        }
+        match arg.as_str() {
+            "--resolution" => {
+                let v = next_flag_value("--resolution", &mut iter)?;
+                cfg.resolution = v
+                    .parse::<f64>()
+                    .map_err(|_| CliError::InvalidArgs(format!("invalid --resolution: {v}")))?;
+            }
+            "--limit" => {
+                let v = next_flag_value("--limit", &mut iter)?;
+                limit = v
+                    .parse::<usize>()
+                    .map_err(|_| CliError::InvalidArgs(format!("invalid --limit: {v}")))?;
+            }
+            "--include-files" => cfg.include_files = true,
+            other => {
+                return Err(CliError::InvalidArgs(format!(
+                    "unexpected argument for communities: {other}"
+                )))
+            }
+        }
+    }
+
+    let (identity, _, paths) = resolve_context(&opts.root, None, true)?;
+    let overlay = OverlayReader::open(&paths)?;
+    let report = analyze_overlay_with_repo(&overlay, Some(&identity.worktree_root), &cfg)?;
+    let shown: Vec<_> = report
+        .communities
+        .iter()
+        .take(limit.clamp(1, 200))
+        .cloned()
+        .collect();
+
+    if opts.json {
+        let payload = serde_json::json!({
+            "repo_id": identity.repo_id,
+            "worktree_id": identity.worktree_id,
+            "modularity_q": report.modularity_q,
+            "community_count": report.community_count,
+            "edge_confidence_counts": report.edge_confidence_counts,
+            "communities": shown,
+        });
+        Ok(serde_json::to_string_pretty(&payload)?)
+    } else if shown.is_empty() {
+        Ok("no communities detected".to_string())
+    } else {
+        let mut out = format!(
+            "leiden communities: {} (modularity Q={:.4})\n",
+            report.community_count, report.modularity_q
+        );
+        for c in shown {
+            let _ = writeln!(
+                &mut out,
+                "  {} [{}] members={} internal={} external={} cohesion={:.2}",
+                c.id, c.label, c.member_count, c.internal_edges, c.external_edges, c.cohesion
+            );
+        }
+        Ok(out.trim_end().to_string())
+    }
+}
+
+fn handle_god_nodes(opts: &mut GlobalOptions, args: &[String]) -> Result<String, CliError> {
+    let mut cfg = LeidenConfig::default();
+    let mut top: usize = 20;
+    let mut iter = args.iter();
+    while let Some(arg) = iter.next() {
+        if try_consume_global_flag(arg, &mut iter, opts)? {
+            continue;
+        }
+        match arg.as_str() {
+            "--top" => {
+                let v = next_flag_value("--top", &mut iter)?;
+                top = v
+                    .parse::<usize>()
+                    .map_err(|_| CliError::InvalidArgs(format!("invalid --top: {v}")))?;
+            }
+            "--min-degree" => {
+                let v = next_flag_value("--min-degree", &mut iter)?;
+                cfg.min_god_degree = Some(
+                    v.parse::<usize>()
+                        .map_err(|_| CliError::InvalidArgs(format!("invalid --min-degree: {v}")))?,
+                );
+            }
+            "--include-files" => cfg.include_files = true,
+            other => {
+                return Err(CliError::InvalidArgs(format!(
+                    "unexpected argument for god-nodes: {other}"
+                )))
+            }
+        }
+    }
+    cfg.max_god_nodes = top.clamp(1, 200);
+
+    let (identity, _, paths) = resolve_context(&opts.root, None, true)?;
+    let overlay = OverlayReader::open(&paths)?;
+    let report = analyze_overlay_with_repo(&overlay, Some(&identity.worktree_root), &cfg)?;
+
+    if opts.json {
+        let payload = serde_json::json!({
+            "repo_id": identity.repo_id,
+            "worktree_id": identity.worktree_id,
+            "modularity_q": report.modularity_q,
+            "god_nodes": report.god_nodes,
+        });
+        Ok(serde_json::to_string_pretty(&payload)?)
+    } else if report.god_nodes.is_empty() {
+        Ok("no god nodes detected above threshold".to_string())
+    } else {
+        let mut out = format!("god nodes ({}):\n", report.god_nodes.len());
+        for g in report.god_nodes {
+            let _ = writeln!(
+                &mut out,
+                "  [{}] {} ({}) deg={} (in={}, out={}, cross_comm={}, hub={:.2})",
+                g.risk_tier,
+                g.qualified_name,
+                g.community_id,
+                g.total_degree,
+                g.in_degree,
+                g.out_degree,
+                g.cross_community_edges,
+                g.hub_score
+            );
+        }
+        Ok(out.trim_end().to_string())
+    }
+}
+
 fn open_overlay_for_compare_target(
+    base_repo_id: &str,
     base_paths: &StoragePaths,
     target: &str,
 ) -> Result<OverlayReader, CliError> {
     let as_path = Path::new(target);
     if as_path.is_dir() {
-        let (_, _, target_paths) = resolve_context(as_path, None, true)?;
+        let (target_identity, _, target_paths) = resolve_context(as_path, None, true)?;
+        if target_identity.repo_id != base_repo_id {
+            return Err(CliError::InvalidArgs(format!(
+                "cross-repository compare rejected ({} != {base_repo_id})",
+                target_identity.repo_id
+            )));
+        }
         return Ok(OverlayReader::open(&target_paths)?);
     }
 
-    validate_safe_id("worktree_id", target)?;
+    validate_safe_id("worktree_id", target).map_err(|e| CliError::InvalidArgs(e.to_string()))?;
     if target == "base" {
         return Ok(OverlayReader::open_dbs(&base_paths.base_db_path, None)?);
     }
@@ -974,9 +1152,11 @@ fn handle_compare(opts: &mut GlobalOptions, args: &[String]) -> Result<String, C
         ));
     }
 
-    let (_, _, base_paths) = resolve_context(&opts.root, None, true)?;
-    let reader_a = open_overlay_for_compare_target(&base_paths, &positional[0])?;
-    let reader_b = open_overlay_for_compare_target(&base_paths, &positional[1])?;
+    let (base_identity, _, base_paths) = resolve_context(&opts.root, None, true)?;
+    let reader_a =
+        open_overlay_for_compare_target(&base_identity.repo_id, &base_paths, &positional[0])?;
+    let reader_b =
+        open_overlay_for_compare_target(&base_identity.repo_id, &base_paths, &positional[1])?;
     let diff = compare_overlays(&reader_a, &reader_b)?;
 
     if opts.json {
@@ -995,10 +1175,46 @@ fn handle_compare(opts: &mut GlobalOptions, args: &[String]) -> Result<String, C
     }
 }
 
+fn handle_status(opts: &mut GlobalOptions, args: &[String]) -> Result<String, CliError> {
+    let mut iter = args.iter();
+    while let Some(arg) = iter.next() {
+        if try_consume_global_flag(arg, &mut iter, opts)? {
+            continue;
+        }
+        return Err(CliError::InvalidArgs(format!(
+            "unexpected argument for status: {arg}"
+        )));
+    }
+
+    let (identity, base_sha, paths) = resolve_context(&opts.root, None, true)?;
+    let summary = build_kpi_summary(&identity, &base_sha, &paths, !opts.read_only)?;
+    if opts.json {
+        return render_kpi_summary_json(&summary);
+    }
+
+    Ok(format!(
+        "repo={} sha={} worktree={} indexed={} nodes={} edges={} clusters={} god_nodes={} stale_artifacts={} checkpoints={} elapsed_ms={}",
+        summary.repo_id,
+        summary.git_sha,
+        summary.worktree_id,
+        summary.indexed,
+        summary.nodes_count,
+        summary.edges_count,
+        summary.clusters_count,
+        summary.god_nodes_count,
+        summary.stale_artifacts_count,
+        summary.recent_checkpoints.len(),
+        summary.elapsed_ms
+    ))
+}
+
 fn handle_export(opts: &mut GlobalOptions, args: &[String]) -> Result<String, CliError> {
     let mut format = ExportFormat::Json;
     let mut limit: Option<usize> = None;
     let mut entry: Option<String> = None;
+    let mut summary = false;
+    let mut embed = false;
+    let mut output: Option<String> = None;
 
     let mut iter = args.iter();
     while let Some(arg) = iter.next() {
@@ -1021,6 +1237,12 @@ fn handle_export(opts: &mut GlobalOptions, args: &[String]) -> Result<String, Cl
                 let val = next_flag_value("--entry", &mut iter)?;
                 entry = Some(val.to_string());
             }
+            "--summary" => summary = true,
+            "--embed" => embed = true,
+            "--output" => {
+                let val = next_flag_value("--output", &mut iter)?;
+                output = Some(val.to_string());
+            }
             other => {
                 return Err(CliError::InvalidArgs(format!(
                     "unexpected argument for export: {other}"
@@ -1029,13 +1251,108 @@ fn handle_export(opts: &mut GlobalOptions, args: &[String]) -> Result<String, Cl
         }
     }
 
-    let (identity, base_sha, paths) = resolve_context(&opts.root, None, true)?;
-    let ir = build_canonical_ir(&identity, &base_sha, &paths, limit, entry.as_deref())?;
-    match format {
-        ExportFormat::Json => render_ir_json(&ir),
-        ExportFormat::Mermaid => Ok(render_mermaid(&ir).trim_end().to_string()),
-        ExportFormat::Dot => Ok(render_dot(&ir).trim_end().to_string()),
+    if summary && format != ExportFormat::Json {
+        return Err(CliError::InvalidArgs(
+            "--summary is only supported with --format json".to_string(),
+        ));
     }
+
+    if format == ExportFormat::MarkdownVault && output.is_none() {
+        return Err(CliError::InvalidArgs(
+            "--format markdown-vault requires --output <dir>".to_string(),
+        ));
+    }
+
+    if output.is_some() {
+        require_writable(opts, "export --output")?;
+    }
+
+    let (identity, base_sha, paths) = resolve_context(&opts.root, None, true)?;
+    let safe_output = if let Some(ref out_rel) = output {
+        let jail = WorkspaceJail::new(&identity.worktree_root)?;
+        let dest = jail.resolve(Path::new(out_rel))?;
+        let rel = to_posix_rel(jail.root(), &dest).unwrap_or_else(|_| dest.display().to_string());
+        Some((dest, rel))
+    } else {
+        None
+    };
+
+    if format == ExportFormat::MarkdownVault {
+        let (dest, _rel) = safe_output.ok_or_else(|| {
+            CliError::InvalidArgs("--format markdown-vault requires --output <dir>".to_string())
+        })?;
+        let stats = export_markdown_vault(&identity, &base_sha, &paths, &dest, limit)?;
+        if opts.json {
+            return Ok(serde_json::to_string_pretty(&stats)?);
+        }
+        return Ok(format!(
+            "exported Markdown vault ({} files: {} communities, {} symbols, {} vault notes, {} bridges) to {}",
+            stats.total_files,
+            stats.community_notes,
+            stats.symbol_notes,
+            stats.vault_notes,
+            stats.bridge_notes,
+            stats.output_dir
+        ));
+    }
+
+    let rendered = if summary {
+        let kpi = build_kpi_summary(&identity, &base_sha, &paths, !opts.read_only)?;
+        render_kpi_summary_json(&kpi)?
+    } else {
+        match format {
+            ExportFormat::Html => {
+                let bundle =
+                    build_html_bundle(&identity, &base_sha, &paths, limit, entry.as_deref(), embed)?;
+                render_standalone_html(&bundle)?
+            }
+            ExportFormat::Json | ExportFormat::Mermaid | ExportFormat::Dot => {
+                let ir = build_canonical_ir(&identity, &base_sha, &paths, limit, entry.as_deref())?;
+                match format {
+                    ExportFormat::Json => render_ir_json(&ir)?,
+                    ExportFormat::Mermaid => render_mermaid(&ir).trim_end().to_string(),
+                    ExportFormat::Dot => render_dot(&ir).trim_end().to_string(),
+                    ExportFormat::Html | ExportFormat::MarkdownVault => unreachable!(),
+                }
+            }
+            ExportFormat::MarkdownVault => unreachable!(),
+        }
+    };
+
+    if let Some((dest, rel)) = safe_output {
+        if let Some(parent) = dest.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        let parent = dest.parent().unwrap_or(&identity.worktree_root);
+        let seq = BASE_TMP_SEQ.fetch_add(1, Ordering::Relaxed);
+        let tmp_dest = parent.join(format!(
+            ".{}.tmp.{}.{seq}",
+            dest.file_name().and_then(|s| s.to_str()).unwrap_or("export"),
+            std::process::id()
+        ));
+        if let Err(err) = fs::write(&tmp_dest, rendered.as_bytes()).and_then(|_| fs::rename(&tmp_dest, &dest)) {
+            let _ = fs::remove_file(&tmp_dest);
+            return Err(err.into());
+        }
+        if opts.json {
+            return Ok(serde_json::to_string_pretty(&serde_json::json!({
+                "status": "ok",
+                "output_path": rel,
+                "bytes": rendered.len(),
+                "embed": embed,
+                "format": match format {
+                    ExportFormat::Json => "json",
+                    ExportFormat::Mermaid => "mermaid",
+                    ExportFormat::Dot => "dot",
+                    ExportFormat::Html => "html",
+                    ExportFormat::MarkdownVault => "markdown-vault",
+                }
+            }))?);
+        }
+        return Ok(format!("exported {} bytes to {}", rendered.len(), rel));
+    }
+
+    Ok(rendered)
 }
 
 fn parse_handoff_status(raw: &str) -> Result<HandoffStatus, CliError> {
@@ -1053,7 +1370,7 @@ fn parse_handoff_status(raw: &str) -> Result<HandoffStatus, CliError> {
 fn handle_vault(opts: &mut GlobalOptions, args: &[String]) -> Result<String, CliError> {
     if args.is_empty() {
         return Err(CliError::InvalidArgs(
-            "vault requires a subcommand: publish|search|sync|claim|release|handoff-enqueue|handoff-transition|timeline|links".into(),
+            "vault requires a subcommand: publish|search|sync|claim|release|handoff-enqueue|handoff-transition|timeline|links|pattern|bridge".into(),
         ));
     }
 
@@ -1069,7 +1386,7 @@ fn handle_vault(opts: &mut GlobalOptions, args: &[String]) -> Result<String, Cli
             let mut story_id = String::new();
             let mut summary = String::new();
             let mut body = String::new();
-            let mut updated_at = DEFAULT_TIMESTAMP.to_string();
+            let mut updated_at = utc_now_rfc3339();
             let mut touched_files = Vec::new();
             let mut touched_symbols = Vec::new();
             let mut annotations = Vec::new();
@@ -1231,7 +1548,7 @@ fn handle_vault(opts: &mut GlobalOptions, args: &[String]) -> Result<String, Cli
             let mut harness_id: Option<String> = None;
             let mut session_id: Option<String> = None;
             let mut worktree_id: Option<String> = None;
-            let mut claimed_at = DEFAULT_TIMESTAMP.to_string();
+            let mut claimed_at = utc_now_rfc3339();
             let mut claim_list = Vec::new();
 
             let mut iter = rest.iter();
@@ -1333,7 +1650,7 @@ fn handle_vault(opts: &mut GlobalOptions, args: &[String]) -> Result<String, Cli
             let mut touched_files = Vec::new();
             let mut touched_symbols = Vec::new();
             let mut annotations = Vec::new();
-            let mut timestamp = DEFAULT_TIMESTAMP.to_string();
+            let mut timestamp = utc_now_rfc3339();
 
             let mut iter = rest.iter();
             while let Some(arg) = iter.next() {
@@ -1415,7 +1732,7 @@ fn handle_vault(opts: &mut GlobalOptions, args: &[String]) -> Result<String, Cli
             let mut status: Option<HandoffStatus> = None;
             let mut harness: Option<String> = None;
             let mut session: Option<String> = None;
-            let mut updated_at = DEFAULT_TIMESTAMP.to_string();
+            let mut updated_at = utc_now_rfc3339();
 
             let mut iter = rest.iter();
             while let Some(arg) = iter.next() {
@@ -1561,9 +1878,388 @@ fn handle_vault(opts: &mut GlobalOptions, args: &[String]) -> Result<String, Cli
                 Ok(out.trim_end().to_string())
             }
         }
+        "pattern" => {
+            if rest.is_empty() {
+                return Err(CliError::InvalidArgs(
+                    "vault pattern requires <decision|lesson|runbook|checkpoint|profile|garden>".into(),
+                ));
+            }
+            let kind = VaultPatternKind::parse(&rest[0])
+                .map_err(|e| CliError::InvalidArgs(e.to_string()))?;
+            let mut id: Option<String> = None;
+            let mut title: Option<String> = None;
+            let mut body = String::new();
+            let mut summary = String::new();
+            let mut harness_id = "cli".to_string();
+            let mut session_id = String::new();
+            let mut status = "active".to_string();
+            let mut supersedes: Option<String> = None;
+            let mut supersedes_harness: Option<String> = None;
+            let mut files: Vec<String> = Vec::new();
+            let mut symbols: Vec<String> = Vec::new();
+            let mut tags: Vec<String> = Vec::new();
+            let mut updated_at = utc_now_rfc3339();
+
+            let mut iter = rest[1..].iter();
+            while let Some(arg) = iter.next() {
+                if try_consume_global_flag(arg, &mut iter, opts)? {
+                    continue;
+                }
+                match arg.as_str() {
+                    "--id" => id = Some(next_flag_value("--id", &mut iter)?.into()),
+                    "--title" => title = Some(next_flag_value("--title", &mut iter)?.into()),
+                    "--body" => body = next_flag_value("--body", &mut iter)?.into(),
+                    "--summary" => summary = next_flag_value("--summary", &mut iter)?.into(),
+                    "--harness" => harness_id = next_flag_value("--harness", &mut iter)?.into(),
+                    "--session" => session_id = next_flag_value("--session", &mut iter)?.into(),
+                    "--status" => status = next_flag_value("--status", &mut iter)?.into(),
+                    "--supersedes" => {
+                        supersedes = Some(next_flag_value("--supersedes", &mut iter)?.into())
+                    }
+                    "--supersedes-harness" => {
+                        supersedes_harness =
+                            Some(next_flag_value("--supersedes-harness", &mut iter)?.into())
+                    }
+                    "--updated-at" => updated_at = next_flag_value("--updated-at", &mut iter)?.into(),
+                    "--files" | "--file" => push_csv(&mut files, next_flag_value(arg, &mut iter)?),
+                    "--symbols" | "--symbol" => push_csv(&mut symbols, next_flag_value(arg, &mut iter)?),
+                    "--tags" | "--tag" => push_csv(&mut tags, next_flag_value(arg, &mut iter)?),
+                    other => {
+                        return Err(CliError::InvalidArgs(format!(
+                            "unexpected argument for vault pattern: {other}"
+                        )))
+                    }
+                }
+            }
+
+            require_writable(opts, "vault pattern")?;
+            let entry_id =
+                id.ok_or_else(|| CliError::InvalidArgs("vault pattern requires --id".into()))?;
+            let entry_title =
+                title.ok_or_else(|| CliError::InvalidArgs("vault pattern requires --title".into()))?;
+            if supersedes
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                == Some(entry_id.as_str())
+            {
+                return Err(CliError::InvalidArgs(
+                    "supersedes ID must differ from entry ID".into(),
+                ));
+            }
+            let (identity, _, paths) = resolve_context(&opts.root, None, true)?;
+            let code_refs = snapshot_code_refs(&identity.worktree_root, &files, &symbols);
+            let entry = VaultPatternEntry {
+                id: entry_id.clone(),
+                kind,
+                title: entry_title,
+                harness_id: harness_id.clone(),
+                session_id,
+                repo_id: identity.repo_id.clone(),
+                git_sha: identity.head_sha.clone(),
+                branch: identity.branch.clone(),
+                worktree_id: identity.worktree_id.clone(),
+                status,
+                valid_from_sha: identity.head_sha.clone(),
+                valid_to_sha: None,
+                superseded_by: None,
+                tags,
+                touched_files: files,
+                touched_symbols: symbols,
+                code_refs,
+                native_artifact_refs: Vec::new(),
+                updated_at,
+                summary: if summary.is_empty() { body.clone() } else { summary },
+                body,
+            };
+            let written = publish_pattern_entry(&paths.vault_root, &entry)?;
+            if let Some(old_id) = supersedes.as_deref().filter(|s| !s.trim().is_empty()) {
+                supersede_pattern_entry(
+                    &paths.vault_root,
+                    kind,
+                    Some(supersedes_harness.as_deref().unwrap_or(&harness_id)),
+                    old_id,
+                    &entry_id,
+                    &identity.head_sha,
+                )?;
+            }
+            let graph_reader = if paths.base_db_path.is_file() {
+                Some(GraphReader::open_immutable_readonly(&paths.base_db_path)?)
+            } else {
+                None
+            };
+            let link_stats = link_vault_to_graph(&paths.vault_root, graph_reader.as_ref())?;
+            if opts.json {
+                Ok(serde_json::to_string_pretty(&serde_json::json!({
+                    "published": true,
+                    "kind": kind.as_str(),
+                    "id": entry_id,
+                    "path": written.to_string_lossy().replace('\\', "/"),
+                    "link_stats": link_stats,
+                }))?)
+            } else {
+                Ok(format!("published {} pattern {}", kind.as_str(), entry_id))
+            }
+        }
+        "bridge" => {
+            let mut do_scan = false;
+            let mut check_stale = false;
+            let mut iter = rest.iter();
+            while let Some(arg) = iter.next() {
+                if try_consume_global_flag(arg, &mut iter, opts)? {
+                    continue;
+                }
+                match arg.as_str() {
+                    "--scan" => do_scan = true,
+                    "--check-stale" => check_stale = true,
+                    other => {
+                        return Err(CliError::InvalidArgs(format!(
+                            "unexpected argument for vault bridge: {other}"
+                        )))
+                    }
+                }
+            }
+
+            let (identity, _, paths) = resolve_context(&opts.root, None, true)?;
+            let sync_report = if do_scan {
+                require_writable(opts, "vault bridge --scan")?;
+                let rep = bridge_native_artifacts_with_axis(
+                    &identity.worktree_root,
+                    &paths.vault_root,
+                    &[],
+                    &identity.repo_id,
+                    &identity.head_sha,
+                    &utc_now_rfc3339(),
+                )?;
+                let graph_reader = if paths.base_db_path.is_file() {
+                    Some(GraphReader::open_immutable_readonly(&paths.base_db_path)?)
+                } else {
+                    None
+                };
+                let _ = link_vault_to_graph(&paths.vault_root, graph_reader.as_ref())?;
+                Some(rep)
+            } else {
+                None
+            };
+
+            let pointers = read_artifact_bridge(&paths.vault_root)?;
+            let discovered = if pointers.is_empty() && !do_scan {
+                scan_native_artifacts(&identity.worktree_root, &[])?
+            } else {
+                Vec::new()
+            };
+            let freshness = if check_stale || !pointers.is_empty() || !list_pattern_entries(&paths.vault_root, None)?.is_empty() {
+                let base_opt = paths.base_db_path.is_file().then_some(paths.base_db_path.as_path());
+                let delta_opt = paths.delta_db_path.is_file().then_some(paths.delta_db_path.as_path());
+                Some(evaluate_freshness(
+                    &identity.worktree_root,
+                    &paths.vault_root,
+                    base_opt,
+                    delta_opt,
+                )?)
+            } else {
+                None
+            };
+
+            if opts.json {
+                Ok(serde_json::to_string_pretty(&serde_json::json!({
+                    "sync_report": sync_report,
+                    "bridged_pointers": pointers,
+                    "discovered_unbridged": discovered,
+                    "freshness": freshness,
+                }))?)
+            } else {
+                let stale_cnt = freshness
+                    .as_ref()
+                    .map(|f| f.stale_by_code_change_count)
+                    .unwrap_or(0);
+                Ok(format!(
+                    "vault bridge: {} bridged pointers ({} unbridged discovered), {} STALE_BY_CODE_CHANGE",
+                    pointers.len(),
+                    discovered.len(),
+                    stale_cnt
+                ))
+            }
+        }
         other => Err(CliError::InvalidArgs(format!(
             "unknown vault subcommand '{other}'"
         ))),
+    }
+}
+
+fn push_csv(out: &mut Vec<String>, raw: &str) {
+    for part in raw.split(',') {
+        let trimmed = part.trim();
+        if !trimmed.is_empty() {
+            out.push(trimmed.to_string());
+        }
+    }
+}
+
+fn handle_context(opts: &mut GlobalOptions, args: &[String]) -> Result<String, CliError> {
+    let mut task: Option<String> = None;
+    let mut files: Vec<String> = Vec::new();
+    let mut harness_id: Option<String> = None;
+    let mut max_chars: usize = 4_000;
+
+    let mut iter = args.iter();
+    while let Some(arg) = iter.next() {
+        if try_consume_global_flag(arg, &mut iter, opts)? {
+            continue;
+        }
+        match arg.as_str() {
+            "--files" | "--file" => push_csv(&mut files, next_flag_value(arg, &mut iter)?),
+            "--harness" => harness_id = Some(next_flag_value("--harness", &mut iter)?.into()),
+            "--max-chars" => {
+                let v = next_flag_value("--max-chars", &mut iter)?;
+                max_chars = v
+                    .parse::<usize>()
+                    .map_err(|_| CliError::InvalidArgs(format!("invalid --max-chars: {v}")))?;
+            }
+            other if other.starts_with('-') => {
+                return Err(CliError::InvalidArgs(format!(
+                    "unexpected flag for context: {other}"
+                )))
+            }
+            other => {
+                if task.is_none() {
+                    task = Some(other.to_string());
+                } else {
+                    task = Some(format!("{} {other}", task.as_deref().unwrap_or("")));
+                }
+            }
+        }
+    }
+
+    let task_q = task.ok_or_else(|| CliError::InvalidArgs("context requires <task>".into()))?;
+    let mut mcp_args = serde_json::json!({
+        "task": task_q,
+        "files": files,
+        "max_chars": max_chars.clamp(500, 5_000),
+    });
+    if let Some(h) = harness_id {
+        mcp_args["harness_id"] = serde_json::Value::String(h);
+    }
+
+    let outcome = execute_tool(&opts.root, "pg_context", &mcp_args)?;
+    if outcome.is_error {
+        return Err(CliError::InvalidArgs(outcome.payload.to_string()));
+    }
+    if opts.json {
+        Ok(serde_json::to_string_pretty(&outcome.payload)?)
+    } else {
+        let g_cnt = outcome.payload["graph_hits"].as_array().map(|a| a.len()).unwrap_or(0);
+        let v_cnt = outcome.payload["vault_hits"].as_array().map(|a| a.len()).unwrap_or(0);
+        let n_cnt = outcome.payload["native_artifacts"].as_array().map(|a| a.len()).unwrap_or(0);
+        let s_cnt = outcome.payload["stale_alerts"].as_array().map(|a| a.len()).unwrap_or(0);
+        Ok(format!(
+            "context '{}': graph_hits={} vault_hits={} native_artifacts={} stale_alerts={}",
+            outcome.payload["task"].as_str().unwrap_or(""),
+            g_cnt,
+            v_cnt,
+            n_cnt,
+            s_cnt
+        ))
+    }
+}
+
+fn handle_checkpoint(opts: &mut GlobalOptions, args: &[String]) -> Result<String, CliError> {
+    let mut harness_id: Option<String> = None;
+    let mut session_id: Option<String> = None;
+    let mut goal: Option<String> = None;
+    let mut checkpoint_id: Option<String> = None;
+    let mut completed: Vec<String> = Vec::new();
+    let mut next: Vec<String> = Vec::new();
+    let mut blockers: Vec<String> = Vec::new();
+    let mut files: Vec<String> = Vec::new();
+    let mut symbols: Vec<String> = Vec::new();
+    let mut native_artifact: Option<String> = None;
+    let mut supersedes: Option<String> = None;
+    let mut supersedes_harness: Option<String> = None;
+    let mut updated_at = utc_now_rfc3339();
+
+    let mut iter = args.iter();
+    while let Some(arg) = iter.next() {
+        if try_consume_global_flag(arg, &mut iter, opts)? {
+            continue;
+        }
+        match arg.as_str() {
+            "--harness" => harness_id = Some(next_flag_value("--harness", &mut iter)?.into()),
+            "--session" => session_id = Some(next_flag_value("--session", &mut iter)?.into()),
+            "--goal" => goal = Some(next_flag_value("--goal", &mut iter)?.into()),
+            "--id" => checkpoint_id = Some(next_flag_value("--id", &mut iter)?.into()),
+            "--supersedes" => supersedes = Some(next_flag_value("--supersedes", &mut iter)?.into()),
+            "--supersedes-harness" => {
+                supersedes_harness = Some(next_flag_value("--supersedes-harness", &mut iter)?.into())
+            }
+            "--completed" => push_csv(&mut completed, next_flag_value("--completed", &mut iter)?),
+            "--next" => push_csv(&mut next, next_flag_value("--next", &mut iter)?),
+            "--blockers" => push_csv(&mut blockers, next_flag_value("--blockers", &mut iter)?),
+            "--files" | "--file" => push_csv(&mut files, next_flag_value(arg, &mut iter)?),
+            "--symbols" | "--symbol" => push_csv(&mut symbols, next_flag_value(arg, &mut iter)?),
+            "--native-artifact" => {
+                native_artifact = Some(next_flag_value("--native-artifact", &mut iter)?.into())
+            }
+            "--updated-at" => updated_at = next_flag_value("--updated-at", &mut iter)?.into(),
+            other => {
+                return Err(CliError::InvalidArgs(format!(
+                    "unexpected argument for checkpoint: {other}"
+                )))
+            }
+        }
+    }
+
+    require_writable(opts, "checkpoint")?;
+    let h = harness_id.ok_or_else(|| CliError::InvalidArgs("checkpoint requires --harness".into()))?;
+    let s = session_id.ok_or_else(|| CliError::InvalidArgs("checkpoint requires --session".into()))?;
+    let g = goal.ok_or_else(|| CliError::InvalidArgs("checkpoint requires --goal".into()))?;
+
+    let (identity, _, paths) = resolve_context(&opts.root, None, true)?;
+    let graph_reader = if paths.delta_db_path.is_file() {
+        Some(GraphReader::open_immutable_readonly(&paths.delta_db_path)?)
+    } else if paths.base_db_path.is_file() {
+        Some(GraphReader::open_immutable_readonly(&paths.base_db_path)?)
+    } else {
+        None
+    };
+
+    let outcome = create_checkpoint_with_options(
+        &identity.worktree_root,
+        &paths.vault_root,
+        graph_reader.as_ref(),
+        &CheckpointInput {
+            checkpoint_id,
+            pattern: None,
+            title: None,
+            status: None,
+            tags: Vec::new(),
+            repo_id: identity.repo_id.clone(),
+            git_sha: identity.head_sha.clone(),
+            supersedes,
+            harness_id: h,
+            session_id: s,
+            goal: g,
+            completed_steps: completed,
+            next_steps: next,
+            blockers,
+            touched_files: files,
+            touched_symbols: symbols,
+            native_artifact_path: native_artifact,
+            branch: identity.branch,
+            worktree_id: identity.worktree_id,
+            updated_at,
+        },
+        supersedes_harness.as_deref(),
+        None,
+    )?;
+
+    if opts.json {
+        Ok(serde_json::to_string_pretty(&outcome)?)
+    } else {
+        Ok(format!(
+            "saved checkpoint {} ({} code_refs)",
+            outcome.checkpoint_id, outcome.code_refs_count
+        ))
     }
 }
 
@@ -1781,4 +2477,41 @@ fn handle_mcp(opts: &mut GlobalOptions, args: &[String]) -> Result<String, CliEr
     let cfg = McpServerConfig::new(identity.worktree_root, opts.read_only);
     run_stdio_server(cfg)?;
     Ok(String::new())
+}
+
+fn handle_ui(opts: &mut GlobalOptions, args: &[String]) -> Result<String, CliError> {
+    let mut port: u16 = 0;
+    let mut open_browser = true;
+    let mut iter = args.iter();
+    while let Some(arg) = iter.next() {
+        if try_consume_global_flag(arg, &mut iter, opts)? {
+            continue;
+        }
+        match arg.as_str() {
+            "--port" => {
+                let raw = next_flag_value("--port", &mut iter)?;
+                port = raw
+                    .parse::<u16>()
+                    .map_err(|_| CliError::InvalidArgs(format!("invalid --port '{raw}'")))?;
+                if is_prohibited_port(port) {
+                    return Err(CliError::InvalidArgs(format!(
+                        "port {port} is prohibited by infrastructure port isolation policy"
+                    )));
+                }
+            }
+            "--no-open" => open_browser = false,
+            other => {
+                return Err(CliError::InvalidArgs(format!(
+                    "unexpected argument for ui: {other}"
+                )))
+            }
+        }
+    }
+
+    run_ui_server(UiServerConfig {
+        root: opts.root.clone(),
+        port,
+        read_only: opts.read_only,
+        open_browser,
+    })
 }

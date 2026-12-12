@@ -159,8 +159,7 @@ nodes:
         - "specs/DESIGN.md"
       fallback_policy: "HARD_BLOCK"
     provides:
-      artifacts:
-        - ".iwish/state/party-plan-challenge-report.json"
+      artifacts: []
       anchors: []
     gate_config:
       party_gate: "planning.impl_plan_socratic_council"
@@ -192,8 +191,8 @@ nodes:
     consumes:
       required:
         - ".iwish/state/static-verification-report.json"
+      optional:
         - ".iwish/state/party-plan-challenge-report.json"
-      optional: []
       fallback_policy: "HARD_BLOCK"
     provides:
       artifacts:

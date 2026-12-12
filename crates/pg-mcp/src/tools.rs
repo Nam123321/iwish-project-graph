@@ -1,18 +1,22 @@
 use crate::ingest::run_ingest;
-use crate::safety::wrap_vault_search_payload;
 use crate::McpError;
 use pg_core::{
-    resolve_repo_identity, resolve_storage_paths, to_posix_rel, ProjectGraphConfig, RepoIdentity,
-    StoragePaths, WorkspaceJail,
+    is_hardlinked_regular_file, is_internal_excluded_dir, is_sensitive_filename,
+    redact_secrets_and_paths, resolve_repo_identity, resolve_storage_paths, to_posix_rel,
+    utc_now_rfc3339, ProjectGraphConfig, RepoIdentity, StoragePaths, WorkspaceJail,
 };
 use pg_extract::{index_files_with_reader, index_workspace};
-use pg_store::GraphReader;
+use pg_store::{classify_edge_props, extract_provenance_from_props, GraphReader};
 use pg_vault::{
-    link_vault_to_graph, search_vault, publish_session_capsule, SessionCapsule, VaultSearchFilters,
+    create_checkpoint_with_options, evaluate_freshness, link_vault_to_graph, list_pattern_entries,
+    publish_session_capsule, read_artifact_bridge, read_handoff_queue, scan_native_artifacts,
+    search_vault, truncate_chars, CheckpointInput, FreshnessStatus, SessionCapsule,
+    VaultPatternKind, VaultSearchFilters,
 };
 use pg_worktree::{
-    compare_overlays, detect_git_delta, materialize_delta_overlay_with, read_manifest,
-    resolve_base_commit, write_manifest, GitDelta, OverlayEdge, OverlayNode, OverlayReader,
+    analyze_overlay_with_repo, classify_layer_hint, compare_overlays, detect_git_delta,
+    materialize_delta_overlay_with, read_manifest, resolve_base_commit, with_coordinator_lock,
+    write_manifest, GitDelta, LeidenConfig, OverlayEdge, OverlayNode, OverlayReader,
     WorktreeManifest, WorktreeOverlayEntry,
 };
 use serde_json::{json, Value};
@@ -53,21 +57,31 @@ struct RepoContext {
 }
 
 fn base_sha_key12(sha: &str) -> &str {
-    if sha.len() >= 12 {
-        &sha[..12]
-    } else {
-        sha
+    match sha.char_indices().nth(12) {
+        Some((idx, _)) => &sha[..idx],
+        None => sha,
     }
 }
 
-fn resolve_context(project_root: &Path) -> Result<RepoContext, McpError> {
+fn validate_db_override_repo(db_path: &Path, expected_repo_id: &str) -> Result<(), McpError> {
+    if !db_path.is_file() {
+        return Ok(());
+    }
+    let reader = GraphReader::open_immutable_readonly(db_path)?;
+    if let Some(stored) = reader.get_meta("repo_id")? {
+        if !stored.is_empty() && stored != expected_repo_id {
+            return Err(McpError::Core(pg_core::CoreError::PathEscape(format!(
+                "DB override repo_id {stored} does not match active repo {expected_repo_id}"
+            ))));
+        }
+    }
+    Ok(())
+}
+
+fn resolve_context_inner(project_root: &Path, allow_env_db_overrides: bool) -> Result<RepoContext, McpError> {
     let identity = resolve_repo_identity(project_root)?;
     let git_base = resolve_base_commit(&identity.worktree_root).unwrap_or_else(|_| {
-        if identity.head_sha.is_empty() {
-            "head".to_string()
-        } else {
-            identity.head_sha.clone()
-        }
+        identity.head_sha.clone()
     });
     let probe_paths = resolve_storage_paths(&identity, base_sha_key12(&git_base), None, None);
     let base_sha = if let Some(manifest) = read_manifest(&probe_paths.cache_root)? {
@@ -82,11 +96,17 @@ fn resolve_context(project_root: &Path) -> Result<RepoContext, McpError> {
     };
     let mut paths = resolve_storage_paths(&identity, base_sha_key12(&base_sha), None, None);
 
-    if let Some(base_override) = env::var_os("PG_BASE_DB").filter(|v| !v.is_empty()) {
-        paths.base_db_path = PathBuf::from(base_override);
-    }
-    if let Some(delta_override) = env::var_os("PG_DELTA_DB").filter(|v| !v.is_empty()) {
-        paths.delta_db_path = PathBuf::from(delta_override);
+    if allow_env_db_overrides {
+        if let Some(base_override) = env::var_os("PG_BASE_DB").filter(|v| !v.is_empty()) {
+            let p = PathBuf::from(base_override);
+            validate_db_override_repo(&p, &identity.repo_id)?;
+            paths.base_db_path = p;
+        }
+        if let Some(delta_override) = env::var_os("PG_DELTA_DB").filter(|v| !v.is_empty()) {
+            let p = PathBuf::from(delta_override);
+            validate_db_override_repo(&p, &identity.repo_id)?;
+            paths.delta_db_path = p;
+        }
     }
 
     Ok(RepoContext {
@@ -96,25 +116,36 @@ fn resolve_context(project_root: &Path) -> Result<RepoContext, McpError> {
     })
 }
 
+fn resolve_context(project_root: &Path) -> Result<RepoContext, McpError> {
+    resolve_context_inner(project_root, true)
+}
+
 fn glob_match(pattern: &str, text: &str) -> bool {
-    fn rec(p: &[u8], t: &[u8]) -> bool {
-        if p.is_empty() {
-            return t.is_empty();
-        }
-        match p[0] {
-            b'*' => {
-                for i in 0..=t.len() {
-                    if rec(&p[1..], &t[i..]) {
-                        return true;
-                    }
-                }
-                false
-            }
-            b'?' => !t.is_empty() && rec(&p[1..], &t[1..]),
-            ch => !t.is_empty() && t[0] == ch && rec(&p[1..], &t[1..]),
+    let p = pattern.as_bytes();
+    let t = text.as_bytes();
+    let (mut pi, mut ti) = (0usize, 0usize);
+    let (mut star_pi, mut match_ti) = (None, 0usize);
+
+    while ti < t.len() {
+        if pi < p.len() && (p[pi] == b'?' || p[pi] == t[ti]) {
+            pi += 1;
+            ti += 1;
+        } else if pi < p.len() && p[pi] == b'*' {
+            star_pi = Some(pi);
+            match_ti = ti;
+            pi += 1;
+        } else if let Some(sp) = star_pi {
+            pi = sp + 1;
+            match_ti += 1;
+            ti = match_ti;
+        } else {
+            return false;
         }
     }
-    rec(pattern.as_bytes(), text.as_bytes())
+    while pi < p.len() && p[pi] == b'*' {
+        pi += 1;
+    }
+    pi == p.len()
 }
 
 type ObservedEdgeKey = (String, String);
@@ -165,27 +196,17 @@ fn load_observed_calls(
 }
 
 fn layer_hint_for_node(node: &OverlayNode) -> &'static str {
-    let fp = node.file_path.as_str();
-    match node.label.as_str() {
-        "Route" => "api",
-        "Table" => "data",
-        "Test" => "test",
-        _ if fp.contains("/tests/") || fp.starts_with("tests/") || fp.ends_with("_test.rs") => {
-            "test"
-        }
-        _ if fp.contains("/api/") || fp.contains("routes") => "api",
-        _ if fp.contains("/db/") || fp.contains("store") || fp.contains("schema") => "data",
-        _ => "core",
-    }
+    classify_layer_hint(&node.label, &node.file_path)
 }
 
-fn edge_provenance(edge: &OverlayEdge) -> &'static str {
-    match edge.edge_type.as_str() {
-        "HTTP_CALLS" => "http_match",
-        "READS_TABLE" | "WRITES" => "schema_ref",
-        "MENTIONS" | "SUPERSEDES" => "doc_ref",
-        _ => "static_ast",
-    }
+fn sanitize_mermaid_text(raw: &str) -> String {
+    raw.replace(['"', '[', ']', '(', ')', '{', '}', '|', '\r', '\n'], " ")
+        .trim()
+        .to_string()
+}
+
+fn edge_provenance(edge: &OverlayEdge) -> String {
+    extract_provenance_from_props(&edge.edge_type, &edge.props_json)
 }
 
 fn query_coverage_summary(db_path: &Path) -> Result<(i64, i64, i64), McpError> {
@@ -196,21 +217,21 @@ fn query_coverage_summary(db_path: &Path) -> Result<(i64, i64, i64), McpError> {
     let conn = reader.connection();
     let indexed_files: i64 = conn
         .query_row("SELECT COUNT(*) FROM file_hashes", [], |r| r.get(0))
-        .unwrap_or(0);
+        .map_err(pg_store::StoreError::from)?;
     let parse_partial: i64 = conn
         .query_row(
             "SELECT COUNT(*) FROM index_coverage WHERE kind = 'parse_partial'",
             [],
             |r| r.get(0),
         )
-        .unwrap_or(0);
+        .map_err(pg_store::StoreError::from)?;
     let skipped: i64 = conn
         .query_row(
             "SELECT COUNT(*) FROM index_coverage WHERE kind LIKE 'skipped%'",
             [],
             |r| r.get(0),
         )
-        .unwrap_or(0);
+        .map_err(pg_store::StoreError::from)?;
     Ok((indexed_files, parse_partial, skipped))
 }
 
@@ -229,15 +250,15 @@ pub fn execute_tool(
     args: &Value,
 ) -> Result<ToolExecutionOutcome, McpError> {
     match name {
+        "pg_context" => handle_pg_context(project_root, args),
         "pg_search" => handle_pg_search(project_root, args),
         "pg_callers" => handle_pg_callers(project_root, args),
         "pg_trace" => handle_pg_trace(project_root, args),
         "pg_impact" => handle_pg_impact(project_root, args),
-        "pg_compare" => handle_pg_compare(project_root, args),
+        "pg_analyze" => handle_pg_analyze(project_root, args),
         "pg_export" => handle_pg_export(project_root, args),
-        "pg_vault_search" => handle_pg_vault_search(project_root, args),
+        "pg_checkpoint" => handle_pg_checkpoint(project_root, args),
         "pg_index" => handle_pg_index(project_root, args),
-        "pg_vault_publish" => handle_pg_vault_publish(project_root, args),
         "pg_ingest" => handle_pg_ingest(project_root, args),
         _ => Ok(ToolExecutionOutcome::err(format!("unknown tool: {name}"))),
     }
@@ -334,17 +355,24 @@ fn handle_pg_callers(project_root: &Path, args: &Value) -> Result<ToolExecutionO
     let observed = load_observed_calls(&ctx.paths)?;
     let node = reader.get_node_by_qn(qn)?;
 
-    let format_hit = |source_qn: String, target_qn: String, et: String, url_path: Option<String>| {
+    let format_hit = |source_qn: String,
+                      target_qn: String,
+                      et: String,
+                      url_path: Option<String>,
+                      props_json: String| {
         let obs_hits = observed
             .get(&(source_qn.clone(), target_qn.clone()))
             .map(|v| v.iter().map(|(_, c, _)| *c).sum::<i64>())
             .unwrap_or(0);
+        let (conf, _) = classify_edge_props(&et, &props_json);
+        let base_prov = extract_provenance_from_props(&et, &props_json);
         json!({
             "source_qn": source_qn,
             "target_qn": target_qn,
             "edge_type": et,
             "url_path": url_path,
-            "provenance": if obs_hits > 0 { "static_ast+observed" } else { "static_ast" },
+            "provenance": if obs_hits > 0 { format!("{base_prov}+observed") } else { base_prov },
+            "confidence": conf.as_str(),
             "observed_hit_count": obs_hits,
         })
     };
@@ -354,7 +382,7 @@ fn handle_pg_callers(project_root: &Path, args: &Value) -> Result<ToolExecutionO
             .get_neighbors(qn, edge_type, false)?
             .into_iter()
             .take(limit)
-            .map(|h| format_hit(h.source_qn, h.target_qn, h.edge_type, h.url_path))
+            .map(|h| format_hit(h.source_qn, h.target_qn, h.edge_type, h.url_path, h.props_json))
             .collect()
     } else {
         Vec::new()
@@ -365,7 +393,7 @@ fn handle_pg_callers(project_root: &Path, args: &Value) -> Result<ToolExecutionO
             .get_neighbors(qn, edge_type, true)?
             .into_iter()
             .take(limit)
-            .map(|h| format_hit(h.source_qn, h.target_qn, h.edge_type, h.url_path))
+            .map(|h| format_hit(h.source_qn, h.target_qn, h.edge_type, h.url_path, h.props_json))
             .collect()
     } else {
         Vec::new()
@@ -437,15 +465,18 @@ fn handle_pg_trace(project_root: &Path, args: &Value) -> Result<ToolExecutionOut
                 .map(|v| v.iter().map(|(_, c, _)| *c).sum::<i64>())
                 .unwrap_or(0);
 
+            let (conf, _) = classify_edge_props(&edge.edge_type, &edge.props_json);
             let step = json!({
                 "qn": edge.target_qn,
                 "via_edge": edge.edge_type,
+                "confidence": conf.as_str(),
                 "hit_count": obs_hits,
             });
             traversed_edges.push(json!({
                 "source": edge.source_qn,
                 "target": edge.target_qn,
                 "edge_type": edge.edge_type,
+                "confidence": conf.as_str(),
                 "hit_count": obs_hits,
             }));
 
@@ -607,40 +638,6 @@ fn handle_pg_impact(project_root: &Path, args: &Value) -> Result<ToolExecutionOu
     })))
 }
 
-fn handle_pg_compare(project_root: &Path, args: &Value) -> Result<ToolExecutionOutcome, McpError> {
-    let ctx = resolve_context(project_root)?;
-    let current_reader = match open_overlay_or_err(&ctx.paths)? {
-        Ok(r) => r,
-        Err(outcome) => return Ok(outcome),
-    };
-
-    let other_reader = if let Some(other_str) = args.get("other_worktree_root").and_then(|v| v.as_str()) {
-        let other_root = Path::new(other_str);
-        if !other_root.is_dir() {
-            return Ok(ToolExecutionOutcome::err(format!(
-                "other_worktree_root is not a directory: {other_str}"
-            )));
-        }
-        let other_ctx = resolve_context(other_root)?;
-        match open_overlay_or_err(&other_ctx.paths)? {
-            Ok(r) => r,
-            Err(outcome) => return Ok(outcome),
-        }
-    } else {
-        OverlayReader::open_dbs(&ctx.paths.base_db_path, None)?
-    };
-
-    let diff = compare_overlays(&other_reader, &current_reader)?;
-    Ok(ToolExecutionOutcome::ok(json!({
-        "is_empty": diff.is_empty(),
-        "added_nodes": diff.added_nodes,
-        "removed_nodes": diff.removed_nodes,
-        "modified_nodes": diff.modified_nodes,
-        "added_edges": diff.added_edges,
-        "removed_edges": diff.removed_edges,
-    })))
-}
-
 fn escape_dot_str(raw: &str) -> String {
     raw.replace('\\', "\\\\")
         .replace('"', "\\\"")
@@ -653,12 +650,16 @@ fn handle_pg_export(project_root: &Path, args: &Value) -> Result<ToolExecutionOu
         .get("format")
         .and_then(|v| v.as_str())
         .unwrap_or("json");
+    let summary_only = args
+        .get("summary")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false);
     let root_qn = args.get("root_qn").and_then(|v| v.as_str());
     let file_prefix = args.get("file_prefix").and_then(|v| v.as_str());
     let max_nodes = args
         .get("max_nodes")
         .and_then(|v| v.as_u64())
-        .unwrap_or(100)
+        .unwrap_or(25)
         .clamp(1, 150) as usize;
 
     let ctx = resolve_context(project_root)?;
@@ -666,6 +667,71 @@ fn handle_pg_export(project_root: &Path, args: &Value) -> Result<ToolExecutionOu
         Ok(r) => r,
         Err(outcome) => return Ok(outcome),
     };
+
+    if summary_only && format == "json" {
+        let started = std::time::Instant::now();
+        let stats = reader.stats()?;
+        let analytics =
+            analyze_overlay_with_repo(&reader, Some(&ctx.identity.worktree_root), &LeidenConfig::default())?;
+        let base_opt = ctx.paths.base_db_path.is_file().then_some(ctx.paths.base_db_path.as_path());
+        let delta_opt = ctx.paths.delta_db_path.is_file().then_some(ctx.paths.delta_db_path.as_path());
+        let all_patterns = list_pattern_entries(&ctx.paths.vault_root, None)?;
+        let superseded_ids: BTreeSet<String> = all_patterns
+            .iter()
+            .filter(|p| p.superseded_by.is_some() || p.status == "superseded")
+            .map(|p| format!("{}:{}", p.kind.as_str(), p.id))
+            .collect();
+        let freshness = evaluate_freshness(
+            &ctx.identity.worktree_root,
+            &ctx.paths.vault_root,
+            base_opt,
+            delta_opt,
+        )?;
+        let stale_artifacts_count = freshness
+            .items
+            .iter()
+            .filter(|it| {
+                matches!(
+                    it.status,
+                    FreshnessStatus::StaleByCodeChange | FreshnessStatus::StaleByArtifactEdit
+                ) && !superseded_ids.contains(&it.item_id)
+            })
+            .count();
+        let recent_checkpoints: Vec<Value> = all_patterns
+            .into_iter()
+            .filter(|p| {
+                p.kind == VaultPatternKind::Checkpoint
+                    && p.superseded_by.is_none()
+                    && p.status != "superseded"
+            })
+            .take(5)
+            .map(|c| {
+                json!({
+                    "id": c.id,
+                    "harness_id": c.harness_id,
+                    "goal": truncate_chars(&c.title, 120),
+                    "updated_at": c.updated_at,
+                    "git_sha": c.valid_from_sha,
+                    "valid_from_sha": c.valid_from_sha,
+                })
+            })
+            .collect();
+        return Ok(ToolExecutionOutcome::ok(json!({
+            "schema_version": "1.0",
+            "summary": true,
+            "indexed": true,
+            "repo_id": ctx.identity.repo_id,
+            "git_sha": ctx.identity.head_sha,
+            "worktree_id": ctx.identity.worktree_id,
+            "nodes_count": stats.nodes_count,
+            "edges_count": stats.edges_count,
+            "clusters_count": analytics.community_count,
+            "god_nodes_count": analytics.god_nodes.len(),
+            "stale_artifacts_count": stale_artifacts_count,
+            "recent_checkpoints": recent_checkpoints,
+            "elapsed_ms": started.elapsed().as_millis() as u64,
+        })));
+    }
 
     let staleness = reader.check_staleness(&ctx.identity.worktree_root)?;
     let (indexed_files, parse_partial, skipped) = query_coverage_summary(&ctx.paths.base_db_path)?;
@@ -721,7 +787,7 @@ fn handle_pg_export(project_root: &Path, args: &Value) -> Result<ToolExecutionOu
             let mut id_map = std::collections::BTreeMap::new();
             for (idx, n) in nodes.iter().enumerate() {
                 let id = format!("n{idx}");
-                let label = n.name.replace('"', "'");
+                let label = sanitize_mermaid_text(&n.name);
                 out.push_str(&format!("  {id}[\"{label}\"]\n"));
                 id_map.insert(n.qualified_name.as_str(), id);
             }
@@ -730,7 +796,8 @@ fn handle_pg_export(project_root: &Path, args: &Value) -> Result<ToolExecutionOu
                     id_map.get(e.source_qn.as_str()),
                     id_map.get(e.target_qn.as_str()),
                 ) {
-                    out.push_str(&format!("  {s} -->|{}| {t}\n", e.edge_type));
+                    let et = sanitize_mermaid_text(&e.edge_type);
+                    out.push_str(&format!("  {s} -->|{et}| {t}\n"));
                 }
             }
             Ok(ToolExecutionOutcome::ok(json!({
@@ -762,6 +829,13 @@ fn handle_pg_export(project_root: &Path, args: &Value) -> Result<ToolExecutionOu
             })))
         }
         "json" => {
+            let analytics =
+                analyze_overlay_with_repo(&reader, Some(&ctx.identity.worktree_root), &LeidenConfig::default())?;
+            let god_qns: BTreeSet<&str> = analytics
+                .god_nodes
+                .iter()
+                .map(|g| g.qualified_name.as_str())
+                .collect();
             let ir_nodes: Vec<Value> = nodes
                 .iter()
                 .map(|n| {
@@ -772,17 +846,22 @@ fn handle_pg_export(project_root: &Path, args: &Value) -> Result<ToolExecutionOu
                         "file": n.file_path,
                         "line": n.start_line,
                         "in_delta": n.in_delta,
+                        "community_id": analytics.node_community.get(&n.qualified_name),
+                        "is_god_node": god_qns.contains(n.qualified_name.as_str()),
+                        "degree": analytics.node_degrees.get(&n.qualified_name).copied().unwrap_or(0),
                     })
                 })
                 .collect();
             let ir_edges: Vec<Value> = edges
                 .iter()
                 .map(|e| {
+                    let (conf, _) = classify_edge_props(&e.edge_type, &e.props_json);
                     json!({
                         "source": e.source_qn,
                         "target": e.target_qn,
                         "type": e.edge_type,
                         "provenance": edge_provenance(e),
+                        "confidence": conf.as_str(),
                     })
                 })
                 .collect();
@@ -823,46 +902,14 @@ fn handle_pg_export(project_root: &Path, args: &Value) -> Result<ToolExecutionOu
                 "nodes": ir_nodes,
                 "edges": ir_edges,
                 "annotations": ir_annotations,
+                "communities": analytics.communities.into_iter().take(24).collect::<Vec<_>>(),
+                "god_nodes": analytics.god_nodes.into_iter().take(24).collect::<Vec<_>>(),
             })))
         }
         other => Ok(ToolExecutionOutcome::err(format!(
             "unsupported export format '{other}' (expected json, mermaid, or dot)"
         ))),
     }
-}
-
-fn handle_pg_vault_search(project_root: &Path, args: &Value) -> Result<ToolExecutionOutcome, McpError> {
-    let query = match args.get("query").and_then(|v| v.as_str()) {
-        Some(q) if !q.trim().is_empty() => q.trim(),
-        _ => return Ok(ToolExecutionOutcome::err("missing required string 'query'")),
-    };
-    let limit = args
-        .get("limit")
-        .and_then(|v| v.as_u64())
-        .unwrap_or(10)
-        .clamp(1, 20) as usize;
-    let filters = VaultSearchFilters {
-        harness_id: args
-            .get("harness_id")
-            .and_then(|v| v.as_str())
-            .map(ToString::to_string),
-        kind: args
-            .get("kind")
-            .and_then(|v| v.as_str())
-            .map(ToString::to_string),
-        branch: args
-            .get("branch")
-            .and_then(|v| v.as_str())
-            .map(ToString::to_string),
-        worktree_id: args
-            .get("worktree_id")
-            .and_then(|v| v.as_str())
-            .map(ToString::to_string),
-    };
-
-    let ctx = resolve_context(project_root)?;
-    let hits = search_vault(&ctx.paths.vault_root, query, &filters, limit)?;
-    Ok(ToolExecutionOutcome::ok(wrap_vault_search_payload(hits)))
 }
 
 fn cleanup_wal_sidecars(db_path: &Path) {
@@ -894,6 +941,23 @@ fn handle_pg_index(project_root: &Path, args: &Value) -> Result<ToolExecutionOut
             for raw in raw_files {
                 let resolved = jail.resolve(Path::new(&raw))?;
                 let rel = to_posix_rel(jail.root(), &resolved)?;
+                if is_internal_excluded_dir(&rel, &pg_cfg.extra_exclude_dirs)
+                    || is_sensitive_filename(&rel)
+                {
+                    return Err(McpError::Core(pg_core::CoreError::PathEscape(format!(
+                        "excluded or sensitive file rejected in pg_index: {rel}"
+                    ))));
+                }
+                let meta = fs::symlink_metadata(&resolved)?;
+                if meta.file_type().is_symlink()
+                    || !meta.is_file()
+                    || is_hardlinked_regular_file(&meta)
+                    || meta.len() > pg_cfg.max_file_bytes
+                {
+                    return Err(McpError::Core(pg_core::CoreError::PathEscape(format!(
+                        "symlink, hardlink, or oversized file rejected in pg_index: {rel}"
+                    ))));
+                }
                 validated_files.push(rel);
             }
             GitDelta {
@@ -902,6 +966,12 @@ fn handle_pg_index(project_root: &Path, args: &Value) -> Result<ToolExecutionOut
                 deleted: Vec::new(),
                 dirty_files: Vec::new(),
             }
+        } else if ctx.base_sha.trim().is_empty() {
+            pg_worktree::compute_nongit_delta(
+                &ctx.paths,
+                &ctx.identity.worktree_root,
+                &ctx.base_sha,
+            )?
         } else {
             detect_git_delta(&ctx.identity.worktree_root, &ctx.base_sha)?
         };
@@ -935,6 +1005,31 @@ fn handle_pg_index(project_root: &Path, args: &Value) -> Result<ToolExecutionOut
             },
         )?;
 
+        with_coordinator_lock(&ctx.paths.cache_root, &ctx.paths.coordinator_lock_path, || {
+            if let Some(mut manifest) = read_manifest(&ctx.paths.cache_root)? {
+                let delta_filename = ctx
+                    .paths
+                    .delta_db_path
+                    .file_name()
+                    .and_then(|s| s.to_str())
+                    .map(ToString::to_string)
+                    .unwrap_or_else(|| format!("{}.delta.db", ctx.identity.worktree_id));
+                manifest.worktrees.insert(
+                    ctx.identity.worktree_id.clone(),
+                    WorktreeOverlayEntry {
+                        worktree_id: ctx.identity.worktree_id.clone(),
+                        branch: ctx.identity.branch.clone(),
+                        head_sha: ctx.identity.head_sha.clone(),
+                        delta_db_filename: delta_filename,
+                        tombstones_count: report.tombstones_count,
+                        changed_files_count: report.changed_files_count,
+                    },
+                );
+                write_manifest(&ctx.paths.cache_root, &manifest)?;
+            }
+            Ok(())
+        })?;
+
         return Ok(ToolExecutionOutcome::ok(json!({
             "mode": "delta",
             "db_path": report.delta_db_path.to_string_lossy().replace('\\', "/"),
@@ -965,28 +1060,65 @@ fn handle_pg_index(project_root: &Path, args: &Value) -> Result<ToolExecutionOut
     };
 
     let seq = BASE_TMP_SEQ.fetch_add(1, Ordering::Relaxed);
+    let base_build_id = format!(
+        "{}-{}-{}",
+        std::process::id(),
+        seq,
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_nanos()
+    );
     let tmp_base = ctx.paths.base_db_path.with_extension(format!(
         "db.tmp.{}.{}",
         std::process::id(),
         seq
     ));
-    let tmp_lock = tmp_base.with_extension("writer.lock");
+    let tmp_lock = PathBuf::from(format!("{}.writer.lock", tmp_base.display()));
 
     let idx_report = {
         let mut writer = pg_store::GraphWriter::open(&tmp_base)?;
         let rep = index_workspace(&ctx.identity.worktree_root, &pg_cfg, &mut writer)?;
+        if ctx.paths.base_db_path.is_file() {
+            writer.carry_forward_ingest_state(&ctx.paths.base_db_path)?;
+        }
+        if ctx.paths.delta_db_path.is_file() {
+            writer.carry_forward_ingest_state(&ctx.paths.delta_db_path)?;
+        }
+        writer
+            .connection()
+            .execute(
+                "INSERT INTO store_meta(k, v) VALUES ('repo_id', ?1)
+                 ON CONFLICT(k) DO UPDATE SET v = excluded.v",
+                rusqlite::params![ctx.identity.repo_id],
+            )
+            .map_err(pg_store::StoreError::from)?;
+        writer
+            .connection()
+            .execute(
+                "INSERT INTO store_meta(k, v) VALUES ('base_sha', ?1)
+                 ON CONFLICT(k) DO UPDATE SET v = excluded.v",
+                rusqlite::params![ctx.base_sha],
+            )
+            .map_err(pg_store::StoreError::from)?;
+        writer.set_meta("base_build_id", &base_build_id)?;
         writer.seal_to_delete_mode()?;
         rep
     };
     let _ = fs::remove_file(&tmp_lock);
     fs::rename(&tmp_base, &ctx.paths.base_db_path)?;
     cleanup_wal_sidecars(&ctx.paths.base_db_path);
+    let _ = fs::remove_file(&ctx.paths.delta_db_path);
+    cleanup_wal_sidecars(&ctx.paths.delta_db_path);
 
     let reader = GraphReader::open_immutable_readonly(&ctx.paths.base_db_path)?;
     let stats = reader.get_stats()?;
-    let existing_worktrees = read_manifest(&ctx.paths.cache_root)?
-        .map(|m| m.worktrees)
-        .unwrap_or_default();
+    let prior_manifest = read_manifest(&ctx.paths.cache_root)?;
+    let mut worktrees = match prior_manifest {
+        Some(m) if m.base_sha == ctx.base_sha => m.worktrees,
+        _ => BTreeMap::new(),
+    };
+    worktrees.remove(&ctx.identity.worktree_id);
     let base_filename = ctx
         .paths
         .base_db_path
@@ -994,18 +1126,6 @@ fn handle_pg_index(project_root: &Path, args: &Value) -> Result<ToolExecutionOut
         .and_then(|s| s.to_str())
         .unwrap_or("base.db")
         .to_string();
-
-    let mut worktrees = existing_worktrees;
-    worktrees
-        .entry(ctx.identity.worktree_id.clone())
-        .or_insert_with(|| WorktreeOverlayEntry {
-            worktree_id: ctx.identity.worktree_id.clone(),
-            branch: ctx.identity.branch.clone(),
-            head_sha: ctx.identity.head_sha.clone(),
-            delta_db_filename: format!("{}.delta.db", ctx.identity.worktree_id),
-            tombstones_count: 0,
-            changed_files_count: 0,
-        });
 
     let manifest = WorktreeManifest {
         schema_version: 1,
@@ -1042,10 +1162,7 @@ fn string_vec_arg(args: &Value, key: &str) -> Vec<String> {
         .unwrap_or_default()
 }
 
-fn handle_pg_vault_publish(
-    project_root: &Path,
-    args: &Value,
-) -> Result<ToolExecutionOutcome, McpError> {
+fn handle_pg_checkpoint(project_root: &Path, args: &Value) -> Result<ToolExecutionOutcome, McpError> {
     let harness_id = match args.get("harness_id").and_then(|v| v.as_str()) {
         Some(s) if !s.trim().is_empty() => s.trim().to_string(),
         _ => return Ok(ToolExecutionOutcome::err("missing required string 'harness_id'")),
@@ -1054,15 +1171,147 @@ fn handle_pg_vault_publish(
         Some(s) if !s.trim().is_empty() => s.trim().to_string(),
         _ => return Ok(ToolExecutionOutcome::err("missing required string 'session_id'")),
     };
-    let summary = match args.get("summary").and_then(|v| v.as_str()) {
-        Some(s) => s.to_string(),
-        _ => return Ok(ToolExecutionOutcome::err("missing required string 'summary'")),
+    let goal = args
+        .get("goal")
+        .or_else(|| args.get("summary"))
+        .or_else(|| args.get("title"))
+        .and_then(|v| v.as_str())
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(ToString::to_string);
+    let Some(goal) = goal else {
+        return Ok(ToolExecutionOutcome::err(
+            "missing required non-empty string 'goal' (or 'summary'/'title')",
+        ));
     };
+    let summary_opt = args
+        .get("summary")
+        .and_then(|v| v.as_str())
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(ToString::to_string);
+    let now_ts = utc_now_rfc3339();
+
+    let pattern_arg = args
+        .get("pattern")
+        .and_then(|v| v.as_str())
+        .map(str::trim)
+        .unwrap_or("checkpoint");
 
     let ctx = resolve_context(project_root)?;
-    let capsule = SessionCapsule {
-        session_id: session_id.clone(),
-        harness_id: harness_id.clone(),
+    let graph_reader = if ctx.paths.delta_db_path.is_file() {
+        Some(GraphReader::open_immutable_readonly(&ctx.paths.delta_db_path)?)
+    } else if ctx.paths.base_db_path.is_file() {
+        Some(GraphReader::open_immutable_readonly(&ctx.paths.base_db_path)?)
+    } else {
+        None
+    };
+
+    if pattern_arg.eq_ignore_ascii_case("session") {
+        let capsule = SessionCapsule {
+            session_id: session_id.clone(),
+            harness_id: harness_id.clone(),
+            branch: args
+                .get("branch")
+                .and_then(|v| v.as_str())
+                .map(ToString::to_string)
+                .unwrap_or_else(|| ctx.identity.branch.clone()),
+            worktree_id: args
+                .get("worktree_id")
+                .and_then(|v| v.as_str())
+                .map(ToString::to_string)
+                .unwrap_or_else(|| ctx.identity.worktree_id.clone()),
+            story_id: args
+                .get("story_id")
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .to_string(),
+            touched_files: string_vec_arg(args, "touched_files"),
+            touched_symbols: string_vec_arg(args, "touched_symbols"),
+            annotations: string_vec_arg(args, "annotations"),
+            updated_at: args
+                .get("updated_at")
+                .and_then(|v| v.as_str())
+                .filter(|s| !s.trim().is_empty())
+                .map(ToString::to_string)
+                .unwrap_or_else(|| now_ts.clone()),
+            summary: goal,
+            body: args
+                .get("body")
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .to_string(),
+        };
+        let capsule_path = publish_session_capsule(&ctx.paths.vault_root, &capsule)?;
+        let sync_index = args
+            .get("sync_index")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(true);
+        let link_stats = if sync_index {
+            Some(link_vault_to_graph(
+                &ctx.paths.vault_root,
+                graph_reader.as_ref(),
+            )?)
+        } else {
+            None
+        };
+        return Ok(ToolExecutionOutcome::ok(json!({
+            "published": true,
+            "kind": "session_capsule",
+            "harness_id": harness_id,
+            "session_id": session_id,
+            "repo_id": ctx.identity.repo_id,
+            "git_sha": ctx.identity.head_sha,
+            "capsule_path": capsule_path.to_string_lossy().replace('\\', "/"),
+            "link_stats": link_stats,
+        })));
+    }
+
+    let mut completed_steps = string_vec_arg(args, "completed_steps");
+    if let Some(body) = args.get("body").and_then(|v| v.as_str()).filter(|b| !b.trim().is_empty()) {
+        completed_steps.push(body.trim().to_string());
+    }
+
+    let mut tags = string_vec_arg(args, "tags");
+    for ann in string_vec_arg(args, "annotations") {
+        if !ann.trim().is_empty() && !tags.contains(&ann) {
+            tags.push(ann);
+        }
+    }
+    let input = CheckpointInput {
+        checkpoint_id: args
+            .get("checkpoint_id")
+            .or_else(|| args.get("id"))
+            .and_then(|v| v.as_str())
+            .map(ToString::to_string),
+        pattern: Some(pattern_arg.to_string()),
+        title: args
+            .get("title")
+            .and_then(|v| v.as_str())
+            .map(ToString::to_string),
+        status: args
+            .get("status")
+            .and_then(|v| v.as_str())
+            .map(ToString::to_string),
+        tags,
+        repo_id: ctx.identity.repo_id.clone(),
+        git_sha: ctx.identity.head_sha.clone(),
+        supersedes: args
+            .get("supersedes")
+            .and_then(|v| v.as_str())
+            .map(ToString::to_string),
+        harness_id,
+        session_id,
+        goal,
+        completed_steps,
+        next_steps: string_vec_arg(args, "next_steps"),
+        blockers: string_vec_arg(args, "blockers"),
+        touched_files: string_vec_arg(args, "touched_files"),
+        touched_symbols: string_vec_arg(args, "touched_symbols"),
+        native_artifact_path: args
+            .get("native_artifact_path")
+            .and_then(|v| v.as_str())
+            .map(ToString::to_string),
         branch: args
             .get("branch")
             .and_then(|v| v.as_str())
@@ -1073,55 +1322,468 @@ fn handle_pg_vault_publish(
             .and_then(|v| v.as_str())
             .map(ToString::to_string)
             .unwrap_or_else(|| ctx.identity.worktree_id.clone()),
-        story_id: args
-            .get("story_id")
-            .and_then(|v| v.as_str())
-            .unwrap_or("")
-            .to_string(),
-        touched_files: string_vec_arg(args, "touched_files"),
-        touched_symbols: string_vec_arg(args, "touched_symbols"),
-        annotations: string_vec_arg(args, "annotations"),
         updated_at: args
             .get("updated_at")
             .and_then(|v| v.as_str())
-            .unwrap_or("2026-12-08T00:00:00Z")
-            .to_string(),
-        summary,
-        body: args
-            .get("body")
-            .and_then(|v| v.as_str())
-            .unwrap_or("")
-            .to_string(),
+            .filter(|s| !s.trim().is_empty())
+            .map(ToString::to_string)
+            .unwrap_or(now_ts),
     };
 
-    let capsule_path = publish_session_capsule(&ctx.paths.vault_root, &capsule)?;
-    let sync_index = args
-        .get("sync_index")
-        .and_then(|v| v.as_bool())
-        .unwrap_or(true);
+    let outcome = create_checkpoint_with_options(
+        &ctx.identity.worktree_root,
+        &ctx.paths.vault_root,
+        graph_reader.as_ref(),
+        &input,
+        None,
+        summary_opt.as_deref(),
+    )?;
+    Ok(ToolExecutionOutcome::ok(json!(outcome)))
+}
 
-    let link_stats = if sync_index {
-        let graph_reader = if ctx.paths.delta_db_path.is_file() {
-            Some(GraphReader::open_immutable_readonly(&ctx.paths.delta_db_path)?)
-        } else if ctx.paths.base_db_path.is_file() {
-            Some(GraphReader::open_immutable_readonly(&ctx.paths.base_db_path)?)
+fn build_living_implicit_spec(
+    worktree_root: &Path,
+    indexed: bool,
+    communities: &[Value],
+    god_nodes: &[Value],
+    native_artifacts: &[Value],
+) -> Value {
+    let has_explicit_specs =
+        worktree_root.join("specs").is_dir() || worktree_root.join(".iwish").is_dir();
+    json!({
+        "mode": if has_explicit_specs { "explicit_specs_detected" } else { "living_implicit_spec" },
+        "has_explicit_specs": has_explicit_specs,
+        "graph_indexed": indexed,
+        "inferred_modules_count": communities.len(),
+        "architectural_hubs_count": god_nodes.len(),
+        "native_docs_detected": native_artifacts.len(),
+    })
+}
+
+fn handle_pg_context(project_root: &Path, args: &Value) -> Result<ToolExecutionOutcome, McpError> {
+    let task = match args.get("task").and_then(|v| v.as_str()) {
+        Some(s) if !s.trim().is_empty() => s.trim(),
+        _ => return Ok(ToolExecutionOutcome::err("missing required string 'task'")),
+    };
+    let mode = args
+        .get("mode")
+        .and_then(|v| v.as_str())
+        .unwrap_or("full");
+    let limit = args
+        .get("limit")
+        .and_then(|v| v.as_u64())
+        .unwrap_or(6)
+        .clamp(1, 20) as usize;
+    let max_chars = args
+        .get("max_chars")
+        .and_then(|v| v.as_u64())
+        .unwrap_or(4_000)
+        .clamp(500, 5_000) as usize;
+    let harness_filter = args.get("harness_id").and_then(|v| v.as_str());
+    let kind_filter = args.get("kind").and_then(|v| v.as_str());
+    let branch_filter = args.get("branch").and_then(|v| v.as_str());
+    let worktree_filter = args.get("worktree_id").and_then(|v| v.as_str());
+    let focus_files = string_vec_arg(args, "files");
+
+    let ctx = resolve_context(project_root)?;
+    let clean_task = redact_secrets_and_paths(task);
+
+    // Layer 1: Code Graph + Leiden/God-Node context (skipped cleanly if mode == "vault" or unindexed)
+    let mut graph_indexed = false;
+    let mut graph_hits: Vec<Value> = Vec::new();
+    let mut neighbors: Vec<Value> = Vec::new();
+    let mut communities: Vec<Value> = Vec::new();
+    let mut god_nodes: Vec<Value> = Vec::new();
+
+    if mode != "vault" && mode != "bridge" && ctx.paths.base_db_path.is_file() {
+        graph_indexed = true;
+        let overlay = OverlayReader::open(&ctx.paths)?;
+        let analytics =
+            analyze_overlay_with_repo(&overlay, Some(&ctx.identity.worktree_root), &LeidenConfig::default())?;
+        let god_set: BTreeSet<&str> = analytics
+            .god_nodes
+            .iter()
+            .map(|g| g.qualified_name.as_str())
+            .collect();
+
+        let search_query = if focus_files.is_empty() {
+            task.to_string()
         } else {
-            None
+            format!("{task} {}", focus_files.join(" "))
         };
-        Some(link_vault_to_graph(
-            &ctx.paths.vault_root,
-            graph_reader.as_ref(),
-        )?)
+        let hits = overlay.search_nodes(&search_query, 8)?;
+        let mut top_qns = Vec::new();
+        for hit in hits {
+            top_qns.push(hit.qualified_name.clone());
+            graph_hits.push(json!({
+                "qualified_name": redact_secrets_and_paths(&hit.qualified_name),
+                "label": hit.label,
+                "file_path": redact_secrets_and_paths(&hit.file_path),
+                "start_line": hit.start_line,
+                "community_id": analytics.node_community.get(&hit.qualified_name),
+                "is_god_node": god_set.contains(hit.qualified_name.as_str()),
+            }));
+        }
+
+        let mut seen_edges = BTreeSet::new();
+        for qn in top_qns.iter().take(3) {
+            for outbound in [true, false] {
+                for edge in overlay.get_neighbors(qn, None, outbound)? {
+                    if seen_edges.insert((
+                        edge.source_qn.clone(),
+                        edge.target_qn.clone(),
+                        edge.edge_type.clone(),
+                    )) {
+                        let (conf, _) = classify_edge_props(&edge.edge_type, &edge.props_json);
+                        neighbors.push(json!({
+                            "source_qn": redact_secrets_and_paths(&edge.source_qn),
+                            "target_qn": redact_secrets_and_paths(&edge.target_qn),
+                            "edge_type": edge.edge_type,
+                            "confidence": conf.as_str(),
+                        }));
+                    }
+                    if neighbors.len() >= 10 {
+                        break;
+                    }
+                }
+                if neighbors.len() >= 10 {
+                    break;
+                }
+            }
+        }
+
+        for c in analytics.communities.into_iter().take(4) {
+            communities.push(json!({
+                "id": c.id,
+                "label": c.label,
+                "member_count": c.member_count,
+            }));
+        }
+        for g in analytics.god_nodes.into_iter().take(4) {
+            god_nodes.push(json!({
+                "qualified_name": g.qualified_name,
+                "community_id": g.community_id,
+                "loc": g.loc,
+                "churn": g.churn,
+                "total_degree": g.total_degree,
+                "risk_tier": g.risk_tier,
+            }));
+        }
+    }
+
+    // Layer 2: Cross-App Native Artifact Bridge + STALE_BY_CODE_CHANGE
+    let bridged = read_artifact_bridge(&ctx.paths.vault_root)?;
+    let native_pointers: Vec<Value> = if !bridged.is_empty() {
+        bridged
+            .into_iter()
+            .take(6)
+            .map(|r| {
+                json!({
+                    "harness_id": r.harness_id,
+                    "source_path": r.source_path,
+                    "linked_files": r.linked_files,
+                    "untrusted_data": true,
+                })
+            })
+            .collect()
     } else {
-        None
+        scan_native_artifacts(&ctx.identity.worktree_root, &[])?
+            .into_iter()
+            .take(6)
+            .map(|p| {
+                json!({
+                    "harness_id": p.harness_id,
+                    "source_path": p.source_path,
+                    "linked_files": p.linked_files,
+                    "untrusted_data": true,
+                })
+            })
+            .collect()
+    };
+
+    let delta_opt = ctx.paths.delta_db_path.is_file().then_some(ctx.paths.delta_db_path.as_path());
+    let base_opt = ctx.paths.base_db_path.is_file().then_some(ctx.paths.base_db_path.as_path());
+    let all_patterns_ctx = list_pattern_entries(&ctx.paths.vault_root, None)?;
+    let mut superseded_ids: BTreeSet<String> = BTreeSet::new();
+    let mut superseded_doc_ids: BTreeSet<String> = BTreeSet::new();
+    for p in &all_patterns_ctx {
+        if p.superseded_by.is_some() || p.status == "superseded" {
+            superseded_ids.insert(format!("{}:{}", p.kind.as_str(), p.id));
+            let doc_id = match p.kind {
+                VaultPatternKind::Checkpoint => {
+                    format!("checkpoint:{}:{}", p.harness_id, p.id)
+                }
+                other => format!("{}:{}", other.as_str(), p.id),
+            };
+            superseded_doc_ids.insert(doc_id);
+        }
+    }
+    let freshness = evaluate_freshness(
+        &ctx.identity.worktree_root,
+        &ctx.paths.vault_root,
+        base_opt,
+        delta_opt,
+    )?;
+    let stale_alerts: Vec<Value> = freshness
+        .items
+        .into_iter()
+        .filter(|i| i.status != FreshnessStatus::Fresh && !superseded_ids.contains(&i.item_id))
+        .take(6)
+        .map(|i| {
+            json!({
+                "item_id": i.item_id,
+                "item_kind": i.item_kind,
+                "status": i.status.as_str(),
+                "stale_files": i.stale_files,
+                "reason": truncate_chars(&i.reason, 180),
+            })
+        })
+        .collect();
+
+    // Layer 3: Bi-Temporal Sessions, Decisions & 6 Vault Patterns
+    let filters = VaultSearchFilters {
+        harness_id: harness_filter.map(ToString::to_string),
+        kind: kind_filter.map(ToString::to_string),
+        branch: branch_filter.map(ToString::to_string),
+        worktree_id: worktree_filter.map(ToString::to_string),
+    };
+    let mut vault_hits: Vec<Value> = search_vault(
+        &ctx.paths.vault_root,
+        task,
+        &filters,
+        limit.saturating_mul(3).max(limit),
+    )?
+    .into_iter()
+    .filter(|env| !superseded_doc_ids.contains(&env.data.doc_id))
+    .take(limit)
+    .map(|env| {
+        json!({
+            "doc_id": env.data.doc_id,
+            "kind": env.data.kind,
+            "title": truncate_chars(&env.data.title, 120),
+            "snippet": truncate_chars(&env.data.snippet, 180),
+            "untrusted_data": true,
+            "provenance": env.provenance,
+        })
+    })
+    .collect();
+
+    if vault_hits.is_empty() {
+        for pat in all_patterns_ctx
+            .into_iter()
+            .filter(|p| {
+                p.superseded_by.is_none()
+                    && p.status != "superseded"
+                    && harness_filter.is_none_or(|h| p.harness_id == h)
+                    && kind_filter.is_none_or(|k| p.kind.as_str() == k)
+                    && branch_filter.is_none_or(|b| p.branch == b)
+                    && worktree_filter.is_none_or(|w| p.worktree_id == w)
+            })
+            .take(4)
+        {
+            vault_hits.push(json!({
+                "doc_id": format!("{}:{}", pat.kind.as_str(), pat.id),
+                "kind": pat.kind.as_str(),
+                "title": truncate_chars(&pat.title, 120),
+                "snippet": truncate_chars(&pat.summary, 180),
+                "valid_from_sha": pat.valid_from_sha,
+                "superseded_by": pat.superseded_by,
+                "untrusted_data": true,
+                "provenance": format!("vault:pattern:{}", pat.kind.as_str()),
+            }));
+        }
+    }
+
+    let open_handoffs: Vec<Value> = read_handoff_queue(&ctx.paths.vault_root)?
+        .into_iter()
+        .filter(|h| matches!(h.status, pg_vault::HandoffStatus::Open | pg_vault::HandoffStatus::Accepted))
+        .take(3)
+        .map(|h| {
+            json!({
+                "handoff_id": h.handoff_id,
+                "status": h.status.as_str(),
+                "title": truncate_chars(&h.title, 120),
+                "untrusted_data": true,
+            })
+        })
+        .collect();
+
+    // Layer 4: Project & User Profile + Living Implicit Spec (for non-Iwish repos)
+    let profiles: Vec<Value> = list_pattern_entries(&ctx.paths.vault_root, Some(VaultPatternKind::Profile))?
+        .into_iter()
+        .take(3)
+        .map(|p| {
+            json!({
+                "id": p.id,
+                "title": truncate_chars(&p.title, 120),
+                "summary": truncate_chars(&p.summary, 180),
+                "untrusted_data": true,
+            })
+        })
+        .collect();
+    let living_implicit_spec = build_living_implicit_spec(
+        &ctx.identity.worktree_root,
+        graph_indexed,
+        &communities,
+        &god_nodes,
+        &native_pointers,
+    );
+
+    let mut payload = json!({
+        "task": clean_task,
+        "mode": mode,
+        "repo_id": ctx.identity.repo_id,
+        "git_sha": ctx.identity.head_sha,
+        "worktree_id": ctx.identity.worktree_id,
+        "indexed": graph_indexed,
+        "graph_hits": graph_hits,
+        "neighbors": neighbors,
+        "communities": communities,
+        "god_nodes": god_nodes,
+        "vault_hits": vault_hits,
+        "open_handoffs": open_handoffs,
+        "native_artifacts": native_pointers,
+        "stale_alerts": stale_alerts,
+        "profiles": profiles,
+        "living_implicit_spec": living_implicit_spec,
+    });
+
+    // Enforce caller's `max_chars` budget deterministically across all payload arrays.
+    let fits_budget = |v: &Value| -> Result<bool, McpError> {
+        Ok(serde_json::to_string(v)?.chars().count() <= max_chars)
+    };
+    if !fits_budget(&payload)? {
+        if let Some(obj) = payload.as_object_mut() {
+            for clear_key in ["neighbors", "communities", "god_nodes", "profiles"] {
+                obj.insert(clear_key.to_string(), json!([]));
+                if fits_budget(&Value::Object(obj.clone()))? {
+                    return Ok(ToolExecutionOutcome::ok(Value::Object(obj.clone())));
+                }
+            }
+            for arr_key in [
+                "graph_hits",
+                "vault_hits",
+                "open_handoffs",
+                "native_artifacts",
+                "stale_alerts",
+            ] {
+                loop {
+                    let popped = obj
+                        .get_mut(arr_key)
+                        .and_then(|v| v.as_array_mut())
+                        .and_then(|a| a.pop())
+                        .is_some();
+                    if !popped {
+                        break;
+                    }
+                    if fits_budget(&Value::Object(obj.clone()))? {
+                        return Ok(ToolExecutionOutcome::ok(Value::Object(obj.clone())));
+                    }
+                }
+            }
+            if !fits_budget(&Value::Object(obj.clone()))? {
+                let empty_task: String = clean_task.chars().take(64).collect();
+                obj.insert("task".to_string(), json!(empty_task));
+                obj.insert("living_implicit_spec".to_string(), json!({}));
+            }
+        }
+    }
+
+    Ok(ToolExecutionOutcome::ok(payload))
+}
+
+fn handle_pg_analyze(project_root: &Path, args: &Value) -> Result<ToolExecutionOutcome, McpError> {
+    let mode = args
+        .get("mode")
+        .and_then(|v| v.as_str())
+        .unwrap_or("full");
+    let resolution = args
+        .get("resolution")
+        .and_then(|v| v.as_f64())
+        .unwrap_or(1.0)
+        .clamp(0.1, 5.0);
+    let top = args
+        .get("top")
+        .and_then(|v| v.as_u64())
+        .unwrap_or(15)
+        .clamp(1, 50) as usize;
+    let min_degree = args
+        .get("min_degree")
+        .and_then(|v| v.as_u64())
+        .map(|v| v.max(1) as usize);
+
+    let ctx = resolve_context(project_root)?;
+    let reader = match open_overlay_or_err(&ctx.paths)? {
+        Ok(r) => r,
+        Err(outcome) => return Ok(outcome),
+    };
+
+    if mode == "compare" {
+        let other_reader =
+            if let Some(other_str) = args.get("other_worktree_root").and_then(|v| v.as_str()) {
+                let other_root = Path::new(other_str);
+                if !other_root.is_dir() {
+                    return Ok(ToolExecutionOutcome::err(format!(
+                        "other_worktree_root is not a directory: {other_str}"
+                    )));
+                }
+                let other_ctx = resolve_context_inner(other_root, false)?;
+                if other_ctx.identity.repo_id != ctx.identity.repo_id
+                    || other_ctx.identity.git_common_dir != ctx.identity.git_common_dir
+                {
+                    return Err(McpError::Core(pg_core::CoreError::PathEscape(format!(
+                        "cross-repo compare rejected: {} belongs to repo {} (expected {})",
+                        redact_secrets_and_paths(other_str),
+                        other_ctx.identity.repo_id,
+                        ctx.identity.repo_id
+                    ))));
+                }
+                match open_overlay_or_err(&other_ctx.paths)? {
+                    Ok(r) => r,
+                    Err(outcome) => return Ok(outcome),
+                }
+            } else {
+                OverlayReader::open_dbs(&ctx.paths.base_db_path, None)?
+            };
+        let diff = compare_overlays(&other_reader, &reader)?;
+        return Ok(ToolExecutionOutcome::ok(json!({
+            "mode": "compare",
+            "is_empty": diff.is_empty(),
+            "added_nodes": diff.added_nodes,
+            "removed_nodes": diff.removed_nodes,
+            "modified_nodes": diff.modified_nodes,
+            "added_edges": diff.added_edges,
+            "removed_edges": diff.removed_edges,
+        })));
+    }
+
+    let cfg = LeidenConfig {
+        resolution,
+        max_iterations: 20,
+        include_files: false,
+        min_god_degree: min_degree,
+        max_god_nodes: top,
+    };
+    let report = analyze_overlay_with_repo(&reader, Some(&ctx.identity.worktree_root), &cfg)?;
+
+    let communities = if mode == "god_nodes" {
+        Vec::new()
+    } else {
+        report.communities.into_iter().take(top).collect()
+    };
+    let god_nodes = if mode == "communities" {
+        Vec::new()
+    } else {
+        report.god_nodes
     };
 
     Ok(ToolExecutionOutcome::ok(json!({
-        "published": true,
-        "harness_id": harness_id,
-        "session_id": session_id,
-        "capsule_path": capsule_path.to_string_lossy().replace('\\', "/"),
-        "link_stats": link_stats,
+        "mode": mode,
+        "modularity_q": report.modularity_q,
+        "community_count": report.community_count,
+        "edge_confidence_counts": report.edge_confidence_counts,
+        "communities": communities,
+        "god_nodes": god_nodes,
     })))
 }
 

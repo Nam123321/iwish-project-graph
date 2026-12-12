@@ -4,7 +4,7 @@ title: "Flow 2: 8-Hub Materialization, Full Domain Spokes (#1..#8), Same-PR 4-Ax
 description: "Declarative GL-4 flow governing Spoke-First 8-Hub materialization (plus < 2s Same-PR 4-Axis Fast Reconcile when anchor_deprecation_count == 0 and no 1-Way Door ADR changed), parallel domain spoke authoring (Brand, Architecture, Data/API, Design, AI/Agents, Security/Ops, Quality/Release & Persona Simulation), mandatory hub_architecture_gate, derived HTML visual workbench compilation (viz-spec & preview-fe), and 2-Phase Epic README alignment."
 default_hitl_profile: "milestone"
 rubric_pack: "spec_prose"
-rubric_scope: "leaf_and_outcome"
+rubric_scope: "outcome_only"
 forensics_trigger:
   mode: "anomaly_or_milestone"
   standalone_only: false

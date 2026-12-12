@@ -293,7 +293,20 @@ impl OverlayReader {
     pub fn open_dbs(base_db_path: &Path, delta_db_path: Option<&Path>) -> Result<Self, WorktreeError> {
         let base = GraphReader::open_immutable_readonly(base_db_path)?;
         let delta = match delta_db_path {
-            Some(p) if p.is_file() => Some(GraphReader::open_immutable_readonly(p)?),
+            Some(p) if p.is_file() => {
+                let dr = GraphReader::open_immutable_readonly(p)?;
+                let base_sha = base.get_meta("base_sha")?.unwrap_or_default();
+                let delta_sha = dr.get_meta("base_sha")?.unwrap_or_default();
+                let base_bid = base.get_meta("base_build_id")?.unwrap_or_default();
+                let delta_bid = dr.get_meta("base_build_id")?.unwrap_or_default();
+                let sha_mismatch = !base_sha.is_empty() && !delta_sha.is_empty() && base_sha != delta_sha;
+                let build_mismatch = !base_bid.is_empty() && base_bid != delta_bid;
+                if sha_mismatch || build_mismatch {
+                    None
+                } else {
+                    Some(dr)
+                }
+            }
             _ => None,
         };
         let tombstones = load_tombstones(delta.as_ref())?;
@@ -337,14 +350,13 @@ impl OverlayReader {
 
         let remaining = cap.saturating_sub(results.len());
         if remaining > 0 {
-            let first_cap = if self.tombstones.is_empty() {
+            let fetch_cap = if self.tombstones.is_empty() {
                 remaining
             } else {
-                remaining.saturating_mul(2).clamp(20, 50)
+                remaining.saturating_add(self.tombstones.len().saturating_mul(4)).clamp(50, 500)
             };
-            let first_hits = self.base.search_nodes(query, first_cap)?;
-            let first_len = first_hits.len();
-            for hit in first_hits {
+            let base_hits = self.base.search_nodes_raw_limit(query, fetch_cap)?;
+            for hit in base_hits {
                 if self.tombstones.contains(&hit.file_path) {
                     continue;
                 }
@@ -352,19 +364,6 @@ impl OverlayReader {
                     results.push(hit);
                     if results.len() >= cap {
                         break;
-                    }
-                }
-            }
-            if results.len() < cap && !self.tombstones.is_empty() && first_len == first_cap && first_cap < 50 {
-                for hit in self.base.search_nodes(query, 50)? {
-                    if self.tombstones.contains(&hit.file_path) {
-                        continue;
-                    }
-                    if seen_qns.insert(hit.qualified_name.clone()) {
-                        results.push(hit);
-                        if results.len() >= cap {
-                            break;
-                        }
                     }
                 }
             }

@@ -112,7 +112,11 @@ pub struct SemanticEdge {
 impl SemanticEdge {
     /// Serializes canonical edge metadata JSON for `pg_store` persistence.
     pub fn props_json(&self) -> String {
-        format!(r#"{{"method":"rotsq4","similarity":{:.4}}}"#, self.similarity)
+        let score = f64::from(self.similarity).clamp(0.30, 0.90);
+        format!(
+            r#"{{"method":"rotsq4","provenance":"rotsq4_semantic","confidence":"INFERRED","confidence_score":{:.2},"similarity":{:.4}}}"#,
+            score, self.similarity
+        )
     }
 }
 
@@ -239,14 +243,44 @@ pub struct MinHashSignature {
     hashes: [u64; MINHASH_NUM_HASHES],
 }
 
+#[inline]
+fn u64_from_slice_le(bytes: &[u8]) -> Result<u64, ExtractError> {
+    let arr: [u8; 8] = bytes.try_into().map_err(|_| {
+        ExtractError::Config("PGVEC1 corrupt 8-byte integer slice".to_string())
+    })?;
+    Ok(u64::from_le_bytes(arr))
+}
+
+#[inline]
+fn u32_from_slice_le(bytes: &[u8]) -> Result<u32, ExtractError> {
+    let arr: [u8; 4] = bytes.try_into().map_err(|_| {
+        ExtractError::Config("PGVEC1 corrupt 4-byte integer slice".to_string())
+    })?;
+    Ok(u32::from_le_bytes(arr))
+}
+
+#[inline]
+fn f32_from_slice_le(bytes: &[u8]) -> Result<f32, ExtractError> {
+    let arr: [u8; 4] = bytes.try_into().map_err(|_| {
+        ExtractError::Config("PGVEC1 corrupt 4-byte float slice".to_string())
+    })?;
+    Ok(f32::from_le_bytes(arr))
+}
+
 impl MinHashSignature {
     /// Builds a deterministic MinHash signature from an iterator of feature strings.
     pub fn from_features<'a>(features: impl IntoIterator<Item = &'a str>) -> Self {
         let mut hashes = [u64::MAX; MINHASH_NUM_HASHES];
         for feat in features {
             let digest = Sha256::digest(feat.as_bytes());
-            let h1 = u64::from_le_bytes(digest[0..8].try_into().expect("8 bytes"));
-            let h2 = u64::from_le_bytes(digest[8..16].try_into().expect("8 bytes"));
+            let h1 = u64::from_le_bytes([
+                digest[0], digest[1], digest[2], digest[3], digest[4], digest[5], digest[6],
+                digest[7],
+            ]);
+            let h2 = u64::from_le_bytes([
+                digest[8], digest[9], digest[10], digest[11], digest[12], digest[13], digest[14],
+                digest[15],
+            ]);
             for (k, slot) in hashes.iter_mut().enumerate() {
                 let mixed = splitmix64(
                     h1.wrapping_add((k as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15))
@@ -559,7 +593,9 @@ fn deterministic_permutation(dims: usize, domain: &[u8]) -> Vec<usize> {
         hasher.update((dims as u32).to_le_bytes());
         hasher.update((i as u32).to_le_bytes());
         let digest = hasher.finalize();
-        let raw = u64::from_le_bytes(digest[0..8].try_into().expect("8 bytes"));
+        let raw = u64::from_le_bytes([
+            digest[0], digest[1], digest[2], digest[3], digest[4], digest[5], digest[6], digest[7],
+        ]);
         let j = (raw as usize) % (i + 1);
         perm.swap(i, j);
     }
@@ -792,18 +828,18 @@ impl SemanticPack {
             ));
         }
 
-        let dims = u32::from_le_bytes(header[8..12].try_into().expect("4 bytes")) as usize;
+        let dims = u32_from_slice_le(&header[8..12])? as usize;
         validate_dims(dims)?;
 
-        let entry_count = u32::from_le_bytes(header[12..16].try_into().expect("4 bytes")) as usize;
+        let entry_count = u32_from_slice_le(&header[12..16])? as usize;
         if entry_count > MAX_PACK_ENTRIES {
             return Err(ExtractError::Config(format!(
                 "PGVEC1 entry_count {entry_count} exceeds max {MAX_PACK_ENTRIES}"
             )));
         }
 
-        let index_offset = u64::from_le_bytes(header[16..24].try_into().expect("8 bytes"));
-        let data_offset = u64::from_le_bytes(header[24..32].try_into().expect("8 bytes"));
+        let index_offset = u64_from_slice_le(&header[16..24])?;
+        let data_offset = u64_from_slice_le(&header[24..32])?;
 
         let index_bytes = (entry_count as u64)
             .checked_mul(INDEX_ENTRY_BYTES as u64)
@@ -982,8 +1018,8 @@ fn read_all_lazy_entries(
         file.read_exact(&mut idx_rec)?;
         let mut key = [0u8; 16];
         key.copy_from_slice(&idx_rec[0..16]);
-        let payload_offset = u64::from_le_bytes(idx_rec[16..24].try_into().expect("8 bytes"));
-        let payload_len = u32::from_le_bytes(idx_rec[24..28].try_into().expect("4 bytes"));
+        let payload_offset = u64_from_slice_le(&idx_rec[16..24])?;
+        let payload_len = u32_from_slice_le(&idx_rec[24..28])?;
         let qv = read_payload_record(file, dims, payload_offset, payload_len, data_offset, file_len)?;
         map.insert(key, qv);
     }
@@ -1014,10 +1050,8 @@ fn binary_search_lazy_entry(
             std::cmp::Ordering::Less => low = mid + 1,
             std::cmp::Ordering::Greater => high = mid,
             std::cmp::Ordering::Equal => {
-                let payload_offset =
-                    u64::from_le_bytes(idx_rec[16..24].try_into().expect("8 bytes"));
-                let payload_len =
-                    u32::from_le_bytes(idx_rec[24..28].try_into().expect("4 bytes"));
+                let payload_offset = u64_from_slice_le(&idx_rec[16..24])?;
+                let payload_len = u32_from_slice_le(&idx_rec[24..28])?;
                 let qv = read_payload_record(
                     file,
                     dims,
@@ -1060,8 +1094,8 @@ fn read_payload_record(
     let mut buf = vec![0u8; payload_len as usize];
     file.read_exact(&mut buf)?;
 
-    let scale = f32::from_le_bytes(buf[0..4].try_into().expect("4 bytes"));
-    let q_norm = f32::from_le_bytes(buf[4..8].try_into().expect("4 bytes"));
+    let scale = f32_from_slice_le(&buf[0..4])?;
+    let q_norm = f32_from_slice_le(&buf[4..8])?;
     let packed = buf[8..].to_vec();
     RotSqVector::from_parts(dims, scale, q_norm, packed)
 }

@@ -8,16 +8,20 @@
   - `risk_tier == 1` CRUD, copy edits, or obvious single-path implementations (go straight to `code-tdd`).
   - Only benchmarking deterministic metrics on an already-written solution (use `run-eval-suite`).
 
-## 2. Blind Judge Scoring Rubric (Deterministic Pass Gate + 4 Craft Axes)
+## 2. Blind Judge 6-Criterion Objective Rubric (`C1–C6`, Minimum Floor)
 
-Every arm MUST pass the **Hard Functional Gate** (`0` failing required tests, `0` `G-ANTI-SWALLOWED-BUG` / security / prohibited-port violations) before craft scoring:
+Every arm MUST pass the **Hard Functional Gate** (`0` failing required tests, `0` `G-ANTI-SWALLOWED-BUG` / security / prohibited-port violations) before final ranking:
 
-| Axis | Weight | What the Blind Judge Evaluates |
-| :--- | :---: | :--- |
-| **1. Correctness & Edge Cases** | 35% | Handles `0 / 1 / 100+` boundaries, failure paths, concurrency, and real-origin constraints without mocks |
-| **2. Maintainability & Cohesion** | 30% | Clear ownership boundaries, idiomatic structure, minimal indirection, easy for next engineer to modify |
-| **3. Performance & Resource Hygiene** | 20% | Bounded timeouts, memory/I/O discipline, zero N+1 or lock contention traps |
-| **4. Spec & Seam Parity** | 15% | Zero drift from `DATA_AND_API.md`, `DESIGN.md`, and CLI/MCP contracts |
+| ID & Axis | Weight | Applies To | What the Blind Judge Evaluates (Objective Proof) |
+| :--- | :---: | :---: | :--- |
+| **C1. Contract & Build Correctness** *(Hard Gate)* | 25% | All | Typecheck (`tsc --noEmit`, 0 errors), build pass (`vite build`), unit/contract test pass rate, runtime Zod/API contract parity. |
+| **C2. Security, Multi-Tenancy & Edge-Case Survival** *(Hard Gate)* | 20% | All | RLS `$transaction` isolation, OCC `409` concurrency preserving edited state, PBAC/RBAC `403` & fail-closed `503`, synchronous boundary resilience. |
+| **C3. Design-System & Visual Fidelity** | 15% | UI / Fullstack (`N/A` otherwise) | `0` hardcoded hex colors, `100%` semantic CSS tokens from project palette (`iwish qa verify-theme-i18n`), Dark/Light & full discovered locale parity, responsive layout & registered component alignment. |
+| **C4. Static Hygiene & Maintainability** | 15% | All | `iwish verify static` (`0` new findings, `0` swallowed exceptions, `0` unsafe casts), `iwish qa verify-schema` (`0` multi-schema drift), cohesive minimal diff, low complexity & zero duplicate logic. |
+| **C5. Live Browser / Runtime E2E Verification** | 15% | UI / Fullstack (`N/A` otherwise) | Live Playwright E2E flows (`0` console/page errors, `iwish qa run --story <ID> --base-url <URL>` HAR & `.webm` proofs, interactive `data-testid` user journeys & error-recovery states against live dual FE+BE servers). `FE_MOCKED_PREVIEW` (`page.route()` API mocks) caps `C5` cleanly at `<= 40.0` and console errors deduct points so mocked runs never score `100.0`. Security/PBAC/ZDR blocker findings trigger `security_override_triggered` fail-closed. |
+| **C6. Engineering Efficiency** | 10% | All | Uncached input tokens, real KV cache hit %, wall-clock duration (`s`), and cost (`\$`) per passing AC (never overrides a Hard Gate failure). |
+
+- **Automatic `N/A` Weight Renormalization:** On backend, library, or CLI-only scopes where `C3` and/or `C5` are marked `N/A`, active axis weights renormalize proportionally to `100%` (e.g. `25 + 20 + 15 + 10 = 70` -> normalized to `100%`) so non-UI arms suffer zero artificial penalty.
 
 ## 3. Surgical Graft Rules (Keep Base Clean)
 1. **One Base Only:** Pick the arm with the highest combined *Correctness + Maintainability* as the sole structural foundation.

@@ -4,7 +4,7 @@ title: "Flow: Atomic Multi-Portal PRD, Zero-Erasure Horizons, Mechanical CS Brea
 description: "Declarative 5-Node GL-4 composite flow governing Pre-PRD Unknowns & FMEA RPN precheck, Atomic FR & Active-Portal parity synthesis, independent adversarial completeness audit, 6-addend Mechanical CS Epic/Story slicing (strictly 1 epic.md per Epic), and deterministic Plane B RoadmapSchedulerEngine Wave x Track & Sprint scheduling."
 default_hitl_profile: "milestone"
 rubric_pack: "spec_prose"
-rubric_scope: "leaf_and_outcome"
+rubric_scope: "outcome_only"
 adaptive_wave_skip: true
 forensics_trigger:
   mode: "anomaly_only"

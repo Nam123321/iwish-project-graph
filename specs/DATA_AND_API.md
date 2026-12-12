@@ -18,9 +18,9 @@ tags: ["data", "sqlite", "fts5", "zstd", "ddl", "ddr", "vault", "ir", "api"]
 | Crate / Domain | `OWNS` Entities | `MUTATES` Entities | `READS` Entities |
 | :--- | :--- | :--- | :--- |
 | **`pg-core`** | `[@entity:RepoIdentity]`, `[@entity:IndexConfig]` | — | `.gitignore`, `.pgignore`, `.project-graph.yaml` |
-| **`pg-store`** | `[@entity:GraphNode]`, `[@entity:GraphEdge]`, `[@entity:LspSurface]`, `[@entity:FileHash]`, `[@entity:IndexCoverage]`, `[@entity:Annotation]`, `[@entity:ObservedCall]`, `[@entity:Diagnostic]` | `nodes`, `edges`, `lsp_surface`, `file_hashes`, `index_coverage`, `annotations`, `observed_calls`, `diagnostics`, `nodes_fts` | `RepoIdentity` |
-| **`pg-worktree`** | `[@entity:WorktreeManifest]`, `[@entity:DeltaTombstone]` | `overlays/wt-<id>.delta.db`, `tombstones` | `base.db` (`READ ONLY`), `WorktreeManifest` |
-| **`pg-vault`** | `[@entity:VaultDocument]`, `[@entity:VaultLink]` | `vault/sessions/**`, `vault-index.sqlite` | `nodes` (`qualified_name`, `file_path`), `VaultDocument` |
+| **`pg-store`** | `[@entity:GraphNode]`, `[@entity:GraphEdge]`, `[@entity:EdgeConfidence]`, `[@entity:LspSurface]`, `[@entity:FileHash]`, `[@entity:IndexCoverage]`, `[@entity:Annotation]`, `[@entity:ObservedCall]`, `[@entity:Diagnostic]` | `nodes`, `edges`, `lsp_surface`, `file_hashes`, `index_coverage`, `annotations`, `observed_calls`, `diagnostics`, `nodes_fts` | `RepoIdentity` |
+| **`pg-worktree`** | `[@entity:WorktreeManifest]`, `[@entity:DeltaTombstone]`, `[@entity:LeidenCommunity]`, `[@entity:GodNode]` | `overlays/wt-<id>.delta.db`, `tombstones` | `base.db` (`READ ONLY`), `WorktreeManifest` |
+| **`pg-vault`** | `[@entity:VaultDocument]`, `[@entity:VaultLink]`, `[@entity:VaultPattern]`, `[@entity:ArtifactBridgePointer]` | `vault/sessions/**`, `decisions/**`, `lessons/**`, `runbooks/**`, `checkpoints/**`, `profiles/**`, `garden/**`, `artifact-bridge.jsonl`, `vault-index.sqlite` | `nodes` (`qualified_name`, `file_path`), `VaultDocument`, workspace native artifacts (read-only pointers) |
 | **`pg-cli` / `pg-mcp`** | `[@api:CanonicalGraphIR]`, `[@api:McpToolSurface]` | Dispatches write commands under single-writer lock | All read views via `pg-worktree` & `pg-vault` |
 
 ---
@@ -185,13 +185,25 @@ Deterministic, byte-identical output for host visual renderers and coding agents
   "staleness": { "changed_on_disk": false, "stale_files_count": 0 },
   "coverage": { "indexed_files": 626, "parse_partial": 2, "skipped": 12 },
   "nodes": [
-    { "id": "src.api.routes.create_order", "label": "Function", "layer_hint": "api", "file": "src/api/routes.py", "line": 42, "in_delta": true }
+    { "id": "src.api.routes.create_order", "label": "Function", "layer_hint": "api", "file": "src/api/routes.py", "line": 42, "in_delta": true, "community_id": "comm-00", "is_god_node": false, "degree": 4 }
   ],
   "edges": [
-    { "source": "src.api.routes.create_order", "target": "src.services.orders.persist", "type": "CALLS", "provenance": "static_ast" }
+    { "source": "src.api.routes.create_order", "target": "src.services.orders.persist", "type": "CALLS", "provenance": "static_ast", "confidence": "EXTRACTED" }
   ],
   "annotations": [
     { "namespace": "fr", "key": "FR-04", "file": "specs/PRODUCT.md", "line": 48, "target_qn": "src.api.routes.create_order" }
-  ]
+  ],
+  "communities": [],
+  "god_nodes": []
 }
 ```
+
+---
+
+## 4. E07–E09 Extensions (`EdgeConfidence`, `6` Vault Patterns, `4`-Layer Bridge & `10`-Tool MCP)
+
+- **`[@entity:EdgeConfidence]` (`pg-store` / `pg-extract`):** Every edge carries `"confidence": "EXTRACTED" | "INFERRED"` plus `"confidence_score"` inside `props_json` and `IrEdge`. `EXTRACTED` covers `CONTAINS`, `IMPORTS`, `SUPERSEDES`, `observed_calls`, and resolved AST `CALLS`/`TESTS`; `INFERRED` covers `SEMANTICALLY_RELATED`, `HTTP_CALLS`, `READS_TABLE`/`WRITES`, `MENTIONS`, and heuristic name-fallback `CALLS`.
+- **`[@entity:LeidenCommunity]` & `[@entity:GodNode]` (`pg-worktree::analytics`):** Pure-Rust deterministic 3-phase Leiden clustering (Local Moving + BFS Internal Connectivity Refinement + Aggregation) and cross-community hub scoring exposed via `pg_analyze`, `communities`, and `god-nodes`.
+- **`[@entity:VaultPattern]` (`pg-vault::patterns`):** `6` Layer-1 Markdown+YAML pattern directories (`decisions/`, `lessons/`, `runbooks/`, `checkpoints/<harness>/`, `profiles/`, `garden/`) with `code_refs` SHA-256 snapshots indexed into `vault-index.sqlite`.
+- **`[@entity:ArtifactBridgePointer]` (`pg-vault::bridge`):** `4`-Layer bridge (`Native Artifact Discovery -> artifact-bridge.jsonl Pointer Registry -> vault_links Cross-Link -> STALE_BY_CODE_CHANGE Freshness Engine`) anchored on `repo_id + symbol_qn + git_sha`, covering Antigravity (`PG_ANTIGRAVITY_BRAIN_DIR`, `.antigravity/`), Claude (`CLAUDE.md`, `MEMORY.md`, `.claude/plans/`), Codex/OMP (`AGENTS.md`, `.codex/`, `.omp/`), and non-Iwish generic docs (`README.md`, `docs/`, `adr/`) without duplicating native files; bi-temporal `valid_from_sha`/`valid_to_sha`/`superseded_by` on Decisions & Checkpoints.
+- **Streamlined MCP Tools (`[@api:McpToolSurface]` `10` total, zero legacy aliases):** `pg_context` (read-only entry door returning 4 layers + `STALE_BY_CODE_CHANGE` + `living_implicit_spec`), `pg_analyze` (Leiden + `LOC*(degree+churn)` God Nodes + `compare`), `pg_export` (with `--summary`), `pg_search`, `pg_callers`, `pg_trace`, `pg_impact`, `pg_checkpoint` (mutating exit door for checkpoints/sessions/all 6 Vault Patterns + bi-temporal supersede), `pg_index`, and `pg_ingest`.

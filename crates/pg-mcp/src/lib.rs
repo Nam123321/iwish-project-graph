@@ -31,9 +31,12 @@ pub struct McpServerConfig {
 
 impl McpServerConfig {
     pub fn new(project_root: PathBuf, read_only: bool) -> Self {
+        let env_ro = std::env::var("PG_READ_ONLY")
+            .ok()
+            .is_some_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "1" | "true" | "yes"));
         Self {
             project_root,
-            read_only,
+            read_only: read_only || env_ro,
             watchdog_interval_ms: 500,
         }
     }

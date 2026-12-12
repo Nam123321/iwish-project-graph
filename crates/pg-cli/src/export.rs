@@ -1,12 +1,22 @@
-//! Deterministic, byte-identical Canonical Graph JSON IR v1, Mermaid, and DOT exporters.
+//! Deterministic, byte-identical Canonical Graph JSON IR v1, Mermaid, DOT, KPI summary, and HTML exporters.
 
 use crate::CliError;
 use pg_core::{RepoIdentity, StoragePaths};
-use pg_store::GraphReader;
-use pg_worktree::{OverlayAnnotation, OverlayEdge, OverlayNode, OverlayReader};
+use pg_store::{classify_edge_props, extract_provenance_from_props, GraphReader};
+use pg_vault::{
+    evaluate_freshness, list_pattern_entries, truncate_chars, FreshnessStatus, VaultPatternKind,
+};
+use pg_worktree::{
+    analyze_graph_with_churn, classify_layer_hint, compute_git_file_churn, CommunitySummary,
+    GodNodeSummary, LeidenConfig, OverlayAnnotation, OverlayEdge, OverlayNode, OverlayReader,
+};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::fmt::Write as _;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::Instant;
+
+static KPI_TMP_SEQ: AtomicU64 = AtomicU64::new(0);
 
 /// Default node cap for `Canonical Graph JSON IR v1` slices.
 pub const DEFAULT_EXPORT_NODE_LIMIT: usize = 150;
@@ -17,6 +27,8 @@ pub enum ExportFormat {
     Json,
     Mermaid,
     Dot,
+    Html,
+    MarkdownVault,
 }
 
 impl ExportFormat {
@@ -25,11 +37,40 @@ impl ExportFormat {
             "json" => Ok(Self::Json),
             "mermaid" | "mmd" => Ok(Self::Mermaid),
             "dot" | "graphviz" => Ok(Self::Dot),
+            "html" | "htm" => Ok(Self::Html),
+            "markdown-vault" | "md-vault" | "markdown" => Ok(Self::MarkdownVault),
             other => Err(CliError::InvalidArgs(format!(
-                "unsupported export format '{other}' (expected json, mermaid, or dot)"
+                "unsupported export format '{other}' (expected json, mermaid, dot, html, or markdown-vault)"
             ))),
         }
     }
+}
+
+/// Compact checkpoint descriptor included in `< 30ms` KPI summaries.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct RecentCheckpointSummary {
+    pub id: String,
+    pub harness_id: String,
+    pub goal: String,
+    pub updated_at: String,
+    pub git_sha: String,
+}
+
+/// Lightweight KPI summary consumed by Console KPI strips (`status --json` / `export --format json --summary`).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct GraphKpiSummary {
+    pub summary: bool,
+    pub indexed: bool,
+    pub repo_id: String,
+    pub git_sha: String,
+    pub worktree_id: String,
+    pub nodes_count: usize,
+    pub edges_count: usize,
+    pub clusters_count: usize,
+    pub god_nodes_count: usize,
+    pub stale_artifacts_count: usize,
+    pub recent_checkpoints: Vec<RecentCheckpointSummary>,
+    pub elapsed_ms: u64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -53,6 +94,12 @@ pub struct IrNode {
     pub file: String,
     pub line: i64,
     pub in_delta: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub community_id: Option<String>,
+    #[serde(default)]
+    pub is_god_node: bool,
+    #[serde(default)]
+    pub degree: usize,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -62,6 +109,7 @@ pub struct IrEdge {
     #[serde(rename = "type")]
     pub edge_type: String,
     pub provenance: String,
+    pub confidence: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -74,7 +122,7 @@ pub struct IrAnnotation {
 }
 
 /// Canonical Graph JSON IR v1 matching `specs/DATA_AND_API.md`.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct CanonicalGraphIr {
     pub schema_version: String,
     pub repo_id: String,
@@ -85,68 +133,14 @@ pub struct CanonicalGraphIr {
     pub nodes: Vec<IrNode>,
     pub edges: Vec<IrEdge>,
     pub annotations: Vec<IrAnnotation>,
-}
-
-fn infer_layer_hint(node: &OverlayNode) -> &'static str {
-    let fp = node.file_path.to_ascii_lowercase();
-    if node.label == "Route"
-        || fp.contains("/api/")
-        || fp.contains("/routes/")
-        || fp.contains("routes.")
-        || fp.contains("router.")
-        || fp.contains("handler")
-    {
-        "api"
-    } else if node.label == "Table"
-        || fp.contains("/db/")
-        || fp.contains("/store/")
-        || fp.contains("/models/")
-        || fp.ends_with(".sql")
-        || fp.ends_with(".prisma")
-    {
-        "data"
-    } else if node.label == "ADR"
-        || node.label == "Section"
-        || fp.ends_with(".md")
-        || fp.starts_with("specs/")
-        || fp.starts_with("docs/")
-    {
-        "docs"
-    } else if fp.contains("/test")
-        || fp.contains("tests/")
-        || fp.contains("_test.")
-        || fp.contains(".test.")
-        || fp.contains(".spec.")
-    {
-        "test"
-    } else if fp.contains("/ui/")
-        || fp.contains("/components/")
-        || fp.ends_with(".tsx")
-        || fp.ends_with(".jsx")
-        || fp.ends_with(".vue")
-        || fp.ends_with(".svelte")
-    {
-        "ui"
-    } else if fp.contains("/service/") || fp.contains("/services/") {
-        "service"
-    } else {
-        "core"
-    }
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub communities: Vec<CommunitySummary>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub god_nodes: Vec<GodNodeSummary>,
 }
 
 fn extract_provenance(edge: &OverlayEdge) -> String {
-    if let Ok(val) = serde_json::from_str::<serde_json::Value>(&edge.props_json) {
-        if let Some(p) = val.get("provenance").and_then(|v| v.as_str()) {
-            if !p.trim().is_empty() {
-                return p.to_string();
-            }
-        }
-    }
-    if edge.edge_type == "CONTAINS" {
-        "ast_containment".to_string()
-    } else {
-        "static_ast".to_string()
-    }
+    extract_provenance_from_props(&edge.edge_type, &edge.props_json)
 }
 
 fn read_file_hashes(
@@ -297,6 +291,20 @@ pub fn build_canonical_ir(
     let cap = limit.unwrap_or(DEFAULT_EXPORT_NODE_LIMIT).max(1);
 
     let all_nodes = overlay.list_all_nodes()?;
+    let all_edges = overlay.list_all_edges()?;
+    let file_churn = compute_git_file_churn(&identity.worktree_root, 200);
+    let analytics = analyze_graph_with_churn(
+        &all_nodes,
+        &all_edges,
+        &LeidenConfig::default(),
+        &file_churn,
+    );
+    let god_set: BTreeSet<&str> = analytics
+        .god_nodes
+        .iter()
+        .map(|g| g.qualified_name.as_str())
+        .collect();
+
     let selected_nodes: Vec<OverlayNode> = if let Some(sym) = entry {
         let entry_qn = resolve_symbol_qn(&overlay, sym)?;
         let allowed = select_entry_neighborhood(&overlay, &entry_qn, cap)?;
@@ -311,7 +319,14 @@ pub fn build_canonical_ir(
     let mut nodes: Vec<IrNode> = selected_nodes
         .into_iter()
         .map(|n| {
-            let layer_hint = infer_layer_hint(&n).to_string();
+            let layer_hint = classify_layer_hint(&n.label, &n.file_path).to_string();
+            let community_id = analytics.node_community.get(&n.qualified_name).cloned();
+            let is_god_node = god_set.contains(n.qualified_name.as_str());
+            let degree = analytics
+                .node_degrees
+                .get(&n.qualified_name)
+                .copied()
+                .unwrap_or(0);
             IrNode {
                 id: n.qualified_name,
                 label: n.label,
@@ -319,6 +334,9 @@ pub fn build_canonical_ir(
                 file: n.file_path,
                 line: n.start_line,
                 in_delta: n.in_delta,
+                community_id,
+                is_god_node,
+                degree,
             }
         })
         .collect();
@@ -327,8 +345,7 @@ pub fn build_canonical_ir(
     let selected_ids: BTreeSet<&str> = nodes.iter().map(|n| n.id.as_str()).collect();
     let selected_files: BTreeSet<&str> = nodes.iter().map(|n| n.file.as_str()).collect();
 
-    let mut edges: Vec<IrEdge> = overlay
-        .list_all_edges()?
+    let mut edges: Vec<IrEdge> = all_edges
         .into_iter()
         .filter(|e| {
             selected_ids.contains(e.source_qn.as_str())
@@ -336,20 +353,23 @@ pub fn build_canonical_ir(
         })
         .map(|e| {
             let provenance = extract_provenance(&e);
+            let (conf, _) = classify_edge_props(&e.edge_type, &e.props_json);
             IrEdge {
                 source: e.source_qn,
                 target: e.target_qn,
                 edge_type: e.edge_type,
                 provenance,
+                confidence: conf.as_str().to_string(),
             }
         })
         .collect();
     edges.sort_by(|a, b| {
-        (&a.source, &a.target, &a.edge_type, &a.provenance).cmp(&(
+        (&a.source, &a.target, &a.edge_type, &a.provenance, &a.confidence).cmp(&(
             &b.source,
             &b.target,
             &b.edge_type,
             &b.provenance,
+            &b.confidence,
         ))
     });
     edges.dedup();
@@ -398,6 +418,8 @@ pub fn build_canonical_ir(
         nodes,
         edges,
         annotations,
+        communities: analytics.communities,
+        god_nodes: analytics.god_nodes,
     })
 }
 
@@ -489,4 +511,208 @@ pub fn render_dot(ir: &CanonicalGraphIr) -> String {
 
     out.push_str("}\n");
     out
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+struct KpiCacheStamp {
+    base_len: u64,
+    base_mtime_ns: u128,
+    base_wal_len: u64,
+    base_wal_mtime_ns: u128,
+    delta_len: u64,
+    delta_mtime_ns: u128,
+    delta_wal_len: u64,
+    delta_wal_mtime_ns: u128,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+struct KpiCacheEntry {
+    stamp: KpiCacheStamp,
+    nodes_count: usize,
+    edges_count: usize,
+    clusters_count: usize,
+    god_nodes_count: usize,
+}
+
+fn stamp_optional_file(path: Option<&std::path::Path>) -> (u64, u128) {
+    let Some(p) = path else {
+        return (0, 0);
+    };
+    let Ok(meta) = std::fs::metadata(p) else {
+        return (0, 0);
+    };
+    let mtime_ns = meta
+        .modified()
+        .ok()
+        .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    (meta.len(), mtime_ns)
+}
+
+fn compute_kpi_stamp(
+    base_opt: Option<&std::path::Path>,
+    delta_opt: Option<&std::path::Path>,
+) -> KpiCacheStamp {
+    let (base_len, base_mtime_ns) = stamp_optional_file(base_opt);
+    let base_wal = base_opt.map(|p| std::path::PathBuf::from(format!("{}-wal", p.display())));
+    let (base_wal_len, base_wal_mtime_ns) = stamp_optional_file(base_wal.as_deref());
+    let (delta_len, delta_mtime_ns) = stamp_optional_file(delta_opt);
+    let delta_wal = delta_opt.map(|p| std::path::PathBuf::from(format!("{}-wal", p.display())));
+    let (delta_wal_len, delta_wal_mtime_ns) = stamp_optional_file(delta_wal.as_deref());
+    KpiCacheStamp {
+        base_len,
+        base_mtime_ns,
+        base_wal_len,
+        base_wal_mtime_ns,
+        delta_len,
+        delta_mtime_ns,
+        delta_wal_len,
+        delta_wal_mtime_ns,
+    }
+}
+
+/// Computes a fast `< 30ms`-target KPI summary using a worktree-scoped `kpi-cache-<wt>.json` fast-path.
+pub fn build_kpi_summary(
+    identity: &RepoIdentity,
+    _base_sha: &str,
+    paths: &StoragePaths,
+    allow_cache_write: bool,
+) -> Result<GraphKpiSummary, CliError> {
+    let started = Instant::now();
+    let base_opt = paths
+        .base_db_path
+        .is_file()
+        .then_some(paths.base_db_path.as_path());
+    let delta_opt = paths
+        .delta_db_path
+        .is_file()
+        .then_some(paths.delta_db_path.as_path());
+
+    let cache_path = paths
+        .cache_root
+        .join(format!("kpi-cache-{}.json", identity.worktree_id));
+
+    let (indexed, nodes_count, edges_count, clusters_count, god_nodes_count) =
+        if base_opt.is_some() {
+            let live_stamp = compute_kpi_stamp(base_opt, delta_opt);
+            let cached = std::fs::read(&cache_path)
+                .ok()
+                .and_then(|bytes| serde_json::from_slice::<KpiCacheEntry>(&bytes).ok())
+                .filter(|entry| entry.stamp == live_stamp);
+
+            if let Some(hit) = cached {
+                (
+                    true,
+                    hit.nodes_count,
+                    hit.edges_count,
+                    hit.clusters_count,
+                    hit.god_nodes_count,
+                )
+            } else {
+                let overlay = OverlayReader::open(paths)?;
+                let all_nodes = overlay.list_all_nodes()?;
+                let all_edges = overlay.list_all_edges()?;
+                let empty_churn = BTreeMap::new();
+                let analytics = analyze_graph_with_churn(
+                    &all_nodes,
+                    &all_edges,
+                    &LeidenConfig::default(),
+                    &empty_churn,
+                );
+                let nc = all_nodes.len();
+                let ec = all_edges.len();
+                let cc = analytics.community_count;
+                let gc = analytics.god_nodes.len();
+
+                if allow_cache_write && std::fs::create_dir_all(&paths.cache_root).is_ok() {
+                    let entry = KpiCacheEntry {
+                        stamp: live_stamp,
+                        nodes_count: nc,
+                        edges_count: ec,
+                        clusters_count: cc,
+                        god_nodes_count: gc,
+                    };
+                    if let Ok(payload) = serde_json::to_vec(&entry) {
+                        let seq = KPI_TMP_SEQ.fetch_add(1, Ordering::Relaxed);
+                        let tmp_path = paths.cache_root.join(format!(
+                            ".kpi-cache-{}.{}.{}.tmp",
+                            identity.worktree_id,
+                            std::process::id(),
+                            seq
+                        ));
+                        if std::fs::write(&tmp_path, payload).is_ok()
+                            && std::fs::rename(&tmp_path, &cache_path).is_err()
+                        {
+                            let _ = std::fs::remove_file(&tmp_path);
+                        }
+                    }
+                }
+
+                (true, nc, ec, cc, gc)
+            }
+        } else {
+            (false, 0, 0, 0, 0)
+        };
+
+    let all_patterns = list_pattern_entries(&paths.vault_root, None)?;
+    let superseded_ids: BTreeSet<String> = all_patterns
+        .iter()
+        .filter(|p| p.superseded_by.is_some() || p.status == "superseded")
+        .map(|p| format!("{}:{}", p.kind.as_str(), p.id))
+        .collect();
+
+    let freshness = evaluate_freshness(
+        &identity.worktree_root,
+        &paths.vault_root,
+        base_opt,
+        delta_opt,
+    )?;
+    let stale_artifacts_count = freshness
+        .items
+        .iter()
+        .filter(|it| {
+            matches!(
+                it.status,
+                FreshnessStatus::StaleByCodeChange | FreshnessStatus::StaleByArtifactEdit
+            ) && !superseded_ids.contains(&it.item_id)
+        })
+        .count();
+
+    let recent_checkpoints = all_patterns
+        .into_iter()
+        .filter(|p| {
+            p.kind == VaultPatternKind::Checkpoint
+                && p.superseded_by.is_none()
+                && p.status != "superseded"
+        })
+        .take(5)
+        .map(|c| RecentCheckpointSummary {
+            id: c.id,
+            harness_id: c.harness_id,
+            goal: truncate_chars(&c.title, 120),
+            updated_at: c.updated_at,
+            git_sha: c.git_sha,
+        })
+        .collect();
+
+    Ok(GraphKpiSummary {
+        summary: true,
+        indexed,
+        repo_id: identity.repo_id.clone(),
+        git_sha: identity.head_sha.clone(),
+        worktree_id: identity.worktree_id.clone(),
+        nodes_count,
+        edges_count,
+        clusters_count,
+        god_nodes_count,
+        stale_artifacts_count,
+        recent_checkpoints,
+        elapsed_ms: started.elapsed().as_millis() as u64,
+    })
+}
+
+/// Serializes `GraphKpiSummary` as formatted JSON.
+pub fn render_kpi_summary_json(summary: &GraphKpiSummary) -> Result<String, CliError> {
+    Ok(serde_json::to_string_pretty(summary)?)
 }

@@ -56,7 +56,7 @@ Serve as an **independent (`iw-auditor`) Execution & ReAct Forensics investigato
 - **Mandatory Banner 1 — Graceful Degradation (`evidence_mode == degraded_fallback`):** Whenever Plane B returns `evidence_mode: degraded_fallback` (missing or corrupt native transcripts), MUST prominently disclose at the top of the report which transcript sources failed/were missing and which fallback sources (`sentinel-stream.jsonl`, `decisions.tsv`, `hook-signals.jsonl`, `git_diff`, `receipts`) were used.
 - **Mandatory Banner 2 — CoT Blind Spot (`reasoning_visibility != visible`):** Whenever `reasoning_visibility` is `hidden_or_absent` or `partial`, MUST explicitly highlight to the user that hidden internal reasoning tokens are unavailable and only external observable actions (tool calls, CLI outputs, artifact deltas) were audited.
 - **Mandatory Epistemic Tags (`[FACT]` vs `[HYPOTHESIS]`):** Label EVERY directly cited log/diff/signal/repro observation as `[FACT]` and EVERY inferred explanation (especially when reasoning tokens are hidden) as `[HYPOTHESIS]`.
-- **Wave-Stepped Dispatch (`Pattern 5.3`):** Run `iwish brief trace-rca` at entry, require `<= 15`-line `mode:return-to-caller` worker receipts, and advance fail-closed via `iwish brief trace-rca --wave next` (`--close` when done).
+- **Wave-Stepped Dispatch (`Pattern 5.3`):** Run `iwish brief trace-rca` at entry, require concise `mode:return-to-caller` worker receipts (record 1-line `skip_rationale` if skipped), and advance fail-closed via `iwish brief trace-rca --wave next` (`--close` when done).
 
 ## 2. Three-Wave Execution Spine (`.iwish/flows/execution-forensics.yaml`)
 1. **Wave 0 (`forensics_evidence_pack` — `0`-Token Plane B Cross-Harness Packager):**

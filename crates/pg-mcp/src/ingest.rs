@@ -24,7 +24,7 @@ fn default_hit_count() -> i64 {
 }
 
 fn default_last_seen() -> String {
-    "1970-01-01T00:00:00Z".to_string()
+    pg_core::utc_now_rfc3339()
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -254,7 +254,7 @@ fn obs_record_key(obs: &ObservedCallInput) -> String {
     format!("ingest_obs:{}", sha256_hex(raw.as_bytes()))
 }
 
-fn has_store_meta_key(conn: &Connection, key: &str) -> Result<bool, McpError> {
+fn has_store_meta_key(conn: &Connection, key: &str) -> Result<bool, pg_store::StoreError> {
     let count: i64 = conn
         .query_row(
             "SELECT COUNT(*) FROM store_meta WHERE k = ?1",
@@ -274,6 +274,11 @@ pub fn run_ingest(
 ) -> Result<IngestReport, McpError> {
     let jail = WorkspaceJail::new(&identity.worktree_root)?;
     let target_db = args.get("target_db").and_then(|v| v.as_str());
+    if target_db == Some("base") && identity.is_linked_worktree {
+        return Err(McpError::Core(pg_core::CoreError::PathEscape(
+            "linked worktree cannot mutate shared base.db directly".to_string(),
+        )));
+    }
     let db_path = select_ingest_db_path(identity, paths, target_db);
 
     let mut obs_inputs: Vec<ObservedCallInput> = Vec::new();
@@ -334,110 +339,165 @@ pub fn run_ingest(
     };
     let batch_meta_key = format!("ingest_batch:{batch_digest}");
 
-    let mut writer = GraphWriter::open(&db_path)?;
-    if has_store_meta_key(writer.connection_mut(), &batch_meta_key)? {
-        writer.seal_to_delete_mode()?;
-        return Ok(IngestReport {
-            db_path: db_path.to_string_lossy().replace('\\', "/"),
-            deduplicated: true,
-            observed_calls_upserted: 0,
-            diagnostics_inserted: 0,
-            annotations_upserted: 0,
-        });
-    }
+    let report = pg_worktree::with_coordinator_lock(
+        &paths.cache_root,
+        &paths.coordinator_lock_path,
+        || {
+            let mut writer = GraphWriter::open(&db_path)?;
+            if has_store_meta_key(writer.connection_mut(), &batch_meta_key)? {
+                writer.seal_to_delete_mode()?;
+                return Ok(IngestReport {
+                    db_path: db_path.to_string_lossy().replace('\\', "/"),
+                    deduplicated: true,
+                    observed_calls_upserted: 0,
+                    diagnostics_inserted: 0,
+                    annotations_upserted: 0,
+                });
+            }
 
-    // Filter out any already-recorded observation records so overlapping batches stay idempotent.
-    let mut new_obs_inputs: Vec<ObservedCallInput> = Vec::new();
-    let mut obs_keys: Vec<String> = Vec::new();
-    let mut seen_batch = BTreeSet::new();
-    for obs in obs_inputs {
-        let key = obs_record_key(&obs);
-        if !seen_batch.insert(key.clone()) {
-            continue;
-        }
-        if !has_store_meta_key(writer.connection_mut(), &key)? {
-            obs_keys.push(key);
-            new_obs_inputs.push(obs);
-        }
-    }
-
-    let mut annotations_upserted = 0usize;
-    let observed_calls_upserted = new_obs_inputs.len();
-
-    if !ann_inputs.is_empty() {
-        annotations_upserted = writer.upsert_annotations(&ann_inputs)?;
-    }
-    if !new_obs_inputs.is_empty() {
-        writer.upsert_observed_calls(&new_obs_inputs)?;
-    }
-
-    let mut diagnostics_inserted = 0usize;
-    {
-        let tx = writer
-            .connection_mut()
-            .transaction()
-            .map_err(pg_store::StoreError::from)?;
-        {
-            let mut exists_stmt = tx
-                .prepare_cached(
-                    "SELECT COUNT(*) FROM diagnostics
-                     WHERE tool = ?1 AND rule_id = ?2 AND severity = ?3
-                       AND file_path = ?4 AND line = ?5 AND message = ?6",
-                )
-                .map_err(pg_store::StoreError::from)?;
-            let mut ins_stmt = tx
-                .prepare_cached(
-                    "INSERT INTO diagnostics (tool, rule_id, severity, file_path, line, target_qn, message)
-                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
-                )
-                .map_err(pg_store::StoreError::from)?;
-
-            for d in &diag_inputs {
-                let count: i64 = exists_stmt
-                    .query_row(
-                        params![d.tool, d.rule_id, d.severity, d.file_path, d.line, d.message],
-                        |r| r.get(0),
-                    )
-                    .map_err(pg_store::StoreError::from)?;
-                if count == 0 {
-                    ins_stmt
-                        .execute(params![
-                            d.tool,
-                            d.rule_id,
-                            d.severity,
-                            d.file_path,
-                            d.line,
-                            d.target_qn,
-                            d.message
-                        ])
-                        .map_err(pg_store::StoreError::from)?;
-                    diagnostics_inserted += 1;
+            let mut new_obs_inputs: Vec<ObservedCallInput> = Vec::new();
+            let mut obs_keys: Vec<String> = Vec::new();
+            let mut seen_batch = BTreeSet::new();
+            for obs in obs_inputs {
+                let key = obs_record_key(&obs);
+                if !seen_batch.insert(key.clone()) {
+                    continue;
+                }
+                if !has_store_meta_key(writer.connection_mut(), &key)? {
+                    obs_keys.push(key);
+                    new_obs_inputs.push(obs);
                 }
             }
 
-            let mut meta_stmt = tx
-                .prepare_cached(
-                    "INSERT OR IGNORE INTO store_meta (k, v) VALUES (?1, '1')",
-                )
-                .map_err(pg_store::StoreError::from)?;
-            meta_stmt
-                .execute(params![batch_meta_key])
-                .map_err(pg_store::StoreError::from)?;
-            for key in &obs_keys {
-                meta_stmt
-                    .execute(params![key])
-                    .map_err(pg_store::StoreError::from)?;
-            }
-        }
-        tx.commit().map_err(pg_store::StoreError::from)?;
-    }
-    writer.seal_to_delete_mode()?;
+            let annotations_upserted = ann_inputs.len();
+            let observed_calls_upserted = new_obs_inputs.len();
+            let mut diagnostics_inserted = 0usize;
 
-    Ok(IngestReport {
-        db_path: db_path.to_string_lossy().replace('\\', "/"),
-        deduplicated: false,
-        observed_calls_upserted,
-        diagnostics_inserted,
-        annotations_upserted,
-    })
+            {
+                let tx = writer
+                    .connection_mut()
+                    .transaction()
+                    .map_err(pg_store::StoreError::from)?;
+                {
+                    if !ann_inputs.is_empty() {
+                        let mut ann_stmt = tx
+                            .prepare_cached(
+                                "INSERT INTO annotations (namespace, key, file_path, line, target_qn)
+                                 VALUES (?1, ?2, ?3, ?4, ?5)
+                                 ON CONFLICT(namespace, key, file_path, line) DO UPDATE SET
+                                   target_qn = COALESCE(excluded.target_qn, annotations.target_qn)",
+                            )
+                            .map_err(pg_store::StoreError::from)?;
+                        for r in &ann_inputs {
+                            ann_stmt
+                                .execute(params![r.namespace, r.key, r.file_path, r.line, r.target_qn])
+                                .map_err(pg_store::StoreError::from)?;
+                        }
+                    }
+
+                    if !new_obs_inputs.is_empty() {
+                        let mut obs_stmt = tx
+                            .prepare_cached(
+                                "INSERT INTO observed_calls (caller_qn, callee_qn, label, hit_count, last_seen)
+                                 VALUES (?1, ?2, ?3, ?4, ?5)
+                                 ON CONFLICT(caller_qn, callee_qn, label) DO UPDATE SET
+                                   hit_count = observed_calls.hit_count + excluded.hit_count,
+                                   last_seen = excluded.last_seen",
+                            )
+                            .map_err(pg_store::StoreError::from)?;
+                        for r in &new_obs_inputs {
+                            obs_stmt
+                                .execute(params![
+                                    r.caller_qn,
+                                    r.callee_qn,
+                                    r.label,
+                                    r.hit_count,
+                                    r.last_seen,
+                                ])
+                                .map_err(pg_store::StoreError::from)?;
+                        }
+                    }
+
+                    if !diag_inputs.is_empty() {
+                        let mut exists_stmt = tx
+                            .prepare_cached(
+                                "SELECT COUNT(*) FROM diagnostics
+                                 WHERE tool = ?1 AND rule_id = ?2 AND severity = ?3
+                                   AND file_path = ?4 AND line = ?5 AND message = ?6",
+                            )
+                            .map_err(pg_store::StoreError::from)?;
+                        let mut ins_stmt = tx
+                            .prepare_cached(
+                                "INSERT INTO diagnostics (tool, rule_id, severity, file_path, line, target_qn, message)
+                                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+                            )
+                            .map_err(pg_store::StoreError::from)?;
+                        for d in &diag_inputs {
+                            let count: i64 = exists_stmt
+                                .query_row(
+                                    params![d.tool, d.rule_id, d.severity, d.file_path, d.line, d.message],
+                                    |r| r.get(0),
+                                )
+                                .map_err(pg_store::StoreError::from)?;
+                            if count == 0 {
+                                ins_stmt
+                                    .execute(params![
+                                        d.tool,
+                                        d.rule_id,
+                                        d.severity,
+                                        d.file_path,
+                                        d.line,
+                                        d.target_qn,
+                                        d.message
+                                    ])
+                                    .map_err(pg_store::StoreError::from)?;
+                                diagnostics_inserted += 1;
+                            }
+                        }
+                    }
+
+                    let mut meta_stmt = tx
+                        .prepare_cached(
+                            "INSERT OR IGNORE INTO store_meta (k, v) VALUES (?1, '1')",
+                        )
+                        .map_err(pg_store::StoreError::from)?;
+                    meta_stmt
+                        .execute(params![batch_meta_key])
+                        .map_err(pg_store::StoreError::from)?;
+                    let mut recorded_ns = BTreeSet::new();
+                    for ann in &ann_inputs {
+                        if recorded_ns.insert(ann.namespace.as_str()) {
+                            meta_stmt
+                                .execute(params![format!("ingest_ns:{}", ann.namespace)])
+                                .map_err(pg_store::StoreError::from)?;
+                        }
+                    }
+                    for key in &obs_keys {
+                        meta_stmt
+                            .execute(params![key])
+                            .map_err(pg_store::StoreError::from)?;
+                    }
+                    GraphWriter::bump_mutation_gen(&tx)?;
+                }
+                tx.commit().map_err(pg_store::StoreError::from)?;
+            }
+            writer.seal_to_delete_mode()?;
+
+            Ok(IngestReport {
+                db_path: db_path.to_string_lossy().replace('\\', "/"),
+                deduplicated: false,
+                observed_calls_upserted,
+                diagnostics_inserted,
+                annotations_upserted,
+            })
+        },
+    )
+    .map_err(|e| match e {
+        pg_worktree::WorktreeError::Store(se) => McpError::Store(se),
+        pg_worktree::WorktreeError::Core(ce) => McpError::Core(ce),
+        pg_worktree::WorktreeError::Io(ie) => McpError::Io(ie),
+        other => McpError::Io(std::io::Error::other(other.to_string())),
+    })?;
+
+    Ok(report)
 }

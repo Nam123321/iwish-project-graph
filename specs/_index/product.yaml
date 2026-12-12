@@ -1,3 +1,216 @@
 schema_version: '2.0'
 domain: product
-entries: []
+entries:
+- id: spoke:project-overview
+  title: iwish-project-graph — Executive Project Overview & Living Architecture Narrative
+  path: specs/PROJECT_OVERVIEW.md
+  hub: PRODUCT.md
+  status: ACTIVE
+  task_status: completed
+  summary: Executive README-grade cross-hub narrative covering positioning, personas
+    & feature architecture, system topology & SDLC lifecycle, and data/security/ADR
+    decisions
+  applies_when: Onboarding to the project, compiling cross-hub visual workbenches
+    (viz-spec), or reviewing end-to-end product, architecture, data, and security
+    alignment
+  apply_to_globs:
+  - src/features/**
+  - specs/product/**
+  tags:
+  - overview
+  - positioning
+  - architecture
+  - lifecycle
+  - security
+  - adr
+  token_estimate: 782
+  defines_anchors:
+  - '[@spoke:project-overview]'
+  references_anchors:
+  - '[@hub:PRODUCT]'
+  - '[@hub:ARCHITECTURE]'
+  - '[@hub:DESIGN]'
+  - '[@hub:DATA_AND_API]'
+  - '[@hub:SECURITY_AND_OPS]'
+  - '[@hub:ROADMAP]'
+  links_to:
+  - '[@hub:PRODUCT]'
+  - '[@hub:ARCHITECTURE]'
+  - '[@hub:DESIGN]'
+  - '[@hub:DATA_AND_API]'
+  - '[@hub:SECURITY_AND_OPS]'
+  - '[@hub:ROADMAP]'
+  linked_from: []
+- id: spoke:feature-hierarchy-dag
+  title: 🌳 Multi-Portal Feature Hierarchy & Navigation DAG (`[@spoke:feature-hierarchy-dag]`)
+  path: specs/product/feature-hierarchy-dag.md
+  hub: PRODUCT.md
+  status: ACTIVE
+  task_status: completed
+  summary: Multi-Portal Feature Hierarchy, Leaf-to-FR Traceability & Bidirectional
+    Story Navigation Map
+  applies_when: Adding routes, auditing 100% active-portal & leaf [@fr:*] parity,
+    or mounting Story screens into the Design Workbench
+  apply_to_globs:
+  - src/features/**
+  - specs/product/**
+  tags:
+  - navigation
+  - hierarchy
+  - portals
+  - routes
+  - fr-parity
+  token_estimate: 332
+  defines_anchors:
+  - '[@spoke:feature-hierarchy-dag]'
+  references_anchors:
+  - '[@hub:PRODUCT]'
+  - '[@hub:DESIGN]'
+  - '[@spoke:prd-and-functional-reqs]'
+  - '[@fr:FR-01]'
+  links_to:
+  - '[@hub:PRODUCT]'
+  - '[@hub:DESIGN]'
+  - '[@spoke:prd-and-functional-reqs]'
+  - '[@fr:FR-01]'
+  linked_from:
+  - specs/product/prd-and-functional-reqs.md
+- id: spoke:personas
+  title: personas
+  path: specs/product/personas.yaml
+  hub: PRODUCT.md
+  status: ACTIVE
+  task_status: completed
+  summary: Structured Multi-Portal Persona & Empathy Registry for Atomic FR mapping,
+    User Journeys, and /simulate-user
+  applies_when: Mapping active portals (every portal in iwish.config.yaml requires
+    >= 1 persona), writing stories, or running /simulate-user
+  apply_to_globs:
+  - src/features/**
+  - specs/product/**
+  tags:
+  - product
+  - personas
+  token_estimate: 293
+  defines_anchors:
+  - '[@persona:primary-user]'
+  references_anchors: []
+  links_to: []
+  linked_from:
+  - specs/product/prd-and-functional-reqs.md
+  - specs/product/user-journeys.md
+- id: spoke:prd-and-functional-reqs
+  title: 📋 PRD & Functional Requirements Catalog (`[@spoke:prd-and-functional-reqs]`)
+  path: specs/product/prd-and-functional-reqs.md
+  hub: PRODUCT.md
+  status: ACTIVE
+  task_status: completed
+  summary: Domain-Grouped Multi-Portal Atomic Functional Requirements (FR), Zero-Erasure
+    Horizon Ledger & NFR Catalog
+  applies_when: Creating epics/stories, auditing Atomic FR granularity, verifying
+    100% Active-Portal & Horizon parity, or tracing FR coverage
+  apply_to_globs:
+  - src/features/**
+  - specs/product/**
+  tags:
+  - prd
+  - fr
+  - nfr
+  - requirements
+  - multi-portal
+  - horizons
+  token_estimate: 679
+  defines_anchors:
+  - '[@spoke:prd-and-functional-reqs]'
+  - '[@fr:FR-01]'
+  - '[@nfr:NFR-01]'
+  references_anchors:
+  - '[@hub:PRODUCT]'
+  - '[@spoke:personas]'
+  - '[@spoke:user-journeys]'
+  - '[@spoke:feature-hierarchy-dag]'
+  - '[@epic:EPIC-01]'
+  links_to:
+  - '[@hub:PRODUCT]'
+  - '[@spoke:personas]'
+  - '[@spoke:user-journeys]'
+  - '[@spoke:feature-hierarchy-dag]'
+  - '[@epic:EPIC-01]'
+  linked_from:
+  - specs/product/feature-hierarchy-dag.md
+  - specs/product/user-journeys.md
+- id: spoke:strategy-and-discovery
+  title: 🧭 Product Strategy & Working Backwards Discovery (`[@spoke:strategy-and-discovery]`)
+  path: specs/product/strategy-and-discovery.md
+  hub: PRODUCT.md
+  status: ACTIVE
+  task_status: completed
+  summary: Composite Discovery Outcome synthesizing D0 Repo DNA, D1 Elicitation &
+    Brainstorm, D2 Deep Research, D3 PR/FAQ & Biz-Stack, and 3-Tier Epistemic Provenance
+    Ledger
+  applies_when: Evaluating product vision, brainstorming options, business model,
+    scope boundaries, or user-confirmed vs agent-inferred claims
+  apply_to_globs:
+  - src/features/**
+  - specs/product/**
+  tags:
+  - strategy
+  - discovery
+  - brainstorm
+  - pr-faq
+  - vision
+  - kpi
+  - moat
+  - epistemic
+  token_estimate: 1866
+  defines_anchors:
+  - '[@spoke:strategy-and-discovery]'
+  - '[@strategy:PROBLEM]'
+  - '[@strategy:PR-HEADLINE]'
+  - '[@strategy:VALUE-PROP]'
+  - '[@strategy:REVERSE-PRICING]'
+  - '[@epistemic:strategy-and-discovery]'
+  references_anchors:
+  - '[@hub:PRODUCT]'
+  - '[@spoke:d1-elicitation-and-brainstorm]'
+  - '[@spoke:d3-challenge-and-prfaq]'
+  - '[@adr:ADR-001]'
+  links_to:
+  - '[@hub:PRODUCT]'
+  - '[@spoke:d1-elicitation-and-brainstorm]'
+  - '[@spoke:d3-challenge-and-prfaq]'
+  - '[@adr:ADR-001]'
+  linked_from:
+  - specs/research/competitor-analysis.md
+  - specs/research/market-research.md
+- id: spoke:user-journeys
+  title: 🛤️ End-to-End User Journeys (`[@spoke:user-journeys]`)
+  path: specs/product/user-journeys.md
+  hub: PRODUCT.md
+  status: ACTIVE
+  task_status: completed
+  summary: End-to-End Multi-Portal User Journeys, Happy Paths & Failure/Recovery Branches
+  applies_when: Designing multi-step user flows, onboarding, error recovery, or verifying
+    100% active-portal journey parity
+  apply_to_globs:
+  - src/features/**
+  - specs/product/**
+  tags:
+  - journeys
+  - flows
+  - ux
+  - personas
+  - recovery
+  token_estimate: 323
+  defines_anchors:
+  - '[@spoke:user-journeys]'
+  references_anchors:
+  - '[@hub:PRODUCT]'
+  - '[@spoke:personas]'
+  - '[@spoke:prd-and-functional-reqs]'
+  links_to:
+  - '[@hub:PRODUCT]'
+  - '[@spoke:personas]'
+  - '[@spoke:prd-and-functional-reqs]'
+  linked_from:
+  - specs/product/prd-and-functional-reqs.md

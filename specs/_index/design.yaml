@@ -1,3 +1,301 @@
 schema_version: '2.0'
 domain: design
-entries: []
+entries:
+- id: spoke:brand-guideline
+  title: 🏷️ Canonical Brand Guideline (`[@spoke:brand-guideline]`)
+  path: specs/brand/brand-guideline.md
+  hub: DESIGN.md
+  status: ACTIVE
+  task_status: completed
+  summary: Canonical Brand Identity, Logo Lockups, Color System, Typography & Visual
+    Guardrails
+  applies_when: Applying brand identity, logos, colors, typography, or marketing visuals
+  apply_to_globs:
+  - src/features/**
+  - specs/design/**
+  - specs/brand/**
+  tags:
+  - brand
+  - identity
+  - logo
+  - colors
+  - typography
+  token_estimate: 348
+  defines_anchors:
+  - '[@spoke:brand-guideline]'
+  references_anchors:
+  - '[@hub:DESIGN]'
+  - '[@spoke:tokens-and-brand]'
+  links_to:
+  - '[@hub:DESIGN]'
+  - '[@spoke:tokens-and-brand]'
+  linked_from:
+  - specs/brand/brand-intake-report.md
+  - specs/brand/messaging-and-voice.md
+  - specs/design/tokens-and-brand.md
+- id: spoke:brand-intake-report
+  title: 🔍 Brand Asset Intake & Normalization Report (`[@spoke:brand-intake-report]`)
+  path: specs/brand/brand-intake-report.md
+  hub: DESIGN.md
+  status: ACTIVE
+  task_status: completed
+  summary: Deterministic Audit & Normalization Report from iwish brand ingest
+  applies_when: Reviewing ingested brand assets, version drift, missing files, or
+    cutover readiness
+  apply_to_globs:
+  - src/features/**
+  - specs/design/**
+  - specs/brand/**
+  tags:
+  - brand
+  - intake
+  - audit
+  - provenance
+  token_estimate: 307
+  defines_anchors:
+  - '[@spoke:brand-intake-report]'
+  references_anchors:
+  - '[@spoke:brand-guideline]'
+  links_to:
+  - '[@spoke:brand-guideline]'
+  linked_from: []
+- id: brand-manifest
+  title: brand-manifest
+  path: specs/brand/brand-manifest.yaml
+  hub: DESIGN.md
+  status: ACTIVE
+  task_status: completed
+  summary: brand-manifest (specs/brand/brand-manifest.yaml)
+  applies_when: Working on design or brand-manifest
+  apply_to_globs:
+  - src/features/**
+  - specs/design/**
+  - specs/brand/**
+  tags:
+  - design
+  - brand-manifest
+  token_estimate: 41
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from: []
+- id: spoke:messaging-and-voice
+  title: 🗣️ Messaging, Voice & Microcopy Contract (`[@spoke:messaging-and-voice]`)
+  path: specs/brand/messaging-and-voice.md
+  hub: DESIGN.md
+  status: ACTIVE
+  task_status: completed
+  summary: Brand Voice, Tone Matrix, Microcopy Standards, Terminology Glossary & CTA
+    Guidelines
+  applies_when: Writing UI microcopy, empty/error states, onboarding prompts, or marketing
+    copy
+  apply_to_globs:
+  - src/features/**
+  - specs/design/**
+  - specs/brand/**
+  tags:
+  - brand
+  - voice
+  - microcopy
+  - messaging
+  token_estimate: 260
+  defines_anchors:
+  - '[@spoke:messaging-and-voice]'
+  references_anchors:
+  - '[@spoke:brand-guideline]'
+  links_to:
+  - '[@spoke:brand-guideline]'
+  linked_from: []
+- id: mkt-manifest
+  title: mkt-manifest
+  path: specs/brand/mkt-manifest.yaml
+  hub: DESIGN.md
+  status: ACTIVE
+  task_status: completed
+  summary: mkt-manifest (specs/brand/mkt-manifest.yaml)
+  applies_when: Working on design or mkt-manifest
+  apply_to_globs:
+  - src/features/**
+  - specs/design/**
+  - specs/brand/**
+  tags:
+  - design
+  - mkt-manifest
+  token_estimate: 31
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from: []
+- id: spoke:host-shell-contract
+  title: 🖼️ Portal Host Shell Contract (`[@spoke:host-shell-contract]`)
+  path: specs/design/host-shell-contract.md
+  hub: DESIGN.md
+  status: ACTIVE
+  task_status: completed
+  summary: Multi-Portal Host Shell Architecture, Navigation Chrome, Slot Mounting
+    & State Preservation
+  applies_when: Mounting feature screens into portals, managing shell slots, drawers,
+    or topbars
+  apply_to_globs:
+  - src/features/**
+  - specs/design/**
+  - specs/brand/**
+  tags:
+  - design
+  - shell
+  - portals
+  - navigation
+  - slots
+  token_estimate: 298
+  defines_anchors:
+  - '[@spoke:host-shell-contract]'
+  references_anchors:
+  - '[@hub:DESIGN]'
+  - '[@spoke:layout-and-responsive]'
+  links_to:
+  - '[@hub:DESIGN]'
+  - '[@spoke:layout-and-responsive]'
+  linked_from: []
+- id: spoke:iconography-and-a11y
+  title: ♿ Iconography & Accessibility Contract (`[@spoke:iconography-and-a11y]`)
+  path: specs/design/iconography-and-a11y.md
+  hub: DESIGN.md
+  status: ACTIVE
+  task_status: completed
+  summary: Icon Library Governance, Semantic Sizing, Contrast Ratios, Keyboard Nav
+    & WCAG AA/AAA Rules
+  applies_when: Adding icons, checking ARIA attributes, keyboard navigation, or contrast
+    compliance
+  apply_to_globs:
+  - src/features/**
+  - specs/design/**
+  - specs/brand/**
+  tags:
+  - design
+  - icons
+  - a11y
+  - wcag
+  - keyboard
+  token_estimate: 200
+  defines_anchors:
+  - '[@spoke:iconography-and-a11y]'
+  references_anchors:
+  - '[@hub:DESIGN]'
+  links_to:
+  - '[@hub:DESIGN]'
+  linked_from: []
+- id: spoke:layout-and-responsive
+  title: 📐 Layout & Responsive Architecture (`[@spoke:layout-and-responsive]`)
+  path: specs/design/layout-and-responsive.md
+  hub: DESIGN.md
+  status: ACTIVE
+  task_status: completed
+  summary: Responsive Breakpoints, Container Queries, Grid Archetypes & Reflow Degradation
+    Rules
+  applies_when: Designing page layouts, responsive reflows, split panels, or mobile/tablet
+    adaptations
+  apply_to_globs:
+  - src/features/**
+  - specs/design/**
+  - specs/brand/**
+  tags:
+  - design
+  - layout
+  - responsive
+  - breakpoints
+  - container-queries
+  token_estimate: 364
+  defines_anchors:
+  - '[@spoke:layout-and-responsive]'
+  references_anchors:
+  - '[@hub:DESIGN]'
+  - '[@spoke:layout-contract]'
+  links_to:
+  - '[@hub:DESIGN]'
+  - '[@spoke:layout-contract]'
+  linked_from:
+  - specs/design/host-shell-contract.md
+- id: spoke:layout-contract
+  title: layout-contract
+  path: specs/design/layout-contract.yaml
+  hub: DESIGN.md
+  status: ACTIVE
+  task_status: completed
+  summary: Machine-readable viewport breakpoints, container queries, and layout archetypes
+    for UI validators
+  applies_when: Validating responsive UI specs, Playwright viewport matrices, or workbench
+    layout simulation
+  apply_to_globs:
+  - src/features/**
+  - specs/design/**
+  - specs/brand/**
+  tags:
+  - design
+  - layout-contract
+  token_estimate: 138
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from:
+  - specs/design/layout-and-responsive.md
+- id: spoke:tokens-and-brand
+  title: 🎨 Design System Tokens & Surface Hierarchy (`[@spoke:tokens-and-brand]`)
+  path: specs/design/tokens-and-brand.md
+  hub: DESIGN.md
+  status: ACTIVE
+  task_status: completed
+  summary: Design System Tokens (Color, Typography, Spacing, Elevation, Motion) Mapped
+    from Brand SSOT
+  applies_when: Styling components, configuring CSS/Tailwind variables, or checking
+    surface contrast
+  apply_to_globs:
+  - src/features/**
+  - specs/design/**
+  - specs/brand/**
+  tags:
+  - design
+  - tokens
+  - colors
+  - typography
+  - spacing
+  token_estimate: 639
+  defines_anchors:
+  - '[@spoke:tokens-and-brand]'
+  references_anchors:
+  - '[@hub:DESIGN]'
+  - '[@spoke:brand-guideline]'
+  links_to:
+  - '[@hub:DESIGN]'
+  - '[@spoke:brand-guideline]'
+  linked_from:
+  - specs/brand/brand-guideline.md
+- id: spoke:ux-patterns-registry
+  title: 🧩 Registered UX Patterns Catalog (`[@spoke:ux-patterns-registry]`)
+  path: specs/design/ux-patterns-registry.md
+  hub: DESIGN.md
+  status: ACTIVE
+  task_status: completed
+  summary: Registered Reusable UI/UX Patterns & AST-Verified Component Contracts ([@pattern:*])
+  applies_when: Specifying story UI components, verifying physical component paths
+    in brownfield mode, checking pattern reuse, or upserting new UI primitives
+  apply_to_globs:
+  - src/features/**
+  - specs/design/**
+  - specs/brand/**
+  tags:
+  - design
+  - patterns
+  - components
+  - reuse
+  - ast-verified
+  token_estimate: 495
+  defines_anchors:
+  - '[@spoke:ux-patterns-registry]'
+  - '[@pattern:5.1]'
+  - '[@pattern:5.2]'
+  - '[@pattern:5.3]'
+  references_anchors:
+  - '[@hub:DESIGN]'
+  links_to:
+  - '[@hub:DESIGN]'
+  linked_from: []

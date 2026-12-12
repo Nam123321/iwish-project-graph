@@ -1,0 +1,101 @@
+schema_version: "2.0"
+id: "lib:notebook-catalog"
+kind: "notebook"
+title: "NotebookLM Curated Reference Catalog"
+path: "specs/library/notebooks/notebook-catalog.yaml"
+status: "APPROVED"
+tags: ["notebooklm", "reference", "knowledge-base"]
+applies_when: "Consulting external domain/research notebooks before querying outside sources"
+notebooks:
+  - slug: "book-4-system-design"
+    title: "Distributed Systems & System Design Primer"
+    aliases:
+      - "book-4-distributed-systems"
+    tier: "NB-T2_MEDIUM_VAULT"
+    source_count_estimate: 63
+    linked_packs:
+      - "systems-architecture"
+    recommended_mcp_tool: "notebook_query"
+    call_mode: "sync"
+    synthesis_cache_path: "specs/library/notebooks/syntheses/book-4-system-design.md"
+    topics:
+      - "distributed systems"
+      - "ddia"
+      - "replication"
+      - "partitioning"
+      - "consensus"
+      - "caching"
+  - slug: "book-5-mlsd-data-science"
+    title: "Machine Learning System Design & RAG Evaluation"
+    aliases:
+      - "mlsd-and-rag-evaluation"
+    tier: "NB-T3_MEGA_VAULT"
+    source_count_estimate: 600
+    linked_packs:
+      - "ai-and-agent-ops"
+    recommended_mcp_tool: "notebook_query_start"
+    call_mode: "async"
+    synthesis_cache_path: "specs/library/notebooks/syntheses/book-5-mlsd-data-science.md"
+    topics:
+      - "ml system design"
+      - "rag evaluation"
+      - "feature store"
+      - "vector search"
+      - "drift detection"
+  - slug: "book-6-llmops-ai-engineering"
+    title: "LLMOps, Inference Serving & AI-Native Engineering"
+    aliases:
+      - "ai-and-agent-ops"
+      - "llmops-and-serving"
+    tier: "NB-T3_MEGA_VAULT"
+    source_count_estimate: 586
+    linked_packs:
+      - "ai-and-agent-ops"
+    recommended_mcp_tool: "notebook_query_start"
+    call_mode: "async"
+    synthesis_cache_path: "specs/library/notebooks/syntheses/book-6-llmops-ai-engineering.md"
+    topics:
+      - "llmops"
+      - "vllm"
+      - "paged attention"
+      - "peft"
+      - "qlora"
+      - "agent architecture"
+      - "mcp security"
+      - "finops"
+  - slug: "ai-market-and-pricing-2026"
+    title: "2026 AI Economics, Token Unit Costs & Value-Metric Pricing"
+    aliases:
+      - "product-and-pricing"
+    tier: "NB-T2_MEDIUM_VAULT"
+    source_count_estimate: 97
+    linked_packs:
+      - "product-and-pricing"
+    recommended_mcp_tool: "notebook_query"
+    call_mode: "sync"
+    synthesis_cache_path: "specs/library/notebooks/syntheses/ai-market-and-pricing-2026.md"
+    topics:
+      - "ai pricing"
+      - "token economics"
+      - "gross margin"
+      - "value metric"
+      - "blue ocean"
+  - slug: "core-swe-cs-p1"
+    title: "Core Software Craftsmanship, Legacy Seams & Algorithms"
+    aliases:
+      - "code-craftsmanship"
+      - "dsa-patterns"
+    tier: "NB-T2_MEDIUM_VAULT"
+    source_count_estimate: 85
+    linked_packs:
+      - "code-craftsmanship"
+      - "interactive-coding-challenges"
+    recommended_mcp_tool: "notebook_query"
+    call_mode: "sync"
+    synthesis_cache_path: "specs/library/notebooks/syntheses/core-swe-cs-p1.md"
+    topics:
+      - "clean architecture"
+      - "legacy code"
+      - "refactoring"
+      - "algorithms"
+      - "data structures"

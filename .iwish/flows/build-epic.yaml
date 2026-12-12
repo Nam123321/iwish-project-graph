@@ -12,7 +12,6 @@ forensics_trigger:
   defer_when_nested: false
   skill_id: "trace-rca"
 leaf_artifacts:
-  - ".iwish/state/epics/readiness-report.md"
   - ".iwish/state/roadmap-lock.json"
   - ".iwish/state/epics/retrospective.md"
 composite_outcome_artifact: "specs/ROADMAP.md"
@@ -50,13 +49,11 @@ nodes:
       fallback_policy: "HARD_BLOCK"
     provides:
       artifacts:
-        - ".iwish/state/epics/readiness-report.md"
         - ".iwish/state/roadmap-lock.json"
       anchors: []
     gate_config:
       hitl_flag: "roadmap.confirm_epic_readme"
       party_gate: "roadmap.epic_scope_alignment_council"
-      split_flag: "planning.approve_story_split"
       milestone_pause: true
       autonomous_behavior: "auto_continue_if_clean"
     acceptance_checks:
@@ -83,9 +80,9 @@ nodes:
       - "epic_readiness_and_sprint_schedule"
     consumes:
       required:
-        - ".iwish/state/epics/readiness-report.md"
         - ".iwish/state/roadmap-lock.json"
       optional:
+        - ".iwish/state/epics/readiness-report.md"
         - "specs/ARCHITECTURE.md"
         - "specs/DATA_AND_API.md"
         - "specs/DESIGN.md"
@@ -145,7 +142,7 @@ nodes:
       cognitive_posture: "GENERATOR"
       effort: "auto"
       min_effort: "high"
-      independence_policy: "fresh_subagent"
+      independence_policy: "same_context"
     depends_on:
       - "epic_post_merge_horizontal_audit"
     consumes:
@@ -199,7 +196,7 @@ nodes:
       cognitive_posture: "GENERATOR"
       effort: "auto"
       min_effort: "high"
-      independence_policy: "fresh_subagent"
+      independence_policy: "same_context"
     depends_on:
       - "epic_horizontal_convergence_loop"
     consumes:

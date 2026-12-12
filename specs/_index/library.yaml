@@ -1,3 +1,111 @@
 schema_version: '2.0'
 domain: library
-entries: []
+entries:
+- id: lib:dna-initial
+  title: iwish-project-graph Reference Artifact
+  path: specs/library/absorbed/initial-absorbed-dna.md
+  hub: ARCHITECTURE.md
+  status: ACTIVE
+  task_status: completed
+  summary: iwish-project-graph Reference Artifact (specs/library/absorbed/initial-absorbed-dna.md)
+  applies_when: Consulting reference library prior to external search
+  apply_to_globs:
+  - specs/library/**
+  tags:
+  - library
+  - reference
+  - ssot
+  token_estimate: 167
+  defines_anchors:
+  - '[@lib:dna-initial]'
+  references_anchors: []
+  links_to:
+  - '[@hub:ARCHITECTURE.md]'
+  linked_from: []
+- id: lib:design-ref-initial
+  title: iwish-project-graph Reference Artifact
+  path: specs/library/design-refs/initial-design-ref.md
+  hub: ARCHITECTURE.md
+  status: ACTIVE
+  task_status: completed
+  summary: iwish-project-graph Reference Artifact (specs/library/design-refs/initial-design-ref.md)
+  applies_when: Consulting reference library prior to external search
+  apply_to_globs:
+  - specs/library/**
+  tags:
+  - library
+  - reference
+  - ssot
+  token_estimate: 158
+  defines_anchors:
+  - '[@lib:design-ref-initial]'
+  references_anchors: []
+  links_to:
+  - '[@hub:ARCHITECTURE.md]'
+  linked_from: []
+- id: lib:notebook-catalog
+  title: NotebookLM Curated Reference Catalog
+  path: specs/library/notebooks/notebook-catalog.yaml
+  hub: ARCHITECTURE.md
+  status: ACTIVE
+  task_status: completed
+  summary: NotebookLM Curated Reference Catalog (specs/library/notebooks/notebook-catalog.yaml)
+  applies_when: Consulting external domain/research notebooks before querying outside
+    sources
+  apply_to_globs:
+  - specs/library/**
+  tags:
+  - notebooklm
+  - reference
+  - knowledge-base
+  token_estimate: 794
+  defines_anchors:
+  - '[@library:lib:notebook-catalog]'
+  references_anchors: []
+  links_to:
+  - '[@hub:ARCHITECTURE.md]'
+  linked_from: []
+- id: lib:nb-initial
+  title: iwish-project-graph Reference Artifact
+  path: specs/library/notebooks/syntheses/initial-synthesis.md
+  hub: ARCHITECTURE.md
+  status: ACTIVE
+  task_status: completed
+  summary: iwish-project-graph Reference Artifact (specs/library/notebooks/syntheses/initial-synthesis.md)
+  applies_when: Consulting reference library prior to external search
+  apply_to_globs:
+  - specs/library/**
+  tags:
+  - library
+  - reference
+  - ssot
+  token_estimate: 173
+  defines_anchors:
+  - '[@lib:nb-initial]'
+  references_anchors:
+  - '[@hub:ARCHITECTURE.md]'
+  links_to:
+  - '[@hub:ARCHITECTURE.md]'
+  - '[@hub:ARCHITECTURE.md]'
+  linked_from: []
+- id: lib:playbook-initial
+  title: iwish-project-graph Reference Artifact
+  path: specs/library/playbooks/initial-operational-playbook.md
+  hub: ARCHITECTURE.md
+  status: ACTIVE
+  task_status: completed
+  summary: iwish-project-graph Reference Artifact (specs/library/playbooks/initial-operational-playbook.md)
+  applies_when: Consulting reference library prior to external search
+  apply_to_globs:
+  - specs/library/**
+  tags:
+  - library
+  - reference
+  - ssot
+  token_estimate: 192
+  defines_anchors:
+  - '[@lib:playbook-initial]'
+  references_anchors: []
+  links_to:
+  - '[@hub:ARCHITECTURE.md]'
+  linked_from: []

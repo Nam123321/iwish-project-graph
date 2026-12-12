@@ -1,3 +1,98 @@
 schema_version: '2.0'
 domain: security
-entries: []
+entries:
+- id: spoke:access-control-policy
+  title: access-control-policy
+  path: specs/ops/access-control-policy.yaml
+  hub: SECURITY_AND_OPS.md
+  status: ACTIVE
+  task_status: completed
+  summary: Multi-Portal Authentication, RBAC/PBAC Permission Matrix, Step-Up Auth
+    & Fail-Closed Tenant RLS Invariants
+  applies_when: Implementing portal auth guards, RBAC/PBAC permission checks, support
+    impersonation, or PostgreSQL/ORM tenant RLS isolation
+  apply_to_globs:
+  - crates/**
+  - specs/ops/**
+  tags:
+  - security
+  - access-control-policy
+  token_estimate: 565
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from:
+  - specs/ai/rag-and-graph-topology.md
+  - specs/ops/privacy-and-audit-trace.md
+- id: spoke:dependency-and-license-policy
+  title: dependency-and-license-policy
+  path: specs/ops/dependency-and-license-policy.yaml
+  hub: SECURITY_AND_OPS.md
+  status: ACTIVE
+  task_status: completed
+  summary: Allowed/Prohibited Licenses, Source-Available Network Engine Governance
+    (`adapter_isolated_exceptions`) & ADR Parity Rules
+  applies_when: Evaluating external libraries/databases via /rd-evaluate, adding package
+    dependencies, or checking License-vs-ADR parity
+  apply_to_globs:
+  - crates/**
+  - specs/ops/**
+  tags:
+  - security
+  - dependency-and-license-policy
+  token_estimate: 322
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from: []
+- id: spoke:infra-and-ports
+  title: infra-and-ports
+  path: specs/ops/infra-and-ports.yaml
+  hub: SECURITY_AND_OPS.md
+  status: ACTIVE
+  task_status: completed
+  summary: Service Container Topology, Loopback Isolation, 3-Tier Port Allocation
+    Matrix & Prohibited Cross-Project Ports
+  applies_when: Configuring Docker Compose, allocating local dev/test ports, binding
+    Decision/Design/Graph tools, or running E2E servers
+  apply_to_globs:
+  - crates/**
+  - specs/ops/**
+  tags:
+  - security
+  - infra-and-ports
+  token_estimate: 226
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from: []
+- id: spoke:privacy-and-audit-trace
+  title: 🔒 Privacy, PII Protection & Immutable Audit Trace Contract (`[@spoke:privacy-and-audit-trace]`)
+  path: specs/ops/privacy-and-audit-trace.md
+  hub: SECURITY_AND_OPS.md
+  status: ACTIVE
+  task_status: completed
+  summary: 4-Tier Product PII Classification, Application-Boundary Masking, GDPR/RTBF
+    Lifecycle & Immutable OpenTelemetry Audit Trail
+  applies_when: Handling user PII/secrets in product APIs/DBs, emitting audit logs,
+    implementing GDPR erasure, or instrumenting OpenTelemetry spans
+  apply_to_globs:
+  - crates/**
+  - specs/ops/**
+  tags:
+  - security
+  - privacy
+  - pii
+  - audit
+  - tracing
+  - gdpr
+  token_estimate: 711
+  defines_anchors:
+  - '[@spoke:privacy-and-audit-trace]'
+  references_anchors:
+  - '[@hub:SECURITY]'
+  - '[@spoke:access-control-policy]'
+  links_to:
+  - '[@hub:SECURITY]'
+  - '[@spoke:access-control-policy]'
+  linked_from: []

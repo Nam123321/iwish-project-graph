@@ -4,7 +4,7 @@ title: "Flow: Causal 3-Wave Deep Research & Empirical Reverse Engineering"
 description: "Declarative GL-4 flow governing /deep-research: Wave 1 Market & Domain/Compliance, Wave 2 Empirical 9-Dim Competitor Teardown, Empirical RE Wave (Gate 0 OFFICIAL_API_PREFERRED -> Gate 1 awesome-re prior-art check before rea probing: ADOPT_PRIOR_ART -> absorb-repo vs ESCALATE_TO_REA -> rea), Wave 3 Tech & 5-Stage Solution-Sources, and Pattern 5.1 Composite Synthesis."
 default_hitl_profile: "milestone"
 rubric_pack: "deep_research"
-rubric_scope: "leaf_and_outcome"
+rubric_scope: "outcome_only"
 primitives_supported:
   - "skill_node"
   - "parallel_wave"
@@ -184,14 +184,14 @@ nodes:
     skill_id: "deep-research"
     role: "planner"
     rubric_pack: "deep_research"
-    rubric_scope: "leaf_and_outcome"
+    rubric_scope: "outcome_only"
     capability_route:
       model_tier: "planner"
       role: "planner"
       cognitive_posture: "SYNTHESIZER"
       effort: "auto"
       min_effort: "high"
-      independence_policy: "same_context"
+      independence_policy: "fresh_subagent"
     depends_on:
       - "wave3_tech_solution_research"
     consumes:

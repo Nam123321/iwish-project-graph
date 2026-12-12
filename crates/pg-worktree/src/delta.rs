@@ -1,7 +1,8 @@
 use crate::manifest::run_git_bytes;
+use crate::overlay::OverlayReader;
 use crate::WorktreeError;
 use pg_core::{CoreError, StoragePaths, WorkspaceJail};
-use pg_store::GraphWriter;
+use pg_store::{GraphReader, GraphWriter};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs::{self, OpenOptions};
@@ -283,7 +284,15 @@ where
         .parent()
         .unwrap_or(&paths.cache_root)
         .join(tmp_name);
-    let tmp_lock_path = tmp_delta_path.with_extension("writer.lock");
+    let tmp_lock_path = PathBuf::from(format!("{}.writer.lock", tmp_delta_path.display()));
+
+    let base_build_id = if paths.base_db_path.is_file() {
+        pg_store::GraphReader::open_immutable_readonly(&paths.base_db_path)
+            .ok()
+            .and_then(|r| r.get_meta("base_build_id").ok().flatten())
+    } else {
+        None
+    };
 
     let build_res = (|| -> Result<(usize, usize), WorktreeError> {
         let mut writer = GraphWriter::open(&tmp_delta_path)?;
@@ -300,6 +309,15 @@ where
         writer.upsert_tombstones(&tomb_pairs)?;
 
         let indexed_records = index_fn(&canon_root, &clean_changed, &mut writer)?;
+        writer.carry_forward_ingest_state(&paths.delta_db_path)?;
+        writer.connection().execute(
+            "INSERT INTO store_meta(k, v) VALUES ('base_sha', ?1)
+             ON CONFLICT(k) DO UPDATE SET v = excluded.v",
+            rusqlite::params![delta.base_sha],
+        )?;
+        if let Some(ref bid) = base_build_id {
+            writer.set_meta("base_build_id", bid)?;
+        }
         writer.seal_to_delete_mode()?;
         drop(writer);
         Ok((tombstones_count, indexed_records))
@@ -335,5 +353,88 @@ where
         tombstones_count,
         indexed_records,
         delta_size_bytes,
+    })
+}
+
+/// Acquires the repository-wide `coordinator.lock` across parallel worktree indexers,
+/// `manifest.json` updates, and runtime `ingest` database mutations.
+pub fn with_coordinator_lock<F, T>(
+    cache_root: &Path,
+    lock_path: &Path,
+    f: F,
+) -> Result<T, WorktreeError>
+where
+    F: FnOnce() -> Result<T, WorktreeError>,
+{
+    fs::create_dir_all(cache_root)?;
+    if let Some(parent) = lock_path.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    let lock_file = OpenOptions::new()
+        .create(true)
+        .read(true)
+        .write(true)
+        .truncate(false)
+        .open(lock_path)?;
+    lock_file.lock()?;
+    f()
+}
+
+/// Computes an incremental `GitDelta` for non-git or unborn-HEAD workspaces by combining
+/// live `OverlayReader::check_staleness` with prior delta `file_hashes` and `tombstones`.
+pub fn compute_nongit_delta(
+    paths: &StoragePaths,
+    worktree_root: &Path,
+    base_sha: &str,
+) -> Result<GitDelta, WorktreeError> {
+    let reader = OverlayReader::open(paths)?;
+    let stale = reader.check_staleness(worktree_root)?;
+    let jail = WorkspaceJail::new(worktree_root)?;
+    let mut modified_set = BTreeSet::new();
+    let mut deleted_set = BTreeSet::new();
+
+    if paths.delta_db_path.is_file() {
+        let prev_delta = GraphReader::open_immutable_readonly(&paths.delta_db_path)?;
+        for (rel, _) in prev_delta.list_file_hashes()? {
+            let resolved = jail.resolve(Path::new(&rel))?;
+            if resolved.is_file() {
+                modified_set.insert(rel);
+            } else {
+                deleted_set.insert(rel);
+            }
+        }
+        for rel in prev_delta.list_tombstones()? {
+            let resolved = jail.resolve(Path::new(&rel))?;
+            if resolved.is_file() {
+                deleted_set.remove(&rel);
+                modified_set.insert(rel);
+            } else {
+                deleted_set.insert(rel);
+            }
+        }
+    }
+
+    for rel in stale.stale_files {
+        let resolved = jail.resolve(Path::new(&rel))?;
+        if resolved.is_file() {
+            deleted_set.remove(&rel);
+            modified_set.insert(rel);
+        } else {
+            modified_set.remove(&rel);
+            deleted_set.insert(rel);
+        }
+    }
+
+    let added_or_modified: Vec<String> = modified_set.into_iter().collect();
+    let deleted: Vec<String> = deleted_set.into_iter().collect();
+    Ok(GitDelta {
+        base_sha: if base_sha.trim().is_empty() {
+            "head".to_string()
+        } else {
+            base_sha.to_string()
+        },
+        dirty_files: added_or_modified.clone(),
+        added_or_modified,
+        deleted,
     })
 }

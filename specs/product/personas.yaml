@@ -1,0 +1,22 @@
+schema_version: "2.0"
+id: "spoke:personas"
+hub: "PRODUCT.md"
+status: "ACTIVE"
+summary: "Structured Multi-Portal Persona & Empathy Registry for Atomic FR mapping, User Journeys, and /simulate-user"
+applies_when: "Mapping active portals (every portal in iwish.config.yaml requires >= 1 persona), writing stories, or running /simulate-user"
+# Invariant: Every active portal in iwish.config.yaml (project.portals) MUST be covered by >= 1 domain-authentic persona below.
+personas:
+  - id: "primary-user"
+    anchor: "[@persona:primary-user]"
+    name: "Primary Operator & Developer"
+    role: "Product Builder & Workspace Operator"
+    portal_access: ["cli"]
+    tech_proficiency: "High"
+    jtbd: "Deliver and operate verified features in iwish-project-graph with zero context drift."
+    pain_points:
+      - "Fragmented specifications and stale architecture diagrams across tools."
+    acceptance_expectations:
+      - "Instant, deterministic synchronization between specs, code, and interactive workbenches."
+    simulation_heuristics:
+      patience_budget_clicks: 4
+      accessibility_needs: "Full keyboard navigation, high-contrast tokens, and screen-reader landmarks."

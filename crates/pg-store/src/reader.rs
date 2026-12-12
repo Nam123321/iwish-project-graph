@@ -22,6 +22,7 @@ pub struct NeighborHit {
     pub edge_type: String,
     pub local_name: String,
     pub url_path: Option<String>,
+    pub props_json: String,
 }
 
 /// Summary counters for DB health checks.
@@ -39,22 +40,47 @@ pub struct GraphReader {
     conn: Connection,
 }
 
+fn encode_sqlite_uri_path(path: &Path) -> String {
+    let raw = path.to_string_lossy();
+    let mut out = String::with_capacity(raw.len());
+    for ch in raw.chars() {
+        match ch {
+            '%' => out.push_str("%25"),
+            '?' => out.push_str("%3F"),
+            '#' => out.push_str("%23"),
+            c => out.push(c),
+        }
+    }
+    out
+}
+
 impl GraphReader {
     /// Opens `db_path` strictly read-only (`SQLITE_OPEN_READ_ONLY | SQLITE_OPEN_NO_MUTEX`).
-    /// When no sibling `-wal` file is present (sealed snapshot), attaches `?immutable=1`
-    /// so zero lock files or WAL read-locks are ever taken across concurrent readers.
+    /// When no sibling `-wal` file is present and the sealed snapshot uses `DELETE` journal mode,
+    /// opens with `?immutable=1` so zero lock files or WAL read-locks are ever taken across concurrent readers.
     pub fn open_immutable_readonly(db_path: &Path) -> Result<Self, StoreError> {
         let canon = db_path.canonicalize()?;
         let wal_exists = Path::new(&format!("{}-wal", canon.display())).exists();
+        let encoded_path = encode_sqlite_uri_path(&canon);
         let flags =
             OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX | OpenFlags::SQLITE_OPEN_URI;
 
         let conn = if wal_exists {
-            let uri = format!("file:{}", canon.display());
+            let uri = format!("file:{encoded_path}");
             Connection::open_with_flags(uri, flags)?
         } else {
-            let uri = format!("file:{}?immutable=1", canon.display());
-            Connection::open_with_flags(uri, flags)?
+            let uri_imm = format!("file:{encoded_path}?immutable=1");
+            let c = Connection::open_with_flags(uri_imm, flags)?;
+            let jm: String = c
+                .query_row("PRAGMA journal_mode;", [], |r| r.get(0))
+                .unwrap_or_default();
+            if jm.eq_ignore_ascii_case("delete") {
+                c
+            } else {
+                drop(c);
+                let uri = format!("file:{encoded_path}");
+                Connection::open_with_flags(uri, flags)?
+            }
         };
         conn.execute_batch("PRAGMA query_only = ON;")?;
         Ok(Self { conn })
@@ -63,7 +89,17 @@ impl GraphReader {
     /// Searches indexed nodes using FTS5 BM25 first, falling back cleanly to prefix match
     /// when special punctuation is queried.
     pub fn search_nodes(&self, query: &str, limit: usize) -> Result<Vec<NodeSearchHit>, StoreError> {
-        let cap = limit.clamp(1, 50) as i64;
+        self.search_nodes_raw_limit(query, limit.clamp(1, 50))
+    }
+
+    /// Searches indexed nodes with a higher cap (`<= 500`) used internally by overlay merging so
+    /// tombstoned base nodes do not prematurely truncate caller results.
+    pub fn search_nodes_raw_limit(
+        &self,
+        query: &str,
+        limit: usize,
+    ) -> Result<Vec<NodeSearchHit>, StoreError> {
+        let cap = limit.clamp(1, 500) as i64;
         let sanitized: String = query
             .chars()
             .map(|c| if c.is_alphanumeric() || c == '_' { c } else { ' ' })
@@ -112,7 +148,7 @@ impl GraphReader {
     ) -> Result<Vec<NeighborHit>, StoreError> {
         let sql = match (outbound, edge_type.is_some()) {
             (true, true) => {
-                "SELECT s.qualified_name, t.qualified_name, e.type, e.local_name_gen, e.url_path
+                "SELECT s.qualified_name, t.qualified_name, e.type, e.local_name_gen, e.url_path, e.props_json
                  FROM edges e
                  JOIN nodes s ON s.id = e.source_id
                  JOIN nodes t ON t.id = e.target_id
@@ -120,7 +156,7 @@ impl GraphReader {
                  ORDER BY t.qualified_name"
             }
             (true, false) => {
-                "SELECT s.qualified_name, t.qualified_name, e.type, e.local_name_gen, e.url_path
+                "SELECT s.qualified_name, t.qualified_name, e.type, e.local_name_gen, e.url_path, e.props_json
                  FROM edges e
                  JOIN nodes s ON s.id = e.source_id
                  JOIN nodes t ON t.id = e.target_id
@@ -128,7 +164,7 @@ impl GraphReader {
                  ORDER BY e.type, t.qualified_name"
             }
             (false, true) => {
-                "SELECT s.qualified_name, t.qualified_name, e.type, e.local_name_gen, e.url_path
+                "SELECT s.qualified_name, t.qualified_name, e.type, e.local_name_gen, e.url_path, e.props_json
                  FROM edges e
                  JOIN nodes s ON s.id = e.source_id
                  JOIN nodes t ON t.id = e.target_id
@@ -136,7 +172,7 @@ impl GraphReader {
                  ORDER BY s.qualified_name"
             }
             (false, false) => {
-                "SELECT s.qualified_name, t.qualified_name, e.type, e.local_name_gen, e.url_path
+                "SELECT s.qualified_name, t.qualified_name, e.type, e.local_name_gen, e.url_path, e.props_json
                  FROM edges e
                  JOIN nodes s ON s.id = e.source_id
                  JOIN nodes t ON t.id = e.target_id
@@ -152,6 +188,7 @@ impl GraphReader {
                 edge_type: r.get(2)?,
                 local_name: r.get(3)?,
                 url_path: r.get(4)?,
+                props_json: r.get(5)?,
             })
         };
         let rows = if let Some(et) = edge_type {
@@ -162,6 +199,16 @@ impl GraphReader {
                 .collect::<Result<Vec<_>, _>>()?
         };
         Ok(rows)
+    }
+
+    pub fn get_meta(&self, key: &str) -> Result<Option<String>, StoreError> {
+        use rusqlite::OptionalExtension;
+        self.conn
+            .query_row("SELECT v FROM store_meta WHERE k = ?1", params![key], |r| {
+                r.get(0)
+            })
+            .optional()
+            .map_err(StoreError::from)
     }
 
     pub fn get_lsp_surface_sha(&self, rel_path: &str) -> Result<Option<String>, StoreError> {
@@ -217,6 +264,32 @@ impl GraphReader {
             coverage_count,
             journal_mode,
         })
+    }
+
+    /// Returns all tracked file hashes in deterministic `rel_path` order.
+    pub fn list_file_hashes(&self) -> Result<Vec<(String, String)>, StoreError> {
+        let mut stmt = self
+            .conn
+            .prepare_cached("SELECT rel_path, sha256 FROM file_hashes ORDER BY rel_path")?;
+        let mut rows = stmt.query([])?;
+        let mut out = Vec::new();
+        while let Some(r) = rows.next()? {
+            out.push((r.get(0)?, r.get(1)?));
+        }
+        Ok(out)
+    }
+
+    /// Returns all tombstoned relative paths in deterministic order.
+    pub fn list_tombstones(&self) -> Result<Vec<String>, StoreError> {
+        let mut stmt = self
+            .conn
+            .prepare_cached("SELECT rel_path FROM tombstones ORDER BY rel_path")?;
+        let mut rows = stmt.query([])?;
+        let mut out = Vec::new();
+        while let Some(r) = rows.next()? {
+            out.push(r.get(0)?);
+        }
+        Ok(out)
     }
 
     /// Exposes underlying read-only connection strictly for invariant verification queries.

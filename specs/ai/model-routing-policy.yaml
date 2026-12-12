@@ -1,0 +1,49 @@
+schema_version: "2.0"
+id: "spoke:model-routing-policy"
+hub: "AI_AND_AGENTS.md"
+status: "ACTIVE"
+summary: "Product-plane AI inference tiers, fallback chains, agent tool-calling safety boundaries, and FinOps COGS/seat unit economics"
+applies_when: "Configuring product LLM/SLM routing, fallback circuit breakers, agent safety guardrails, or tenant COGS/token budgets"
+# Product-Plane Only: Governs the application's own runtime AI features (never developer IDE/CLI harness internals).
+tiers:
+  - tier_id: "fast_classifier_and_router"
+    purpose: "Low-latency intent classification, guardrail pre-checks, and query routing"
+    latency_slo_p95_ms: 400
+    timeout_ms: 1500
+    fallback_tier: "deterministic_rule_fallback"
+  - tier_id: "core_product_reasoning"
+    purpose: "Grounded RAG synthesis, structured extraction, and multi-step workflow execution"
+    latency_slo_p95_ms: 3500
+    timeout_ms: 15000
+    fallback_tier: "secondary_provider_equivalent"
+  - tier_id: "embedding_and_reranker"
+    purpose: "Semantic chunk embedding and cross-encoder reranking"
+    latency_slo_p95_ms: 300
+    timeout_ms: 2000
+    fallback_tier: "lexical_fts_degradation"
+fallback_policy:
+  retry_on_statuses: [429, 500, 502, 503, 504]
+  max_retries: 2
+  backoff_strategy: "exponential_with_full_jitter"
+  circuit_breaker_threshold: 5
+  degrade_to_lexical_on_embedding_outage: true
+agent_safety_boundaries:
+  max_tool_hops_per_turn: 8
+  max_wall_clock_seconds: 60
+  zero_cross_tenant_context_sharing: true
+  untrusted_tool_output_isolation: "xml_boundary_tagged_and_idpi_scanned"
+  hitl_required_tool_classes:
+    - "external_payment_or_billing_mutation"
+    - "bulk_destructive_delete"
+    - "outbound_external_communication"
+    - "privilege_or_acl_escalation"
+finops_unit_economics:
+  attribution_keys: ["tenant_id", "workspace_id", "actor_id", "workflow_or_feature_id"]
+  target_gross_margin_floor_pct: 75
+  cogs_ceiling_per_seat_monthly_usd: 4.50
+  tenant_budget_enforcement:
+    soft_alert_threshold_pct: 80
+    hard_throttle_or_downgrade_pct: 100
+  semantic_cache_policy:
+    enabled_for_read_only_queries: true
+    tenant_partitioned_cache_key: true

@@ -9,6 +9,10 @@ forensics_trigger:
   standalone_only: true
   defer_when_nested: true
   skill_id: "trace-rca"
+evolve_trigger:
+  mode: "post_closeout_advisory"
+  isolated_branch_required: true
+  skill_id: "self-evolve"
 primitives_supported:
   - "deterministic_gate"
   - "skill_node"
@@ -65,7 +69,7 @@ nodes:
           cognitive_posture: "GENERATOR"
           effort: "auto"
           min_effort: "high"
-          independence_policy: "fresh_subagent"
+          independence_policy: "same_context"
       - member_id: "conditional_ai_agent_delta"
         skill_id: "ai-architect"
         role: "architect"
@@ -80,7 +84,7 @@ nodes:
           cognitive_posture: "GENERATOR"
           effort: "auto"
           min_effort: "high"
-          independence_policy: "fresh_subagent"
+          independence_policy: "same_context"
       - member_id: "conditional_ui_spec_delta"
         skill_id: "design-portal-workbench"
         role: "planner"
@@ -96,7 +100,7 @@ nodes:
           cognitive_posture: "GENERATOR"
           effort: "auto"
           min_effort: "high"
-          independence_policy: "fresh_subagent"
+          independence_policy: "same_context"
       - member_id: "persona_ux_simulation_scout"
         skill_id: "simulate-user"
         role: "scout"
@@ -286,8 +290,7 @@ nodes:
         - ".iwish/state/eval-report.json"
       fallback_policy: "HARD_BLOCK"
     provides:
-      artifacts:
-        - ".iwish/state/party-story-review-report.json"
+      artifacts: []
       anchors: []
     acceptance_checks:
       - "independent_verification_logged"
@@ -314,9 +317,10 @@ nodes:
       - "plan_blind_dual_arena_review"
     consumes:
       required:
-        - ".iwish/state/party-story-review-report.json"
         - ".iwish/state/static-verification-report.json"
       optional:
+        - ".iwish/state/audit-360-report.json"
+        - ".iwish/receipts/latest.audit-360.receipt.json"
         - ".iwish/state/eval-report.json"
         - "specs/design/mounted-stories.json"
         - "specs/design/visuals/design-system-and-portals.html"

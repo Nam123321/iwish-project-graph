@@ -66,7 +66,10 @@ infrastructure:
   - 6382
   - 6383
   - 7000
+  - 8080
   - 8765
+  - 8788
+  - 11434
   - 15510
   - 39813
   - 54321
@@ -80,3 +83,4 @@ decision_engine:
   user_approved_local_fallback: false
   offline_fallback: offline-local-deterministic
   endpoint: https://generativelanguage.googleapis.com/v1beta/decisions
+  model: gemini-decision-1

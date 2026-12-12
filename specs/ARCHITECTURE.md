@@ -2,7 +2,7 @@
 id: "HUB-ARCHITECTURE"
 type: "core-hub"
 status: "ACTIVE"
-summary: "7-Crate Headless Rust Workspace Architecture, Capacity Contracts & 7 MADR ADRs (`Base+Delta`, Dual-Layer Vault, 7 Load-Bearing Invariants)"
+summary: "7-Crate Headless Rust Workspace Architecture, Capacity Contracts & 8 MADR ADRs (`Base+Delta`, Dual-Layer Vault, Leiden Analytics, 4-Layer Bridge, Offline HTML Snapshot)"
 applies_when: "Designing crates, checking colocation, capacity budgets, or reviewing ADRs ([@adr:*])"
 tags: ["architecture", "rust", "sqlite", "tree-sitter", "worktree", "vault", "adr", "mcp"]
 ---
@@ -20,10 +20,10 @@ tags: ["architecture", "rust", "sqlite", "tree-sitter", "worktree", "vault", "ad
   - `crates/pg-core` — Git common-dir resolution, repo ID hashing (`sha256(git_common_dir)[:12]`), `PG_CACHE_DIR` `$HOME` isolation, `.pgignore`/`.gitignore` traversal, secret & home-path redactor, config loader (`.project-graph.yaml`).
   - `crates/pg-extract` — Tiered polyglot `tree-sitter` extraction, two-pass symbol/call/route/SQL/Markdown/ADR/annotation resolvers, tiered `Variable` filter, `lsp_surface` canonical serializer, optional `mmap` semantic vector scorer (`P1`).
   - `crates/pg-store` — Single-writer SQLite WAL pipeline, `Zstd` `lsp_surface` BLOB store, `local_name_gen` edge dedup, partial `url_path` indexing, WAL -> `DELETE` snapshot sealing, lock-free `SQLITE_OPEN_READONLY | immutable` reader, FTS5 search.
-  - `crates/pg-worktree` — `Base Snapshot + Git-Delta Overlay` coordinator (`merge-base-<sha12>.db` + `wt-<id>.delta.db` + `tombstones`), UNION query merger, repo-relative cross-worktree `compare`.
-  - `crates/pg-vault` — Dual-Layer Federated Vault (`<git_common_dir>/project-graph-vault/` or `PG_VAULT_DIR` canonical files + `vault-index.sqlite` FTS5 + `vault_links` to graph symbols, secret redaction, IDPI provenance tagging).
-  - `crates/pg-mcp` — 2026 STDIO MCP JSON-RPC 2.0 server (`10` tools with `readOnlyHint`/`destructiveHint`, `--read-only` PEP enforcement, `<= 5,000`-char response caps, parent watchdog).
-  - `crates/pg-cli` — Chromeless CLI binary `project-graph` (`index`, `query`, `callers`, `trace`, `impact`, `compare`, `export`, `vault`, `ingest`, `doctor`, `mcp`).
+  - `crates/pg-worktree` — `Base Snapshot + Git-Delta Overlay` coordinator (`merge-base-<sha12>.db` + `wt-<id>.delta.db` + `tombstones`), UNION query merger, repo-relative cross-worktree `compare`, deterministic Leiden community & God Node analytics.
+  - `crates/pg-vault` — Dual-Layer Federated Vault (`<git_common_dir>/project-graph-vault/` or `PG_VAULT_DIR` canonical files + `vault-index.sqlite` FTS5 + `vault_links` to graph symbols, 6 Vault Patterns, 4-Layer Cross-App Artifact Bridge + `STALE_BY_CODE_CHANGE`, secret redaction, IDPI provenance tagging).
+  - `crates/pg-mcp` — 2026 STDIO MCP JSON-RPC 2.0 server (`10` streamlined tools: `pg_context` entry + `pg_checkpoint` exit + `pg_analyze` + `pg_export` + `pg_search/callers/trace/impact/index/ingest`, `--read-only` PEP enforcement, `<= 5,000`-char response caps, parent watchdog).
+  - `crates/pg-cli` — Chromeless CLI binary `project-graph` (`index`, `query`, `callers`, `trace`, `impact`, `communities`, `god-nodes`, `compare`, `status`, `export`, `vault`, `context`, `checkpoint`, `ingest`, `doctor`, `mcp`).
 
 ---
 
@@ -79,3 +79,4 @@ tags: ["architecture", "rust", "sqlite", "tree-sitter", "worktree", "vault", "ad
 - `[@adr:ADR-05]` **Dual-Layer Federated Vault & Host Fallback Contract:** Store canonical session capsules, leases, and handoff queues as secret-redacted plain files (`Markdown` + `JSON`/`JSONL`) under `PG_VAULT_DIR` (default `<git_common_dir>/project-graph-vault/`). Any host orchestrator without `project-graph` installed reads/writes Layer 1 directly via its own lightweight fallback; when `project-graph` is enabled, Layer 2 (`vault-index.sqlite`) provides `< 10 ms` FTS5 search and Axis-2 symbol cross-links (`[@adr:ADR-PG-FEDERATED-VAULT]`).
 - `[@adr:ADR-06]` **Config-Driven Annotations & Neutral Extensions:** Support user/host tag regexes in `.project-graph.yaml` and external `ingest` payloads (`annotations`, `observed_calls`, `diagnostics`) with zero hardcoded references to external SDLC frameworks.
 - `[@adr:ADR-07]` **Tiered Offline Single-Binary Grammars (Zero Runtime `dlopen`):** Bundle `~15` core languages (`Python`, `TS/TSX`, `JS`, `Rust`, `Go`, `Java`, `C/C++`, `SQL`, `Prisma`, `Markdown`, `YAML`, `JSON`, `TOML`, `Shell`) statically in the default binary and optionally enable full language packs via Cargo feature flags or Zstd parse-table compression.
+- `[@adr:ADR-08]` **Single-File Zero-Server Offline HTML Export (`export --format html`):** Extend `ADR-01` cleanly for human/agent inspection without violating zero-daemon or binary-budget rules: emit a deterministic, CSP-locked (`default-src 'none'`), zero-CDN, XSS-escaped single-file 3-tab HTML document (`Map | Timeline & Artifacts | Garden & Profile`) using pure inline vanilla JS/CSS (`< 30 KiB` template, `0` HTTP server ports, `0` React/Three.js bloat).

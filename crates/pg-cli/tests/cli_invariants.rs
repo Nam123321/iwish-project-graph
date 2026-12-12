@@ -786,6 +786,8 @@ fn test_cli_vault_ingest_context_pack_and_read_only_pep() {
         vec!["vault", "search", "db_persist"],
         vec!["vault", "timeline"],
         vec!["vault", "links", "src/service/flow.rs"],
+        vec!["communities", "--json"],
+        vec!["god-nodes", "--json"],
     ] {
         let mut full_args = vec!["--root", repo.to_str().unwrap(), "--read-only"];
         full_args.extend(ro_inv.iter().copied());
@@ -871,6 +873,158 @@ fn test_cli_help_version_export_entry_mcp_and_standalone_purity() {
         "MCP pg_search must read CLI-indexed merge-base-<12hex>.db cleanly: {mcp_payload}"
     );
 
+    // E07: Verify communities, god-nodes, and EXTRACTED|INFERRED confidence in IR & callers
+    let comm_out = bin_cmd(&cache, &vault)
+        .args(["--root", repo.to_str().unwrap(), "--json", "communities"])
+        .output()
+        .unwrap();
+    assert!(comm_out.status.success());
+    let comm_json: Value = serde_json::from_slice(&comm_out.stdout).unwrap();
+    assert!(comm_json["community_count"].as_u64().unwrap() >= 1);
+    assert!(comm_json["edge_confidence_counts"]["EXTRACTED"].is_number());
+
+    let god_out = bin_cmd(&cache, &vault)
+        .args(["--root", repo.to_str().unwrap(), "--json", "god-nodes", "--min-degree", "1"])
+        .output()
+        .unwrap();
+    assert!(god_out.status.success());
+    let god_json: Value = serde_json::from_slice(&god_out.stdout).unwrap();
+    assert!(!god_json["god_nodes"].as_array().unwrap().is_empty());
+
+    let full_ir_out = bin_cmd(&cache, &vault)
+        .args(["--root", repo.to_str().unwrap(), "export", "--format", "json"])
+        .output()
+        .unwrap();
+    assert!(full_ir_out.status.success());
+    let full_ir: Value = serde_json::from_slice(&full_ir_out.stdout).unwrap();
+    assert!(full_ir["edges"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|e| e["confidence"] == "EXTRACTED" || e["confidence"] == "INFERRED"));
+
+    // E08: Non-Iwish repo E2E CLI test (0 .iwish/, 0 specs/)
+    let plain_repo = tmp.path().join("plain-cli-repo");
+    let plain_cache = tmp.path().join("plain-cache");
+    let plain_vault = tmp.path().join("plain-vault");
+    write_file(&plain_repo, "src/app.py", "def run_task():\n    return 1\n");
+    write_file(&plain_repo, "README.md", "# Plain Repo\nUses `src/app.py`.\n");
+    write_file(&plain_repo, "CLAUDE.md", "# Claude\nTarget: `src/app.py`.\n");
+
+    assert!(bin_cmd(&plain_cache, &plain_vault)
+        .args(["--root", plain_repo.to_str().unwrap(), "index", "--base"])
+        .output()
+        .unwrap()
+        .status
+        .success());
+
+    assert!(bin_cmd(&plain_cache, &plain_vault)
+        .args([
+            "--root",
+            plain_repo.to_str().unwrap(),
+            "vault",
+            "pattern",
+            "decision",
+            "--id",
+            "dec-plain-1",
+            "--title",
+            "Use pure python",
+            "--body",
+            "Keep run_task simple",
+            "--files",
+            "src/app.py",
+        ])
+        .output()
+        .unwrap()
+        .status
+        .success());
+
+    assert!(bin_cmd(&plain_cache, &plain_vault)
+        .args([
+            "--root",
+            plain_repo.to_str().unwrap(),
+            "vault",
+            "bridge",
+            "--scan",
+            "--check-stale",
+        ])
+        .output()
+        .unwrap()
+        .status
+        .success());
+
+    assert!(bin_cmd(&plain_cache, &plain_vault)
+        .args([
+            "--root",
+            plain_repo.to_str().unwrap(),
+            "checkpoint",
+            "--harness",
+            "codex",
+            "--session",
+            "s-plain",
+            "--goal",
+            "Verify run_task",
+            "--files",
+            "src/app.py",
+            "--native-artifact",
+            "CLAUDE.md",
+        ])
+        .output()
+        .unwrap()
+        .status
+        .success());
+
+    // Edit src/app.py and check context surfaces STALE_BY_CODE_CHANGE
+    write_file(&plain_repo, "src/app.py", "def run_task():\n    return 2\n");
+    let ctx_out = bin_cmd(&plain_cache, &plain_vault)
+        .args([
+            "--root",
+            plain_repo.to_str().unwrap(),
+            "--json",
+            "context",
+            "run_task",
+        ])
+        .output()
+        .unwrap();
+    assert!(ctx_out.status.success());
+    let ctx_json: Value = serde_json::from_slice(&ctx_out.stdout).unwrap();
+    assert!(ctx_json["stale_alerts"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|a| a["status"] == "STALE_BY_CODE_CHANGE"));
+
+    // Read-only PEP rejects checkpoint, vault pattern, and vault bridge --scan
+    for rw_inv in [
+        vec![
+            "checkpoint",
+            "--harness",
+            "codex",
+            "--session",
+            "s1",
+            "--goal",
+            "blocked",
+        ],
+        vec![
+            "vault",
+            "pattern",
+            "lesson",
+            "--id",
+            "l1",
+            "--title",
+            "blocked",
+        ],
+        vec!["vault", "bridge", "--scan"],
+    ] {
+        let mut full_args = vec!["--root", plain_repo.to_str().unwrap(), "--read-only"];
+        full_args.extend(rw_inv.iter().copied());
+        let out = bin_cmd(&plain_cache, &plain_vault)
+            .args(&full_args)
+            .output()
+            .unwrap();
+        assert_eq!(out.status.code(), Some(3), "expected PEP exit 3 for {rw_inv:?}");
+    }
+
     // Standalone purity: zero forbidden coupling strings in pg-cli/src
     let src_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
     let forbidden = [
@@ -894,5 +1048,144 @@ fn test_cli_help_version_export_entry_mcp_and_standalone_purity() {
             }
         }
     }
+}
+
+#[test]
+fn test_nongit_two_step_incremental_delta_and_custom_ingest_carry_forward() {
+    let tmp = TempDir::new().unwrap();
+    let repo = tmp.path().join("nongit");
+    let cache = tmp.path().join("cache");
+    let vault = tmp.path().join("vault");
+    fs::create_dir_all(&cache).unwrap();
+    fs::create_dir_all(&vault).unwrap();
+
+    write_file(&repo, "src/a.rs", "pub fn alpha_v1() {}\n");
+    write_file(&repo, "src/b.rs", "pub fn beta_v1() {}\n");
+    write_file(&repo, "src/c.rs", "pub fn doomed_c() {}\n");
+    write_file(
+        &repo,
+        "ann_custom.json",
+        r#"[{"namespace":"rfc","key":"RFC-99","file_path":"src/b.rs","line":1,"target_qn":"src.b.beta_v1"}]"#,
+    );
+
+    // 1. Base index on non-git repo + ingest custom "rfc" annotation into delta/base
+    assert!(bin_cmd(&cache, &vault)
+        .args(["--root", repo.to_str().unwrap(), "index", "--base"])
+        .status()
+        .unwrap()
+        .success());
+    assert!(bin_cmd(&cache, &vault)
+        .args(["--root", repo.to_str().unwrap(), "ingest", "annotations", "ann_custom.json"])
+        .status()
+        .unwrap()
+        .success());
+
+    // 2. Delta #1: edit a.rs and delete c.rs
+    write_file(&repo, "src/a.rs", "pub fn alpha_v2() {}\n");
+    fs::remove_file(repo.join("src/c.rs")).unwrap();
+    assert!(bin_cmd(&cache, &vault)
+        .args(["--root", repo.to_str().unwrap(), "index"])
+        .status()
+        .unwrap()
+        .success());
+
+    // 3. Delta #2: edit only b.rs -> a_v2, doomed_c tombstone, and custom "rfc" annotation must all survive!
+    write_file(&repo, "src/b.rs", "pub fn beta_v2() {}\n");
+    assert!(bin_cmd(&cache, &vault)
+        .args(["--root", repo.to_str().unwrap(), "index"])
+        .status()
+        .unwrap()
+        .success());
+
+    let q_alpha = bin_cmd(&cache, &vault)
+        .args(["--root", repo.to_str().unwrap(), "--json", "query", "alpha_v2"])
+        .output()
+        .unwrap();
+    let qa_json: Value = serde_json::from_slice(&q_alpha.stdout).unwrap();
+    assert!(
+        !qa_json["hits"].as_array().unwrap().is_empty(),
+        "alpha_v2 from delta #1 must survive delta #2: {qa_json}"
+    );
+
+    let q_beta = bin_cmd(&cache, &vault)
+        .args(["--root", repo.to_str().unwrap(), "--json", "query", "beta_v2"])
+        .output()
+        .unwrap();
+    let qb_json: Value = serde_json::from_slice(&q_beta.stdout).unwrap();
+    assert!(!qb_json["hits"].as_array().unwrap().is_empty());
+
+    let q_c = bin_cmd(&cache, &vault)
+        .args(["--root", repo.to_str().unwrap(), "--json", "query", "doomed_c"])
+        .output()
+        .unwrap();
+    let qc_json: Value = serde_json::from_slice(&q_c.stdout).unwrap();
+    assert!(
+        qc_json["hits"].as_array().unwrap().is_empty(),
+        "deleted c.rs tombstone must survive delta #2: {qc_json}"
+    );
+
+    let id = resolve_repo_identity(&repo).unwrap();
+    let sha_key: String = id.head_sha.chars().take(12).collect();
+    let paths = resolve_storage_paths(&id, &sha_key, Some(&cache), Some(&vault));
+    let delta_reader = GraphReader::open_immutable_readonly(&paths.delta_db_path).unwrap();
+    let rfc_count_delta: i64 = delta_reader
+        .connection()
+        .query_row(
+            "SELECT COUNT(*) FROM annotations WHERE namespace = 'rfc' AND key = 'RFC-99'",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(rfc_count_delta, 1, "custom rfc annotation must survive delta rebuild");
+
+    // Verify re-running index --base also preserves prior custom annotations in base.db
+    assert!(bin_cmd(&cache, &vault)
+        .args(["--root", repo.to_str().unwrap(), "ingest", "annotations", "ann_custom.json"])
+        .status()
+        .unwrap()
+        .success());
+    // Wait: ingest went into delta.db; test base carry-forward via direct base ingest + base rebuild
+    let rfc_in_delta: i64 = GraphReader::open_immutable_readonly(&paths.delta_db_path)
+        .unwrap()
+        .connection()
+        .query_row(
+            "SELECT COUNT(*) FROM annotations WHERE namespace = 'rfc' AND key = 'RFC-99'",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(rfc_in_delta, 1);
+
+    // Re-running `index --base` after delta must remove stale delta.db so newly added symbols are visible
+    // and previous delta annotations are carried forward into base.db.
+    write_file(&repo, "src/a.rs", "pub fn alpha_v3() {}\n");
+    assert!(bin_cmd(&cache, &vault)
+        .args(["--root", repo.to_str().unwrap(), "index", "--base"])
+        .status()
+        .unwrap()
+        .success());
+    assert!(
+        !paths.delta_db_path.exists(),
+        "stale delta_db_path must be removed after index --base rebuild"
+    );
+    let q_alpha_v3 = bin_cmd(&cache, &vault)
+        .args(["--root", repo.to_str().unwrap(), "--json", "query", "alpha_v3"])
+        .output()
+        .unwrap();
+    let qa3_json: Value = serde_json::from_slice(&q_alpha_v3.stdout).unwrap();
+    assert!(
+        !qa3_json["hits"].as_array().unwrap().is_empty(),
+        "alpha_v3 must be visible immediately after index --base without delta shadowing: {qa3_json}"
+    );
+    let rfc_in_base: i64 = GraphReader::open_immutable_readonly(&paths.base_db_path)
+        .unwrap()
+        .connection()
+        .query_row(
+            "SELECT COUNT(*) FROM annotations WHERE namespace = 'rfc' AND key = 'RFC-99'",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(rfc_in_base, 1, "delta annotations must carry forward into rebuilt base.db");
 }
 

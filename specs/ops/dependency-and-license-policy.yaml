@@ -1,0 +1,33 @@
+schema_version: "2.0"
+id: "spoke:dependency-and-license-policy"
+hub: "SECURITY_AND_OPS.md"
+status: "ACTIVE"
+summary: "Allowed/Prohibited Licenses, Source-Available Network Engine Governance (`adapter_isolated_exceptions`) & ADR Parity Rules"
+applies_when: "Evaluating external libraries/databases via /rd-evaluate, adding package dependencies, or checking License-vs-ADR parity"
+# License-vs-ADR Parity Invariant:
+# Any infrastructure engine or library adopted in `specs/ARCHITECTURE.md` (`[@adr:*]`) under a weak-copyleft or source-available license
+# (e.g., SSPL-1.0, BSL-1.1, MPL-2.0, LGPL) MUST be modeled explicitly in `adapter_isolated_exceptions` below rather than left in contradiction.
+allowed_licenses:
+  - "MIT"
+  - "Apache-2.0"
+  - "BSD-2-Clause"
+  - "BSD-3-Clause"
+  - "ISC"
+  - "0BSD"
+review_required_licenses:
+  - "LGPL-2.1"
+  - "LGPL-3.0"
+  - "MPL-2.0"
+  - "EPL-2.0"
+conditional_network_service_licenses:
+  - "SSPL-1.0"
+  - "BSL-1.1"
+prohibited_licenses:
+  - "GPL-3.0-only"
+  - "AGPL-3.0-only"
+# Explicit ADR-backed exceptions for out-of-process infrastructure engines or adapter-isolated libraries:
+adapter_isolated_exceptions: []
+supply_chain_invariants:
+  enforce_single_lockfile: true
+  pin_exact_or_locked_versions_in_ci: true
+  block_unreviewed_install_scripts: true

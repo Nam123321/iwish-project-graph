@@ -1,7 +1,7 @@
 {
   "snapshot_version": "2.10.0",
   "iwish_version": "2.10.0",
-  "created_at": "2026-12-08T04:45:25.753551+00:00",
+  "created_at": "2026-12-12T04:26:51.758791+00:00",
   "root_dir": ".",
   "skills": {
     "absorb-repo": {
@@ -39,16 +39,16 @@
     "architect": {
       "id": "architect",
       "rel_path": "skills/architect/SKILL.md",
-      "file_sha256": "52dfc4b760088ad7344702dff4245e5fe326b447361df73e18a27ed228b81f95",
-      "version": "2.9.0",
+      "file_sha256": "c31edd719015c9cb85bf1b02bd09361780e5beb71eb58d8a4184f1dba61ccb46",
+      "version": "2.10.0",
       "section_hashes": {
-        "preamble": "e34a710fcdc972af812373035b3475b46933b4d62cb76f6aa797e048c31d14e8",
-        "1. Sole Hub #2 Ownership, `system | module` Modes & `.iwish/stack-profile.yaml`": "936b929deca33475b7b0a27753a396841fbad32f5f07ec0871085cb1d078a4bb",
-        "2. Four-Node Execution Spine (`.iwish/flows/architect.yaml`)": "261f36203dbb4059fcd4751fb7104c49b97a4d90fc54cc24d029db2c3a8fdb45",
+        "preamble": "c240eec2faadd66928a8a26ed755c6af8b46f6338c9952e6e6b2d769c81ebaf2",
+        "1. Sole Hub #2 Ownership, `system | module` Modes & `.iwish/stack-profile.yaml`": "f72151fd841072e7f0c7c607d941e0535e7afb03bde1ba4034b6a82f524a3c34",
+        "2. Four-Node Execution Spine (`.iwish/flows/architect.yaml`)": "bcef18c644dc95983a0624019afd5fa65b280fdce3b22f9f89b4c205e7ec67fe",
         "3. Point-of-Need References": "88a7cfc1de89fdc0d90dd9318d73f26491581da13739804d1c315c83b98a10c6"
       },
       "references": {
-        "skills/architect/references/capacity-phasing-and-adr-rubric.md": "389838f5d1fdc9020bbffecd1810c438e35579964b619da33385431379e77ce4",
+        "skills/architect/references/capacity-phasing-and-adr-rubric.md": "6784e83ae341d20d550beaa373fb16705186c2afe8015b2ac7543b219289c235",
         "skills/architect/references/deep-modules-ddia-and-stability-lenses.md": "086166c1a24c274880cbc6d36476cce050e3466d63cf880b8074076c4935bfe5",
         "skills/architect/references/nlm-oracle-fast-call-guide.md": "17f5a454e4b6d74b3599d4a2bf0500edc50b73c91cc11a5d6d92dcdc3a91d9d6",
         "skills/architect/references/system-design-tradeoff-and-phasing-rubric.md": "8f239248d1bde3f3777083a2b88ddb223f0a574c9e3be595bd8ca064ecbb42a5"
@@ -57,18 +57,18 @@
     "arena": {
       "id": "arena",
       "rel_path": "skills/arena/SKILL.md",
-      "file_sha256": "efd085754f35cab65a4f60da267100573896654854954c0d926366ff1b7b21ba",
+      "file_sha256": "b0e7f49c958ceed044e8c9cc77611ce8df54a28493ac2909d50582a2b9cbc687",
       "version": "3.0.0",
       "section_hashes": {
         "preamble": "e5c4b77be328416c41387167506d45bdaedce55d895d73ab9f2a5f681e83b5eb",
         "1. Primary Goal & Standalone-First Parity": "bbf53c0acf27a9ba5916c315d5c7b5c433de977bbc0a2a01919d313eeda478d5",
         "2. Three Standardized Arena Modes (`Type A / B / C`)": "fb5bf067f7e798b33e5412bcf49990adcb9916042d4460bb909c3acf4069b708",
-        "3. Six-Step Execution Protocol (`Frame -> Fan-out -> Judge -> Pick Base -> Graft -> Verify`)": "d341a987c54df64882b59968be87d8bdd53018c13f194117be19cdce07715231",
+        "3. Six-Step Execution Protocol (`Frame -> Fan-out -> Judge -> Pick Base -> Graft -> Verify`)": "d3162fc44f5894d973e1e4407a8c9d017ba9426ae7343102d27ac96b0904abec",
         "4. Opt-In 3-Arm Formal Verification Arena (When Verifying `risk_tier >= 2` Protocols)": "54525e2243a744c37d81d3256c8df2ca4f543a137dc3c621a5a417eefd6e4418",
         "5. Trigger Points & Point-of-Need Reference": "794cf2acfe6212dca5b7708529850593d7ff04cfd8807870ce8cdcf76dbb6035"
       },
       "references": {
-        "skills/arena/references/arena-6step-graft-rubric.md": "de686fba3578f563a57d830b7ef8be4cf910d82016ed0d47be182e9e6ab61daa"
+        "skills/arena/references/arena-6step-graft-rubric.md": "c782a843b39ce11b9d0e18871ecb33e4cd9e22b5772cf4078722e2b656576396"
       }
     },
     "artex-verify": {
@@ -89,12 +89,12 @@
     "audit-360": {
       "id": "audit-360",
       "rel_path": "skills/audit-360/SKILL.md",
-      "file_sha256": "b6759195a90b2833639a0ab4b6524cca8dff7dc482558bfea32d340825bbaedc",
+      "file_sha256": "09c7a575d22b1350b908af8a50f11f196a4f75110ab2d0d917b5e409925ce066",
       "version": "2.9.0",
       "section_hashes": {
         "preamble": "f0cf0d25320a48b87e5c7950c6ac169be083cb9270809ba218bc0819794086b2",
-        "1. Primary Goal": "2d51835626ab52ef46fa5c45a4e27530f9328e9932eec20c7c9f869e64334531",
-        "2. Four-Wave Execution Spine (`.iwish/flows/audit-360.yaml`)": "3b54ef2220709b503365c7bc315ed6b17ad46a558204e54658917bbe1a03dc6b",
+        "1. Primary Goal": "1929b1e060a11a90dc4339c486d94584c8fe3feaa3467724902a47320cf07e93",
+        "2. Four-Wave Execution Spine (`.iwish/flows/audit-360.yaml`)": "14b4daec4c8e4b105a6b085bef4fb4bac3d6b6d1dc60296559824db33c7d67ab",
         "3. Point-of-Need References": "c23a1b320ef76843f14f90b205c328805ddd0a9b98d6ca90ec7693e018c58a11"
       },
       "references": {
@@ -190,11 +190,11 @@
     "bootstrap": {
       "id": "bootstrap",
       "rel_path": "skills/bootstrap/SKILL.md",
-      "file_sha256": "6fd7cecdcf2a28e4ed1bbed775e89a96e1369e8340f397013570a07dff15d95d",
+      "file_sha256": "7b379dabc8673dc8fdfd8695b7ab3188fba00defe132329c936af85b73d9f294",
       "version": "2.9.0",
       "section_hashes": {
         "preamble": "e9c2c5f96e00f10bd904be5181be8cf7aad1f88597084d58d18f5f6cd0688455",
-        "1. Mission, Source-First Stack Detection & Zero Operational Knowledge Loss (`G-NO-WIPE`)": "65a1dfe3800818aedc0c9ecb61b10f75f6afc59088ab97fb65fc36cbd3dbd122",
+        "1. Mission, Source-First Stack Detection & Zero Operational Knowledge Loss (`G-NO-WIPE`)": "a83337a186e667c940363a4a20174d3ca3279ca9734dc479afdf31b2b4d5a3b0",
         "2. Causal Multi-Node Execution Spine (`.iwish/flows/bootstrap.yaml`)": "5a0503a7d7039abd6163da1caf6334b257c5b3d4ab680b15d2a8110747d88690",
         "3. Point-of-Need References": "c1d56cb0be5e2521addf7ec00b6dc98a9ce00adde5da31708055deb0431649a6"
       },
@@ -220,12 +220,12 @@
     "bughunter": {
       "id": "bughunter",
       "rel_path": "skills/bughunter/SKILL.md",
-      "file_sha256": "139bd311f8a59d88285ba913686819fbe9343a7ce7d65ee8e4e14e220d3e85de",
+      "file_sha256": "47db3371c038f09f1ad7cd76390bdedb8ad019b679a67d2874defaa9fa284308",
       "version": "2.10.0",
       "section_hashes": {
         "preamble": "f2670bb6c4467ce7c13f654079b6935a6ddd295ce85551afb366670d86c344a4",
         "1. Primary Goal & Zero-Bypass Fail-Closed Boundary": "0e1393593711824c256366333120caafba377f0ab7e5b11c1c7964e2273251cb",
-        "2. Operational & Security Guardrails (`MCP-WRAPPER-GOV-v1`)": "32364440628861f5b6315612787b499f11bce52b72eea0f2d2127a04710d6b93",
+        "2. Operational & Security Guardrails (`MCP-WRAPPER-GOV-v1`)": "a14f9a4d5db54f95b491e2a6c809baa29701fa2b4e9feb77095447d6c94a4c75",
         "3. References (Progressive Disclosure)": "a60af9c8e5f3358b49bf984d25b860a1828cb5ade51ef78daf495932e0ecd345"
       },
       "references": {
@@ -235,12 +235,12 @@
     "build-epic": {
       "id": "build-epic",
       "rel_path": "skills/build-epic/SKILL.md",
-      "file_sha256": "fe1c4f4cee5ec183742fbbdc21b57afad886c3b4c62209017ea96d9b281bd600",
+      "file_sha256": "18dc4184193788aeaadfe9329c65e168d75f7cfa2363bccfb2d221645ed07895",
       "version": "2.9.0",
       "section_hashes": {
         "preamble": "13e19592b2e0b9abedfe0f7048976a6341ececeb5ddd84338843280ed4d0bf46",
-        "1. Primary Goal": "096d722a6cd6b6fdfa6669b749401f526a0cae4db05aada2743dc4ce1807b486",
-        "2. Stage-by-Stage Execution Spine (`.iwish/flows/build-epic.yaml`)": "93bc74821a8c0e7e23d8530c43a3ba8e7444b113d922ea3ebfd3d6bd4bf4c4aa",
+        "1. Primary Goal": "449e927bcd1d35a31a7b6dba4bd1c6e650ebb4431835cdd8e971c67e61ec30a4",
+        "2. Stage-by-Stage Execution Spine (`.iwish/flows/build-epic.yaml`)": "23c91c927a923c1c56fc1105fdf02afb20a894bcdfd4bc1602f8dd05138cff28",
         "3. Point-of-Need References": "b1a3d22486b7c668ebfc2d351937ee5085bb565e9b9dc65e6901d4413f5f36ac"
       },
       "references": {
@@ -250,12 +250,12 @@
     "build-story": {
       "id": "build-story",
       "rel_path": "skills/build-story/SKILL.md",
-      "file_sha256": "8bb0939868a69a850d5e0d075c4566fed8c3363a8c6907c6bdb1162e74b3ceb5",
+      "file_sha256": "20df2920695d9aa3a9a0ea67cbe2e2db51fa7edf7ea63afd1f3083d078cc488a",
       "version": "2.9.0",
       "section_hashes": {
         "preamble": "79b07a2131161ea59f11af6282e1fa98069445b3e55c48e01d18fc49e5a9559c",
-        "1. Primary Goal": "7a73053f930c8fdcce4164bb47f41a22c3332e3b7cffaf1b2695c4b8620d618d",
-        "2. Four-Stage Execution Spine (`.iwish/flows/build-story.yaml`)": "742849fc5bfed9848f6e4f005047a9457c425983fd818364889f821bdaf9fea1",
+        "1. Primary Goal": "aa52d350b34117cf3760d35075e2140392ac336509d8b6cb51964791778f54a1",
+        "2. Four-Stage Execution Spine (`.iwish/flows/build-story.yaml`)": "bcda8504e56716c5966188f5b0a63e6d57524372f625c75aeff7c8d218d325da",
         "3. Point-of-Need References": "9b2bf44e8cc03b3c8749d349ffba475f42819ea29dbb2aea8396de03ef03742c"
       },
       "references": {
@@ -280,12 +280,12 @@
     "code-review": {
       "id": "code-review",
       "rel_path": "skills/code-review/SKILL.md",
-      "file_sha256": "d9a48be336a6dd3f83605e7a372d31ee6541e74bd9d0a599499dd87ddab54239",
+      "file_sha256": "66870b606382543c09875b46321480708a6228cd66328e97d5d7b6fd48202201",
       "version": "2.9.0",
       "section_hashes": {
         "preamble": "65476134a22a94c60ac07accf561bf5e8d61e90e2cfa8f6386f37eeac8af3c88",
         "1. Primary Goal & Standalone-First Parity": "b1961bea6f415ee66a740194dc181f0eaf3b7a2f13e820b01a258ac3c62e07c4",
-        "2. Deterministic Inventory -> 100% Coverage Review -> Multi-Model Tournament": "a96f5f5bb8f2e04992266f9348a64165562fe1c60c783f79f4076e02dbdea646",
+        "2. Deterministic Inventory -> 100% Coverage Review -> Multi-Model Tournament": "f4ae6d5db69839379fabd8fd8889575c9c9f2045530071c3810ed71ed8c0ec10",
         "3. Point-of-Need References": "95dd23baf15225b44c0207187e22d63e4e61b3357b67bca48b85a5b046a1c181"
       },
       "references": {
@@ -386,11 +386,11 @@
     "deep-research": {
       "id": "deep-research",
       "rel_path": "skills/deep-research/SKILL.md",
-      "file_sha256": "d012c8fb4f03a75256708f9afb28786deccdf217c43d0d0c640d36577242e4e1",
+      "file_sha256": "1b49e54e05c1042442ef33e5ef392001d548017e8e7acd80ace09be35a6371b6",
       "version": "2.9.0",
       "section_hashes": {
         "preamble": "258b21debef5c002a719387db0a0a4541d4dc4b880631fe95c9550c8da731176",
-        "1. Context-Guarded 3-Wave Orchestration (`binds_flow: deep-research`)": "b13968ef1ba8d2fc139b4b23ec50cc810e962c0041ff5fd63d99c6e813afa49f",
+        "1. Context-Guarded 3-Wave Orchestration (`binds_flow: deep-research`)": "e74fb5a669c4010fd00c8c208405ae8469eedcab4a047e2e355da458a834002f",
         "2. Domain Minimum Floor": "e8827c83500b598088fd666ce7445c05ca5912ee6e69ea95b22d4367a08a4b69",
         "3. Pre-Read Craft References (Mandatory Read as Baseline & Inspiration — Never a Rigid Template or Ceiling)": "31f09d1a164b0943400f653ddbe89fd3f6713a14c44db6fca014294cb05eebca"
       },
@@ -418,26 +418,41 @@
     "devops-ci": {
       "id": "devops-ci",
       "rel_path": "skills/devops-ci/SKILL.md",
-      "file_sha256": "36a31195cf68622fdd51af96613112327a117611c26e33b0045f8fafca21b9ff",
+      "file_sha256": "3fd1476971d164cf33f7aabec6c48f754890cd873e0c408246b826a6fac66778",
       "version": "2.9.0",
       "section_hashes": {
         "preamble": "62864a4832b2baf140a3d7207835a9cedfc5cf804e55a284d2bbb95176f5628c",
-        "1. Primary Goal": "e182b753f8dc8faa006bb15d1942924662f0aed52736685b09abf57b939c43df",
-        "2. Three-Node Execution Spine (`.iwish/flows/devops-ci.yaml`)": "51c92382f8143a52b6f1ff4216ed6997e1cf17faabef34fb38511e24abbf92a2",
+        "1. Primary Goal": "d70153154a35afeac18e0eee2e18a52b90f83e264aa3f39d3cc7d6ccb430abb0",
+        "2. Three-Node Execution Spine (`.iwish/flows/devops-ci.yaml`)": "1fdb876ee8cd1d3fa8e8abad190d0b11f5f56c9468606d165237fe202b6b0197",
         "3. Point-of-Need References": "33d6ba7c688ee2601b270fee325ff1910c21df06a79ac47769e4755bf22f4ca2"
       },
       "references": {
         "skills/devops-ci/references/m0-m6-cicd-watchpr-and-canary-rubric.md": "02c9c74b527c6d3faf063925a0a5f146d599caa13174e0ff1b9ed95eca0d9053"
       }
     },
+    "diagnose-system": {
+      "id": "diagnose-system",
+      "rel_path": "skills/diagnose-system/SKILL.md",
+      "file_sha256": "c6fa9091f61e4c89e60f77cb515451e37d13d3454ff193b80c87b997432ec601",
+      "version": "2.10.0",
+      "section_hashes": {
+        "preamble": "4f20a63e114a788204f28ca067527764e4d1fa281fa689735ddae767f27a2bd8",
+        "1. Primary Goal & Empirical Mindset": "d8bf086636a7bff6953098ae8e9f097fd28933999d55e338df10a4c7a0555ca5",
+        "2. Read-Only 5-Step Diagnostic Workflow (`.iwish/flows/diagnose-system.yaml`)": "eee423632874c8140a414132f25306f3000a5df4079b742598fe0abb3d28acda",
+        "3. References (Progressive Disclosure)": "ae3c5a9c969070cf9f51a7d90e8ad471bea6109073468081beb93117f44b08e4"
+      },
+      "references": {
+        "skills/diagnose-system/references/diagnostic-lenses-and-rubric.md": "274176103f57f86c0fad359b52f46c670e91c5af7fa35161a6aa7323c1d17134"
+      }
+    },
     "discover-and-research": {
       "id": "discover-and-research",
       "rel_path": "skills/discover-and-research/SKILL.md",
-      "file_sha256": "9621c2eec96bf22e9a1fb2277175fb9b8f28630d47cef51a4ef4a5d5e6e6a06b",
+      "file_sha256": "512f0a25d2b26d2ab165f73ebc7bc467c6e0ff9132182e0c7a37e6c1d0483f1c",
       "version": "2.9.0",
       "section_hashes": {
         "preamble": "ae7c1c4bf949c3df0447b37d9933994195621b62f07ea6706936dc5b4f8be216",
-        "1. Pattern 5.1 Leaf-to-Outcome Orchestrator (`binds_flow: discovery-and-elicitation`)": "7e88a71c38932db2b72178c9dc83d259ae46722bae428c48302b731c466bce34",
+        "1. Pattern 5.1 Leaf-to-Outcome Orchestrator (`binds_flow: discovery-and-elicitation`)": "b2f308268e844468c674af580b60a8056be7083353bf66145fefe4deee290eb6",
         "2. Stage-Gated Anti-Steamroller Checkpoints (`D1 -> D2 -> D3`)": "37645bcb70264cc872f671e11e8c61761577a80d48f8fabf2a2e67e40a23f26b",
         "3. Canonical Templates & Standards": "f3312c5e6af4bca7929e5c1565be5f5c4dc0968daa3f8bb25086094759234188"
       },
@@ -492,11 +507,11 @@
     "fast-patch": {
       "id": "fast-patch",
       "rel_path": "skills/fast-patch/SKILL.md",
-      "file_sha256": "7203d682078f8986340b34f178f687720f2afa3c2dfaa49cd0607f76fb043814",
+      "file_sha256": "69c51b15edbec02d26bfaa90c4449dc725dc4d0e34fc6bdb8403c05a5b921f9e",
       "version": "2.10.0",
       "section_hashes": {
         "preamble": "5ba9c721ebab18a2fe1034227c44cfc2b67da6020bdb604d77a4aa98c468c24c",
-        "1. Primary Goal & Atomic Escalation Router": "cf07b4632d5dbf7301ca05e02635572684c7280e2374b0f720b69b589e89d3ec",
+        "1. Primary Goal & Atomic Escalation Router": "b2348669b71fd071ef41ad6e7c8127807a5db1aa1be88e065e4f5ba5fb02e115",
         "2. Four-Node Execution Spine (`N0 .. N3`)": "e107960008b73502889bb18af060b317da1fb55860be6491af8e7019b87a68dd",
         "3. References (Progressive Disclosure)": "be59398c9380bacf7b82c5a144b615df3242897e5dc3d2d9229d6836ec721503"
       },
@@ -507,12 +522,12 @@
     "fe-story-mounter": {
       "id": "fe-story-mounter",
       "rel_path": "skills/fe-story-mounter/SKILL.md",
-      "file_sha256": "4bd2b827c21dde0df20d5a7a9676255ea95297b1539dad5133c3b93a621467bd",
+      "file_sha256": "00970772ed9258db8d0b07c62f64e4afebda39f0aa56a36a77b2112cd6a6b594",
       "version": "2.9.0",
       "section_hashes": {
         "preamble": "0111c4c1c56393fe3fad579caa5912d6f254efb9fe848656f5267d3aa017395a",
         "1. Primary Goal & Standalone-First Parity": "a435a19a06a2a985ad59ff1d522d71148cd102f9c4638d42c24dc242006393f9",
-        "2. Discovery, 3-State Merkle Provenance & Optional Sharding Floor": "bee32280ea9dfa0cf939f6d9ffd092b72b4fd41bbc675af27f167be951dba276",
+        "2. Discovery, 3-State Merkle Provenance & Optional Sharding Floor": "9071a7ed34e626d3158fb3acf08cba586c2712ad58488b5360640c2d73592cdc",
         "3. References": "0c941ea44085ee1bae17af0b94866719d0caefb0808435ffa9f3fd805c72fa6f"
       },
       "references": {
@@ -550,6 +565,21 @@
         "skills/formal-verify/references/tla-tlc-statechart-and-mutation-rubric.md": "99f743a761662a45b3f7980a31ba0909a5ef94250597d3007cfa998d152c29a7"
       }
     },
+    "garden-repo": {
+      "id": "garden-repo",
+      "rel_path": "skills/garden-repo/SKILL.md",
+      "file_sha256": "cdd75653c8639e7d38ed1a758390456d5ee857cf66be46c2d85b2527844e1987",
+      "version": "2.10.0",
+      "section_hashes": {
+        "preamble": "ee26cc4b3d08f00a5bad97013da46e1a16fbb00aa5e09f6d3a9e54c3dfce51a3",
+        "1. Primary Goal & Via Negativa Discipline": "bbf6b0351a018f53f5550ca8c940e1239e7b163ae6d7ad649bac2d7691da3498",
+        "2. Three Thin-Node Gardening Modes (`.iwish/flows/garden-repo.yaml`)": "2f2cb239486098c9718a2864d3f4f34935c4a77493b53fdd5356f3f463604e7e",
+        "3. References (Progressive Disclosure)": "4f0c3770130970e2f627916a6f007eb8d314a89418946fe267ff97c1fba0c357"
+      },
+      "references": {
+        "skills/garden-repo/references/gardening-rubric-and-chestertons-fence.md": "a90df96360c68b5bbb8c8ecc1ff8d6b55272855886838c83e8d2f80caf15b362"
+      }
+    },
     "how": {
       "id": "how",
       "rel_path": "skills/how/SKILL.md",
@@ -583,11 +613,11 @@
     "idea-elicitor-and-brainstormer": {
       "id": "idea-elicitor-and-brainstormer",
       "rel_path": "skills/idea-elicitor-and-brainstormer/SKILL.md",
-      "file_sha256": "ba4252e86ac352ece4f79bab9f59105964b9478fd02d3aa9d5b03b4ecfabbea5",
+      "file_sha256": "2b0f5ea9c68a10d4a0c1a71f9ab89d40276710051891fc228068ce20cfe3d2e6",
       "version": "2.9.0",
       "section_hashes": {
         "preamble": "d2a7d90063ba5e6b2ff335c23171609e65d15ecc36b3df026bc717bfb6d17516",
-        "1. Separated Convergent-then-Divergent Pipeline (`binds_flow: idea-elicitation-and-brainstorm`)": "46055daa2b32292befee01159ba335c78b6c2334b699717248518dd1c079e018",
+        "1. Separated Convergent-then-Divergent Pipeline (`binds_flow: idea-elicitation-and-brainstorm`)": "15ef6f2efcf80a1e0fbdd4665b12257c4e6e7ad03fc913e636015bb6cff4df91",
         "2. Domain Minimum Floor": "2f18b58d4ddf49a77eccec049516159cf6bf8a925e30ee6923b42db86fc6f3de",
         "3. References": "434b56d2bd294126fe7ce4fdf1c444b2a776aaab7f568818155d7ce026a71fbf"
       },
@@ -600,11 +630,11 @@
     "incident-ops": {
       "id": "incident-ops",
       "rel_path": "skills/incident-ops/SKILL.md",
-      "file_sha256": "0adf10b603eacb715c107ba4d40e154faf040b3b3373e83a60544db4b261b409",
+      "file_sha256": "cee993d7f445331af12ce910618de62960aeb840e6493c11cebf450247693e51",
       "version": "2.10.0",
       "section_hashes": {
         "preamble": "5158d7b4279ee480082230c835d526ae6486f6b46a78325e1be78bd3c2017321",
-        "1. Primary Goal": "c71e294bba000d8ddf8f024f3330568fa8b7630451844d118745d001234e951f",
+        "1. Primary Goal": "704749859dfb758a6c2c44e591e7032fa1ea463073adc59ec7e65ec715f286d9",
         "2. Three-Node Execution Spine (`.iwish/flows/incident-ops.yaml`)": "d39960de3e7cae9deea2f788da85b0da88ea9e12e34eff41a78cb033fb6ee61a",
         "3. References (Progressive Disclosure)": "b1d62ce66c6890c44094d1a88ecebc73eef96b7beaa8c18349b7a0c09c5b4f8a"
       },
@@ -737,12 +767,12 @@
     "plan-safe": {
       "id": "plan-safe",
       "rel_path": "skills/plan-safe/SKILL.md",
-      "file_sha256": "c2a13041aa011080ba8637083bf7d4da945a53c9a2888de71eec576012a8b14c",
+      "file_sha256": "b78030df605f2743d87f4d053935853b422a8f5e3eec7391f257af3cf51e2671",
       "version": "2.9.0",
       "section_hashes": {
         "preamble": "12eca9e99ba5c7bbff14258671a84b2afa547bdb3cdd0843a4f7f319cf7bdf7d",
-        "1. Primary Goal": "ce16e71be8384a4815b8614a931acbfc91ae22a8cacd05d3e29824428bb193c3",
-        "2. Execution Spine (`.iwish/flows/plan-proven-safe.yaml`)": "1e7a475c01fe2662c049ea7af63ca3269c5ac0b37308fef83cecee06f8d87886",
+        "1. Primary Goal": "b2afb32e599b0cc93a8499f98a497635a7955178cb61b2b3430210db136af702",
+        "2. Execution Spine (`.iwish/flows/plan-proven-safe.yaml`)": "be155cf9b194126b04c9fb69a607979f37baa60cd169b06bf6c2e7a0a9e2ed90",
         "3. Point-of-Need References": "26ed70c7056d1ad5c3522ef92d049d5b388bef9364d578472d5143e339378abd"
       },
       "references": {
@@ -752,12 +782,12 @@
     "preview-fe": {
       "id": "preview-fe",
       "rel_path": "skills/preview-fe/SKILL.md",
-      "file_sha256": "0d8018aa87259bed4630169ec597ec95f09ff274b6e52a28aee8dd5983a2213b",
+      "file_sha256": "527f33f480f5c36eae16be16d858292470a89434c85d204069f1d6b875954fbd",
       "version": "2.9.0",
       "section_hashes": {
         "preamble": "193832185bf107505dc3300bde5c1133051ce6b87489ce787087439b06ecb3b2",
-        "1. `100% App-Native Viewport` (`Anti-Meta-Dashboard Rule`) & Derived Visual Contract": "1c1b602187c84a187d25f82ad5937145807c31bf577c4b76300a92127ffd2dcc",
-        "2. Four-Node Execution Spine (`.iwish/flows/preview-fe.yaml`)": "9611bce20c87e02f30ca1a75212f4d909892853c562cbdc193a9641156439a22",
+        "1. `100% App-Native Viewport` (`Anti-Meta-Dashboard Rule`) & Derived Visual Contract": "f100f6e5412c317afab49bae7bd904cf3e3f269af7a138ea41cf82a1917ed385",
+        "2. Four-Node Execution Spine (`.iwish/flows/preview-fe.yaml`)": "9fab9621462017388b08711f51c89d62f84adc4d3d1ebc92a42414175da3c446",
         "3. 5-Point HTML5 Builder Pre-Flight & Offline `file://` Guardrails": "36d67dd136cf7b11b312107d28310f5f2e86a9cbd31b58cdbc91819ac138f65b",
         "4. Pre-Read Craft References (Mandatory Read as Baseline & Inspiration — Never a Rigid Template or Ceiling)": "dff5e0a292522c75a0477876ffc3f9b246cf014a8b449afd0d97f06e61b86b04"
       },
@@ -783,16 +813,15 @@
     "radar": {
       "id": "radar",
       "rel_path": "skills/radar/SKILL.md",
-      "file_sha256": "025a32b7989828d201e8163002408c630d2d019b6c38452b223c960a96bfef6f",
-      "version": "4.0.0",
+      "file_sha256": "8c22ce484f9d3254028c370aebe5af70d1377625c2ab82e5683043cad6e1590f",
+      "version": "4.1.0",
       "section_hashes": {
-        "preamble": "99a739480d0038c5e381921e0208d466548ba7da185c685046587ad6dfb38b37",
-        "1. Plane A vs Plane B Constitutional Architecture (`.iwish/flows/radar.yaml`)": "d6d4c7844b8fdb536b317eecfd711b2b0ec1c3bd9e65e194721bcd8a5628e3a5",
-        "2. Parser Contracts & 1:1 CLI / MCP Surface": "ba697a82f5a9df7851326c78d8e857f7e236f417f2c4cae18b88c2b5e721ca04",
-        "3. Point-of-Need Craft References": "256c991543000d6f6eb25d029dec954778aca45c6f4eb29473ea2f44e1a93b67"
+        "preamble": "ab0f36f74eaf08f14aef12657684ac3332de0df2d73f3022e435fd5459df518b",
+        "1. Plane A vs Plane B Constitutional Architecture (`.iwish/flows/radar.yaml`)": "061b7f164c31fa34cba89d5266815f99b020b3f87f3b935fd903c61394fa87e1",
+        "2. Core CLI / MCP Surface & Craft Reference": "6337c01fe32ac9c7686497fd4019d69b311b7e065ee7b82157334df953181245"
       },
       "references": {
-        "skills/radar/references/radar-5dim-lifecycle-and-4track-router.md": "a87493f3d3e139cd4d90e136e623f6aecbd3d27344d87a45e1403866d9946ab1"
+        "skills/radar/references/radar-5dim-lifecycle-and-4track-router.md": "7145bf35333941311b7278e87413bb31834b18f9c1e6ea05d2330157434e0808"
       }
     },
     "rd-evaluate": {
@@ -892,12 +921,12 @@
     "saas-baseline": {
       "id": "saas-baseline",
       "rel_path": "skills/saas-baseline/SKILL.md",
-      "file_sha256": "f1eaa62b1957e5995ca987a4c56aea244bd9d1d6292ac080f5240bb5dc8ba6a6",
-      "version": "2.10.0",
+      "file_sha256": "92364c8dacc0d9a24e357c397c9047e879029cd9d186557ff3951ec9fbe8665a",
+      "version": "2.11.0",
       "section_hashes": {
-        "preamble": "f8cfe09302c7a6b54de0ab80306aad0f5079d98bbc4a81afff01728c82f52b7a",
+        "preamble": "a6abfdfe43ab147a53616249011c4f25dcbfcb0972daf2b06fb541e1ca6a0311",
         "1. Primary Goal & Zero-Bias Accountability": "0ba3f0460e450f56a7d31ff89c8dd782c882d5192da9805aba6028003f34c428",
-        "2. The 11 Mandatory SaaS Baseline Groups (`Minimum Floor`)": "c364478347af137b315aebe6c804b973c8a2b31e338aa9b597e2fea87b2ab455",
+        "2. The 11 Mandatory SaaS Baseline Groups (`Minimum Floor`)": "f5e0b3f4b5f556088caf87db339dcd9517bfebf2ee337bd8f52c700684d56b3d",
         "3. References (Progressive Disclosure)": "f89377f40944e1111a8798350ab6d0d151b6ac9ad814f379a54eac508108ce19"
       },
       "references": {
@@ -907,16 +936,16 @@
     "self-evolve": {
       "id": "self-evolve",
       "rel_path": "skills/self-evolve/SKILL.md",
-      "file_sha256": "87ade64246777b1cf70e3efcb8f342305a2f393c15ecd887ed657466afebc7bd",
+      "file_sha256": "c6fa3b8bf90c65ca26a9cc2d2c14ffca1267897e893425e65d106f5d2dd43e02",
       "version": "2.10.0",
       "section_hashes": {
         "preamble": "b0cf5493aec03bd8eb33addadbb22b1538c549029ea8ce7a347b56177645b1ef",
-        "1. Primary Goal & The 5-Rung Structural Correction Ladder (`pstack/correct`)": "9445dc26144f4916bc83a15bc310b7aa129ff45ce32b6ba706fd2d39615d7840",
-        "2. Four-Node Evolution Spine & Non-Negotiable Safety Locks": "96bf996715e84653e09ca29f049c483710e8fec3cdf6ab11603346c2db757ce3",
+        "1. Primary Goal & The 5-Rung Structural Correction Ladder (`pstack/correct`)": "c4c906f1f004d0134aabe87820dce745a6951a9cba655cf5fc9f2c76a320443a",
+        "2. Four-Node Evolution Spine & Non-Negotiable Safety Locks": "4c9c36bb815e7be945eaa7420a69fd8d19757255e2f02ec95679d59f176f7c72",
         "3. References (Progressive Disclosure)": "6989565fd81ade2d1f3377a6c4dc88c7f359c10222a4146b3bed7ed7adabdbef"
       },
       "references": {
-        "skills/self-evolve/references/react-pathology-and-7target-rubric.md": "b9ff1cd16ae3a07ca2574cfe0b7aee5ad7692ce24fc902b4898e8cea4141d056"
+        "skills/self-evolve/references/react-pathology-and-7target-rubric.md": "16c90a4138bf58d799488dd55405b3e803b4ed4615fdb89fcecce8b50048bff5"
       }
     },
     "sentinel": {
@@ -937,39 +966,39 @@
     "setup-verification": {
       "id": "setup-verification",
       "rel_path": "skills/setup-verification/SKILL.md",
-      "file_sha256": "c255c1a895c1bb6d0ee8257f9505c896a3ff6aa286c42487329b8b0bbe8a4365",
+      "file_sha256": "897b758570b72b8153a40fb71a378dd5a95177447b30abcb9534fda174fbb8d5",
       "version": "2.9.0",
       "section_hashes": {
         "preamble": "b35450798a038db4365af48b092beb91fef35d67080e550b2d091a17a23b1ab8",
-        "1. Primary Goal": "284e357b940f281fa4f3dcdd5a3d493e026f17702b2889d4d275ff3c3cf2dd5c",
-        "2. Four-Node Verification Infrastructure Spine (`.iwish/flows/setup-verification.yaml`)": "b5c84f31159442cdc3435759037cb976251aa29542d85a53131e35d6b27b60f6"
+        "1. Primary Goal": "3415ac0118b9b1dc481cfa24092323837333a77e657dae3a85b68be39ddde0c5",
+        "2. Four-Node Verification Infrastructure Spine (`.iwish/flows/setup-verification.yaml`)": "d944dd123e281ac99b8253afb3eca8452d6b8d0d8999df8473236b5479cd1e17"
       },
       "references": {}
     },
     "ship-verify": {
       "id": "ship-verify",
       "rel_path": "skills/ship-verify/SKILL.md",
-      "file_sha256": "30fc865091ba73859e226030667b178a40993afda5e02827ca8fe32fa49c2346",
+      "file_sha256": "b5139c5148b740072a2c4a04bf68b8ef71077a910a5775fcc25d3c4d8e6328ae",
       "version": "2.9.0",
       "section_hashes": {
         "preamble": "6684a7b4d1a80cdee7b098442b239d951b8c086c255170c951f7f966bbff8d95",
-        "1. Primary Goal": "3dc8a489abc0a3763082d903cfcb309ff74759266b6c3dbaf3a18c60e4a3115c",
-        "2. Four-Node Execution Spine (`.iwish/flows/ship-verify.yaml`)": "b6d13a66f93a5f866973a5165d49a490074ec38f6bf85bf5e164d1d442b74a09",
+        "1. Primary Goal": "a23e125656e19ca66ed39d417b7b114629e66fa74a39dcbe19232d6a1bb6b412",
+        "2. Four-Node Execution Spine (`.iwish/flows/ship-verify.yaml`) & Two Primary Pit-of-Success Entrypoints": "28380d491787ffc92ef3fdc87ae8ef1855543b2d9ab169ad5c4564194b36e36c",
         "3. Point-of-Need References": "ee9bf50aadcc714545b061343b4a94b1d124fe8d6ac05484529ee1ca1da125ef"
       },
       "references": {
-        "skills/ship-verify/references/anti-mock-browser-qa-and-pr-gate-rubric.md": "df397e9fcc6c2957547d1c463c6b3519ac43878894443b180f9e11a80d098611"
+        "skills/ship-verify/references/anti-mock-browser-qa-and-pr-gate-rubric.md": "70e997448dfd36247742409c311326a7c2c49ff8279772d0efe557157c8f2d6e"
       }
     },
     "simulate-user": {
       "id": "simulate-user",
       "rel_path": "skills/simulate-user/SKILL.md",
-      "file_sha256": "c85fca2410f21d1480e280eacc9f45c44f5e5f8c792d1f952b82c0d8fe50b163",
+      "file_sha256": "6b8a9259a85b3d4ae81ce6c08b33d1366b4513300256b44bd00f5c2d7d811922",
       "version": "2.9.0",
       "section_hashes": {
         "preamble": "66feb4e85ecc2a772b995209166281bb60979f24c1b9165e5bb101f6ba3de944",
-        "1. Primary Goal": "060a80089441c64595fb15f7b8a0d059a1322a9a9a9aabfc829231256f5b2aeb",
-        "2. Execution Modes & 4 Human UX Surfaces": "cc2d1f3bdf2f8f6d1fcf10dbaa4b084951af8e4f2181cac3c59c98c94db66c84",
+        "1. Primary Goal": "a7125078cd433b4c2212819904aa367011f4afa15741023034ca14eed3107de3",
+        "2. Execution Modes & 4 Human UX Surfaces": "45a879bd980611d6a8845cf06fcca35c8af46161ddb741c67177c0dbee04c8a4",
         "3. Point-of-Need References": "8310f2b2139be7c8507f480e2302ef9c0e5e6a28ef41a929530536e720ab9899"
       },
       "references": {
@@ -979,21 +1008,21 @@
     "skill-architect-and-migrator": {
       "id": "skill-architect-and-migrator",
       "rel_path": "skills/skill-architect-and-migrator/SKILL.md",
-      "file_sha256": "c5560adac5491f529e0e1ad9d40de203ea006b86e50db743f023307b85aa8be6",
+      "file_sha256": "6ce88209e0e912f99c9ec9b388ce348ea8215c189721a2e15c166838c220f3a9",
       "version": "2.10.0",
       "section_hashes": {
         "preamble": "17171fcf66f2814ed0ec261e88d95d4a5b45505a86f9c9566c1c52ac2ea8b22b",
         "1. Primary Goal & Protocol SSOT Pre-Read (`Framework Dev Mode` vs `Project Mode`)": "cf52c73477938867830292f0d18499912a921aca2fa346d9b7a846bb2216db34",
-        "2. Default Tools & V10 8-Gate Asset Packaging Workflow": "7e4e3783bea6c76968d1de37e53e1df03929eb44348d12a2ec48ee4ac1bb03a3",
+        "2. Default Tools & V10 8-Gate Asset Packaging Workflow": "669a86f2610aa00ed8171dee5ff03f041063f67ba53048e92443f97220831a0a",
         "3. Domain Minimum Floor": "25696f0d8150301dfddf012994e25bb14bd26a48ba8e21c8c64687f618516c2e",
         "4. References (Progressive Disclosure)": "3fa8426bd25f17e9dcd50ac01fc000eaf8df71d053b909ba252cfe7d37aaa9e8"
       },
       "references": {
         "skills/skill-architect-and-migrator/references/agent-usage-flow-audit.md": "885eb144c902438c26bc42a0e9c4afb5a44a9f6ecf97f03787f12aa806936d37",
         "skills/skill-architect-and-migrator/references/ast-vs-regex-rubric.md": "5d5e64839725cf03f304c8f80baf8839737d67f7cd9c177f9cc6e3e198891048",
-        "skills/skill-architect-and-migrator/references/composite-skill-and-flow-blueprint.md": "fa64dac34989c020525db47472c1e25461276c1ef51aa10f93497c1a7c90a358",
+        "skills/skill-architect-and-migrator/references/composite-skill-and-flow-blueprint.md": "8522aa39dfbb7dc4810020b955ab689a7f56f7a1bce159ed705bbe88108176fb",
         "skills/skill-architect-and-migrator/references/execution-profiles-and-runtime-bindings.md": "ba03ef69d5f5ad61b4738cbadbb45e46fcda3219765b11d6bfeb6225136b26a2",
-        "skills/skill-architect-and-migrator/references/mcp-wrapper-operational-governance-standard.md": "23c520dfcc1708d1015e1d5d1142295d539ed340c0f13be17265831641729145",
+        "skills/skill-architect-and-migrator/references/mcp-wrapper-operational-governance-standard.md": "22d580837269ad501aed5be3d073523d41b0d1529e497715ee050e3a8f6b7f38",
         "skills/skill-architect-and-migrator/references/minimum-floor-anti-ceiling-rubric.md": "2d03bcc271728feb9a25dc06de302e0f49886c711aa203481e916a74d7046a71",
         "skills/skill-architect-and-migrator/references/nlm-grounded-packaging-and-anti-gigo-rubric.md": "90630272f55adf104adc4e4803f7301bd3b5a59351e42940121e52f835b334c4"
       }
@@ -1017,12 +1046,12 @@
     "spec-story": {
       "id": "spec-story",
       "rel_path": "skills/spec-story/SKILL.md",
-      "file_sha256": "bddb6caee7f12e48e48c1ecd19649f1a4696ddefc407f773ddad1ebf282f7575",
+      "file_sha256": "0b9611a66fdf04415d6d82f646afeb466cad127fb7149bc08d1b1da3860fd28e",
       "version": "2.9.0",
       "section_hashes": {
         "preamble": "a669ee492c14c00315760433c04d55314ff1b9b8482d5e9cecdecfd6eb74e791",
         "1. Primary Goal": "022893bbd47d64adfb76996a4c3c4b9afcebc0ce88720475415a6e6f266f0fc0",
-        "2. Domain Principles & Minimum Quality Floor": "6cc1c2b9befef3cc3a5cd2de1884006527c04f3c86cf94504dac3016221738ec",
+        "2. Domain Principles & Minimum Quality Floor": "e2e643494a6dd78dd57e85fab9fdf50364d08ecba01d10c5aaf2c235807adc44",
         "3. Point-of-Need References": "08569272a2d0bfa09c5aaa6fe61cfeace0ab6e6e00e95c4ffac686bc902aceae"
       },
       "references": {
@@ -1032,11 +1061,11 @@
     "sync-harness": {
       "id": "sync-harness",
       "rel_path": "skills/sync-harness/SKILL.md",
-      "file_sha256": "8a902a07c27dcde8151825b944757ff154604a5b4a784ab7de468bfa271922be",
+      "file_sha256": "6b7baba067c2309999762f11f4e89ff3e2a097adf2ebd2c738ca9e06d50af404",
       "version": "2.10.0",
       "section_hashes": {
         "preamble": "625c7d8d588bbfb090fbd0804973d53fc24d5e126a07198a88b6ff1435d22021",
-        "1. Primary Goal & Wave-Stepped Execution": "0732111a3eb3fe2cdf279b8d847b4ffc42ecd133cc5c004a1556697e97191aec",
+        "1. Primary Goal & Wave-Stepped Execution": "7e2160656021bc084956f6665bfefc85205fcbaa1022deaca83b30dec592b03b",
         "2. Four-Pillar V10 Harness Governance Floor": "5a205ec6aa60839626738986b1dd1c77ff50dc07b6df810bfbc3588dd85dddc2",
         "3. References (Progressive Disclosure)": "46f9128dc1c5913505cacdce929a3d0610c91c63ad1844082a33870817ed0805"
       },
@@ -1047,27 +1076,27 @@
     "sync-hub": {
       "id": "sync-hub",
       "rel_path": "skills/sync-hub/SKILL.md",
-      "file_sha256": "bcc257ab2040f699f6e1c824cf146bb6a7257e2ad86c16876bb5a56b646ef629",
-      "version": "2.9.0",
+      "file_sha256": "cceb2e488a9f6f365178c89e58bcea7419695a54632cf66db21877695f777321",
+      "version": "2.10.0",
       "section_hashes": {
-        "preamble": "81ca7a2dce940836bed96960cd656bd420e46a5e2df17e542e52d315c3a81e5a",
-        "1. Spoke-First 8-Hub Synthesis vs. `Same-PR 4-Axis Fast Reconcile` (`< 2s`)": "07680523463fbc893a7693deeafb6151273eaf130b95798eb0b1fbe4682c97e7",
-        "2. Non-Negotiable Domain & Governance Invariants": "b01dd1d0ae49a0e4ab65f39d8aff7b913f3688d5ba032b3cfae7417844acd4a1",
+        "preamble": "4c8eaaba582e6b6f3485bb460525dcf583c67176616de55e5d445aab581eec9c",
+        "1. Spoke-First 8-Hub Synthesis vs. `Same-PR 4-Axis Fast Reconcile` (`< 2s`)": "c6252580354fe89d86bdfc76047b30dfccb63d920ac5a59ce85e63c8525902b3",
+        "2. Non-Negotiable Domain & Governance Invariants": "3f6c75a70c927f7f6460b901858a1c2ebbfc4f6ef157df5600bd96bcd568a976",
         "3. Point-of-Need References": "6aabebf64378a11c26f5223c38c5ad3eaf8b0342baff7a0938eb201abc65b4ee"
       },
       "references": {
-        "skills/sync-hub/references/hubs-5-6-7-domain-synthesis-rubric.md": "be02eaf963da8c850805b02d6bc1c370f8942db6ed9a24f6ae3bfe9a206cbfe3",
-        "skills/sync-hub/references/spoke-first-ssot-and-drift-rubric.md": "b30b20e4d17649eb57b229ecb58d2bfefc0d0ee059950e44c7504d82fc11e8a4"
+        "skills/sync-hub/references/hubs-5-6-7-domain-synthesis-rubric.md": "81c3c90c1cb151ded4f6f0c4105b84bd06de4e8f091eddee81ba11f8ccf35e35",
+        "skills/sync-hub/references/spoke-first-ssot-and-drift-rubric.md": "da3d32919763126272352d71994abb0a5b2f56d27d54b02d2330d62ae2c2e1bf"
       }
     },
     "sync-prd-roadmap": {
       "id": "sync-prd-roadmap",
       "rel_path": "skills/sync-prd-roadmap/SKILL.md",
-      "file_sha256": "9697ddcb66bb8cc65f2378200122aec943aa35aa40988ad7518b9573686f47e6",
+      "file_sha256": "77521f96d7529eb5a1f04e750d4b998b5720e4e036f9eefbb24e13f53dc754e6",
       "version": "2.9.0",
       "section_hashes": {
         "preamble": "0febc36a5c0a27b28011b67330a0603dfcbc1ae705c0e53130c614a230a5db1a",
-        "1. Five-Node Mission, `PROJECT_OVERVIEW.md` Chapters & Standalone-First Parity": "39b2b43c7f0b5fa0124fc0ab92365d5fdf4b230a78a471dbc48bd02750e9d62f",
+        "1. Five-Node Mission, `PROJECT_OVERVIEW.md` Chapters & Standalone-First Parity": "51062a37b9b0859dce04899c92dd85233c62e8c8febe0013e3cd8cf16204d1bb",
         "2. Atomic FR Law, Anti-Goals & Weighted Mechanical `WCS` Fan-Out": "b6e57caf41962ab9da79743c01c1930cd2260b6618a7723f4422d0684b9a356e",
         "3. Point-of-Need References": "e6183337cabe45b254bf12d3501abb893d93ba7bf15fc6dd6a33805f586a0ca8"
       },
@@ -1079,18 +1108,18 @@
     "system-atlas": {
       "id": "system-atlas",
       "rel_path": "skills/system-atlas/SKILL.md",
-      "file_sha256": "109fb7a8701d19dc40d700ecba9f7d7e74d6c74cbc85cb40510883b15b913088",
+      "file_sha256": "70fdbcd817b70735cff15b9ba3c16e3374d630cdf4db1ec110660c7dac3327ef",
       "version": "3.0.0",
       "section_hashes": {
         "preamble": "c60a5f9441962ac4a0148ddb2b2162cb34021805d65a8fc53c91ab167ed2a6f4",
-        "1. Primary Goal & 4-Stage Neutral Pipeline": "24660891b11dc761bcee0333d0194968c740abfbda68fbf62d91b5f4d28fe501",
-        "2. Deterministic Planning & Cross-Skill Integration Discipline": "142bdbeafdad557d5faad4f085915ffd0a9ff6d1e36a3394cec634a6fd9e1c6e",
+        "1. Primary Goal & 4-Stage Neutral Pipeline": "3f20a911c0719bfe3a4f52ab73c172725b913d0397ffb9bce3551469839e4a89",
+        "2. Deterministic Planning & Cross-Skill Integration Discipline": "3ce78a2c2c2125b73a3ac98ae580d83451493269ac56d0a6dc29b9bc33de06dc",
         "3. Domain Minimum Floor": "99f808ea99e1c6771ca11c3d6da856125a708e336c913afdf2d8b3bb8a17b24a",
         "4. References": "57376b0696056f1e04dccebfdf9c6ddfd80bc3d71562ab00d30c5e8927c90414"
       },
       "references": {
         "skills/system-atlas/references/grounding-and-archetype-matrix.md": "b63d1f8877a50b417e2cea74e499d86c33220a95752aca7a962d28f3de315330",
-        "skills/system-atlas/references/render-surfaces-and-sanitizer.md": "de6e74f41c648e9832afa3637e99c286185caf5ad5ab68eb5cfa46d6b7eed949"
+        "skills/system-atlas/references/render-surfaces-and-sanitizer.md": "f4b16bf9df9988fb52d65487a240c728a6cc970f4f3df66b02773a707c3f67f2"
       }
     },
     "teach": {
@@ -1127,11 +1156,11 @@
     "trace-rca": {
       "id": "trace-rca",
       "rel_path": "skills/trace-rca/SKILL.md",
-      "file_sha256": "67128b42f59d1e51b58b4d23c84d4d4b153c8ddd69ef1f4f3e33a39484e79d38",
+      "file_sha256": "b891b49b833c624d8bd6f0dc412ae721a77124d21374327fb73abc5db6eedb3a",
       "version": "2.10.0",
       "section_hashes": {
         "preamble": "8a8caa0eb6937275d324bae10d8fc918f1ed449114d41c9d4eaf42a688dc1edb",
-        "1. Primary Goal & Mandatory Transparency Contracts": "7a348de6f6dc8222e2e8e5593695c0d3fe97334f6559f73e14eb6c6915a31dec",
+        "1. Primary Goal & Mandatory Transparency Contracts": "d3fb2534d2f646f869eba193b5198359e130600f66f4f865bbb479bb2f182916",
         "2. Three-Wave Execution Spine (`.iwish/flows/execution-forensics.yaml`)": "169a1b666fbe60483b272c724cb18ab88abe6839405dbd17aee8ccd665947334",
         "3. References (Progressive Disclosure)": "cb2f38882c3dc568d31297449eb5817b169c2856fec521da48dcc1d08ef213a1"
       },
@@ -1172,18 +1201,18 @@
     "viz-spec": {
       "id": "viz-spec",
       "rel_path": "skills/viz-spec/SKILL.md",
-      "file_sha256": "72cfc89e66d0a0b41b32e7722d2c770624833c549cf232b69c35ad825cbd161d",
-      "version": "2.9.0",
+      "file_sha256": "70ed57f168c4ba448514b7ec589718a6cf2cd0a627e22fc77a1cf34d11cef76f",
+      "version": "2.10.0",
       "section_hashes": {
-        "preamble": "37d08a81d8b832aff1000b0ceb35a05fe066b454a7490f006317272384ad1dc2",
-        "1. Three-Node B+C Execution Spine, Compact Summary & `Auxiliary Craft Slot`": "f67bf609fdd9aa1f7c33d94b1d51ad5ab5798eefe7a4e1b0615986593aebc914",
-        "2. `Minimum Floor` vs. `Open Guidance` (`G-ANTI-CEILING`)": "d11e81e1321d0f2582b52f5162f0280bf2f8059f12ffc1fb85afb1799acdbf2b",
-        "3. 5-Point HTML5 Builder Pre-Flight & Offline `file://` Guardrails": "ad7ab448ff21ea946d87587ea206517647bfa1232d453eb79c1a22540826b9e5",
+        "preamble": "93d6681d1cf411656638056e5a3bec0458a4eb12b4315dda87afa78a5672ea73",
+        "1. Three-Node B+C Execution Spine, Compact Summary & `Auxiliary Craft Slot`": "aafaf8a81235286c3ca801a6064a4511b375c02b187e8ff74deec30a41ace609",
+        "2. `Minimum Floor` vs. `Open Guidance` (`G-ANTI-CEILING`)": "9d7bb27b104d474dfa2283461d20801f00631ef2143faea5fa2255f0d3082249",
+        "3. 5-Point HTML5 Builder Pre-Flight & Offline `file://` Guardrails": "40ab1766086672ca27a857581e0190517eb2c3ff4538335803e05b4c03424ec2",
         "4. Pre-Read Craft References (Mandatory Read as Baseline & Inspiration — Never a Rigid Template or Ceiling)": "36debe2bd4d999aa80b6765a2c5eb40888b2bc74d47b329961a5ee6c5ca19a44"
       },
       "references": {
-        "skills/viz-spec/references/anonymized-interactive-viz-idioms.md": "015fc2c2a8d5266dbf174d0802ba4211e63d47efbd39ab2e3aa865e1eadb7469",
-        "skills/viz-spec/references/project-spec-storytelling-rubric.md": "27a7d41036d6953713715b04dbd210058b01aa19abc0bf89c16db89fccac7e96"
+        "skills/viz-spec/references/anonymized-interactive-viz-idioms.md": "05f1bceaaf772bc9bf9e6ce494944fb793fcd02b0ac055c9247746a269570472",
+        "skills/viz-spec/references/project-spec-storytelling-rubric.md": "21ce090b6d0fda3a494a8d6f5f17b705acbc951c4047f5f6b7d8ab57d8d35e0a"
       }
     },
     "why": {
@@ -1220,10 +1249,10 @@
     "architect": {
       "id": "architect",
       "rel_path": ".iwish/flows/architect.yaml",
-      "file_sha256": "3dbc117c4ed49ab395fadc9698be8fe7e5819f932d690acc4eac9193bc7649ab",
+      "file_sha256": "ea1ce44c734dac5c7de8ee778caba5c2ea34497c59431ba9f3d803728ed10823",
       "node_hashes": {
         "prior_art_and_tradeoff_grounding": "3e77d0c502c0cde060278995bca0890fd0fa2d38cdffc4256c9c8c2837fe2a7b",
-        "party_mode_socratic_review": "b922ff94b9276b6de083eb8a113355e723fb0641b7f121b9b9b0c3cd43fb105d",
+        "party_mode_socratic_review": "d624a224e7f1e872e683317697333315649d2f195a18364d3a8de817227c7b11",
         "user_alignment_inline_ask": "ad53721401c671b051a4ec48d303abe5cc7321d83704aaefd23a47cb2bee4bbc",
         "phasing_and_simulator_compilation": "7f21065fa011acc0e69eb8e04ce824e8a61a3ace9a70afd0b092b89258f699ce"
       }
@@ -1244,9 +1273,9 @@
     "bootstrap": {
       "id": "bootstrap",
       "rel_path": ".iwish/flows/bootstrap.yaml",
-      "file_sha256": "4f7f6acde41a68aac4658881be9fd04f66d05b67884652c7460d1e577ac6a0a2",
+      "file_sha256": "bb738793382725031eee323541420219abc4be15d2f80d410ccd762a95327cc9",
       "node_hashes": {
-        "brownfield_state_triage_and_depth_gate": "0674dfde86f33aa157c5038953366811d133cc301e46f4688789605074c0d396",
+        "brownfield_state_triage_and_depth_gate": "fdf75f3f670262c74f4dfaa927ed174e636baa2aa0464cb4cfba08b77cf102c7",
         "plane_b_init_cgc_and_tooling_probe": "573277826271bb9aa239fc4d6c7f1c3267a16db55a7ae5caf0d9dca235dc4110",
         "parallel_brownfield_foundation_wave": "165724ba28260d5b6cf9afb8e28f6f6107819a784cb8d589b5cf6ffc7a64ceda",
         "parallel_brownfield_core_domain_wave": "656b49d0899451635d55f2baebe7177adeb31bad5c87025adfd2dfc3c77ba2a1",
@@ -1260,13 +1289,13 @@
     "build-epic": {
       "id": "build-epic",
       "rel_path": ".iwish/flows/build-epic.yaml",
-      "file_sha256": "9a30032d5404fa5bf769c65e08d557149d71e377792d6a314c4aeb9958ea3f0a",
+      "file_sha256": "02837e814c341c44176b59c72a9aeaf1193ac02a8bc5589b96479e204082d093",
       "node_hashes": {
-        "epic_readiness_and_sprint_schedule": "5743a933e24a47b99df9aeefaba2aff9b0712f71bac042edfe200cf9821fcdd7",
-        "sprint_wave_guarded_dispatch": "2f4ff2b522d4fc6a7c3f0021b87a4e86b4b87570bd90564d72efbe87688fb5d2",
+        "epic_readiness_and_sprint_schedule": "ab48b7fbac9b07824c6cd8bb5e2c02b02c90bf39a07fe3eacac8cb1fde629e7a",
+        "sprint_wave_guarded_dispatch": "5257b08001b2309418e16b511c5468e319ac0a34735dd740995de0e1e5249156",
         "epic_post_merge_horizontal_audit": "150c6839a4e0441124eeb18f864a10f9f9341b7caec866a2fb2f8295ebb271c7",
-        "epic_horizontal_convergence_loop": "c00236b5bfcc6776ecf2de387deec8d63fff08ee569a345bf9a45ce9ae0054dd",
-        "epic_metric_hillclimb_loop": "8ae51ea11a0adcb2825d28322c9b898179fb3f443476ff1835d5923d4d149c76",
+        "epic_horizontal_convergence_loop": "536bdcc761b42c622d40864bb98dbab66a64991bff7e3a7bed8c0469dac1c500",
+        "epic_metric_hillclimb_loop": "30f357761276c30b7f798ddbeb7cda4f22728b1820602ef7e3a4d2f60f3835bd",
         "epic_retro_reflect": "74cd8c661f2176f0828e7eeb0a50bdd9ac993f1ee5d317440afa1415d4e04b18",
         "epic_self_evolve_closeout": "c6029e0817e92ad55bd3f5f3117294d73a23951e4778c57ca754e808b0ef8eff",
         "epic_pr_gate_and_roadmap_unblock": "f52b6b1906e8e493a50f0e0d6cfa149934fec782a66183a1e26523d1cc5512a3"
@@ -1275,14 +1304,14 @@
     "build-story": {
       "id": "build-story",
       "rel_path": ".iwish/flows/build-story.yaml",
-      "file_sha256": "d49f1578b915395215025c336e9e287f532c68a9d6edf2047c922c2246897328",
+      "file_sha256": "6c4bf2ef0d49b4eeb35fa9ff5c7c4e25975917a66252609a1f0905ffdfb43f17",
       "node_hashes": {
-        "spec_and_design_readiness_wave": "da3964ff6f351a7078d2a2fcb1b82918241263cc57dbe2f8ce3665d939348fee",
+        "spec_and_design_readiness_wave": "3863342508ec5d1447e792adef840e80383e2cb5c3edc690aa19bbe3eb370d64",
         "proven_safe_planning": "2b0e4ae53ba441e385d60997babd7d37244dbea6bdf6253ae7cea73d870747a7",
         "hermetic_tdd_and_code_implementation": "562397abc7b291750c75d739f1e47097e11425f3e8605bc743586369d430ecb0",
         "post_code_anti_cheat_and_wave0_sieve": "fb29151f8129418f53e4d1b5831258787bcc218109f666bb67f8134d2ff0b2d5",
-        "plan_blind_dual_arena_review": "3cc21fbf7ec0c37591663520d5b5f4c07c896e851ab937bc273f7b4df3c500aa",
-        "story_verify_and_closeout": "31877a4f6ba8edc8acde671e12622b50eb6aaacb62e1eb39bf9e080ec97e58ee"
+        "plan_blind_dual_arena_review": "8639f0406ed2a62875fe2284c1c3298f3aec4436bdade0f83c4e37d26b647ed5",
+        "story_verify_and_closeout": "264b48d6e36a495101ab154604cfec90de38ead8df22af04fa3744dee211fbfd"
       }
     },
     "context-catalog-and-async-evolve": {
@@ -1299,13 +1328,13 @@
     "deep-research": {
       "id": "deep-research",
       "rel_path": ".iwish/flows/deep-research.yaml",
-      "file_sha256": "d1edda38ba0f95f7a9f7b45928613ba003335cee672d89ee5138b7bb48453683",
+      "file_sha256": "32dd3976bc163a3ee7dadcda726a2e1696c99ad9e4e2913367a548a75c20da80",
       "node_hashes": {
         "wave1_market_and_domain": "872fe6a9fe14d8c7a586a6746cae3fbed04efefd4fa21deec5077e68f36d5646",
         "wave2_competitor_teardown": "b9ccef24370c156baa0b7527bff800774d2667e1639c6802e4f0c1deefa089ae",
         "wave2b_re_empirical_wave": "f957bf4d61483fae9d08c68e589fd2d5bd77b2f54a8079dfc3bb5b2f2fe39956",
         "wave3_tech_solution_research": "7dfac482049d65a5271effdabb477251959fa519518f75330623d5c3bf4f45e7",
-        "wave4_composite_research_synthesis": "7990fb0c2af378ddfe82bd01907386efb33b37b4ccbf6e920128cd5b46f1e69e"
+        "wave4_composite_research_synthesis": "c40d07fd066a5be1af77fd483887cbf9d6ca0a4fb1f8beadd6f7ac5f7f5dc32a"
       }
     },
     "devops-ci": {
@@ -1318,17 +1347,28 @@
         "canary_slo_and_prod_hotl_gate": "b408019e510cfc2bd8a80b0b3ce0f906e451430751312e66569c0287d314aa04"
       }
     },
+    "diagnose-system": {
+      "id": "diagnose-system",
+      "rel_path": ".iwish/flows/diagnose-system.yaml",
+      "file_sha256": "168220fb407f707f46cb241d6a3915a84b86a7d5dd6f0519325330a510ef2094",
+      "node_hashes": {
+        "subsystem_mechanics_lookup": "adfa702fbfb5121c0ff8fb856724d41990044831519590d1b7a12278f27606bf",
+        "parallel_drift_and_risk_audit": "e65bb41598195dfe90e3669515b86f6ea70da365db4e3420021b1d3145e3dda3",
+        "empirical_readiness_forensics": "9f4ae600cef224a6d58e727e486f07fa594e5dfa11cd9b43782f8eed216152aa",
+        "roadmap_approval_gate": "4444345bb9b410b221f5f9dfa227b5d1061512d52bc65a57552adc43a2c46c36"
+      }
+    },
     "discovery-and-elicitation": {
       "id": "discovery-and-elicitation",
       "rel_path": ".iwish/flows/discovery-and-elicitation.yaml",
-      "file_sha256": "8ce122c05ded973f2d89fadc5d9752a89e7b2eaddd1c3a6b008dc4a88df5670b",
+      "file_sha256": "7684d0d6041ce6fe7220361e8707521d64800a33b814ddacde7eebea5c19b3ea",
       "node_hashes": {
         "d0_runtime_and_repo_grounding": "0a41c40e4bfb7b609f3df62af2313689df77136b27d33cf4bd559c4474012ecb",
-        "d0b_clarify_intent_and_reuse_guard": "b9bdb524c4d2158cd6596525a07a4d1a6784660f5ae2ae739aaa6cbc9434f514",
-        "d1a_elicitation_and_premise": "7d34ef4629554b9f3af372a6a4992a084c71e1f763e7c732195ea4c16b3ffc7d",
+        "d0b_clarify_intent_and_reuse_guard": "b166f64062464cdaa7f1decd8fa2ab3749652c012936d7cb765098b459a7d7c1",
+        "d1a_elicitation_and_premise": "f82b5df6518efd04bfc267e379862ca443fa068c4b5ac3d1906329bb840ce962",
         "d1b_d2_deep_research": "163af6f63696057f8f97fb23d83be3274c42a41c89b11dca43d36d5ed7567829",
         "d2_premise_challenge_and_brainstorm": "adc5033bd1f5179546167c8a1124886575b896057bfbe50dc1d6467291c9b243",
-        "d3_socratic_hardening_gate": "3446ee20d14fa4177af7c6cbb0c1fc159c488cb244876da6744acb135e9581c3"
+        "d3_socratic_hardening_gate": "021a059390678655c69b7d0db11c163afbad2c7ee0e8c7fad2856f4f6cc2a650"
       }
     },
     "execution-forensics": {
@@ -1353,10 +1393,20 @@
         "memory_admission_and_closeout": "e4e28c73028bfb492121612777abb642e359ac7d4c1a6d1bc5049fa5bf1906ae"
       }
     },
+    "garden-repo": {
+      "id": "garden-repo",
+      "rel_path": ".iwish/flows/garden-repo.yaml",
+      "file_sha256": "38481324ae36504fab3fb48cf1f48493dd22890a1747127613482d782d77b968",
+      "node_hashes": {
+        "garden_scan": "5beefd409629e9ae6cb7212f647eb202ee04ddcdca03093b78e53a4f1e16e1ae",
+        "prune_or_arena_worktree": "591772ba7ee5b1f7d75df80dd15e7347ddc31a19335c65ff94d540d9cb732878",
+        "garden_verify_gate": "5f41b8a69b8b328ecaf3152df56ff38690070a235d2713a7ba061cfe5fceb561"
+      }
+    },
     "hub-and-workbench-synthesis": {
       "id": "hub-and-workbench-synthesis",
       "rel_path": ".iwish/flows/hub-and-workbench-synthesis.yaml",
-      "file_sha256": "0b3be675ecefaf52e9d483d1612721dd4de18cd6d2640a3a1b8ac829020a37fd",
+      "file_sha256": "c2d0c7b43cf586c4afd5a0b328434d7000ecae3c067d133751ff4d11656caa89",
       "node_hashes": {
         "prd_and_roadmap_synthesis": "17731b4555e2f7d4a95ac51a2e57d3192e14e525d27c34b62be1f3c259a2eb4c",
         "brand_tokens_foundation": "410b8726316db261462e17201153c289ec65ed0f9c78e85305bd1fd19bd04e04",
@@ -1373,33 +1423,33 @@
     "idea-elicitation-and-brainstorm": {
       "id": "idea-elicitation-and-brainstorm",
       "rel_path": ".iwish/flows/idea-elicitation-and-brainstorm.yaml",
-      "file_sha256": "b0cf05517b9724f6f99d369ca050b63f7c82b6d19842175599236eda94698c0d",
+      "file_sha256": "cd072e8de3bbccba8a46d2edb7fb28c70354e21a4c898531f0336d55986e3dcf",
       "node_hashes": {
-        "d1_problem_framing_and_triage": "d24082b25019eab0f161298def380a877f5198bf7dc92c066b29fe23884013da",
-        "d1_lateral_divergent_ideation": "75e2c903c7d4183b2e32c5ff77c86c3a2fd7d4067f963bd88dfd14ea76663684",
-        "d1_leaf_synthesis_and_user_checkpoint": "879adc3ce7218e13e6deea8069d20bca35d4578c8688608995fade1ed08071fd"
+        "d1_problem_framing_and_triage": "45790c65892f4c9a9186b6660d25c56cdecd0c866c3955321e6e55fb6e22d86e",
+        "d1_lateral_divergent_ideation": "adc9903e09a452dced29b5dc48f1e711b037098c14ced3a8399ced7a451314d8",
+        "d1_leaf_synthesis_and_user_checkpoint": "7db41a89a70ad3f8d4bd8f65af4c1caf1c7c15cb34e20492110b7b680c0fcff4"
       }
     },
     "incident-ops": {
       "id": "incident-ops",
       "rel_path": ".iwish/flows/incident-ops.yaml",
-      "file_sha256": "1dc2d8edc54a8d954499694cd4ca89577183d57b83ce38a39e4c9ec4e2f3a2fe",
+      "file_sha256": "66a92d09b7c8773f76f993efb125491d34dd9347377112847ec204e0930a2324",
       "node_hashes": {
-        "alert_storm_log_dedup_and_redaction": "1f283e88a446666ae3a7f0be07d23c722ec347b2fb43885b2b5663268085b3fe",
-        "migration_safe_rollback_veto_gate": "d142ea8d816d81cd4457aa4eb11e554479180b80e3cad8391b5bf4f040e8530b",
-        "blameless_5whys_and_lesson_closeout": "83d6274fc4e4cbf421ad33a4105bc2f8301dfb7dce168f6f24a9dc4cd8d16f1a"
+        "alert_storm_log_dedup_and_redaction": "bfd56f30434aee58ff9fdddea00d573c339280e615b623d830b7c48485fb8fd8",
+        "migration_safe_rollback_veto_gate": "f4afd236df8b41ad7f3bd117f609b282b5a0652dd933990932f50cf166f3e1f1",
+        "blameless_5whys_and_lesson_closeout": "111e5b5edf4c0dc3d3c1b6d3cbf8d24683deb3ab715591e68de5b01e43974877"
       }
     },
     "plan-proven-safe": {
       "id": "plan-proven-safe",
       "rel_path": ".iwish/flows/plan-proven-safe.yaml",
-      "file_sha256": "a63aff3129697746f1efa045aa5d1ceff09348fcde98e6e2c078c42f1b9f4189",
+      "file_sha256": "7be70eaa02a4367bada3254d159c784580fab27409412ce1b254eceed1a8763a",
       "node_hashes": {
         "static_and_sentinel_verification": "ea14f5feeaa3bc72c7133a231e86934e475619e62269cf1e7e206730b8e45dda",
         "multi_persona_ux_simulation": "9128f09d5ff45a70d8b6a7e271bfd036b99fdce37a2f22368394e89eccbf1fd0",
         "bounded_refinement_loop": "d70bae0c57c523949cd9b4cab5d5a7c77a678cc2f833fac58a13078bf9b297e1",
-        "adversarial_party_and_acceptance_gate": "5006671d657dadb79cde98efcc3bc27f0e8f04a4439b20094af62fbce365c079",
-        "plan_approval_gate": "a21ec4dd93b2f59117595132ec3460303134790c09a1b832c9c2931be12dd96c"
+        "adversarial_party_and_acceptance_gate": "7a69a45a91a110d3f11f52b33ec3af17de211eacd0875b44299cba84e7ca6163",
+        "plan_approval_gate": "5b21f124d39fb34c6df4460bada5bf26f6ae58580562167eccff649ebbff0ace"
       }
     },
     "preview-fe": {
@@ -1456,7 +1506,7 @@
     "sync-prd-roadmap": {
       "id": "sync-prd-roadmap",
       "rel_path": ".iwish/flows/sync-prd-roadmap.yaml",
-      "file_sha256": "5bbd055992a336cd3aee5c270a15267779733e5b0b42708a31f3fe4036abd7a8",
+      "file_sha256": "82270cf1c4feac2eb8dce36c6752338fa9e9c3f2866c3e9ce15b26d78b7c4eea",
       "node_hashes": {
         "d0_prd_premise_and_unknowns_precheck": "572c2751b7676afc1b081c09d69ec4a5e923c1b134943947c805c291c65bf4e9",
         "prd_personas_journeys_and_hierarchy_author": "ba6543927f4e6a1eb2975569c623f9f7d8c73d27ce487a4fff53a5bba41f6f16",
@@ -1480,7 +1530,7 @@
   "bindings": {
     "bindings.yaml": {
       "rel_path": ".iwish/bindings.yaml",
-      "file_sha256": "b9ab8ddff0e01898208eff8168ef9e94927a52bbea66cea06e07da24535f5a42",
+      "file_sha256": "0813ddf202a1049bd64e33957e971784d6c4d9f4f5b2ef17d2c7934d36597102",
       "key_hashes": {
         "schema_version": "f916eaa1d93a7151e1e1e46e06ef2acf840826b046b83c6ae7a2f2afcd22f3d8",
         "pa4_plus": "1a27c47a855f773d2aa33482c3cc0cbb81762b559079b8388e44e4ba89e0404e",
@@ -1488,9 +1538,9 @@
         "default_binding_mode": "1e88a217cab6ff901212eb161068c52a930a0c59e6d9aba7a770173f236a1c33",
         "semantic_governance_precedence": "50ed80cecba67cee7794654ef0ac434c8cec5116010a01bfd59a410026f21d1e",
         "execution_infrastructure_precedence": "61653e79c29f9dfb434cd169264814cb93f5cc5eb23fc354da2993459d253628",
-        "posture_archetypes": "6bdd373e2175edd6369be6491ed7cdca2cfab1f36215c1a740ac47cc656c7f10",
-        "skill_bindings": "738131be54779b5d9ee6b368c6e092f61c4367fda73042be8e140f53b35cdfca",
-        "dev_execution_bindings": "6110cbeec920a2411ce2cf00090649b826353bdfff01479cc233598ce3915c9c"
+        "posture_archetypes": "5c7594da7cc6101eaf72909bf7e3bb287b2eaf9bb209fafd68634eaf6e3dae40",
+        "skill_bindings": "d1a8ba78b43ff72983378fba8e520ca8390d3b3e5f43fee1c5afa51817a28394",
+        "dev_execution_bindings": "8545b7fd592bb790b473925ed64578e4e32c9bc21e6ff34c4f2453cc96f08d32"
       }
     }
   },
@@ -1524,7 +1574,7 @@
   "governance": {
     "runtime-governance.yaml": {
       "rel_path": ".iwish/runtime-governance.yaml",
-      "file_sha256": "254c9caaf285a9b875e0c49978afbf8198a7f251f61965756123a23ce4a1eaef"
+      "file_sha256": "1d0553a4491570cfcfe2a15c5cf1345f2aa7bba70cf5448e38e88a4d521ff318"
     }
   },
   "overrides": {}

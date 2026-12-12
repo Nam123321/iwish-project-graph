@@ -1,0 +1,27 @@
+schema_version: "2.0"
+id: "spoke:quality-gates"
+hub: "QUALITY_AND_RELEASE.md"
+status: "ACTIVE"
+summary: "Deterministic Quality Gate Thresholds (Mechanical CS, Quantitative FMEA RPN, Stack-Synced Test Parity, RLS & User Simulation)"
+applies_when: "Running iwish gate, evaluating Story impl-plan.md FMEA RPN matrices, pre-PR verification, or /audit-360"
+command_bindings:
+  test_command_source: "iwish.config.yaml#commands.test"
+  build_command_source: "iwish.config.yaml#commands.build"
+thresholds:
+  max_story_complexity_score: 9
+  max_story_wcs_standard: 9
+  max_story_wcs_high_risk: 7
+  min_qa_simulator_score: 8.5
+  require_ui_user_simulation: true
+  require_epic_readme_confirmation: true
+  require_zero_hardcode_and_hardlinks: true
+  rls_cross_tenant_leak_tolerance: 0
+fmea_rpn_gates:
+  formula: "Severity (1..10) * Occurrence (1..10) * Detection (1..10)"
+  require_mitigation_and_test_id_rpn_gte: 120
+  block_unmitigated_release_rpn_gte: 200
+  max_post_mitigation_residual_rpn: 100
+simulation_floor:
+  min_personas: 3
+  min_concrete_friction_findings: 3
+  require_ui_spec_mutations_logged: true

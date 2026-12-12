@@ -218,3 +218,11 @@ When Plane A synthesizes `D1` topics in Wave 1, it MUST span all three concentri
    - **GitHub Intelligence (Push + Pull Discovery):** Releases/Tags Atom + raw `CHANGELOG.md` + `/orgs/{org}/repos?sort=created` + `/users/{user}/repos?sort=created` + ISO-date GitHub Search Trending + Local Star-Velocity Snapshots + **Non-Trending Pull Discovery** (`github_niche_queries`: `pushed:>30d`, `stars:min..max`, `archived:false`, best-match relevance sort for `20-800★` hidden gems; `github_rfcs`: upstream RFC/breaking-change issue watch on core dependencies; `upcoming_roadmap_epics` auto-extracted from `specs/ROADMAP.md` for Pre-Epic Capability Hunts).
    - **AI/SLM & Research (`0-auth`):** HuggingFace Hub (`api/models` org/trending + `api/daily_papers`) + **ArXiv Atom API** (`export.arxiv.org/api/query`).
    - **Early VoC, Commercial Launches & Registries (`0-auth`):** **Hacker News Algolia API** (`hn.algolia.com/api/v1/search_by_date`), **npm & PyPI Package Registries** (`registry.npmjs.org`, `pypi.org/pypi/.../json`), **Product Hunt Atom**, and stack-matched **Vendor Engineering RSS** (`blog.cloudflare.com/rss/`, `supabase.com/rss.xml`, `lobste.rs/rss`).
+
+---
+
+## 11. Full CLI & Legacy MCP Surface Reference
+- Primary seed & pack management: `iwish radar seed`, `iwish radar list-packs`, `iwish radar apply-pack <pack_id>`, `iwish radar init --include-project-suggestions`, `iwish radar upsert-topic`, `iwish radar set-cadence`, `iwish radar pause-topic`.
+- Collection, evaluation & catalog curation: `iwish radar collect --due-only`, `iwish radar mark-scanned`, `iwish radar ingest`, `iwish radar annotate-catalog`, `iwish radar promote`, `iwish radar digest`, `iwish radar resolve`, `iwish radar dispatch`, `iwish radar check`, `iwish radar shortlist`, `iwish radar proposals`.
+- Watchlocks & maintenance: `iwish radar register-upstream`, `iwish radar audit-watchlocks`, `iwish radar scan`, `iwish radar compact` (legacy MCP parity via `iwish_memory_evolve(action='radar_*')`).
+

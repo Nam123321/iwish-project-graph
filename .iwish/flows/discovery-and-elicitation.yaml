@@ -4,20 +4,14 @@ title: "Flow 1: Discovery, Causal Deep Research & Socratic Hardening (D0 -> D3)"
 description: "Declarative GL-4 flow governing D0 Repo DNA Baseline, D0b Convergent Intent Sharpening (clarify-intent) & Idempotent USER_ALIGNED Reuse Guard, D1a Elicitation & Brainstorm, D1b/D2 Causal Deep Research, and D3 Working Backwards PR/FAQ & Socratic Hardening into Pattern 5.1 Composite Outcome `specs/product/strategy-and-discovery.md`."
 default_hitl_profile: "interactive"
 rubric_pack: "discovery_strategy"
-rubric_scope: "leaf_and_outcome"
-adaptive_wave_skip:
-  reuse_when_epistemic_state: "USER_ALIGNED"
-  skip_checkpoint_if_scope_matches: "discovery.d1_brainstorm_checkpoint"
-  fresh_artifacts:
-    - ".iwish/state/scratch/intent-brief.md"
-    - "specs/product/d1-elicitation-and-brainstorm.md"
+rubric_scope: "outcome_only"
+adaptive_wave_skip: true
 primitives_supported:
   - "skill_node"
   - "parallel_wave"
   - "bounded_loop"
   - "council_and_hitl_gate"
 leaf_artifacts:
-  - ".iwish/state/scratch/intent-brief.md"
   - "specs/research/repo-dna-baseline.md"
   - "specs/product/d1-elicitation-and-brainstorm.md"
   - "specs/research/deep-research-synthesis.md"
@@ -60,12 +54,7 @@ nodes:
     skill_id: "clarify-intent"
     role: "planner"
     skip_if_fresh_within_sha: true
-    adaptive_wave_skip:
-      reuse_when_epistemic_state: "USER_ALIGNED"
-      skip_checkpoint_if_scope_matches: "discovery.d1_brainstorm_checkpoint"
-      fresh_artifacts:
-        - ".iwish/state/scratch/intent-brief.md"
-        - "specs/product/d1-elicitation-and-brainstorm.md"
+    adaptive_wave_skip: true
     capability_route:
       model_tier: "planner"
       role: "planner"
@@ -82,8 +71,7 @@ nodes:
         - ".iwish/state/scratch/intent-brief.md"
       fallback_policy: "AUTO_BOOTSTRAP_MINIMUM"
     provides:
-      artifacts:
-        - ".iwish/state/scratch/intent-brief.md"
+      artifacts: []
       anchors:
         - "[@strategy:PROBLEM]"
     acceptance_checks:
@@ -95,11 +83,7 @@ nodes:
     skill_id: "idea-elicitor-and-brainstormer"
     role: "planner"
     skip_if_fresh_within_sha: true
-    adaptive_wave_skip:
-      reuse_when_epistemic_state: "USER_ALIGNED"
-      skip_checkpoint_if_scope_matches: "discovery.d1_brainstorm_checkpoint"
-      fresh_artifacts:
-        - "specs/product/d1-elicitation-and-brainstorm.md"
+    adaptive_wave_skip: true
     capability_route:
       model_tier: "planner"
       role: "planner"
@@ -195,7 +179,7 @@ nodes:
     skill_id: "discover-and-research"
     role: "auditor"
     rubric_pack: "discovery_strategy"
-    rubric_scope: "leaf_and_outcome"
+    rubric_scope: "outcome_only"
     capability_route:
       model_tier: "auditor"
       role: "auditor"

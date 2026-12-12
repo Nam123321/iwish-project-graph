@@ -63,3 +63,20 @@
 - **Acme Order Queue Structural Pattern:**
   - **Bounded-Context Subgraph ERD:** Groups tables into color-coded domain hulls (`Ordering Context`: `orders`, `order_items`, `outbox_events`; `Inventory Context`: `inventory_lots`, `reservations`), rendering primary/foreign keys, tenant isolation badges (`RLS FORCED`), and dashed cross-context event edges instead of tight cross-domain joins.
   - **Synchronized Sequence Lifeline (`sequence` / `waterfall`):** Interactive actor-to-service lifelines (`Client -> API Gateway -> Order Service -> PostgreSQL -> Outbox Worker`) with hoverable message arrows showing payload schema, timeout/retry policy, idempotency key scope, and p95 latency budget spans.
+
+---
+
+## Idiom 8: `8. Interactive Unit Economics Composition, Scale Sensitivity Curve & Live Breakdown Table`
+- **Narrative Goal:** Move FinOps sections beyond static prose warnings by pairing sliders/selectors with **`>= 2` live reactive offline SVG charts** and a synchronized per-unit + fleet cost breakdown table so founders and CTOs immediately see *why* Gross Margin drops or recovers across pricing, billing mode, workload volume, and regional deployment cells.
+- **Acme Order Queue Structural Pattern (`>= 2` Charts Baseline, Open to Deeper Breakdowns):**
+  - **Chart 1 — Stacked Per-Tenant MRR vs COGS & Gross Profit Composition (`<svg>`):** Three vertical bars comparing (a) **Total Tenant MRR** (Base Plan + Managed Credits + Regional Cell Add-On), (b) **Stacked COGS** (Shared Direct Infra + Shared Indirect DevOps + Variable Seat/Order Usage + Managed AI Tokens + Regional Cell Delta), and (c) **Net Gross Profit**, color-coded semantically with `:root` variables (`var(--accent-primary)`, `var(--status-info)`, `var(--status-warn)`, `var(--accent-orange)`, `var(--status-danger)`, `var(--status-good)` — zero hardcoded `#hex`).
+  - **Chart 2 — Scale Sensitivity Curve (`Gross Margin %` vs Active Tenants/Scale):** Plots Gross Margin (`0..100%`) across scaling bands (`P1 -> P2 -> P3`), horizontal dashed Floor (`65%`) & Target (`75%`) thresholds, an optional comparison dashed baseline (e.g., `BYOK/Self-Key` baseline overlaid when viewing `Managed Credits`), a live moving cursor at the active slider point, and **clickable scale checkpoints** (`50`, `100`, `400`, `800`, `2000`, `6000`) jumping the slider cleanly.
+  - **Live Breakdown & Clickable Phase Envelopes Table:** Synchronized component rows (`Per-Tenant / mo`, `% of MRR`, `Fleet Total / mo`) paired with Phased Infra Pool rows clickable to jump directly to each phase's reference scale, plus Regional Cell & Residency Add-On toggles (`region-primary ($0)` vs sovereign cells).
+
+---
+
+## Idiom 9: `9. Single-File Inline srcdoc Diagram Stage & Dual-Horizon Compliance Matrix`
+- **Narrative Goal:** Eliminate OS `file://` cross-file sandbox errors (`ERR_ACCESS_DENIED`), `?embed=1` stripped animations, duplicate outer preset clutter, and misleading `"MISSING"` compliance alarms caused by conflating pre-build brownfield code with target architectural coverage.
+- **Acme Order Queue Structural Pattern:**
+  - **Inline Base64 `srcdoc` Stage (`data-present="true"`):** Store compiled Archify diagrams inside `<script type="application/json" id="iwish-inline-archify-docs">`, set `data-present="true"` on `<html>` + `<style>#btn-present { display: none !important; }</style>` without editing inline `<script>` tags (keeping CSP `'sha256-...'` intact), hydrate `iframe.srcdoc` on view activation, attach an in-page `.is-fullscreen` toggle + `Escape` exit, and avoid outer duplicate `Preset:` dropdowns so Archify's inner toolbar owns visual styling cleanly while parent buttons drive domain stress (`Simulate Overload`, `Reset Healthy`) over `postMessage`.
+  - **Dual-Horizon Compliance Matrix (`As-Is Code` vs `To-Be Spec & Legal Gate`):** Never present a pre-build `MISSING` or `PARTIAL` brownfield audit status without its paired target coverage column (`SPEC_COVERED_READY_TO_BUILD` pure-software closable vs `SPEC_COVERED_PLUS_LEGAL_GATE` architecture-solved + explicit non-code legal/entity/licensing/audit prerequisite), remediation Story/Epic chips, and dual-horizon filters.

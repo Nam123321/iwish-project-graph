@@ -1,3 +1,88 @@
 schema_version: '2.0'
 domain: ai
-entries: []
+entries:
+- id: spoke:model-routing-policy
+  title: model-routing-policy
+  path: specs/ai/model-routing-policy.yaml
+  hub: AI_AND_AGENTS.md
+  status: ACTIVE
+  task_status: completed
+  summary: Product-plane AI inference tiers, fallback chains, agent tool-calling safety
+    boundaries, and FinOps COGS/seat unit economics
+  applies_when: Configuring product LLM/SLM routing, fallback circuit breakers, agent
+    safety guardrails, or tenant COGS/token budgets
+  apply_to_globs:
+  - crates/**
+  - specs/ai/**
+  tags:
+  - ai
+  - model-routing-policy
+  token_estimate: 535
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from:
+  - specs/ai/prompt-templates-registry.md
+  - specs/ai/rag-and-graph-topology.md
+- id: spoke:prompt-templates-registry
+  title: 💬 Prompt Registry, Safety Boundaries & FinOps Guardrails (`[@spoke:prompt-templates-registry]`)
+  path: specs/ai/prompt-templates-registry.md
+  hub: AI_AND_AGENTS.md
+  status: ACTIVE
+  task_status: completed
+  summary: Versioned Product System Prompts, Structured Output Schemas, IDPI Defenses
+    & Per-Prompt Token Ceilings
+  applies_when: Authoring or modifying product system prompts, structured JSON schemas,
+    IDPI boundaries, or prompt FinOps budgets
+  apply_to_globs:
+  - crates/**
+  - specs/ai/**
+  tags:
+  - ai
+  - prompts
+  - guardrails
+  - idpi
+  - finops
+  token_estimate: 440
+  defines_anchors:
+  - '[@spoke:prompt-templates-registry]'
+  - '[@prompt:system-router]'
+  references_anchors:
+  - '[@hub:AI]'
+  - '[@spoke:model-routing-policy]'
+  links_to:
+  - '[@hub:AI]'
+  - '[@spoke:model-routing-policy]'
+  linked_from: []
+- id: spoke:rag-and-graph-topology
+  title: 🕸️ Hybrid RAG & Knowledge Graph Topology (`[@spoke:rag-and-graph-topology]`)
+  path: specs/ai/rag-and-graph-topology.md
+  hub: AI_AND_AGENTS.md
+  status: ACTIVE
+  task_status: completed
+  summary: Product Ingestion, Semantic Chunking, Hybrid Lexical/Vector/Graph Retrieval,
+    Reranking, Graceful Fallback & Tenant Isolation
+  applies_when: Building product search, RAG ingestion, vector indexes, property-graph
+    traversal, or grounded citation verification
+  apply_to_globs:
+  - crates/**
+  - specs/ai/**
+  tags:
+  - ai
+  - rag
+  - search
+  - embeddings
+  - graph
+  - isolation
+  token_estimate: 788
+  defines_anchors:
+  - '[@spoke:rag-and-graph-topology]'
+  references_anchors:
+  - '[@hub:AI]'
+  - '[@spoke:model-routing-policy]'
+  - '[@spoke:access-control-policy]'
+  links_to:
+  - '[@hub:AI]'
+  - '[@spoke:model-routing-policy]'
+  - '[@spoke:access-control-policy]'
+  linked_from: []

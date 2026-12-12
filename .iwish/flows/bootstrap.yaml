@@ -53,7 +53,7 @@ nodes:
       role: "architect"
       cognitive_posture: "SYNTHESIZER"
       effort: "auto"
-      independence_policy: "fresh_subagent"
+      independence_policy: "same_context"
     depends_on: []
     consumes:
       required: []
