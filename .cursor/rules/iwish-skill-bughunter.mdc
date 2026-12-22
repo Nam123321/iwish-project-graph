@@ -1,8 +1,0 @@
----
-description: "Governs the external iwish-bughunter MCP (bh) across AppSec reviews and SOW pentests into report artifacts. Use when running AppSec audits. For 4-wave diffs use audit-360."
-alwaysApply: false
----
-
-# I-Wish 2.0 Skill: `bughunter`
-- Playbook: `../Iwish-2.0/skills/bughunter/SKILL.md`
-- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

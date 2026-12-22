@@ -3,6 +3,7 @@ name: incident-ops
 version: "2.10.0"
 category: operations
 binds_flow: incident-ops
+control_mode: outer_wall_free_loop
 default_hitl_profile: milestone
 aliases:
   - incident-response

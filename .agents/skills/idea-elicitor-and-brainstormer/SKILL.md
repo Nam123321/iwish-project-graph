@@ -4,6 +4,7 @@ version: "2.9.0"
 category: product-discovery
 aliases: [idea-elicit, brainstorm, idea-discover]
 binds_flow: idea-elicitation-and-brainstorm
+control_mode: stage_gated_epistemic
 default_hitl_profile: interactive
 composes_skills: [clarify-intent, diverge-idea]
 description: "Orchestrates Stage D1 convergent intent clarification and divergent ideation into `d1-elicitation-and-brainstorm.md` artifacts. Use when framing and expanding a greenfield premise. For full Stage 1 discovery use discover-and-research."

@@ -1,0 +1,86 @@
+{
+  "schema_version": "2.0",
+  "transducer_version": "2.1",
+  "transduced_at": "2026-12-12T05:25:32.720066+00:00",
+  "policy_id": "risk_gate_routing",
+  "backend_used": "cascade_4_tier",
+  "signal": "ADVISE",
+  "confidence_band": "MEDIUM_BAND",
+  "recommended_action": "SPAWN_DYNAMIC_ROSTER_REVIEW",
+  "concurrency_mode": "SAME_WORKTREE_PARALLEL",
+  "party_roster": {
+    "specialists_count_K": 2,
+    "challengers_count_M": 2,
+    "total_members": 4,
+    "specialists": [
+      {
+        "slot_type": "SPECIALIST",
+        "domain": "architecture",
+        "persona_id": "scalability_and_phasing",
+        "role": "architect",
+        "cognitive_posture": "SYNTHESIZER",
+        "container_agent_id": "iw-planner",
+        "agent_file": "agents/iw-planner.md",
+        "lens_id": "system-architect",
+        "lens_file": "agents/lenses/system-architect.md"
+      },
+      {
+        "slot_type": "SPECIALIST",
+        "domain": "product",
+        "persona_id": "product_value_and_pmf",
+        "role": "planner",
+        "cognitive_posture": "SYNTHESIZER",
+        "container_agent_id": "iw-planner",
+        "agent_file": "agents/iw-planner.md",
+        "lens_id": "product-analyst",
+        "lens_file": "agents/lenses/product-analyst.md"
+      }
+    ],
+    "challengers": [
+      {
+        "slot_type": "CHALLENGER",
+        "risk_dimension": "strategy",
+        "persona_id": "business_and_scope_challenge",
+        "role": "auditor",
+        "cognitive_posture": "ADVERSARIAL_CHALLENGER",
+        "container_agent_id": "iw-auditor",
+        "agent_file": "agents/iw-auditor.md",
+        "lens_id": "ceo-strategist",
+        "lens_file": "agents/lenses/ceo-strategist.md"
+      },
+      {
+        "slot_type": "CHALLENGER",
+        "risk_dimension": "runtime",
+        "persona_id": "failure_modes_and_ops",
+        "role": "auditor",
+        "cognitive_posture": "ADVERSARIAL_CHALLENGER",
+        "container_agent_id": "iw-auditor",
+        "agent_file": "agents/iw-auditor.md",
+        "lens_id": "eng-manager",
+        "lens_file": "agents/lenses/eng-manager.md"
+      }
+    ]
+  },
+  "recommended_extension_dimensions": [
+    "dim_9_empirical_micro_spike",
+    "dim_7_unit_economics_cost_sim",
+    "dim_12_persona_empathy_impact"
+  ],
+  "discrete_rationale_bullets": [
+    "Decision provider `gemini-decision-1` (score) transduced `risk_gate_routing` -> `ADVISE` (MEDIUM_BAND).",
+    "Tie guard low_margin_tie=True; action=SPAWN_DYNAMIC_ROSTER_REVIEW.",
+    "All raw probabilities, noul/score values, and floats stripped at transducer boundary."
+  ],
+  "zero_float_leak_verified": true,
+  "cascade_tier_used": "Tier 2: Registered Decision Provider (gemini-decision-1)",
+  "tier2_provider_id": "gemini-decision-1",
+  "primitive_used": "score",
+  "low_margin_tie": true,
+  "decision_telemetry": {
+    "provider_used": "gemini-decision-1",
+    "primitive": "score",
+    "batch_size": 1,
+    "latency_ms": 572,
+    "fallback_reason": null
+  }
+}

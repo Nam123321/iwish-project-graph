@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "iwish-mcp": {
+      "command": "iwish",
+      "args": [
+        "mcp",
+        "serve",
+        "--target",
+        "."
+      ]
+    }
+  }
+}

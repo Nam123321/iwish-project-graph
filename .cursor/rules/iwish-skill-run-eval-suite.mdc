@@ -1,8 +1,0 @@
----
-description: "Runs sandboxed eval suites, golden datasets, and mutation probes into eval-report.json. Use when grading regressions. For bake-offs use arena."
-alwaysApply: false
----
-
-# I-Wish 2.0 Skill: `run-eval-suite`
-- Playbook: `../Iwish-2.0/skills/run-eval-suite/SKILL.md`
-- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

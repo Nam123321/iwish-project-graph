@@ -1,8 +1,0 @@
----
-description: "Synchronizes multi-harness skill mounts, Core-5 agents, native hooks, and tool registries across Antigravity, Claude Code, Codex, and Cursor workspaces. Use when configuring IDE environments. For hubs use sync-hub."
-alwaysApply: false
----
-
-# I-Wish 2.0 Skill: `sync-harness`
-- Playbook: `../Iwish-2.0/skills/sync-harness/SKILL.md`
-- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

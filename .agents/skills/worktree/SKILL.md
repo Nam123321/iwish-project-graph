@@ -42,10 +42,10 @@ Detailed architectural references, flow diagrams, and error-handling mechanics a
 
 ## 2. Multi-Worktree Operational Pillars
 
-### Pillar 1: Worktree Initialization (`/worktree init`)
-1. **Context Discovery:** Identifies primary repository checkout versus linked worktrees.
+### Pillar 1: Worktree Initialization & Zero-Copy Config (`/worktree init`)
+1. **Context Discovery & Zero-Copy Config:** Identifies primary repository checkout versus linked worktrees and resolves shared YAML configs, memory ledgers, receipts, and portable v3 `bin/iwish` pointers directly from `<git-common-dir>/iwish/` (`resolve_project_config_file` — zero manual mirroring, zero `<git-common-dir>/info/exclude` poisoning).
 2. **Lockfile & Schema Parity Guard (`GAP-WT-01`):** Compares SHA-256 hashes of critical dependency lockfiles (`pnpm-lock.yaml`, `package-lock.json`, `yarn.lock`, `pyproject.toml`, `requirements.txt`, `prisma/schema.prisma`). If hashes diverge, avoids symlinking shared `node_modules` or `.venv` (`ISOLATED_DEPS_REQUIRED`) to protect sibling client builds.
-3. **Mounting:** Syncs skills via `SkillRegistryManager` and initializes environment manifests.
+3. **Mounting & Sandbox:** Syncs skills via `SkillRegistryManager`, initializes environment manifests (Web/API/WS/Test/DB/Redis/Valkey ports when `services` is auto-discovered), and supports OS kernel isolation via `iwish sandbox status` / `iwish sandbox exec -- <cmd>`.
 
 ### Pillar 2: Dynamic Port Bundle Allocation (`/worktree port`)
 1. **Stale Port Pruning (`GAP-WT-02`):** Purges dead PIDs and missing workspace directories under atomic `flock`.

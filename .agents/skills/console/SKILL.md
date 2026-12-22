@@ -32,6 +32,6 @@ Launch or reuse the project-scoped Control Plane daemon via Plane B without bloc
 3. **Stop (`/console stop`):** Run `iwish console stop` to terminate the background process and release the leased port in `.iwish/state/ports.json` and `~/.iwish/global-ports.json`.
 4. **Offline Snapshot (`/console export`):** Run `iwish console export` when the user wants a read-only `.iwish/state/console-snapshot.html` file.
 
-## 2. Guardrails & References
-- Never expose secrets or hardcode ports; `PortManager` guarantees unique loopback ports across concurrent I-Wish projects.
+## 2. Guardrails & Zero-Copy Multi-Worktree Config
+- Never expose secrets or hardcode ports; `PortManager` guarantees unique loopback ports across concurrent I-Wish projects, and Console persists shared settings directly under `<git-common-dir>/iwish/` (including `local-config.yaml` and `console-server.json`) so linked worktrees observe updates instantly without file mirroring.
 - See [Console Lifecycle & Port Isolation](references/console-lifecycle.md).

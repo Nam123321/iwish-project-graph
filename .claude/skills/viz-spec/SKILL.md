@@ -3,6 +3,7 @@ name: viz-spec
 version: "2.10.0"
 category: architecture
 binds_flow: viz-spec
+control_mode: causal_dag_artifact
 default_hitl_profile: milestone
 output_artifact_role: derived_visual_artifact
 aliases:

@@ -1,8 +1,0 @@
----
-description: "Generates verification toolchains, CI specs, and caches into .github/workflows/ artifacts. Use when setting up repo CI. For merges use devops-ci."
-alwaysApply: false
----
-
-# I-Wish 2.0 Skill: `setup-verification`
-- Playbook: `../Iwish-2.0/skills/setup-verification/SKILL.md`
-- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

@@ -1,5 +1,5 @@
 schema_version: '2.8'
-pa4_plus: "on"
+pa4_plus: 'on'
 default_archetype: generator_spec
 default_binding_mode: dynamic_per_request
 semantic_governance_precedence:
@@ -741,6 +741,11 @@ skill_bindings:
     consumes_knowledge_tiers:
     - packs_fts5
     upstream_repo: https://github.com/haydenschmitty/floorplan
+    optional_parallel_challengers:
+    - id: iwish-project-graph
+      repo: https://github.com/Nam123321/iwish-project-graph
+      require_user_installed: true
+      install_group: optional_ecosystem_repos
   awesome-re:
     archetype: read_only_scout
     exposure: jit_only
@@ -1131,6 +1136,32 @@ skill_bindings:
         - cli:pi
         arena_judge: auto_cross_vendor
         companion_role: inherit
+      story_verify_and_closeout:
+        cli_target: auto_cross_vendor
+        hitl_override: inherit
+        engine_mode: inherit
+        arena_override: inherit
+        capability_mode: arena_graft
+        capability_arms:
+        - plugin:qodo-review-resolver
+        - plugin:qodo-review
+        - plugin:qodo-review-notes
+        - mcp:fleet-studio
+        - mcp:github-mcp-server
+        - mcp:open-code-review
+        - mcp:rea
+        effort: auto
+        companion_native_skills:
+        - plugin:qodo-review-resolver
+        - plugin:qodo-review
+        - plugin:qodo-review-notes
+        - mcp:fleet-studio
+        - mcp:github-mcp-server
+        - mcp:open-code-review
+        - mcp:rea
+        arena_arms: []
+        arena_judge: auto_cross_vendor
+        companion_role: arena_arm
     optional_parallel_challengers:
     - id: fast-anything
       repo: https://github.com/EL4CTEO/fast-anything
@@ -1248,6 +1279,33 @@ skill_bindings:
       repo: https://github.com/BaaRai/ARTEX
       require_user_installed: true
       install_group: standalone_external_runners
+    step_overrides:
+      qa_decision_pr_gate_and_ssot_closeout:
+        cli_target: auto_cross_vendor
+        hitl_override: inherit
+        engine_mode: inherit
+        arena_override: inherit
+        capability_mode: arena_graft
+        capability_arms:
+        - plugin:qodo-review-resolver
+        - plugin:qodo-review
+        - plugin:qodo-review-notes
+        - mcp:fleet-studio
+        - mcp:github-mcp-server
+        - mcp:open-code-review
+        - mcp:rea
+        effort: auto
+        companion_native_skills:
+        - plugin:qodo-review-resolver
+        - plugin:qodo-review
+        - plugin:qodo-review-notes
+        - mcp:fleet-studio
+        - mcp:github-mcp-server
+        - mcp:open-code-review
+        - mcp:rea
+        arena_arms: []
+        arena_judge: auto_cross_vendor
+        companion_role: arena_arm
   fast-patch:
     archetype: synthesizer_hub
     exposure: entrypoint
@@ -1275,6 +1333,32 @@ skill_bindings:
     consumes_knowledge_tiers:
     - packs_fts5
     - memory_slot4
+    step_overrides:
+      patch_execution_and_red_green:
+        cli_target: native_harness
+        hitl_override: inherit
+        engine_mode: inherit
+        arena_override: inherit
+        capability_mode: inherit
+        capability_arms: []
+        effort: auto
+        arena_arms:
+        - cli:pi
+        arena_judge: auto_cross_vendor
+        companion_role: inherit
+      static_and_ssot_reconciliation:
+        cli_target: auto_cross_vendor
+        hitl_override: inherit
+        engine_mode: inherit
+        arena_override: inherit
+        capability_mode: inherit
+        capability_arms:
+        - native_code_review
+        effort: auto
+        arena_arms:
+        - cli:pi
+        arena_judge: auto_cross_vendor
+        companion_role: inherit
   audit-360:
     archetype: independent_verifier
     exposure: entrypoint
@@ -1311,6 +1395,115 @@ skill_bindings:
       parallel_review_when_installed: true
       require_user_installed: true
       install_group: optional_ecosystem_repos
+    step_overrides:
+      deterministic_7pillar_static_wave:
+        cli_target: auto_cross_vendor
+        hitl_override: inherit
+        engine_mode: inherit
+        arena_override: inherit
+        capability_mode: inherit
+        capability_arms:
+        - native_code_review
+        effort: auto
+        arena_arms:
+        - cli:codex
+        arena_judge: auto_cross_vendor
+        companion_role: inherit
+      adversarial_synthesis_and_remediation_gate:
+        cli_target: native_harness
+        hitl_override: inherit
+        engine_mode: single
+        arena_override: 'off'
+        capability_mode: arena_graft
+        capability_arms:
+        - plugin:qodo-review-resolver
+        - plugin:qodo-review
+        - plugin:qodo-review-notes
+        - mcp:fleet-studio
+        - mcp:github-mcp-server
+        - mcp:open-code-review
+        - mcp:rea
+        effort: auto
+        companion_native_skills:
+        - plugin:qodo-review-resolver
+        - plugin:qodo-review
+        - plugin:qodo-review-notes
+        - mcp:fleet-studio
+        - mcp:github-mcp-server
+        - mcp:open-code-review
+        - mcp:rea
+        arena_arms:
+        - cli:codex
+        arena_judge: auto_cross_vendor
+        companion_role: arena_arm
+      empirical_falsification_and_adjudication:
+        cli_target: native_harness
+        hitl_override: inherit
+        engine_mode: inherit
+        arena_override: inherit
+        capability_mode: arena_graft
+        capability_arms:
+        - plugin:qodo-review-resolver
+        - plugin:qodo-review
+        - plugin:qodo-review-notes
+        - mcp:fleet-studio
+        - mcp:github-mcp-server
+        - mcp:open-code-review
+        - mcp:rea
+        effort: auto
+        companion_native_skills:
+        - plugin:qodo-review-resolver
+        - plugin:qodo-review
+        - plugin:qodo-review-notes
+        - mcp:fleet-studio
+        - mcp:github-mcp-server
+        - mcp:open-code-review
+        - mcp:rea
+        arena_arms: []
+        arena_judge: auto_cross_vendor
+        companion_role: arena_arm
+      bounded_convergence_fix_loop:
+        cli_target: native_harness
+        hitl_override: inherit
+        engine_mode: inherit
+        arena_override: inherit
+        capability_mode: inherit
+        capability_arms: []
+        effort: auto
+        arena_arms:
+        - cli:codex
+        arena_judge: auto_cross_vendor
+        companion_role: inherit
+      audit_report_and_ssot_closeout:
+        cli_target: auto_cross_vendor
+        hitl_override: inherit
+        engine_mode: single
+        arena_override: 'off'
+        capability_mode: arena_graft
+        capability_arms:
+        - plugin:qodo-review-resolver
+        - plugin:qodo-review
+        - plugin:qodo-review-notes
+        - mcp:fleet-studio
+        - mcp:github-mcp-server
+        - mcp:open-code-review
+        - mcp:rea
+        - challenger:100x-engineer-skill
+        - challenger:proof-skills
+        effort: auto
+        companion_native_skills:
+        - plugin:qodo-review-resolver
+        - plugin:qodo-review
+        - plugin:qodo-review-notes
+        - mcp:fleet-studio
+        - mcp:github-mcp-server
+        - mcp:open-code-review
+        - mcp:rea
+        - challenger:100x-engineer-skill
+        - challenger:proof-skills
+        arena_arms: []
+        arena_judge: auto_cross_vendor
+        companion_role: arena_arm
   bootstrap:
     archetype: synthesizer_hub
     exposure: entrypoint
@@ -1398,6 +1591,20 @@ skill_bindings:
       repo: https://github.com/BaaRai/ARTEX
       require_user_installed: true
       install_group: standalone_external_runners
+    step_overrides:
+      ci_skeleton_and_supply_chain_audit:
+        cli_target: auto_cross_vendor
+        hitl_override: inherit
+        engine_mode: inherit
+        arena_override: inherit
+        capability_mode: inherit
+        capability_arms:
+        - native_code_review
+        effort: auto
+        arena_arms:
+        - cli:codex
+        arena_judge: auto_cross_vendor
+        companion_role: inherit
   artex-verify:
     archetype: independent_verifier
     exposure: jit_only
@@ -1480,6 +1687,25 @@ skill_bindings:
     - planning.approve_impl_plan
     tech_volatility: high
     last_reviewed_at: '2026-11-30'
+    step_overrides:
+      stack_and_toolchain_probe:
+        cli_target: native_harness
+        hitl_override: inherit
+        engine_mode: inherit
+        arena_override: inherit
+        capability_mode: arena_graft
+        capability_arms:
+        - plugin:fleet-studio
+        - plugin:google-antigravity-sdk
+        - mcp:fleet-studio
+        effort: auto
+        companion_native_skills:
+        - plugin:fleet-studio
+        - plugin:google-antigravity-sdk
+        - mcp:fleet-studio
+        arena_arms: []
+        arena_judge: auto_cross_vendor
+        companion_role: arena_arm
   viz-spec:
     archetype: synthesizer_hub
     exposure: jit_only
@@ -1832,6 +2058,96 @@ skill_bindings:
     last_reviewed_at: '2026-12-07'
     consumes_knowledge_tiers:
     - memory_slot4
+  diagnose-system:
+    archetype: independent_verifier
+    exposure: jit_only
+    binds_flow: diagnose-system
+    flow_id: diagnose-system
+    binding_mode: dynamic_per_request
+    role: auditor
+    model_tier: auditor
+    min_effort: high
+    allow_weaker_fallback: false
+    target_write_allowed: false
+    sentinel_flags:
+    - loop.oscillation_and_seal_guard
+    - worktree.scope_isolation_guard
+    eval_suite: static_and_contract_gate
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: medium
+    spec_baseline: Empirical Poka-Yoke 8-Area Systems & Readiness Diagnosis with NOT_WARRANTED
+      valve
+    last_reviewed_at: '2026-12-09'
+    consumes_knowledge_tiers:
+    - packs_fts5
+    - memory_slot4
+    optional_parallel_challengers:
+    - id: iwish-project-graph
+      repo: https://github.com/Nam123321/iwish-project-graph
+      require_user_installed: true
+      install_group: optional_ecosystem_repos
+  garden-repo:
+    archetype: generator_code
+    exposure: jit_only
+    binds_flow: garden-repo
+    flow_id: garden-repo
+    binding_mode: dynamic_per_request
+    role: builder
+    model_tier: builder
+    min_effort: high
+    allow_weaker_fallback: false
+    target_write_allowed: true
+    sentinel_flags:
+    - loop.oscillation_and_seal_guard
+    - worktree.scope_isolation_guard
+    eval_suite: static_and_contract_gate
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: medium
+    spec_baseline: Zero-token periodic repo and framework pruning via Chesterton's
+      Fence proofs and isolated subtraction
+    last_reviewed_at: '2026-12-11'
+    consumes_knowledge_tiers:
+    - packs_fts5
+    - memory_slot4
+    optional_parallel_challengers:
+    - id: iwish-project-graph
+      repo: https://github.com/Nam123321/iwish-project-graph
+      require_user_installed: true
+      install_group: optional_ecosystem_repos
+  project-graph:
+    archetype: read_only_scout
+    exposure: jit_only
+    binding_mode: dynamic_per_request
+    role: scout
+    model_tier: scout
+    allow_weaker_fallback: true
+    target_write_allowed: false
+    hitl_flags:
+    - qa.accept_or_reject
+    sentinel_flags:
+    - worktree.scope_isolation_guard
+    - sync.bidirectional_anchor_guard
+    scoped_write_globs:
+    - .iwish/state/scratch/project-graph-*.html
+    - .iwish/receipts/project-graph-*.receipt.json
+    rubric_mode: hard_fact_and_anti_gaming
+    rubric_scope: outcome_only
+    tech_volatility: medium
+    last_reviewed_at: '2026-12-14'
+    consumes_knowledge_tiers:
+    - curated_library_nlm
+    upstream_repo: https://github.com/Nam123321/iwish-project-graph
+    optional_parallel_challengers:
+    - id: iwish-project-graph
+      repo: https://github.com/Nam123321/iwish-project-graph
+      require_user_installed: true
+      install_group: optional_ecosystem_repos
+    assumptions:
+    - Opt-in MCP wrapper (MCP-WRAPPER-GOV-v1) governing Nam123321/iwish-project-graph
+      (project-graph CLI/MCP); skips in 0ms when binary/index is absent and enforces
+      --read-only PEP (-32003) on Tier-2 write tools.
 dev_execution_bindings:
   configured: true
   external_cli_setup_state: CONFIGURED
@@ -1868,9 +2184,10 @@ dev_execution_bindings:
     adversarial_challenge: native_harness
     pre_code_review: native_harness
     code_implementation: native_harness
-    post_code_review: native_harness
+    post_code_review: auto_cross_vendor
+    security_review: auto_cross_vendor
   design_tool_binding:
-    active_provider: cowok-design
+    active_provider: stitch
   browser_qa_driver: auto
   qa_evidence_retention_days: 7
   post_approve_retention_days: 3
@@ -1908,9 +2225,19 @@ dev_execution_bindings:
         omp: true
         pi: true
   formal_arena_challengers:
-    consent_state: native_only
-    challenger_repos: []
+    consent_state: three_arm_parallel
+    challenger_repos:
+    - 100x-engineer-skill
+    - proof-skills
   byok_cli_bridges: {}
+  explain_or_run:
+    enabled: true
+    require_single_line_rationale: true
+    max_chars: 240
+  decision1_hinges:
+    pre_build_min_cs: 3
+    live_outcome_enabled: true
+    shadow_mode_runs: 5
   arena_resolution_mode: gem_graft_synthesis
   auto_arena_on_uncertainty: true
   approved_global_repo_skills: []
@@ -1921,3 +2248,5 @@ dev_execution_bindings:
   - chrome-devtools-mcp
   - open-code-review
   - fast-anything
+  cli_stage_bindings_configured: true
+  gate_profile: auto

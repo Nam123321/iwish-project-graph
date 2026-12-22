@@ -1,8 +1,0 @@
----
-description: "Evaluates TAM/SAM/SOM sizing, buyer willingness-to-pay, and regulatory compliance into `market-domain-research.md` artifacts. Use when quantifying domain demand pre-PRD. For rival teardowns use competitor-teardown."
-alwaysApply: false
----
-
-# I-Wish 2.0 Skill: `market-domain-research`
-- Playbook: `../Iwish-2.0/skills/market-domain-research/SKILL.md`
-- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

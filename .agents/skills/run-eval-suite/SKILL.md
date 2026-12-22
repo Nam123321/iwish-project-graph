@@ -46,8 +46,8 @@ do_not_use_when:
   1. `fast_in_turn` (`<= 2s`): Focused unit/contract checks safe for rapid per-edit verification.
   2. `stage_gate` (`<= 30s`): Integration, behavioral, and negative-path checks required before stage/story promotion.
   3. `benchmark_tournament` (`<= 300s`): Full regression, performance, or comparative benchmark evaluation.
-  All commands MUST execute with `shell=False` and executables restricted to `allowed_executables` (including `promptfoo`, `pytest`, `vitest`, `jest`, `cargo`, `go` — zero unparsed shell strings or pipe injection), falling back cleanly to `iwish.config.yaml` `commands.test` and parsing structured telemetry via `parse_structured_eval_output()`.
-- **PreToolUse Hard Lock on Sealed Evals:** Runtime hooks deny any `Write`/`Edit` targeting `tests/eval/sealed/**` (`fast_hook.py`) unless the user explicitly unlocks & reseals via `Unified Inline Ask`.
+  All commands MUST execute with `shell=False` and executables restricted to `allowed_executables` (including `promptfoo`, `pytest`, `vitest`, `jest`, `cargo`, `go`, `pnpm`, with binary-scoped `-p`/`-r`/`-e`/`-c` checks and a strict 9-module `python* -m` allowlist — auto-substituting stack-native runners in non-unittest repos and wrapping OS kernel isolation via `iwish sandbox exec -- <cmd>` when enabled), falling back cleanly to `iwish.config.yaml` `commands.test` and parsing structured telemetry via `parse_structured_eval_output()`.
+- **PreToolUse & OS Kernel Lock on Sealed Evals:** Runtime hooks deny any `Write`/`Edit` targeting `tests/eval/sealed/**` (`fast_hook.py`), and `iwish sandbox exec -- <cmd>` enforces OS Seatbelt (`sandbox-exec`) or Linux `bwrap`/Landlock read-only confinement plus `~/.iwish/keys/<hash>/` vault isolation unless explicitly unlocked via `Unified Inline Ask`.
 - **Hermetic TDD (`--tdd-red` / `--tdd-green`) & Fair `--tournament` Modes:**
   - `--tdd-red`: Executed in `build-story` Stage 3B before production logic is written; verifies newly authored `Arrange-Act-Assert` (`AAA`) tests fail cleanly on unimplemented contract behavior (`fail_count >= 1`, zero `SyntaxError`/`ImportError` or `assert True` pass-throughs).
   - `--tdd-green`: Verifies `fail_count == 0`, zero `.skip`/`.only` bypasses, non-decreasing test floor, `negative_coverage_ok: true`, and `anti_mock_ok: true` via `iwish eval run --tier fast_in_turn` / `iwish eval run --tier stage_gate`.
@@ -66,7 +66,8 @@ Whenever an evaluation run encounters a sealed lock mismatch, a request to unloc
 
 ## Dual-Surface PA4+ Execution (Prefer `iwish-mcp` -> CLI Fallback)
 - **Interactive IDE/CLI (`iwish-mcp` first):** Inspect governance/locks via `iwish_context_index` / `iwish_discover`, validate sealed gate integrity via `iwish_verify` + `iwish_verify_static_check`, score rubric outputs via `iwish_eval_rubric_run`, and consult the user on lock changes via native `ask_question` (`iwish consult`).
-- **Headless CI / Shell Hooks (CLI parity):** Execute `iwish eval verify`, `iwish eval run`, `iwish eval seal` (only after explicit user authorization), `iwish test`, and `iwish gate` without redundant double-calls.
+- **Headless CI / Shell Hooks (CLI parity):** Execute `iwish eval verify`, `iwish eval run`, `iwish eval seal` (only after explicit user authorization), `iwish test --workers auto`, `iwish test --changed`, and `iwish gate` without redundant double-calls.
+- **Parallelism & Scoping Reflex:** Never run single-threaded full-repo suites during inner loops when `--changed` or `--workers auto` (`>= 4` test files) safely shards independent suites with automatic sequential flake verification.
 
 ## References
 - [3-Tier Argv Sandbox, Sealed SHA-256 Locks, Negative Testing & Anti-Goodhart Rubric](references/sandbox-argv-and-anti-goodhart-rubric.md)

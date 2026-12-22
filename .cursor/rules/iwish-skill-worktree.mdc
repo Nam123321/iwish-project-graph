@@ -1,8 +1,0 @@
----
-description: "Manages isolated git worktrees, dynamic ports, and build caches into worktree.env artifacts. Use when running parallel branches. For shared-tree guards use sentinel."
-alwaysApply: false
----
-
-# I-Wish 2.0 Skill: `worktree`
-- Playbook: `../Iwish-2.0/skills/worktree/SKILL.md`
-- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

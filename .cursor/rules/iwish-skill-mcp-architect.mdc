@@ -1,8 +1,0 @@
----
-description: "Designs, packages, and audits 2026 MCP servers and dual-harness full plugins into specs and manifests. Use when building or hardening MCP servers. For skill authoring use skill-architect-and-migrator."
-alwaysApply: false
----
-
-# I-Wish 2.0 Skill: `mcp-architect`
-- Playbook: `../Iwish-2.0/skills/mcp-architect/SKILL.md`
-- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

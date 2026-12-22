@@ -31,12 +31,10 @@ Deliver clean, working, end-to-end production code and real behavior-driven test
    - Apply `.iwish/skill-packs/code-craftsmanship/engineering-principles.md`: size functions naturally to domain cohesion (**never** fragment a clear domain workflow into tiny pass-through wrappers to hit an arbitrary line limit).
    - Never mask errors with silent `except Exception: pass` (`ADP-14` / `G-ANTI-SWALLOWED-BUG`), Rust `.unwrap()` on untrusted inputs, or unticketed `@ts-ignore` / `eslint-disable` / `# noqa` / `#[allow(...)]` / `//nolint` muzzles (`ADP-12`).
 
-4. **100% Native Builder & External CLI `OutcomeCapsule` Parity:**
-   - Whether executed by a Native Harness Builder subagent or delegated as a bounded `OutcomeCapsule`, verify the slice against the Plane B `0`-token Post-Turn Sieve (`iwish test && iwish verify static --changed --summary`) before handing off to `code-review` / `audit-360`.
-
-5. **Plane B Script & CLI/MCP Ergonomics Floor (2-Tier Eval):**
-   - Classify every new script/command explicitly as an **Execution/Sensor Tool** (`--summary` `< 4KB` stdout; shell-safe `--*-json` / `--stdin` with `isatty()` guard) or a **Control-Plane Guard** (read-only `--no-cursor` safe, unified JSON envelope).
-   - Pair **Tier-1 Fast Unit Tests** with **Tier-2 CLI Black-Box `subprocess` Evals** invoking the real CLI entrypoint, passing `G-CLI-DEAD-FLAG`, `G-FLOW-GLOB-PARITY`, `G-BRIEF-BUDGET`, and `G-MCP-CLI-PARITY`.
+4. **Non-Vacuous Tests & Anti-Compensation Discipline:**
+   - Every new test MUST be able to fail (capture real `RED` failure first; ban vacuously passing empty loops, mock-masking, or sleep workarounds). Fix at the root cause rather than adding downstream compensation flags/retries/fallbacks.
+   - Verify the finished vertical slice end-to-end against **Inner-Loop Light** (`iwish test --changed --workers auto` or `--since <base_ref>`, `iwish verify static --changed --summary`, and `iwish gate --profile outcome --summary`) between edit waves; reserve **Exit Gate Heavy** (`iwish sync`, full `iwish gate`, full `iwish test --workers auto --summary`) for final story handoff to `code-review` / `audit-360` (`S7`).
+   - **Parallelism & Scoping Reflex:** Use `iwish test --changed` / `--since` during inner-loop TDD (`iwish test --workers auto` for suites `>= 4` files), and parallelize multi-finding patches ONLY when `patch_execution_plan` confirms disjoint target/caller/test sets.
 
 ## 3. Point-of-Need References
 - [Vertical-Slice Wiring Invariants, Anti-Pathology Checklist & OutcomeCapsule Execution](references/vertical-slice-tdd-and-outcome-capsule.md)

@@ -51,7 +51,7 @@ do_not_use_when:
 - **Minimum Floor, Zero Upper Ceilings:** Loops define minimum verification baselines (`>= 1` independent baseline measurement, `>= 2` consecutive confirming runs when variance exceeds noise threshold, `>= 3` triage checks before pivoting) without artificial upper ceilings on valid exploration depth when budget and signal remain healthy.
 
 ## Pivot Guardian, Circuit Breaker & Verification Discipline
-- **Pivot Guardian, `Attack the Premise` & Constitutional `<= 6` Round Ceiling:** When `>= 2` consecutive mutations stall (`stall_streak >= 2`) or `A -> B -> A` oscillation occurs, `LoopEngine` sets `attack_the_premise_required: true`: state your shared implicit premise in 1 sentence and test if it is false (`figure-it-out`) before mutating again. Furthermore, `LoopEngine` enforces `MAX_GLOBAL_LOOP_ITERATIONS = 6` (`HARD_HALT_ESCALATE_USER`): no autonomous loop may run past 6 rounds without pausing to consult the user.
+- **Pivot Guardian, `Attack the Premise`, Boundary Hooks & Constitutional `<= 6` Round Ceiling:** When `>= 2` consecutive mutations stall (`stall_streak >= 2`) or `A -> B -> A` oscillation occurs, `LoopEngine` sets `attack_the_premise_required: true`: state your shared implicit premise in 1 sentence and test if it is false (`figure-it-out`) before mutating again. Optional executable `.iwish/hooks/loop/[<id>/]{before,after}.sh` hooks (workspace-jailed, `15s` timeout) emit anti-thrash / idea-rotation `steer_message` JSON across iterations. Furthermore, `LoopEngine` enforces `MAX_GLOBAL_LOOP_ITERATIONS = 6` (`HARD_HALT_ESCALATE_USER`): no autonomous loop may run past 6 rounds without pausing to consult the user.
 - **Independent Verifier Isolation:** After candidate stabilization, run verification from an independent auditor/verifier perspective (never self-certify only the implementer's own filtered test run): inspect exact diff scope against the stated hypothesis and verify non-regression guards pass in a clean checkout.
 - **Loop Budget & Circuit Breaker Governance:** Check token/iteration budget before spawning waves; warn at `80%` utilization and pause/escalate at `100%` or when the Circuit Breaker trips after `>= 3` consecutive integrity/evaluation failures. Never silently bypass a tripped Circuit Breaker.
 
@@ -68,3 +68,4 @@ Whenever `loop.on_loop_stalled` triggers (Pivot Guardian 3-retry stall, Circuit 
 
 ## References
 - [Hypothesis Isolation, 8-State Autoresearch, TDD Red-Green-Refactor, Pivot Guardian, Budget & Circuit Breaker Rubric](references/hypothesis-isolation-and-circuit-breaker-rubric.md)
+- [Iteration Boundary Hooks (`before.sh` & `after.sh`) & Anti-Thrash Steering](references/boundary-hooks-and-anti-thrash.md)

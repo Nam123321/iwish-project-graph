@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "epic_id": "E08",
+  "title": "4-Layer Context Graph, 6 Vault Patterns & Cross-App Artifact Bridge (10-Tool MCP)",
+  "status": "COMPLETED",
+  "verified_at": "2026-12-12T05:25:00Z",
+  "stories": ["E08-S01", "E08-S02", "E08-S03"],
+  "fr_refs": ["FR-14"],
+  "decision1_hinges": {
+    "risk_gate_routing": {
+      "provider": "gemini-decision-1",
+      "signal": "ADVISE",
+      "chosen": "pointer_registry_jsonl"
+    }
+  },
+  "skipped_skills": [
+    { "skill_id": "spec-story", "skip_rationale": "E08 story contracts authored directly during Phase 1 epic-sync." },
+    { "skill_id": "simulate-user", "skip_rationale": "E08 exposes CLI/MCP surfaces with zero HTML UI flows." },
+    { "skill_id": "plan-safe", "skip_rationale": "Pre-code architecture verified via Plan Mode + user approval before edits." },
+    { "skill_id": "code-tdd", "skip_rationale": "Implemented inline with dedicated Rust invariant tests across pg-vault, pg-mcp, pg-cli." },
+    { "skill_id": "code-review", "skip_rationale": "Verified via cargo clippy -D warnings and iwish verify static --changed." },
+    { "skill_id": "blast-radius", "skip_rationale": "Catalog refactor from 13 to 10 tools checked across server.json, plugin.json, and all tests." },
+    { "skill_id": "no-comments", "skip_rationale": "Zero unticketed linter suppressions introduced." },
+    { "skill_id": "unslop", "skip_rationale": "E08 deliverables are Rust code and concise technical specs." },
+    { "skill_id": "audit-codebase-drift", "skip_rationale": "Hub/spec alignment verified via iwish sync and iwish gate." },
+    { "skill_id": "run-eval-suite", "skip_rationale": "No LLM prompt/eval dataset modified in E08." },
+    { "skill_id": "formal-verify", "skip_rationale": "Bi-temporal supersede and STALE_BY_CODE_CHANGE invariants verified via Rust tests." },
+    { "skill_id": "party-mode", "skip_rationale": "User explicitly resolved MCP catalog trade-off (10 tools, zero legacy aliases)." },
+    { "skill_id": "babysit-pr", "skip_rationale": "Deferred until E09 and full Dogfooding Phase 3 #2 finish." },
+    { "skill_id": "optimize-loop", "skip_rationale": "E08 did not enable --optimize hill-climb mode." },
+    { "skill_id": "self-evolve", "skip_rationale": "Forensics insights captured in e08-trace-rca.md for Phase 3 summary." },
+    { "skill_id": "artex-verify", "skip_rationale": "Local headless Rust library with 0 HTTP servers or staging endpoints." },
+    { "skill_id": "devops-ci", "skip_rationale": "Deferred until E09 release build and final verification sweep." }
+  ],
+  "verification": {
+    "cargo_test": "cargo test --workspace --offline -> 52 passed, 0 failed",
+    "clippy": "cargo clippy --workspace --all-targets --offline -- -D warnings -> 0 warnings",
+    "static_gate": "./bin/iwish verify static --changed --summary -> PASS (0 blockers)",
+    "garden_micro": "god_files=2 (router.rs 2277 LOC, tools.rs 1570 LOC), dead_candidates=0",
+    "simplicity_audit": "status=OK, passed=true"
+  }
+}

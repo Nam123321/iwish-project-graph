@@ -47,6 +47,9 @@ Design, build, package, and security-audit production **2026 Model Context Proto
 3. **Intent Aggregation & Dual-Harness Full-Plugin Packaging:**
    - Collapse noisy 1:1 CRUD REST endpoints into coarse-grained Business Intent tools keeping **`SFR <= 0.20`** and active eager tools `<= 12` (`max_items <= 50`, `max_chars <= 5000`, `single_core_port`).
    - Emit Registry-compliant **`server.json`** alongside dual plugin manifests (`.claude-plugin/plugin.json` + Antigravity `plugin.json`) bundling `MCP + Skill + Playbook + Golden Eval`.
+4. **Worktree-Safe Config & Tri-State Transport Contract (`ADR-006` / `G-WORKTREE-CONFIG-SSOT`):**
+   - Any MCP wrapper or adapter persisting project settings MUST declare `config_tier: team_policy | shared_overlay | worktree_local` and read/write exclusively through Layer-0 `paths.read_project_config()` / `paths.write_project_config()` (`<git-common-dir>/iwish/local.yaml` for per-machine overlays; never ad-hoc `project_root / ".iwish/<tool>.yaml"` writes).
+   - Declare both `capability_slot` (e.g., `cap:security-audit`, `cap:design-canvas`, `cap:call-graph`) and `cli_fallback` so headless verification stays operational whenever a host MCP exposes `tool_names: []`.
 
 ## 3. References (Progressive Disclosure)
 - [2026 MCP Protocol, OAuth 2.1 / PEP Security & Dual Full-Plugin Packaging Rubric](references/mcp-2026-and-full-plugin-packaging-rubric.md)

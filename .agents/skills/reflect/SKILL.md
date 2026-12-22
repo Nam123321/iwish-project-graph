@@ -60,7 +60,7 @@ outputs:
 ## 2. Mandatory Pre-Write PII/Secret Redaction & 8-Dimension Floor
 1. **Strict Secret & PII Scrubbing First:** Never write raw traces, API keys (`sk-*`, `AIza*`, `ghp_*`, `xox*`), JWTs, DB URLs, cookies, or PII directly to `.iwish/memory/*.jsonl`. Always parse traces via `harvest-trace` and apply `redact_secrets_from_state()`.
 2. **8-Dimension Admission Floor (`>= 0.80`):** Evaluate every candidate on `severity`, `reproducibility`, `generalizability`, `root_cause_clarity`, `actionability`, `non_redundancy`, `safety_impact`, and `verification_evidence` (see [Admission Scoring Rubric, PII Redaction & Lifecycle Governance](references/admission-scoring-rubric.md)).
-3. **3+1 Scope Graduation:** Route validated heuristics up the graduation ladder (`Heuristic -> AST Gate -> CLI/Python Tool -> Skill`) and trigger `iwish evolve check-trigger --auto-ingest` whenever `hit_count >= 3`.
+3. **3+1 Scope Graduation & Deterministic Rule Induction:** Route validated heuristics up the graduation ladder (`Heuristic -> AST Gate -> CLI/Python Tool -> Skill`), mark repeating defect classes discovered by `party-mode` or configured external CLIs with `deterministic_candidate: true` (+ `candidate_pathology_id`) inside `.iwish/memory/lessons-ledger.jsonl`, and trigger `iwish evolve check-trigger --auto-ingest` whenever `hit_count >= 3`.
 
 ## 3. Atomic Persistence, Unified Inline Ask & Verification
 - Persist under `exclusive_file_lock` + atomic `.jsonl.tmp` replace (`iwish evolve deduplicate` on convergence).

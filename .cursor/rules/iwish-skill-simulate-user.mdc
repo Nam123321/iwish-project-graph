@@ -1,8 +1,0 @@
----
-description: "Evaluates UI flows and CLI ergonomics via personas into SIM-* friction reports. Use when testing onboarding clarity. For live QA use ship-verify."
-alwaysApply: false
----
-
-# I-Wish 2.0 Skill: `simulate-user`
-- Playbook: `../Iwish-2.0/skills/simulate-user/SKILL.md`
-- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

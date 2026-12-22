@@ -1,9 +1,0 @@
----
-description: "Authors Hub #3 `specs/DESIGN.md`, DTCG tokens, multi-portal Host Shell contracts, and UX patterns registry. Use when specifying design systems. For HTML preview use preview-fe; for vertical stories use spec-story."
-globs: "specs/**"
-alwaysApply: false
----
-
-# I-Wish 2.0 Skill: `design-portal-workbench`
-- Playbook: `../Iwish-2.0/skills/design-portal-workbench/SKILL.md`
-- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

@@ -1,8 +1,0 @@
----
-description: "Generates grounded system maps, floorplans, feature traces, data ERDs, and diagrams into workbenches or offline HTML. Use when visualizing topology, phasing, flows, or diffs. For ADRs use architect; for 7-domain specs use viz-spec."
-alwaysApply: false
----
-
-# I-Wish 2.0 Skill: `system-atlas`
-- Playbook: `../Iwish-2.0/skills/system-atlas/SKILL.md`
-- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

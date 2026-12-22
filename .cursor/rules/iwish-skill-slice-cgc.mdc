@@ -1,8 +1,0 @@
----
-description: "Assembles minimal-token Context Governance Capsules (CGC) from `specs/index.yaml`, hubs, and Slot 4 memory into bounded context briefs. Use when packing subagent context. For admitting heuristics use reflect."
-alwaysApply: false
----
-
-# I-Wish 2.0 Skill: `slice-cgc`
-- Playbook: `../Iwish-2.0/skills/slice-cgc/SKILL.md`
-- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

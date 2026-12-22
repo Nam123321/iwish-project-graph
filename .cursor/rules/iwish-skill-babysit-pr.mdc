@@ -1,8 +1,0 @@
----
-description: "Monitors GitHub PR checks and resolves failures into pr-watch/ report artifacts. Use when babysitting open PRs. For CI setup use setup-verification."
-alwaysApply: false
----
-
-# I-Wish 2.0 Skill: `babysit-pr`
-- Playbook: `../Iwish-2.0/skills/babysit-pr/SKILL.md`
-- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

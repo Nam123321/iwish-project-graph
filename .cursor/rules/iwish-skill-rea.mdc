@@ -1,8 +1,0 @@
----
-description: "Extracts clean-room technical evidence from compiled binaries, Electron/JS bundles, mobile APKs, or captures into forensic report artifacts. Use when inspecting closed targets. For open catalogs use awesome-re; for repos use absorb-repo."
-alwaysApply: false
----
-
-# I-Wish 2.0 Skill: `rea`
-- Playbook: `../Iwish-2.0/skills/rea/SKILL.md`
-- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

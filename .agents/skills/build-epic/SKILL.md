@@ -4,11 +4,14 @@ version: "2.9.0"
 category: core-sdlc
 aliases: []
 binds_flow: build-epic
+control_mode: outer_wall_free_loop
 default_hitl_profile: milestone
 composes_skills:
   - epic-sync
   - build-story
   - audit-360
+  - audit-codebase-drift
+  - blast-radius
   - code-tdd
   - optimize-loop
   - reflect
@@ -28,7 +31,7 @@ references:
 
 ## 1. Primary Goal
 Deliver a complete multi-Story Epic across conflict-free Sprint waves (`Sprint 1..K`) — isolating parallel Story execution before dispatch, merging Story deltas deterministically onto the `8` Macro Hubs, auditing cross-story seams via `/audit-360 --mode epic`, and closing out PR/CI gates via `/devops-ci`.
-- **Wave-Stepped Dispatch (`Pattern 5.3`) & `Explain-or-Run`:** Run `iwish brief build-epic` to load the active Sprint/Stage wave into the Turn-Tail Recency Zone, enforce concise `mode:return-to-caller` worker receipts (record 1-line `skip_rationale` in `skipped_skills` if any composed skill is skipped) so parallel Story waves never bloat coordinator context, and advance fail-closed via `iwish brief build-epic --wave next`.
+- **Option 5 Thin-Kernel Flow & `Explain-or-Run`:** Start with `iwish preflight --skill build-epic --epic <EPIC_ID>` (`<= 1,024B`, `0` `.cursor.json` writes), run Sprint waves with concise `mode:return-to-caller` worker receipts (record 1-line `skip_rationale` in `skipped_skills` for any skipped skill), and seal Epic closeout via `iwish closeout --epic <EPIC_ID>` (verifies child story closeout receipts + `roadmap-lock.json` and writes `<EPIC_ID>/closeout.<git_tree_sha>.json`). Legacy `iwish brief build-epic --track-cursor` / `--wave next` remains supported when needed.
 
 ```mermaid
 flowchart TD
@@ -60,7 +63,7 @@ flowchart TD
 
 4. **Stage E3 (`epic_pr_gate_and_roadmap_unblock` — `/reflect` + `/self-evolve` + `subflow_ref: devops-ci`):**
    - Run **`reflect`** (`/retro`) + `iwish evolve harvest-trace --kpi` across all epic Story receipts, defects, and `.iwish/state/decisions.tsv` (`audit-trail`) to write `.iwish/state/epics/<epic_id>/retrospective.md` (`>= 0.80` admission into `.iwish/memory/`), then trigger **`self-evolve`** when recurring epic patterns (`hit_count >= 3`) or trace KPI regressions fire.
-   - Delegate PR creation and bounded `babysit-pr` verification to **`devops-ci`**, stamp `epic.md` `status: completed`, emit `.iwish/receipts/<epic_id>.receipt.json`, and run `RoadmapSchedulerEngine.complete_epic_and_unblock()`.
+   - Delegate PR creation and bounded `babysit-pr` verification to **`devops-ci`**, stamp `epic.md` `status: completed`, and run `iwish closeout --epic <EPIC_ID>` (emits HMAC-signed `.iwish/receipts/<EPIC_ID>/closeout.<git_tree_sha>.json` + `<EPIC_ID>.receipt.json` and unblocks downstream DAG epics via `RoadmapSchedulerEngine.complete_epic_and_unblock()`).
 
 ## 3. Point-of-Need References
 - [Sprint Parallelism, Deferred Hub Promotion & Closed-Loop Retro Rubric](references/sprint-parallelism-and-retro-rubric.md)

@@ -1,8 +1,0 @@
----
-description: "Orchestrates Stage D1 convergent intent clarification and divergent ideation into `d1-elicitation-and-brainstorm.md` artifacts. Use when framing and expanding a greenfield premise. For full Stage 1 discovery use discover-and-research."
-alwaysApply: false
----
-
-# I-Wish 2.0 Skill: `idea-elicitor-and-brainstormer`
-- Playbook: `../Iwish-2.0/skills/idea-elicitor-and-brainstormer/SKILL.md`
-- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

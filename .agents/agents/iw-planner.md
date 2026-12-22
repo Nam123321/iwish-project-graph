@@ -2,7 +2,7 @@
 name: iw-planner
 description: "Synthesizes product strategy, system architecture ADRs, schemas, and roadmap specs. Use when framing discovery, designing hubs, or planning epics. Do not use for writing code or audits; use iw-builder or iw-auditor instead."
 tools: [read_file, run_command, search_web, edit_file, write_file]
-model: pro
+model: inherit
 subagent: true
 mainAgent: false
 ---

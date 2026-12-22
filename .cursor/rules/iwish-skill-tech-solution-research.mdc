@@ -1,8 +1,0 @@
----
-description: "Evaluates software libraries, build-vs-buy options, and technical stacks via source inspection and probes into `tech-solution-research.md` artifacts. Use when selecting stack dependencies. For broad research use deep-research."
-alwaysApply: false
----
-
-# I-Wish 2.0 Skill: `tech-solution-research`
-- Playbook: `../Iwish-2.0/skills/tech-solution-research/SKILL.md`
-- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

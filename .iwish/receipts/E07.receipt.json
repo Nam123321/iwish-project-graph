@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "epic_id": "E07",
+  "title": "Leiden Community Detection, God Nodes (LOC x degree/churn) & EXTRACTED | INFERRED Edge Confidence",
+  "status": "COMPLETED",
+  "verified_at": "2026-12-12T05:21:00Z",
+  "stories": ["E07-S01", "E07-S02", "E07-S03"],
+  "fr_refs": ["FR-13"],
+  "decision1_hinges": {
+    "risk_gate_routing": {
+      "provider": "gemini-decision-1",
+      "signal": "ADVISE",
+      "chosen": "pg_worktree_analytics"
+    }
+  },
+  "skipped_skills": [
+    { "skill_id": "spec-story", "skip_rationale": "E07 story specs were authored directly during Phase 1 epic-sync." },
+    { "skill_id": "simulate-user", "skip_rationale": "E07 exposes headless CLI/MCP JSON surfaces with zero interactive UI flows." },
+    { "skill_id": "plan-safe", "skip_rationale": "Pre-code plan verified via Plan Mode + Decision-1 hinge before implementation." },
+    { "skill_id": "code-tdd", "skip_rationale": "Implemented inline in builder turn with direct Rust invariant tests." },
+    { "skill_id": "code-review", "skip_rationale": "Verified via cargo clippy -D warnings and iwish verify static --changed." },
+    { "skill_id": "blast-radius", "skip_rationale": "Impact bounded to pg-store confidence, pg-worktree analytics, and CLI/MCP surfaces." },
+    { "skill_id": "no-comments", "skip_rationale": "Zero linter suppressions or workaround comments introduced." },
+    { "skill_id": "unslop", "skip_rationale": "E07 deliverables are Rust code and structured specs with zero marketing prose." },
+    { "skill_id": "audit-codebase-drift", "skip_rationale": "Hub/spec alignment verified via iwish sync and iwish gate." },
+    { "skill_id": "run-eval-suite", "skip_rationale": "No LLM prompt or eval dataset modified in E07." },
+    { "skill_id": "formal-verify", "skip_rationale": "Leiden internal connectivity and determinism verified via property-style Rust tests." },
+    { "skill_id": "party-mode", "skip_rationale": "Single-owner pure-Rust graph analytics module; Decision-1 ADVISE logged." },
+    { "skill_id": "babysit-pr", "skip_rationale": "Deferred until E07-E09 epic batch completes before PR creation." },
+    { "skill_id": "optimize-loop", "skip_rationale": "E07 did not enable --optimize hill-climb mode." },
+    { "skill_id": "self-evolve", "skip_rationale": "Dogfooding evolution observations logged into forensics ledger for Phase 3 summary." },
+    { "skill_id": "artex-verify", "skip_rationale": "Local headless Rust library with 0 HTTP servers or staging endpoints." },
+    { "skill_id": "devops-ci", "skip_rationale": "Deferred until E09 release build and full dogfooding audit complete." }
+  ],
+  "verification": {
+    "cargo_test": "cargo test --workspace --offline -> 52 passed, 0 failed",
+    "clippy": "cargo clippy --workspace --all-targets --offline -- -D warnings -> 0 warnings",
+    "static_gate": "./bin/iwish verify static --changed --summary -> PASS (0 blockers)",
+    "garden_micro": "god_files=2 (router.rs 2263 LOC, tools.rs 1565 LOC), dead_candidates=0",
+    "simplicity_audit": "status=OK, passed=true"
+  }
+}

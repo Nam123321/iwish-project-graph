@@ -1,8 +1,0 @@
----
-description: "Builds isolated throwaway spikes with 2-3 variant switchers into scratch artifacts to settle UX or tech unknowns empirically. Use when prototyping options fast. For production stories use build-story."
-alwaysApply: false
----
-
-# I-Wish 2.0 Skill: `prototype-spike`
-- Playbook: `../Iwish-2.0/skills/prototype-spike/SKILL.md`
-- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

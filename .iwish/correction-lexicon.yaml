@@ -1,0 +1,105 @@
+schema_version: "1.0"
+lexicon_id: "iwish-9lang-correction-lexicon"
+supported_languages: ["vi", "en", "ko", "ja", "zh", "es", "fr", "de", "ru"]
+word_boundary_languages: ["vi", "en", "es", "fr", "de", "ru"]
+substring_languages: ["ko", "ja", "zh"]
+
+ignore_patterns:
+  - "test case|test trường hợp|viết test|mock data|unit test|regression test"
+  - "invalid password|wrong password|missing field test|negative test|edge case"
+  - "nếu sai thì|if wrong|when missing|on error|error handling|bắt lỗi"
+  - "\\[USER_REQUEST\\]|<SYSTEM_MESSAGE>|HANDOFF"
+
+structural_signals:
+  max_reply_chars_for_structural: 240
+  question_punct_markers: ["?!", "??", "❌", "✖"]
+  repeat_slash_triggers_redo: true
+
+categories:
+  wrong:
+    vi: ["sai rồi", "không đúng", "chưa đúng", "không phải", "nhầm rồi", "lệch rồi", "bị lỗi", "vẫn lỗi"]
+    en: ["\\bwrong\\b", "incorrect", "not right", "that is not", "still broken", "doesn't work", "didn't fix"]
+    ko: ["틀렸", "잘못", "아니에요", "아닌데", "안 되", "여전히 오류"]
+    ja: ["間違", "違う", "正しくない", "動かない", "直ってない"]
+    zh: ["错了", "不对", "不正确", "不是这样", "还是报错", "没修好"]
+    es: ["incorrecto", "equivocado", "no es correcto", "está mal", "sigue fallando"]
+    fr: ["faux", "incorrect", "pas correct", "ce n'est pas ça", "ne marche toujours pas"]
+    de: ["falsch", "nicht richtig", "stimmt nicht", "funktioniert immer noch nicht"]
+    ru: ["неправильно", "неверно", "ошибка", "не так", "всё ещё не работает"]
+
+  missing:
+    vi: ["thiếu", "quên", "còn sót", "bỏ sót", "chưa có", "mất rồi"]
+    en: ["\\bmissing\\b", "\\bforgot\\b", "skipped", "left out", "still absent"]
+    ko: ["빠졌", "누락", "잊었", "없어요"]
+    ja: ["抜け", "漏れ", "忘れ", "足りない"]
+    zh: ["漏了", "缺少", "忘了", "遗漏", "没有加上"]
+    es: ["falta", "olvidaste", "omitiste", "incompleto"]
+    fr: ["il manque", "oublié", "omis", "manquant"]
+    de: ["fehlt", "vergessen", "ausgelassen", "unvollständig"]
+    ru: ["не хватает", "забыл", "пропустил", "отсутствует"]
+
+  redo:
+    vi: ["làm lại", "sửa lại", "kiểm tra lại", "chạy lại", "viết lại"]
+    en: ["\\bredo\\b", "try again", "do it again", "re-run", "rewrite"]
+    ko: ["다시 해", "다시 수정", "재실행", "다시 확인"]
+    ja: ["やり直し", "もう一度", "再実行", "書き直"]
+    zh: ["重做", "重新", "再来一次", "重写", "再检查"]
+    es: ["hazlo de nuevo", "vuelve a", "reintentar", "reescribir"]
+    fr: ["refais", "recommence", "relance", "réécris"]
+    de: ["nochmal", "neu machen", "erneut versuchen", "umschreiben"]
+    ru: ["переделай", "ещё раз", "повтори", "перепиши"]
+
+  too_long:
+    vi: ["nhiều chữ", "dài quá", "quá dài", "rối quá", "tóm tắt lại", "viết ngắn"]
+    en: ["too long", "verbose", "too much text", "\\bshorter\\b", "more concise"]
+    ko: ["너무 길", "장황", "요약해", "짧게"]
+    ja: ["長すぎ", "冗長", "短く", "簡潔に"]
+    zh: ["太长", "太啰嗦", "精简", "简短一点"]
+    es: ["demasiado largo", "muy extenso", "más corto", "más conciso"]
+    fr: ["trop long", "bavard", "plus court", "plus concis"]
+    de: ["zu lang", "zu ausführlich", "kürzer", "knapper"]
+    ru: ["слишком длинно", "много текста", "покороче", "кратче"]
+
+  format:
+    vi: ["định dạng", "bảng", "rối mắt", "lệch layout", "sai format"]
+    en: ["bad format", "\\bformat\\b", "broken table", "formatting"]
+    ko: ["형식", "서식", "레이아웃 깨"]
+    ja: ["フォーマット", "形式", "レイアウト崩"]
+    zh: ["格式", "排版", "表格乱了"]
+    es: ["formato", "tabla rota", "diseño roto"]
+    fr: ["format", "mise en page", "tableau cassé"]
+    de: ["formatierung", "layout kaputt", "tabelle kaputt"]
+    ru: ["формат", "верстка", "таблица съехала"]
+
+  path:
+    vi: ["đường dẫn", "sai đường dẫn", "link đâu", "path đâu"]
+    en: ["abs path", "absolute path", "wrong path", "broken link"]
+    ko: ["경로", "절대 경로", "링크"]
+    ja: ["パス", "絶対パス", "リンク切れ"]
+    zh: ["路径", "绝对路径", "链接错了"]
+    es: ["ruta absoluta", "ruta incorrecta", "enlace roto"]
+    fr: ["chemin absolu", "mauvais chemin", "lien cassé"]
+    de: ["absoluter pfad", "falscher pfad", "defekter link"]
+    ru: ["абсолютный путь", "неверный путь", "битая ссылка"]
+
+  language:
+    vi: ["trả lời tiếng việt", "dùng tiếng việt", "đổi sang tiếng", "lẫn tiếng anh"]
+    en: ["reply in english", "wrong language", "translate"]
+    ko: ["한국어로", "언어"]
+    ja: ["日本語で", "英語になってる"]
+    zh: ["用中文", "语言不对"]
+    es: ["en español", "idioma incorrecto"]
+    fr: ["en français", "mauvaise langue"]
+    de: ["auf deutsch", "falsche sprache"]
+    ru: ["на русском", "не тот язык"]
+
+  stop:
+    vi: ["đừng", "dừng lại", "khoan đã", "không được push", "bỏ qua đi"]
+    en: ["\\bdon't\\b", "\\bdo not\\b", "\\bstop\\b", "revert that"]
+    ko: ["하지 마", "멈춰", "중단"]
+    ja: ["やめて", "止めて", "中断"]
+    zh: ["不要", "停下", "别改"]
+    es: ["no hagas", "detente", "para"]
+    fr: ["ne fais pas", "arrête", "stop"]
+    de: ["nicht machen", "stopp", "hör auf"]
+    ru: ["не надо", "остановись", "отмени"]

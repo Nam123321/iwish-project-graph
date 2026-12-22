@@ -7,6 +7,7 @@ aliases:
   - models-sync
 category: model-governance
 binds_flow: sync-harness
+control_mode: outer_wall_free_loop
 default_hitl_profile: milestone
 description: "Synchronizes multi-harness skill mounts, Core-5 agents, native hooks, and tool registries across Antigravity, Claude Code, Codex, and Cursor workspaces. Use when configuring IDE environments. For hubs use sync-hub."
 composes_skills:

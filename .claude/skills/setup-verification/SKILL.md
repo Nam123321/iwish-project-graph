@@ -5,6 +5,7 @@ aliases:
   - verify-setup
 category: operations
 binds_flow: setup-verification
+control_mode: outer_wall_free_loop
 default_hitl_profile: milestone
 composes_skills:
   - worktree
@@ -35,6 +36,7 @@ provides_contracts:
   - file:.github/workflows/ci.yml
   - file:.iwish/stack-profile.yaml
   - file:.iwish/adversarial-profile.yaml
+  - file:.iwish/qa-runtime.yaml
 consumes_contracts:
   - file:iwish.config.yaml
 outputs:
@@ -54,8 +56,8 @@ Ensure every repo (empty greenfield or multi-stack brownfield) has real local & 
 1. **Node 0 (`stack_fingerprint_and_profile_reconcile`):**
    - Detect project stacks (`python`, `node_ts`, `rust`, `go`, `mobile`, `docker`) from lockfiles/manifests (`--reconcile` refreshes existing profiles), populate `.iwish/stack-profile.yaml` and `.iwish/adversarial-profile.yaml` (`stack_overlays` + `project_custom_rules`), run a **6-Station `harness-audit` diagnostic** (instructions minimalism, hook latency, MCP hygiene, mount parity, rule scoping, and CI parity; pruning redundant instruction bloat), and record initial baseline via `iwish trail append`.
 2. **Node 1 (`toolchain_scanners_and_worktree_cache`):**
-   - Probe elevated static/security tools (`ToolchainAdapter v2`: `osv-scanner`, `gitleaks`, `ast-grep`, `actionlint`, `knip`, plus stack linters/typecheckers) via `iwish verify static --changed` and inspect active Host MCP/Plugin slots (including `notebooklm-mcp` for `/absorb-book` Type C book intake) via `iwish harness inventory` without hard-crashing on missing optional binaries (honestly log `degraded_inputs`).
-   - Optionally run an empirical read-only 8-area readiness audit (`iwish ops readiness-audit [--scope <dir>] [--run-timings]`) to gather `git log` churn hotspots and measured check timings, and scaffold a project-local SHA-stamped verifier (`iwish ops scaffold-verifier --app <slug>`) inside `.iwish/skills/verify-<app>/` paired with `.iwish/architecture-rules.yaml` (`G-TARGET-BOUNDARY`) and `iwish ops qa-crawl --mode property`.
+   - Probe elevated static/security tools (`ToolchainAdapter v2`: `osv-scanner`, `gitleaks`, `ast-grep`, `actionlint`, `knip`, plus delegated ecosystem anti-slop tools: `oxlint` with `@cloudflare/oxlint-config` for JS/TS, `tach` for Python module boundaries, `squawk` for zero-downtime Postgres migration linting, and stack linters/typecheckers such as `ruff`) via `iwish verify static --changed` and inspect active Host MCP/Plugin slots (including `notebooklm-mcp` for `/absorb-book` Type C book intake) via `iwish harness inventory` without hard-crashing on missing optional binaries (honestly log `degraded_inputs`).
+   - Optionally run an empirical read-only 8-area readiness audit (`iwish ops readiness-audit [--scope <dir>] [--run-timings]`) to gather `git log` churn hotspots and measured check timings, and scaffold a project-local SHA-stamped verifier (`iwish ops scaffold-verifier --app <slug>`) inside `.iwish/skills/verify-<app>/` paired with `.iwish/qa-runtime.yaml` (`iwish qa init-runtime`; for external Payment/Auth/Email/local-bridge integrations, declare isolated localhost DTU twins with `role: stub` + `replaces_external: [...]` on a dedicated non-app port so frontend + backend run real HTTP calls without `page.route()` spoofing), opt-in `.iwish/architecture-rules.yaml` (starter template: `templates/runtime/architecture-rules.example.yaml` for `G-TARGET-BOUNDARY`), and `iwish ops qa-crawl --mode property`.
    - Configure isolated build caches via `worktree` (`CARGO_TARGET_DIR` / `sccache` for Rust, shared cache dir safety for JS/Python, E2E Playwright/Chrome harness checks, and `eval_policy` runner wiring for `run-eval-suite`).
 3. **Node 2 (`four_job_walking_skeleton_ci_setup`):**
    - Scaffold `.github/workflows/ci.yml` via `iwish ops scaffold-ci` (`build-lint-unit`, `security-supply-chain`, `e2e-and-contracts`, `iwish-gates`) with `permissions: { contents: read }`, SHA-pinned 40-char actions, concurrency cancellation, and **0** `|| true` / `continue-on-error: true` / `@main` escapes (always consult via `Unified Inline Ask` before overwriting existing custom CI).

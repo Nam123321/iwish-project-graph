@@ -1,9 +1,0 @@
----
-description: "Orchestrates story delivery across spec, plan, TDD, audit-360, and ship-verify into receipts. Use when building a story. For epics use build-epic."
-globs: "specs/**"
-alwaysApply: false
----
-
-# I-Wish 2.0 Skill: `build-story`
-- Playbook: `../Iwish-2.0/skills/build-story/SKILL.md`
-- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

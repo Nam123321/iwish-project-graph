@@ -20,10 +20,17 @@
 - **Knowledge & Document Artifacts (Clean `.md` Markdown):** For PRDs, notes, reports, AI briefs, contracts, and tickets, support clean `.md` export with deterministic YAML frontmatter (`id`, `title`, `version`, `exported_at`, `source_url`) and relative asset links so customers own portable, LLM-ready documents.
 - **Compliance & Archive (`PDF`, `JSON`, 30-Day Trash):** Styled print-ready PDF for invoices/reports, canonical JSON for GDPR/RTBF portability, and 30-day soft-delete recovery before hard purge.
 
-## 3. Group 11 Unified Telemetry Control Plane (6 Mandatory Metric Domains)
+## 3. Group 11 Unified Telemetry Control Plane (7 Mandatory Metric Domains)
 1. **North Star & Activation (`NSM` / `TTFV`):** Define 1 primary North Star Metric, Time-to-First-Value (`TTFV`), and activation milestone completion rate.
 2. **Customer Lifecycle (`AARRR`) & AI Unit Economics:** Track Acquisition, Activation, D7/D30/D90 Retention, Expansion MRR, Logo/Revenue Churn, `NRR`, and **Per-Tenant AI Token/Inference Gross Margin** (`(Tenant_MRR - Tenant_LLM_COGS) / Tenant_MRR`).
 3. **In-App Marketing & Growth Instrumentation:** First/last-touch `UTM` attribution, in-app feature adoption funnels, dismissible announcement banners, triggered NPS/CSAT micro-surveys, and invite/referral viral `K-factor`.
 4. **Business Operations & SLA:** Support ticket first-response/resolution SLA, onboarding drop-off stages, manual review queue backlog, and billing dunning recovery rate.
 5. **Infrastructure & Load (`4 Golden Signals` + Little's Law):** Latency (`p50/p95/p99`), Traffic (RPS/jobs/s), Error rate (`5xx`/failed jobs), Saturation (CPU/RAM/DB connection pool/queue lag), linked directly to `specs/architecture/tech-stack-phasing.yaml` capacity thresholds.
 6. **Security & Abuse Posture:** Auth failure bursts (`401/403`), rate-limit triggers (`429`), impossible-travel/new-device login alerts, HMAC webhook signature failures, bulk-export anomalies, and SuperAdmin impersonation audit logs.
+7. **Product Experimentation, Feature Flags & Cross-Team GTM Handoff (`Marketing / Sales / CS`):**
+   - **Canonical Event Envelope (`[Object]_[Action]`):** Include `tenant_id`, `actor_role`, `plan_tier`, `utm_*`, `experiment_id`, and `variant` (strictly excluding secrets/raw PII). Track Sample Ratio Mismatch (`SRM`), guardrail regressions, and flag TTL/expiry.
+   - **Cross-Team Trigger Matrix:**
+     - **Marketing:** `signup_completed`, `activation_milestone_reached`, `feature_adopted` (attribution & lifecycle drip cohorts).
+     - **Sales (PLG / Enterprise):** `quota_80pct_reached`, `seat_invite_spike`, `sso_or_audit_viewed` (`PQL` handoff signal).
+     - **Customer Success / Finance:** `usage_drop_14d`, `payment_dunning_entered`, `contract_renewal_60d` (churn-risk & expansion triggers).
+   - **Agentic Experimentation Guardrail (Thin-Kernel Delegation):** Delegate live flags & funnel analytics to vendor MCPs (`PostHog` / `Statsig` / `LaunchDarkly`) configured read-only at the **product layer** (`L3`), never inside `Iwish-2.0` core. Agents open PRs to add/remove flag branches; human HITL approves any production traffic-percentage change.

@@ -3,6 +3,7 @@ name: discover-and-research
 version: "2.9.0"
 category: product-discovery
 binds_flow: discovery-and-elicitation
+control_mode: stage_gated_epistemic
 default_hitl_profile: interactive
 composes_skills: [absorb-repo, clarify-intent, idea-elicitor-and-brainstormer, deep-research, idea-challenger]
 description: "Orchestrates Stage 1 product discovery from intent clarification and deep research through PR/FAQ challenge into verified artifacts. Use when taking a new idea to PRD readiness. For brownfield repos use bootstrap."

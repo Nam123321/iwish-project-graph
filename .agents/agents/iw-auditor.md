@@ -2,7 +2,7 @@
 name: iw-auditor
 description: "Executes independent security audits, 8-Pillar reviews, and read-only QA checks into evidence receipts. Use when auditing diffs, RLS isolation, or plans. Do not use for writing code; use iw-builder or iw-planner instead."
 tools: [read_file, run_command, search_web]
-model: pro
+model: inherit
 subagent: true
 mainAgent: false
 ---

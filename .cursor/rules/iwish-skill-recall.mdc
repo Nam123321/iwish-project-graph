@@ -1,8 +1,0 @@
----
-description: "Extracts workspace-jailed multi-session topic timelines from transcripts, git logs, ROADMAP, and receipts into continuity reports. Use when resuming multi-day threads. For quick session updates use ketchup; for code rationale use why."
-alwaysApply: false
----
-
-# I-Wish 2.0 Skill: `recall`
-- Playbook: `../Iwish-2.0/skills/recall/SKILL.md`
-- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.
