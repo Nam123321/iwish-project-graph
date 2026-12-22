@@ -169,3 +169,98 @@ fn test_hardlinks_dangling_symlink_and_rfc3339_formatting() {
         res.skipped
     );
 }
+
+#[test]
+fn test_e10_source_slice_and_census_invariants() {
+    use pg_core::{
+        classify_corpus_file, read_verified_source_slices, run_corpus_census, sha256_hex,
+        AdaptiveSourceBudget, CorpusFileRole, SourceFreshness,
+    };
+
+    let tmp = TempDir::new().expect("tempdir");
+    let root = tmp.path().join("repo");
+    fs::create_dir_all(root.join("src")).unwrap();
+    fs::create_dir_all(root.join("tests")).unwrap();
+    fs::create_dir_all(root.join("testData")).unwrap();
+
+    let secret_tok = format!("{}-secretvalue1234567890abcd", "sk");
+    let home_lit = format!("/{}/alice/work/repo", "Users");
+    let body = format!(
+        "pub fn alpha() {{\n    let _k = \"{secret_tok}\";\n    let _p = \"{home_lit}\";\n}}\n"
+    );
+    fs::write(root.join("src/app.rs"), &body).unwrap();
+    fs::write(root.join("src/api.generated.ts"), "export const x = 1;\n").unwrap();
+    fs::write(root.join("tests/app.test.ts"), "it('ok', () => {});\n").unwrap();
+    fs::write(root.join("testData/sample.json"), "{\"a\":1}\n").unwrap();
+
+    // Census must classify all 4 roles read-only with 0 writes.
+    assert_eq!(classify_corpus_file("src/app.rs"), CorpusFileRole::Code);
+    assert_eq!(classify_corpus_file("tests/app.test.ts"), CorpusFileRole::Test);
+    assert_eq!(classify_corpus_file("testData/sample.json"), CorpusFileRole::Fixture);
+    assert_eq!(classify_corpus_file("src/api.generated.ts"), CorpusFileRole::Generated);
+
+    let report = run_corpus_census(&root, &ProjectGraphConfig::default()).expect("census");
+    assert_eq!(report.total_files, 4);
+    assert_eq!(report.counts_by_role.get("code"), Some(&1));
+    assert_eq!(report.counts_by_role.get("test"), Some(&1));
+    assert_eq!(report.counts_by_role.get("fixture"), Some(&1));
+    assert_eq!(report.counts_by_role.get("generated"), Some(&1));
+    assert!(report.bloat_warning, "50% fixture+generated must trigger bloat_warning");
+    assert!(!report.recommended_pgignore.is_empty());
+    assert!(!root.join(".project-graph").exists(), "census must write 0 files");
+
+    // Adaptive inline source budget tiers are monotonic.
+    let small = AdaptiveSourceBudget::for_indexed_files(50);
+    let med = AdaptiveSourceBudget::for_indexed_files(250);
+    let large = AdaptiveSourceBudget::for_indexed_files(1_200);
+    let huge = AdaptiveSourceBudget::for_indexed_files(6_000);
+    assert_eq!(small.max_output_chars, 13_000);
+    assert_eq!(med.max_output_chars, 18_000);
+    assert_eq!(large.max_output_chars, 24_000);
+    assert_eq!(huge.gap_threshold, 15);
+    assert!(small.gap_threshold <= med.gap_threshold && med.gap_threshold <= large.gap_threshold);
+
+    // Fresh source slice returns redacted verbatim line-numbered text.
+    let jail = WorkspaceJail::new(&root).unwrap();
+    let expected_sha = sha256_hex(body.as_bytes());
+    let fresh = read_verified_source_slices(
+        &jail,
+        "src/app.rs",
+        Some(&expected_sha),
+        &[(1, 4)],
+        &["src.app.alpha".to_string()],
+        7,
+        3_800,
+    )
+    .expect("fresh slice");
+    assert_eq!(fresh.len(), 1);
+    assert_eq!(fresh[0].freshness, SourceFreshness::Fresh);
+    assert!(fresh[0].ranges_trustworthy);
+    assert!(fresh[0].redacted);
+    assert!(fresh[0].numbered_lines.contains("1\tpub fn alpha()"));
+    assert!(!fresh[0].numbered_lines.contains(&secret_tok));
+    assert!(!fresh[0].numbered_lines.contains("/alice/"));
+
+    // Drifted file suppresses slicing and flags ranges_trustworthy = false.
+    let drifted = read_verified_source_slices(
+        &jail,
+        "src/app.rs",
+        Some("0000000000000000000000000000000000000000000000000000000000000000"),
+        &[(1, 4)],
+        &[],
+        7,
+        3_800,
+    )
+    .expect("drifted slice");
+    assert_eq!(drifted[0].freshness, SourceFreshness::Drifted);
+    assert!(!drifted[0].ranges_trustworthy);
+    assert!(drifted[0].numbered_lines.is_empty());
+    assert!(drifted[0].notice.is_some());
+
+    // Symlink & hardlink rejected cleanly.
+    fs::hard_link(root.join("src/app.rs"), root.join("src/app_hard.rs")).unwrap();
+    assert!(matches!(
+        read_verified_source_slices(&jail, "src/app_hard.rs", Some(&expected_sha), &[(1, 2)], &[], 7, 3_800),
+        Err(CoreError::PathEscape(_))
+    ));
+}

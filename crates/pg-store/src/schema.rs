@@ -92,7 +92,7 @@ CREATE TABLE IF NOT EXISTS diagnostics (
 );
 
 CREATE VIRTUAL TABLE IF NOT EXISTS nodes_fts USING fts5(
-  name, qualified_name, label, file_path, doc_text,
+  name, qualified_name, label, file_path, doc_text, segments,
   tokenize='unicode61 remove_diacritics 2'
 );
 
@@ -107,7 +107,7 @@ CREATE TABLE IF NOT EXISTS tombstones (
 pub fn init_schema(conn: &Connection) -> Result<(), StoreError> {
     conn.execute_batch(SCHEMA_SQL)?;
     conn.execute(
-        "INSERT OR IGNORE INTO store_meta(k, v) VALUES ('schema_version', '2')",
+        "INSERT OR IGNORE INTO store_meta(k, v) VALUES ('schema_version', '3')",
         [],
     )?;
     conn.execute(

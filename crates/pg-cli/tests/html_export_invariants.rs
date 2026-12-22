@@ -195,7 +195,7 @@ export function helperB(x: number): number {
     assert!(html_1.contains("3D Galaxy"));
     assert!(html_1.contains("STALE_BY_CODE_CHANGE"));
     assert!(html_1.contains("Needs Sync (Code Changed)"));
-    assert!(html_1.contains("Decisions | Lessons | Runbooks | Checkpoints | Profiles | Garden"));
+    assert!(html_1.contains("Context Basket"));
     assert!(html_1.contains("text-overflow: ellipsis"));
     assert!(html_1.contains("min-width: 0"));
     assert!(html_1.contains("map-forces-drawer"));
@@ -827,4 +827,123 @@ fn live_mark_synced_reconciles_bridge_cross_harness_and_rejects_self_supersede()
     // Both reconciled -> status --json stale_artifacts_count must drop to 0
     let st_after: Value = serde_json::from_str(&run_pg(root, &["--json", "status"]).unwrap()).unwrap();
     assert_eq!(st_after["stale_artifacts_count"], 0);
+}
+
+#[test]
+fn e11_tab3_vault_picker_and_live_pack_endpoint_security() {
+    let tmp = setup_e09_fixture_repo();
+    let root = tmp.path();
+    run_pg(root, &["index", "--base"]).unwrap();
+    run_pg(
+        root,
+        &[
+            "vault",
+            "publish",
+            "--harness",
+            "codex",
+            "--session",
+            "sess-ui-pack",
+            "--summary",
+            "UI picker capsule",
+            "--body",
+            "Distilled UI notes",
+            "--file",
+            "src/core.ts",
+            "--tag",
+            "ui,picker",
+        ],
+    )
+    .unwrap();
+
+    // 1. Offline exported HTML includes Tab 3 Context Picker controls, zero amber, zero innerHTML, no Copy MCP URI.
+    let html = run_pg(root, &["export", "--format", "html"]).unwrap();
+    assert!(html.len() < 400_000, "HTML bundle must remain < 400 KB, got {}", html.len());
+    for marker in [
+        "vault-picker-bar",
+        "btn-copy-prompt-block",
+        "btn-copy-at-path",
+        "btn-vault-select-visible",
+        "btn-vault-view-table",
+        "btn-vault-view-lanes",
+        "vault-table-wrap",
+        "vault-preview-box",
+        "pg-vault-col-filter",
+        "btn-vault-type-guide",
+        "vault-type-guide-drawer",
+        "UNTRUSTED_VAULT_CONTEXT",
+        "sess-ui-pack",
+    ] {
+        assert!(html.contains(marker), "missing E11 Tab 3 Picker marker: {marker}");
+    }
+    assert!(!html.contains("Copy MCP URI"), "Copy MCP URI must stay deferred to V2");
+    assert!(!html.contains("innerHTML"), "workbench HTML must not use innerHTML");
+    assert!(!html.to_ascii_lowercase().contains("#f59e0b"));
+    assert!(!html.to_ascii_lowercase().contains("rgba(255, 138, 0"));
+
+    // 2. Live UI POST /api/vault/pack requires CSRF token and rejects .git/ output paths.
+    let mut srv = start_ui_server_in_background(UiServerConfig {
+        root: root.to_path_buf(),
+        port: 0,
+        read_only: false,
+        open_browser: false,
+    })
+    .unwrap();
+    let (st_nocsrf, _) = raw_http(
+        srv.port,
+        "POST",
+        "/api/vault/pack",
+        &[("Content-Type", "application/json")],
+        Some(r#"{"ids":["sess-ui-pack"]}"#),
+    );
+    assert_eq!(st_nocsrf, 403);
+
+    let (st_git, _) = raw_http(
+        srv.port,
+        "POST",
+        "/api/vault/pack",
+        &[
+            ("Content-Type", "application/json"),
+            ("X-PG-Token", srv.csrf_token.as_str()),
+        ],
+        Some(r#"{"ids":["sess-ui-pack"],"output_dir":".git/hooks"}"#),
+    );
+    assert_eq!(st_git, 403);
+
+    let (st_ok, body_ok) = raw_http(
+        srv.port,
+        "POST",
+        "/api/vault/pack",
+        &[
+            ("Content-Type", "application/json"),
+            ("X-PG-Token", srv.csrf_token.as_str()),
+        ],
+        Some(r#"{"ids":["sess-ui-pack"]}"#),
+    );
+    assert_eq!(st_ok, 200, "POST /api/vault/pack failed: {body_ok}");
+    let resp: Value = serde_json::from_str(&body_ok).unwrap();
+    let packed_rel = resp["items"][0]["portable_path"].as_str().unwrap();
+    assert!(packed_rel.starts_with(".project-graph/portable/"));
+    assert!(root.join(packed_rel).is_file());
+    srv.stop();
+
+    // 3. --read-only server rejects POST /api/vault/pack with 403.
+    let mut ro_srv = start_ui_server_in_background(UiServerConfig {
+        root: root.to_path_buf(),
+        port: 0,
+        read_only: true,
+        open_browser: false,
+    })
+    .unwrap();
+    let (st_ro, _) = raw_http(
+        ro_srv.port,
+        "POST",
+        "/api/vault/pack",
+        &[
+            ("Content-Type", "application/json"),
+            ("X-PG-Token", ro_srv.csrf_token.as_str()),
+        ],
+        Some(r#"{"ids":["sess-ui-pack"]}"#),
+    );
+    assert_eq!(st_ro, 403);
+    ro_srv.stop();
 }

@@ -24,7 +24,8 @@ pub use manifest::{
     WorktreeOverlayEntry,
 };
 pub use overlay::{
-    OverlayAnnotation, OverlayEdge, OverlayNode, OverlayReader, OverlayStats, StalenessReport,
+    EnclosingSymbolHit, OverlayAnnotation, OverlayEdge, OverlayNode, OverlayReader, OverlayStats,
+    StalenessReport,
 };
 pub use swarm::{build_swarm_env_descriptor, doctor_overlay, OverlayDoctorReport, SwarmEnvDescriptor};
 

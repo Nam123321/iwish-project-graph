@@ -1,5 +1,5 @@
 schema_version: "2.0"
-updated_at: "2026-12-12"
+updated_at: "2026-12-22"
 waves:
   - wave: 1
     epics: ["E01"]
@@ -15,6 +15,12 @@ waves:
     parallel_tracks: 2
   - wave: 5
     epics: ["E09"]
+    parallel_tracks: 1
+  - wave: 6
+    epics: ["E10"]
+    parallel_tracks: 1
+  - wave: 7
+    epics: ["E11"]
     parallel_tracks: 1
 epics:
   - id: E01
@@ -89,4 +95,22 @@ epics:
     fr_refs: ["FR-15"]
     wcs: 6
     stories_count: 2
+    status: completed
+  - id: E10
+    title: "Read-Equivalent Verbatim Evidence, locate, Corpus census, Segment FTS5 & Plugin Parity"
+    depends_on: ["E09"]
+    owns_entities: ["SourceSlice", "EnclosingSymbolHit", "CorpusCensusReport"]
+    mutates_entities: ["GraphNode", "GraphEdge", "McpToolSurface"]
+    fr_refs: ["FR-16", "FR-17", "FR-18"]
+    wcs: 14
+    stories_count: 4
+    status: completed
+  - id: E11
+    title: "Portable Vault MVP: Hardened Redactor, Tier-0 Routing Index, vault pack/read & Tab Vault Picker"
+    depends_on: ["E10"]
+    owns_entities: ["PortableVaultCapsule", "VaultRoutingIndex"]
+    mutates_entities: ["VaultDocument", "McpToolSurface"]
+    fr_refs: ["FR-19", "FR-20", "FR-21"]
+    wcs: 13
+    stories_count: 4
     status: completed

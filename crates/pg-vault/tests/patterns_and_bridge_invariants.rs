@@ -255,7 +255,7 @@ fn four_layer_bridge_zero_split_brain_and_stale_by_code_change_non_iwish_repo() 
     assert!(fresh_before
         .items
         .iter()
-        .any(|i| i.item_id == "checkpoint:cp-plain-1" && i.status == FreshnessStatus::Fresh));
+        .any(|i| i.item_id == "checkpoint:claude_code:cp-plain-1" && i.status == FreshnessStatus::Fresh));
 
     // Edit src/app.py on disk -> STALE_BY_CODE_CHANGE triggers deterministically!
     write_file(&repo, "src/app.py", "def run():\n    return 42\n");
@@ -264,7 +264,7 @@ fn four_layer_bridge_zero_split_brain_and_stale_by_code_change_non_iwish_repo() 
     let cp_item = fresh_after
         .items
         .iter()
-        .find(|i| i.item_id == "checkpoint:cp-plain-1")
+        .find(|i| i.item_id == "checkpoint:claude_code:cp-plain-1")
         .unwrap();
     assert_eq!(cp_item.status, FreshnessStatus::StaleByCodeChange);
     assert_eq!(cp_item.stale_files, vec!["src/app.py".to_string()]);

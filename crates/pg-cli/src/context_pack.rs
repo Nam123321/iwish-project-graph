@@ -1,11 +1,14 @@
 //! Redacted, character-bounded `context-pack` synthesis combining graph symbols and Vault memory.
 
 use crate::CliError;
-use pg_core::{redact_secrets_and_paths, RepoIdentity, StoragePaths};
+use pg_core::{
+    read_verified_source_slices, redact_secrets_and_paths, AdaptiveSourceBudget, RepoIdentity,
+    SourceSlice, StoragePaths, WorkspaceJail,
+};
 use pg_vault::{read_handoff_queue, search_vault, truncate_chars, VaultSearchFilters};
 use pg_worktree::OverlayReader;
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 
 /// Default maximum character budget for `context-pack` responses.
@@ -17,6 +20,7 @@ pub struct ContextSymbol {
     pub label: String,
     pub file_path: String,
     pub start_line: i64,
+    pub end_line: i64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -56,6 +60,10 @@ pub struct ContextPack {
     pub annotations: Vec<String>,
     pub vault_hits: Vec<ContextVaultHit>,
     pub handoffs: Vec<ContextHandoff>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub source_slices: Vec<SourceSlice>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_budget: Option<AdaptiveSourceBudget>,
     pub truncated: bool,
 }
 
@@ -64,25 +72,88 @@ pub fn build_context_pack(
     paths: &StoragePaths,
     task: &str,
 ) -> Result<ContextPack, CliError> {
+    build_context_pack_with_options(identity, paths, task, false, None)
+}
+
+pub fn build_context_pack_with_options(
+    identity: &RepoIdentity,
+    paths: &StoragePaths,
+    task: &str,
+    include_source: bool,
+    max_files_override: Option<usize>,
+) -> Result<ContextPack, CliError> {
     let clean_task = redact_secrets_and_paths(task);
     let mut graph_hits = Vec::new();
     let mut neighbors = Vec::new();
     let mut annotations = Vec::new();
+    let mut source_slices = Vec::new();
+    let mut source_budget = None;
     let mut indexed = false;
 
     if paths.base_db_path.is_file() {
         indexed = true;
         let overlay = OverlayReader::open(paths)?;
-        let hits = overlay.search_nodes(task, 10)?;
+        let hits = overlay.search_nodes_corroborated(task, 10)?;
         let mut top_qns = Vec::new();
+        type FileSpansEntry = (Vec<(i64, i64)>, Vec<String>);
+        let mut file_spans: BTreeMap<String, FileSpansEntry> = BTreeMap::new();
+        let mut file_order: Vec<String> = Vec::new();
         for hit in hits {
             top_qns.push(hit.qualified_name.clone());
+            if include_source && !hit.file_path.is_empty() {
+                if !file_spans.contains_key(&hit.file_path) {
+                    file_order.push(hit.file_path.clone());
+                }
+                let entry = file_spans
+                    .entry(hit.file_path.clone())
+                    .or_insert_with(|| (Vec::new(), Vec::new()));
+                if hit.start_line >= 1 {
+                    entry.0.push((hit.start_line, hit.end_line.max(hit.start_line)));
+                }
+                entry.1.push(hit.qualified_name.clone());
+            }
             graph_hits.push(ContextSymbol {
                 qualified_name: redact_secrets_and_paths(&hit.qualified_name),
                 label: hit.label,
                 file_path: redact_secrets_and_paths(&hit.file_path),
                 start_line: hit.start_line,
+                end_line: hit.end_line,
             });
+        }
+
+        if include_source {
+            let budget = AdaptiveSourceBudget::for_indexed_files(overlay.indexed_file_count()?);
+            let max_files = max_files_override
+                .map(|n| n.clamp(1, 12))
+                .unwrap_or(budget.default_max_files);
+            source_budget = Some(budget);
+            let jail = WorkspaceJail::new(&identity.worktree_root)?;
+            for rel_path in file_order.into_iter().take(max_files) {
+                let (spans, syms) = file_spans.remove(&rel_path).unwrap_or_default();
+                let expected = overlay.get_file_hash(&rel_path)?;
+                match read_verified_source_slices(
+                    &jail,
+                    &rel_path,
+                    expected.as_deref(),
+                    &spans,
+                    &syms,
+                    budget.gap_threshold,
+                    budget.max_chars_per_file,
+                ) {
+                    Ok(slices) => source_slices.extend(slices),
+                    Err(err) => source_slices.push(SourceSlice {
+                        file_path: redact_secrets_and_paths(&rel_path),
+                        start_line: 0,
+                        end_line: 0,
+                        freshness: pg_core::SourceFreshness::Missing,
+                        ranges_trustworthy: false,
+                        numbered_lines: String::new(),
+                        symbols: syms,
+                        redacted: true,
+                        notice: Some(redact_secrets_and_paths(&err.to_string())),
+                    }),
+                }
+            }
         }
 
         let mut seen_edges = BTreeSet::new();
@@ -171,6 +242,8 @@ pub fn build_context_pack(
         annotations,
         vault_hits,
         handoffs,
+        source_slices,
+        source_budget,
         truncated: false,
     })
 }
@@ -198,12 +271,21 @@ pub fn format_context_pack(
                 bounded.annotations.pop();
             } else if !bounded.neighbors.is_empty() {
                 bounded.neighbors.pop();
+            } else if !bounded.source_slices.is_empty() {
+                bounded.source_slices.pop();
             } else if !bounded.graph_hits.is_empty() {
                 bounded.graph_hits.pop();
             } else {
-                bounded.task = truncate_chars(&bounded.task, 32);
+                bounded.task = truncate_chars(&bounded.task, 16);
                 let minimal = redact_secrets_and_paths(&serde_json::to_string(&bounded)?);
-                return Ok(truncate_chars(&minimal, cap));
+                if minimal.chars().count() <= cap {
+                    return Ok(minimal);
+                }
+                let fallback = r#"{"truncated":true}"#;
+                if fallback.len() <= cap {
+                    return Ok(fallback.to_string());
+                }
+                return Ok("{}".to_string());
             }
         }
     }
@@ -220,9 +302,26 @@ pub fn format_context_pack(
         for sym in &pack.graph_hits {
             let _ = writeln!(
                 &mut out,
-                "- [{}] {} ({}:{})",
-                sym.label, sym.qualified_name, sym.file_path, sym.start_line
+                "- [{}] {} ({}:{}-{})",
+                sym.label, sym.qualified_name, sym.file_path, sym.start_line, sym.end_line
             );
+        }
+    }
+
+    if !pack.source_slices.is_empty() {
+        out.push_str("\n## Source Slices\n");
+        for slice in &pack.source_slices {
+            let _ = writeln!(
+                &mut out,
+                "### {}:{}-{} [freshness={:?}, trustworthy={}]",
+                slice.file_path, slice.start_line, slice.end_line, slice.freshness, slice.ranges_trustworthy
+            );
+            if let Some(ref notice) = slice.notice {
+                let _ = writeln!(&mut out, "> {notice}");
+            }
+            if !slice.numbered_lines.is_empty() {
+                let _ = writeln!(&mut out, "```\n{}\n```", slice.numbered_lines);
+            }
         }
     }
 

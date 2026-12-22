@@ -225,3 +225,245 @@ fn test_16_concurrent_immutable_readers_sub_15ms_zero_busy() {
         h.join().expect("reader thread panicked");
     }
 }
+
+#[test]
+fn test_e10_segments_fts_v3_v2_fallback_locate_speed_and_scip_carry_forward() {
+    use pg_store::ScipEdgeInput;
+
+    let tmp = TempDir::new().unwrap();
+    let v3_path = tmp.path().join("v3.db");
+    let v3_rebuild_path = tmp.path().join("v3_rebuild.db");
+    let v2_path = tmp.path().join("v2.db");
+
+    // 1. Build a v3 DB with 1,000+ symbols + nested symbols + camelCase/acronym names + SCIP edge.
+    {
+        let mut writer = GraphWriter::open(&v3_path).unwrap();
+        let mut nodes = vec![
+            NodeInput {
+                label: "Class".into(),
+                name: "OrderStateMachine".into(),
+                qualified_name: "src.order.OrderStateMachine".into(),
+                file_path: "src/order.rs".into(),
+                start_line: 10,
+                end_line: 120,
+                props_json: "{}".into(),
+                doc_text: "tracks order transitions".into(),
+            },
+            NodeInput {
+                label: "Method".into(),
+                name: "HTMLParser".into(),
+                qualified_name: "src.order.OrderStateMachine.HTMLParser".into(),
+                file_path: "src/order.rs".into(),
+                start_line: 30,
+                end_line: 65,
+                props_json: "{}".into(),
+                doc_text: "parses html markup".into(),
+            },
+            NodeInput {
+                label: "Function".into(),
+                name: "compute_retry_delay".into(),
+                qualified_name: "src.retry.compute_retry_delay".into(),
+                file_path: "src/retry.rs".into(),
+                start_line: 1,
+                end_line: 25,
+                props_json: "{}".into(),
+                doc_text: "exponential backoff".into(),
+            },
+        ];
+        for i in 0..1_000 {
+            nodes.push(NodeInput {
+                label: "Function".into(),
+                name: format!("bulk_sym_{i}"),
+                qualified_name: format!("src.bulk.bulk_sym_{i}"),
+                file_path: format!("src/bulk_{}.rs", i / 20),
+                start_line: (i % 20) * 10 + 1,
+                end_line: (i % 20) * 10 + 8,
+                props_json: "{}".into(),
+                doc_text: "bulk symbol".into(),
+            });
+        }
+        writer.upsert_nodes(&nodes).unwrap();
+        let inserted = writer
+            .upsert_scip_edges(&[ScipEdgeInput {
+                source_qn: "src.order.OrderStateMachine.HTMLParser".into(),
+                target_qn: "src.retry.compute_retry_delay".into(),
+                edge_type: "CALLS".into(),
+                local_name: String::new(),
+                props_json: r#"{"confidence":"EXTRACTED","confidence_score":1.0,"provenance":"scip_overlay"}"#.into(),
+            }])
+            .unwrap();
+        assert_eq!(inserted, 1);
+        // Re-upserting identical SCIP edge must be a no-op (0 changed).
+        let reinserted = writer
+            .upsert_scip_edges(&[ScipEdgeInput {
+                source_qn: "src.order.OrderStateMachine.HTMLParser".into(),
+                target_qn: "src.retry.compute_retry_delay".into(),
+                edge_type: "CALLS".into(),
+                local_name: String::new(),
+                props_json: r#"{"confidence":"EXTRACTED","confidence_score":1.0,"provenance":"scip_overlay"}"#.into(),
+            }])
+            .unwrap();
+        assert_eq!(reinserted, 0);
+        writer.seal_to_delete_mode().unwrap();
+    }
+
+    let reader = GraphReader::open_immutable_readonly(&v3_path).unwrap();
+    assert_eq!(reader.get_meta("schema_version").unwrap().as_deref(), Some("3"));
+    assert!(reader.has_fts_segments_column());
+
+    // Segment queries hit camelCase, acronym runs, and snake_case.
+    assert!(reader
+        .search_nodes("state machine", 10)
+        .unwrap()
+        .iter()
+        .any(|h| h.name == "OrderStateMachine"));
+    assert!(reader
+        .search_nodes("parser", 10)
+        .unwrap()
+        .iter()
+        .any(|h| h.name == "HTMLParser"));
+    assert!(reader
+        .search_nodes("retry", 10)
+        .unwrap()
+        .iter()
+        .any(|h| h.name == "compute_retry_delay"));
+
+    // Innermost nested enclosing symbol tie-break + warm p95 < 5ms.
+    let nested = reader
+        .locate_enclosing_symbol("src/order.rs", 42)
+        .unwrap()
+        .expect("enclosing method");
+    assert_eq!(nested.qualified_name, "src.order.OrderStateMachine.HTMLParser");
+    assert_eq!((nested.start_line, nested.end_line), (30, 65));
+
+    let mut samples = Vec::with_capacity(50);
+    for _ in 0..50 {
+        let t0 = Instant::now();
+        let _ = reader.locate_enclosing_symbol("src/order.rs", 42).unwrap();
+        samples.push(t0.elapsed().as_secs_f64() * 1000.0);
+    }
+    samples.sort_by(|a, b| a.total_cmp(b));
+    let p95 = samples[(samples.len() * 95) / 100];
+    assert!(p95 < 5.0, "expected locate p95 < 5ms, got {p95:.3}ms");
+
+    // 2. Carry-forward preserves SCIP overlay edges across base DB rebuilds.
+    {
+        let mut rebuilt = GraphWriter::open(&v3_rebuild_path).unwrap();
+        rebuilt
+            .upsert_nodes(&[
+                NodeInput {
+                    label: "Method".into(),
+                    name: "HTMLParser".into(),
+                    qualified_name: "src.order.OrderStateMachine.HTMLParser".into(),
+                    file_path: "src/order.rs".into(),
+                    start_line: 30,
+                    end_line: 65,
+                    props_json: "{}".into(),
+                    doc_text: "parses html markup".into(),
+                },
+                NodeInput {
+                    label: "Function".into(),
+                    name: "compute_retry_delay".into(),
+                    qualified_name: "src.retry.compute_retry_delay".into(),
+                    file_path: "src/retry.rs".into(),
+                    start_line: 1,
+                    end_line: 25,
+                    props_json: "{}".into(),
+                    doc_text: "exponential backoff".into(),
+                },
+            ])
+            .unwrap();
+        rebuilt.carry_forward_ingest_state(&v3_path).unwrap();
+        rebuilt.seal_to_delete_mode().unwrap();
+    }
+    let rr = GraphReader::open_immutable_readonly(&v3_rebuild_path).unwrap();
+    let carried = rr
+        .get_neighbors("src.order.OrderStateMachine.HTMLParser", Some("CALLS"), true)
+        .unwrap();
+    assert_eq!(carried.len(), 1);
+    assert!(carried[0].props_json.contains("scip_overlay"));
+
+    // 3. Simulated schema_version = 2 DB (5-column nodes_fts without `segments`) stays readable read-only.
+    {
+        let conn = rusqlite::Connection::open(&v2_path).unwrap();
+        conn.execute_batch(
+            "CREATE TABLE store_meta (k TEXT PRIMARY KEY, v TEXT NOT NULL);
+             INSERT INTO store_meta VALUES ('schema_version', '2');
+             CREATE TABLE nodes (
+               id INTEGER PRIMARY KEY AUTOINCREMENT,
+               label TEXT NOT NULL, name TEXT NOT NULL,
+               qualified_name TEXT NOT NULL UNIQUE,
+               file_path TEXT NOT NULL DEFAULT '',
+               start_line INTEGER NOT NULL DEFAULT 0,
+               end_line INTEGER NOT NULL DEFAULT 0,
+               props_zstd BLOB, props_json TEXT NOT NULL DEFAULT '{}'
+             );
+             CREATE VIRTUAL TABLE nodes_fts USING fts5(name, qualified_name, label, file_path, doc_text);
+             INSERT INTO nodes (label, name, qualified_name, file_path, start_line, end_line)
+               VALUES ('Function', 'legacy_fn', 'src.legacy.legacy_fn', 'src/legacy.rs', 1, 10);
+             INSERT INTO nodes_fts VALUES ('legacy_fn', 'src.legacy.legacy_fn', 'Function', 'src/legacy.rs', 'legacy doc');",
+        )
+        .unwrap();
+    }
+    let v2_reader = GraphReader::open_immutable_readonly(&v2_path).unwrap();
+    assert!(!v2_reader.has_fts_segments_column());
+    let v2_hits = v2_reader.search_nodes("legacy_fn", 5).unwrap();
+    assert_eq!(v2_hits.len(), 1);
+    assert_eq!(v2_hits[0].name, "legacy_fn");
+
+    // 4. Reserved FTS5 keywords (`AND`, `OR`, `NOT`, `NEAR`) must not trigger SQLite syntax errors.
+    assert!(reader.search_nodes("order OR retry NOT missing NEAR foo", 5).is_ok());
+
+    // 5. Existing non-SCIP edge provenance must NOT be overwritten by SCIP overlay upsert.
+    {
+        let mut w = GraphWriter::open(&v3_rebuild_path).unwrap();
+        w.upsert_nodes(&[
+            NodeInput {
+                label: "Function".into(),
+                name: "ast_a".into(),
+                qualified_name: "src.ast.ast_a".into(),
+                file_path: "src/ast.rs".into(),
+                start_line: 1,
+                end_line: 5,
+                props_json: "{}".into(),
+                doc_text: String::new(),
+            },
+            NodeInput {
+                label: "Function".into(),
+                name: "ast_b".into(),
+                qualified_name: "src.ast.ast_b".into(),
+                file_path: "src/ast.rs".into(),
+                start_line: 7,
+                end_line: 10,
+                props_json: "{}".into(),
+                doc_text: String::new(),
+            },
+        ])
+        .unwrap();
+        w.upsert_edges(&[EdgeInput {
+            source_qn: "src.ast.ast_a".into(),
+            target_qn: "src.ast.ast_b".into(),
+            edge_type: "CALLS".into(),
+            url_path: None,
+            local_name: None,
+            props_json: r#"{"confidence":"EXTRACTED","provenance":"ast_call"}"#.into(),
+        }])
+        .unwrap();
+        let overwritten = w
+            .upsert_scip_edges(&[ScipEdgeInput {
+                source_qn: "src.ast.ast_a".into(),
+                target_qn: "src.ast.ast_b".into(),
+                edge_type: "CALLS".into(),
+                local_name: String::new(),
+                props_json: r#"{"confidence":"EXTRACTED","provenance":"scip_overlay"}"#.into(),
+            }])
+            .unwrap();
+        assert_eq!(overwritten, 0, "SCIP upsert must preserve existing AST edge provenance");
+        w.seal_to_delete_mode().unwrap();
+    }
+    let check_ast = GraphReader::open_immutable_readonly(&v3_rebuild_path).unwrap();
+    let ast_edges = check_ast
+        .get_neighbors("src.ast.ast_a", Some("CALLS"), true)
+        .unwrap();
+    assert!(ast_edges[0].props_json.contains("ast_call"));
+}

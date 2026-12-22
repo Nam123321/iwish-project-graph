@@ -15,10 +15,10 @@ pub use lsp_surface::{
     decode_surface, diff_surface, encode_surface, EncodedSurface, LspSurfacePayload, SurfaceDef,
     SurfaceDiff, SURFACE_CODEC_VERSION,
 };
-pub use reader::{GraphReader, NeighborHit, NodeSearchHit, StoreStats};
+pub use reader::{EnclosingSymbolRow, GraphReader, NeighborHit, NodeSearchHit, StoreStats};
 pub use writer::{
     AnnotationInput, CoverageInput, EdgeInput, FileHashInput, GraphWriter, NodeInput,
-    ObservedCallInput,
+    ObservedCallInput, ScipEdgeInput,
 };
 
 /// Canonical error type for `pg-store`.

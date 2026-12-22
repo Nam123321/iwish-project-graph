@@ -15,12 +15,13 @@ use crate::export::{
     IrNode, IrStaleness,
 };
 use crate::CliError;
-use pg_core::{RepoIdentity, StoragePaths};
+use pg_core::{redact_secrets_and_paths, RepoIdentity, StoragePaths};
 use pg_store::{classify_edge_props, extract_provenance_from_props};
 use pg_vault::{
-    evaluate_freshness, list_pattern_entries, read_artifact_bridge, read_handoff_queue,
-    read_timeline, scrub_and_cap_text, ArtifactBridgeRecord, CodeRefSnapshot, FreshnessReport,
-    HandoffRecord, TimelineEvent, VaultPatternEntry, VaultPatternKind,
+    evaluate_freshness, list_pattern_entries, list_session_capsules, read_artifact_bridge,
+    read_handoff_queue, read_timeline, read_vault_routing_index, scrub_and_cap_text,
+    ArtifactBridgeRecord, CodeRefSnapshot, FreshnessReport, HandoffRecord, SessionCapsule,
+    TimelineEvent, VaultPatternEntry, VaultPatternKind,
 };
 use pg_worktree::{
     analyze_graph_with_churn, classify_layer_hint, compute_git_file_churn, is_trivial_god_symbol,
@@ -116,10 +117,95 @@ pub struct WorkbenchVaultPattern {
     pub updated_at: String,
     pub summary: String,
     pub body_md: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub portable_path: Option<String>,
+}
+
+/// Scrubbed portable SessionCapsule payload for Tab 3 (`3. Vault`) Context Picker.
+#[derive(Debug, Clone, Serialize)]
+pub struct WorkbenchSessionCapsule {
+    pub session_id: String,
+    pub harness_id: String,
+    pub title: String,
+    pub summary: String,
+    pub body_md: String,
+    pub repo_id: String,
+    pub git_sha: String,
+    pub branch: String,
+    pub worktree_id: String,
+    pub valid_from_sha: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub superseded_by: Option<String>,
+    pub tags: Vec<String>,
+    pub touched_files: Vec<String>,
+    pub touched_symbols: Vec<String>,
+    pub code_refs: Vec<CodeRefSnapshot>,
+    pub status: String,
+    pub freshness: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub portable_path: Option<String>,
+    pub updated_at: String,
+}
+
+impl WorkbenchSessionCapsule {
+    fn from_capsule(
+        c: SessionCapsule,
+        freshness: String,
+        portable_path: Option<String>,
+    ) -> Self {
+        let title = if c.summary.trim().is_empty() {
+            format!("{}/{}", c.harness_id, c.session_id)
+        } else {
+            c.summary
+                .lines()
+                .map(str::trim)
+                .find(|l| !l.is_empty())
+                .unwrap_or(&c.session_id)
+                .to_string()
+        };
+        let status = if c.superseded_by.is_some() {
+            "superseded".to_string()
+        } else {
+            "active".to_string()
+        };
+        let redact_list = |xs: Vec<String>| -> Vec<String> {
+            xs.into_iter().map(|s| redact_secrets_and_paths(&s)).collect()
+        };
+        let redacted_refs = c
+            .code_refs
+            .into_iter()
+            .map(|r| CodeRefSnapshot {
+                file_path: redact_secrets_and_paths(&r.file_path),
+                symbol_qn: r.symbol_qn.map(|s| redact_secrets_and_paths(&s)),
+                file_sha256: r.file_sha256,
+            })
+            .collect();
+        Self {
+            session_id: c.session_id,
+            harness_id: c.harness_id,
+            title: scrub_and_cap_text(&title, 180),
+            summary: scrub_and_cap_text(&c.summary, 400),
+            body_md: scrub_and_cap_text(&c.body, MAX_HTML_VAULT_BODY_CHARS),
+            repo_id: redact_secrets_and_paths(&c.repo_id),
+            git_sha: redact_secrets_and_paths(&c.git_sha),
+            branch: redact_secrets_and_paths(&c.branch),
+            worktree_id: redact_secrets_and_paths(&c.worktree_id),
+            valid_from_sha: redact_secrets_and_paths(&c.valid_from_sha),
+            superseded_by: c.superseded_by.map(|s| redact_secrets_and_paths(&s)),
+            tags: redact_list(c.tags),
+            touched_files: redact_list(c.touched_files),
+            touched_symbols: redact_list(c.touched_symbols),
+            code_refs: redacted_refs,
+            status,
+            freshness,
+            portable_path,
+            updated_at: redact_secrets_and_paths(&c.updated_at),
+        }
+    }
 }
 
 impl WorkbenchVaultPattern {
-    fn from_entry(entry: VaultPatternEntry) -> Self {
+    fn from_entry(entry: VaultPatternEntry, portable_path: Option<String>) -> Self {
         let body_md = scrub_and_cap_text(&entry.body, MAX_HTML_VAULT_BODY_CHARS);
         Self {
             id: entry.id,
@@ -143,6 +229,7 @@ impl WorkbenchVaultPattern {
             updated_at: entry.updated_at,
             summary: entry.summary,
             body_md,
+            portable_path,
         }
     }
 }
@@ -163,6 +250,8 @@ pub struct HtmlWorkbenchBundle {
     pub freshness: FreshnessReport,
     pub bridge_records: Vec<ArtifactBridgeRecord>,
     pub patterns: BTreeMap<String, Vec<WorkbenchVaultPattern>>,
+    #[serde(default)]
+    pub sessions: Vec<WorkbenchSessionCapsule>,
 }
 
 /// Classifies a repo-relative file path into `"code"`, `"docs"`, or `"meta"` for clean graph layering.
@@ -731,16 +820,60 @@ pub fn build_html_bundle(
     let mut bridge_records = read_artifact_bridge(&paths.vault_root)?;
     bridge_records.sort_by(|a, b| a.pointer_id.cmp(&b.pointer_id));
 
+    let portable_by_id: BTreeMap<String, String> = read_vault_routing_index(&paths.vault_root)
+        .ok()
+        .flatten()
+        .map(|idx| {
+            idx.capsules
+                .into_iter()
+                .filter_map(|c| c.portable_path.map(|pp| (c.capsule_id, pp)))
+                .collect()
+        })
+        .unwrap_or_default();
+    let freshness_by_id: BTreeMap<String, String> = freshness
+        .items
+        .iter()
+        .map(|i| (i.item_id.clone(), i.status.as_str().to_string()))
+        .collect();
+
     let mut patterns = BTreeMap::new();
     for kind in VaultPatternKind::all() {
         let mut entries = list_pattern_entries(&paths.vault_root, Some(kind))?;
         entries.sort_by(|a, b| a.id.cmp(&b.id).then(a.updated_at.cmp(&b.updated_at)));
         let wrapped = entries
             .into_iter()
-            .map(WorkbenchVaultPattern::from_entry)
+            .map(|e| {
+                let cid = match e.kind {
+                    VaultPatternKind::Checkpoint => {
+                        format!("checkpoint:{}:{}", e.harness_id, e.id)
+                    }
+                    other => format!("{}:{}", other.as_str(), e.id),
+                };
+                let pp = portable_by_id.get(&cid).cloned();
+                WorkbenchVaultPattern::from_entry(e, pp)
+            })
             .collect();
         patterns.insert(kind.dir_name().to_string(), wrapped);
     }
+
+    let mut raw_sessions = list_session_capsules(&paths.vault_root)?;
+    raw_sessions.sort_by(|a, b| {
+        a.harness_id
+            .cmp(&b.harness_id)
+            .then_with(|| a.session_id.cmp(&b.session_id))
+    });
+    let sessions = raw_sessions
+        .into_iter()
+        .map(|s| {
+            let cid = format!("session:{}:{}", s.harness_id, s.session_id);
+            let fresh = freshness_by_id
+                .get(&cid)
+                .cloned()
+                .unwrap_or_else(|| "FRESH".to_string());
+            let pp = portable_by_id.get(&cid).cloned();
+            WorkbenchSessionCapsule::from_capsule(s, fresh, pp)
+        })
+        .collect();
 
     Ok(HtmlWorkbenchBundle {
         schema_version: HTML_WORKBENCH_SCHEMA_VERSION.to_string(),
@@ -756,6 +889,7 @@ pub fn build_html_bundle(
         freshness,
         bridge_records,
         patterns,
+        sessions,
     })
 }
 

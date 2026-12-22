@@ -1,17 +1,20 @@
 use crate::ingest::run_ingest;
+use crate::safety::{MAX_MCP_PAYLOAD_CHARS, MAX_MCP_SOURCE_PAYLOAD_CHARS};
 use crate::McpError;
 use pg_core::{
     is_hardlinked_regular_file, is_internal_excluded_dir, is_sensitive_filename,
-    redact_secrets_and_paths, resolve_repo_identity, resolve_storage_paths, to_posix_rel,
-    utc_now_rfc3339, ProjectGraphConfig, RepoIdentity, StoragePaths, WorkspaceJail,
+    read_verified_source_slices, redact_secrets_and_paths, resolve_repo_identity,
+    resolve_storage_paths, to_posix_rel, utc_now_rfc3339, AdaptiveSourceBudget,
+    ProjectGraphConfig, RepoIdentity, StoragePaths, WorkspaceJail,
 };
 use pg_extract::{index_files_with_reader, index_workspace};
 use pg_store::{classify_edge_props, extract_provenance_from_props, GraphReader};
 use pg_vault::{
     create_checkpoint_with_options, evaluate_freshness, link_vault_to_graph, list_pattern_entries,
-    publish_session_capsule, read_artifact_bridge, read_handoff_queue, scan_native_artifacts,
-    search_vault, truncate_chars, CheckpointInput, FreshnessStatus, SessionCapsule,
-    VaultPatternKind, VaultSearchFilters,
+    publish_session_capsule, read_artifact_bridge, read_handoff_queue, read_vault_routing_index,
+    rebuild_vault_routing_index, scan_native_artifacts, search_vault, snapshot_code_refs,
+    truncate_chars, CheckpointInput, FreshnessStatus, SessionCapsule, VaultPatternKind,
+    VaultSearchFilters, DEFAULT_ROUTING_INDEX_MAX_BYTES,
 };
 use pg_worktree::{
     analyze_overlay_with_repo, classify_layer_hint, compare_overlays, detect_git_delta,
@@ -32,6 +35,7 @@ static BASE_TMP_SEQ: AtomicU64 = AtomicU64::new(0);
 pub struct ToolExecutionOutcome {
     pub payload: Value,
     pub is_error: bool,
+    pub max_payload_chars: usize,
 }
 
 impl ToolExecutionOutcome {
@@ -39,6 +43,15 @@ impl ToolExecutionOutcome {
         Self {
             payload,
             is_error: false,
+            max_payload_chars: MAX_MCP_PAYLOAD_CHARS,
+        }
+    }
+
+    fn ok_with_budget(payload: Value, max_payload_chars: usize) -> Self {
+        Self {
+            payload,
+            is_error: false,
+            max_payload_chars,
         }
     }
 
@@ -46,6 +59,7 @@ impl ToolExecutionOutcome {
         Self {
             payload: json!({ "error": message.into() }),
             is_error: true,
+            max_payload_chars: MAX_MCP_PAYLOAD_CHARS,
         }
     }
 }
@@ -251,6 +265,7 @@ pub fn execute_tool(
 ) -> Result<ToolExecutionOutcome, McpError> {
     match name {
         "pg_context" => handle_pg_context(project_root, args),
+        "pg_locate" => handle_pg_locate(project_root, args),
         "pg_search" => handle_pg_search(project_root, args),
         "pg_callers" => handle_pg_callers(project_root, args),
         "pg_trace" => handle_pg_trace(project_root, args),
@@ -1208,9 +1223,21 @@ fn handle_pg_checkpoint(project_root: &Path, args: &Value) -> Result<ToolExecuti
     };
 
     if pattern_arg.eq_ignore_ascii_case("session") {
+        let touched_files = string_vec_arg(args, "touched_files");
+        let touched_symbols = string_vec_arg(args, "touched_symbols");
+        let code_refs = snapshot_code_refs(
+            &ctx.identity.worktree_root,
+            &touched_files,
+            &touched_symbols,
+        );
         let capsule = SessionCapsule {
+            schema_version: 2,
             session_id: session_id.clone(),
             harness_id: harness_id.clone(),
+            repo_id: ctx.identity.repo_id.clone(),
+            git_sha: ctx.identity.head_sha.clone(),
+            valid_from_sha: ctx.identity.head_sha.clone(),
+            superseded_by: None,
             branch: args
                 .get("branch")
                 .and_then(|v| v.as_str())
@@ -1226,9 +1253,13 @@ fn handle_pg_checkpoint(project_root: &Path, args: &Value) -> Result<ToolExecuti
                 .and_then(|v| v.as_str())
                 .unwrap_or("")
                 .to_string(),
-            touched_files: string_vec_arg(args, "touched_files"),
-            touched_symbols: string_vec_arg(args, "touched_symbols"),
+            tags: string_vec_arg(args, "tags"),
+            touched_files,
+            touched_symbols,
             annotations: string_vec_arg(args, "annotations"),
+            code_refs,
+            truncated: false,
+            untrusted_data: true,
             updated_at: args
                 .get("updated_at")
                 .and_then(|v| v.as_str())
@@ -1243,6 +1274,12 @@ fn handle_pg_checkpoint(project_root: &Path, args: &Value) -> Result<ToolExecuti
                 .to_string(),
         };
         let capsule_path = publish_session_capsule(&ctx.paths.vault_root, &capsule)?;
+        let _ = rebuild_vault_routing_index(
+            &ctx.identity.worktree_root,
+            &ctx.paths.vault_root,
+            &ctx.identity.repo_id,
+            DEFAULT_ROUTING_INDEX_MAX_BYTES,
+        );
         let sync_index = args
             .get("sync_index")
             .and_then(|v| v.as_bool())
@@ -1338,6 +1375,12 @@ fn handle_pg_checkpoint(project_root: &Path, args: &Value) -> Result<ToolExecuti
         None,
         summary_opt.as_deref(),
     )?;
+    let _ = rebuild_vault_routing_index(
+        &ctx.identity.worktree_root,
+        &ctx.paths.vault_root,
+        &ctx.identity.repo_id,
+        DEFAULT_ROUTING_INDEX_MAX_BYTES,
+    );
     Ok(ToolExecutionOutcome::ok(json!(outcome)))
 }
 
@@ -1374,15 +1417,21 @@ fn handle_pg_context(project_root: &Path, args: &Value) -> Result<ToolExecutionO
         .and_then(|v| v.as_u64())
         .unwrap_or(6)
         .clamp(1, 20) as usize;
-    let max_chars = args
-        .get("max_chars")
+    let include_source = args
+        .get("include_source")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false);
+    let max_files_override = args
+        .get("max_files")
         .and_then(|v| v.as_u64())
-        .unwrap_or(4_000)
-        .clamp(500, 5_000) as usize;
+        .map(|n| (n as usize).clamp(1, 12));
+    let requested_max_chars = args.get("max_chars").and_then(|v| v.as_u64()).map(|n| n as usize);
     let harness_filter = args.get("harness_id").and_then(|v| v.as_str());
     let kind_filter = args.get("kind").and_then(|v| v.as_str());
     let branch_filter = args.get("branch").and_then(|v| v.as_str());
     let worktree_filter = args.get("worktree_id").and_then(|v| v.as_str());
+    let session_filter = args.get("session_id").and_then(|v| v.as_str());
+    let tags_filter = string_vec_arg(args, "tags");
     let focus_files = string_vec_arg(args, "files");
 
     let ctx = resolve_context(project_root)?;
@@ -1394,6 +1443,11 @@ fn handle_pg_context(project_root: &Path, args: &Value) -> Result<ToolExecutionO
     let mut neighbors: Vec<Value> = Vec::new();
     let mut communities: Vec<Value> = Vec::new();
     let mut god_nodes: Vec<Value> = Vec::new();
+    let mut source_slices: Vec<Value> = Vec::new();
+    let mut source_budget_opt: Option<AdaptiveSourceBudget> = None;
+    let mut effective_max_chars = requested_max_chars
+        .unwrap_or(4_000)
+        .clamp(500, MAX_MCP_PAYLOAD_CHARS);
 
     if mode != "vault" && mode != "bridge" && ctx.paths.base_db_path.is_file() {
         graph_indexed = true;
@@ -1411,18 +1465,93 @@ fn handle_pg_context(project_root: &Path, args: &Value) -> Result<ToolExecutionO
         } else {
             format!("{task} {}", focus_files.join(" "))
         };
-        let hits = overlay.search_nodes(&search_query, 8)?;
+        let hits = overlay.search_nodes_corroborated(&search_query, 8)?;
         let mut top_qns = Vec::new();
+        type FileSpansEntry = (Vec<(i64, i64)>, Vec<String>);
+        let mut file_spans: BTreeMap<String, FileSpansEntry> = BTreeMap::new();
+        let mut file_order: Vec<String> = Vec::new();
         for hit in hits {
             top_qns.push(hit.qualified_name.clone());
+            if !hit.file_path.is_empty() {
+                if !file_spans.contains_key(&hit.file_path) {
+                    file_order.push(hit.file_path.clone());
+                }
+                let entry = file_spans
+                    .entry(hit.file_path.clone())
+                    .or_insert_with(|| (Vec::new(), Vec::new()));
+                if hit.start_line >= 1 {
+                    let end_line = hit.end_line.max(hit.start_line);
+                    entry.0.push((hit.start_line, end_line));
+                }
+                entry.1.push(hit.qualified_name.clone());
+            }
             graph_hits.push(json!({
                 "qualified_name": redact_secrets_and_paths(&hit.qualified_name),
                 "label": hit.label,
                 "file_path": redact_secrets_and_paths(&hit.file_path),
                 "start_line": hit.start_line,
+                "end_line": hit.end_line,
                 "community_id": analytics.node_community.get(&hit.qualified_name),
                 "is_god_node": god_set.contains(hit.qualified_name.as_str()),
             }));
+        }
+
+        if include_source {
+            let indexed_files = overlay.indexed_file_count()?;
+            let budget = AdaptiveSourceBudget::for_indexed_files(indexed_files);
+            let max_files = max_files_override.unwrap_or(budget.default_max_files);
+            effective_max_chars = requested_max_chars
+                .unwrap_or(budget.max_output_chars)
+                .clamp(500, budget.max_output_chars.min(MAX_MCP_SOURCE_PAYLOAD_CHARS));
+            source_budget_opt = Some(budget);
+
+            for focus in &focus_files {
+                let norm: String = focus
+                    .trim()
+                    .replace('\\', "/")
+                    .split('/')
+                    .filter(|seg| !seg.is_empty() && *seg != ".")
+                    .collect::<Vec<_>>()
+                    .join("/");
+                if !norm.is_empty() && !file_spans.contains_key(&norm) {
+                    file_order.push(norm.clone());
+                    file_spans.insert(norm, (Vec::new(), Vec::new()));
+                }
+            }
+
+            let jail = WorkspaceJail::new(&ctx.identity.worktree_root)?;
+            for rel_path in file_order.into_iter().take(max_files) {
+                let (spans, syms) = file_spans.remove(&rel_path).unwrap_or_default();
+                let expected_sha = overlay.get_file_hash(&rel_path)?;
+                match read_verified_source_slices(
+                    &jail,
+                    &rel_path,
+                    expected_sha.as_deref(),
+                    &spans,
+                    &syms,
+                    budget.gap_threshold,
+                    budget.max_chars_per_file,
+                ) {
+                    Ok(slices) => {
+                        for slice in slices {
+                            source_slices.push(serde_json::to_value(slice)?);
+                        }
+                    }
+                    Err(err) => {
+                        source_slices.push(json!({
+                            "file_path": redact_secrets_and_paths(&rel_path),
+                            "start_line": 0,
+                            "end_line": 0,
+                            "freshness": "missing",
+                            "ranges_trustworthy": false,
+                            "numbered_lines": "",
+                            "symbols": syms,
+                            "redacted": true,
+                            "notice": redact_secrets_and_paths(&err.to_string()),
+                        }));
+                    }
+                }
+            }
         }
 
         let mut seen_edges = BTreeSet::new();
@@ -1504,17 +1633,26 @@ fn handle_pg_context(project_root: &Path, args: &Value) -> Result<ToolExecutionO
     let delta_opt = ctx.paths.delta_db_path.is_file().then_some(ctx.paths.delta_db_path.as_path());
     let base_opt = ctx.paths.base_db_path.is_file().then_some(ctx.paths.base_db_path.as_path());
     let all_patterns_ctx = list_pattern_entries(&ctx.paths.vault_root, None)?;
+    let all_sessions_ctx = pg_vault::list_session_capsules(&ctx.paths.vault_root)?;
     let mut superseded_ids: BTreeSet<String> = BTreeSet::new();
     let mut superseded_doc_ids: BTreeSet<String> = BTreeSet::new();
     for p in &all_patterns_ctx {
         if p.superseded_by.is_some() || p.status == "superseded" {
-            superseded_ids.insert(format!("{}:{}", p.kind.as_str(), p.id));
             let doc_id = match p.kind {
                 VaultPatternKind::Checkpoint => {
                     format!("checkpoint:{}:{}", p.harness_id, p.id)
                 }
                 other => format!("{}:{}", other.as_str(), p.id),
             };
+            superseded_ids.insert(doc_id.clone());
+            superseded_ids.insert(format!("{}:{}", p.kind.as_str(), p.id));
+            superseded_doc_ids.insert(doc_id);
+        }
+    }
+    for s in &all_sessions_ctx {
+        if s.superseded_by.is_some() {
+            let doc_id = format!("session:{}:{}", s.harness_id, s.session_id);
+            superseded_ids.insert(doc_id.clone());
             superseded_doc_ids.insert(doc_id);
         }
     }
@@ -1524,6 +1662,21 @@ fn handle_pg_context(project_root: &Path, args: &Value) -> Result<ToolExecutionO
         base_opt,
         delta_opt,
     )?;
+    let freshness_by_id: BTreeMap<String, String> = freshness
+        .items
+        .iter()
+        .map(|i| (i.item_id.clone(), i.status.as_str().to_string()))
+        .collect();
+    let portable_by_id: BTreeMap<String, String> = read_vault_routing_index(&ctx.paths.vault_root)
+        .ok()
+        .flatten()
+        .map(|idx| {
+            idx.capsules
+                .into_iter()
+                .filter_map(|c| c.portable_path.map(|pp| (c.capsule_id, pp)))
+                .collect()
+        })
+        .unwrap_or_default();
     let stale_alerts: Vec<Value> = freshness
         .items
         .into_iter()
@@ -1546,6 +1699,8 @@ fn handle_pg_context(project_root: &Path, args: &Value) -> Result<ToolExecutionO
         kind: kind_filter.map(ToString::to_string),
         branch: branch_filter.map(ToString::to_string),
         worktree_id: worktree_filter.map(ToString::to_string),
+        session_id: session_filter.map(ToString::to_string),
+        tags: tags_filter.clone(),
     };
     let mut vault_hits: Vec<Value> = search_vault(
         &ctx.paths.vault_root,
@@ -1557,14 +1712,25 @@ fn handle_pg_context(project_root: &Path, args: &Value) -> Result<ToolExecutionO
     .filter(|env| !superseded_doc_ids.contains(&env.data.doc_id))
     .take(limit)
     .map(|env| {
-        json!({
-            "doc_id": env.data.doc_id,
+        let doc_id = env.data.doc_id;
+        let fresh_status = freshness_by_id
+            .get(&doc_id)
+            .map(String::as_str)
+            .unwrap_or("FRESH");
+        let portable_path = portable_by_id.get(&doc_id).cloned();
+        let mut item = json!({
+            "doc_id": doc_id,
             "kind": env.data.kind,
             "title": truncate_chars(&env.data.title, 120),
             "snippet": truncate_chars(&env.data.snippet, 180),
+            "freshness": fresh_status,
             "untrusted_data": true,
             "provenance": env.provenance,
-        })
+        });
+        if let (Some(obj), Some(pp)) = (item.as_object_mut(), portable_path) {
+            obj.insert("portable_path".to_string(), json!(pp));
+        }
+        item
     })
     .collect();
 
@@ -1572,25 +1738,87 @@ fn handle_pg_context(project_root: &Path, args: &Value) -> Result<ToolExecutionO
         for pat in all_patterns_ctx
             .into_iter()
             .filter(|p| {
+                let tags_ok = tags_filter.is_empty()
+                    || tags_filter.iter().all(|req| {
+                        let rl = req.trim().to_ascii_lowercase();
+                        p.tags.iter().any(|t| t.to_ascii_lowercase() == rl)
+                    });
                 p.superseded_by.is_none()
                     && p.status != "superseded"
                     && harness_filter.is_none_or(|h| p.harness_id == h)
                     && kind_filter.is_none_or(|k| p.kind.as_str() == k)
                     && branch_filter.is_none_or(|b| p.branch == b)
                     && worktree_filter.is_none_or(|w| p.worktree_id == w)
+                    && session_filter.is_none_or(|s| p.session_id == s)
+                    && tags_ok
             })
             .take(4)
         {
-            vault_hits.push(json!({
-                "doc_id": format!("{}:{}", pat.kind.as_str(), pat.id),
+            let doc_id = match pat.kind {
+                VaultPatternKind::Checkpoint => {
+                    format!("checkpoint:{}:{}", pat.harness_id, pat.id)
+                }
+                other => format!("{}:{}", other.as_str(), pat.id),
+            };
+            let fresh_status = freshness_by_id
+                .get(&doc_id)
+                .map(String::as_str)
+                .unwrap_or("FRESH");
+            let mut item = json!({
+                "doc_id": doc_id,
                 "kind": pat.kind.as_str(),
                 "title": truncate_chars(&pat.title, 120),
                 "snippet": truncate_chars(&pat.summary, 180),
+                "freshness": fresh_status,
                 "valid_from_sha": pat.valid_from_sha,
                 "superseded_by": pat.superseded_by,
                 "untrusted_data": true,
                 "provenance": format!("vault:pattern:{}", pat.kind.as_str()),
-            }));
+            });
+            if let (Some(obj), Some(pp)) = (item.as_object_mut(), portable_by_id.get(&doc_id)) {
+                obj.insert("portable_path".to_string(), json!(pp));
+            }
+            vault_hits.push(item);
+        }
+        if vault_hits.len() < 4 && kind_filter.is_none_or(|k| k == "session") {
+            for sess in all_sessions_ctx
+                .into_iter()
+                .filter(|s| {
+                    let tags_ok = tags_filter.is_empty()
+                        || tags_filter.iter().all(|req| {
+                            let rl = req.trim().to_ascii_lowercase();
+                            s.tags.iter().any(|t| t.to_ascii_lowercase() == rl)
+                        });
+                    s.superseded_by.is_none()
+                        && harness_filter.is_none_or(|h| s.harness_id == h)
+                        && branch_filter.is_none_or(|b| s.branch == b)
+                        && worktree_filter.is_none_or(|w| s.worktree_id == w)
+                        && session_filter.is_none_or(|sid| s.session_id == sid)
+                        && tags_ok
+                })
+                .take(4usize.saturating_sub(vault_hits.len()))
+            {
+                let doc_id = format!("session:{}:{}", sess.harness_id, sess.session_id);
+                let fresh_status = freshness_by_id
+                    .get(&doc_id)
+                    .map(String::as_str)
+                    .unwrap_or("FRESH");
+                let mut item = json!({
+                    "doc_id": doc_id,
+                    "kind": "session",
+                    "title": truncate_chars(&sess.summary, 120),
+                    "snippet": truncate_chars(&sess.body, 180),
+                    "freshness": fresh_status,
+                    "valid_from_sha": sess.valid_from_sha,
+                    "superseded_by": sess.superseded_by,
+                    "untrusted_data": true,
+                    "provenance": "vault:session",
+                });
+                if let (Some(obj), Some(pp)) = (item.as_object_mut(), portable_by_id.get(&doc_id)) {
+                    obj.insert("portable_path".to_string(), json!(pp));
+                }
+                vault_hits.push(item);
+            }
         }
     }
 
@@ -1647,17 +1875,34 @@ fn handle_pg_context(project_root: &Path, args: &Value) -> Result<ToolExecutionO
         "profiles": profiles,
         "living_implicit_spec": living_implicit_spec,
     });
+    if include_source {
+        if let Some(obj) = payload.as_object_mut() {
+            obj.insert("source_slices".to_string(), json!(source_slices));
+            if let Some(b) = source_budget_opt {
+                obj.insert("source_budget".to_string(), serde_json::to_value(b)?);
+            }
+        }
+    }
+
+    let payload_cap = if include_source {
+        effective_max_chars.min(MAX_MCP_SOURCE_PAYLOAD_CHARS)
+    } else {
+        effective_max_chars.min(MAX_MCP_PAYLOAD_CHARS)
+    };
 
     // Enforce caller's `max_chars` budget deterministically across all payload arrays.
     let fits_budget = |v: &Value| -> Result<bool, McpError> {
-        Ok(serde_json::to_string(v)?.chars().count() <= max_chars)
+        Ok(serde_json::to_string(v)?.chars().count() <= payload_cap)
     };
     if !fits_budget(&payload)? {
         if let Some(obj) = payload.as_object_mut() {
             for clear_key in ["neighbors", "communities", "god_nodes", "profiles"] {
                 obj.insert(clear_key.to_string(), json!([]));
                 if fits_budget(&Value::Object(obj.clone()))? {
-                    return Ok(ToolExecutionOutcome::ok(Value::Object(obj.clone())));
+                    return Ok(ToolExecutionOutcome::ok_with_budget(
+                        Value::Object(obj.clone()),
+                        payload_cap,
+                    ));
                 }
             }
             for arr_key in [
@@ -1666,7 +1911,11 @@ fn handle_pg_context(project_root: &Path, args: &Value) -> Result<ToolExecutionO
                 "open_handoffs",
                 "native_artifacts",
                 "stale_alerts",
+                "source_slices",
             ] {
+                if !obj.contains_key(arr_key) {
+                    continue;
+                }
                 loop {
                     let popped = obj
                         .get_mut(arr_key)
@@ -1677,7 +1926,10 @@ fn handle_pg_context(project_root: &Path, args: &Value) -> Result<ToolExecutionO
                         break;
                     }
                     if fits_budget(&Value::Object(obj.clone()))? {
-                        return Ok(ToolExecutionOutcome::ok(Value::Object(obj.clone())));
+                        return Ok(ToolExecutionOutcome::ok_with_budget(
+                            Value::Object(obj.clone()),
+                            payload_cap,
+                        ));
                     }
                 }
             }
@@ -1689,7 +1941,51 @@ fn handle_pg_context(project_root: &Path, args: &Value) -> Result<ToolExecutionO
         }
     }
 
-    Ok(ToolExecutionOutcome::ok(payload))
+    Ok(ToolExecutionOutcome::ok_with_budget(payload, payload_cap))
+}
+
+fn handle_pg_locate(project_root: &Path, args: &Value) -> Result<ToolExecutionOutcome, McpError> {
+    let targets = string_vec_arg(args, "targets");
+    if targets.is_empty() {
+        return Ok(ToolExecutionOutcome::err(
+            "missing required non-empty array 'targets'",
+        ));
+    }
+    if targets.len() > 50 {
+        return Ok(ToolExecutionOutcome::err("targets exceeds maximum of 50"));
+    }
+    let include_neighbors = args
+        .get("include_neighbors")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false);
+    let compact = args
+        .get("compact")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false);
+
+    let ctx = resolve_context(project_root)?;
+    let reader = match open_overlay_or_err(&ctx.paths)? {
+        Ok(r) => r,
+        Err(outcome) => return Ok(outcome),
+    };
+    let hits = reader.locate_enclosing_symbols(
+        &ctx.identity.worktree_root,
+        &targets,
+        include_neighbors,
+    )?;
+    let compact_lines: Vec<String> = hits.iter().map(|h| h.compact_ref.clone()).collect();
+    if compact {
+        Ok(ToolExecutionOutcome::ok(json!({
+            "count": compact_lines.len(),
+            "compact_lines": compact_lines,
+        })))
+    } else {
+        Ok(ToolExecutionOutcome::ok(json!({
+            "count": hits.len(),
+            "hits": hits,
+            "compact_lines": compact_lines,
+        })))
+    }
 }
 
 fn handle_pg_analyze(project_root: &Path, args: &Value) -> Result<ToolExecutionOutcome, McpError> {

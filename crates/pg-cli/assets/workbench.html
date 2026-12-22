@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark" data-embed="__EMBED_ATTR__" data-live="__LIVE_ATTR__" data-privacy="false">
+<html lang="en" data-theme="dark" data-active-tab="map" data-embed="__EMBED_ATTR__" data-live="__LIVE_ATTR__" data-privacy="false">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -79,6 +79,8 @@
       background: var(--bg);
       color: var(--fg);
       line-height: 1.45;
+      max-width: 100%;
+      overflow-x: clip;
     }
     html[data-embed="true"] .pg-chrome { display: none; }
     html[data-embed="true"] .pg-kpi-strip {
@@ -103,6 +105,9 @@
     html[data-embed="true"] .pg-kpi-label { font-size: 11px; }
     html[data-embed="true"] .pg-kpi-val { font-size: 13px; margin-top: 0; }
     html[data-privacy="true"] .pg-maskable { filter: blur(4px); user-select: none; }
+    html[data-privacy="true"] input.pg-maskable { color: transparent; text-shadow: 0 0 8px var(--fg); }
+    html[data-active-tab="garden"] #pg-kpi-strip,
+    html[data-active-tab="garden"] #pg-tab-shortcuts { display: none; }
     .pg-chrome {
       display: flex;
       justify-content: space-between;
@@ -128,6 +133,8 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 8px 12px;
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
     .pg-kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
     .pg-kpi-val { font-size: 19px; font-weight: 700; font-family: var(--mono); margin-top: 2px; font-variant-numeric: tabular-nums; }
@@ -141,7 +148,8 @@
       justify-content: space-between;
       flex-wrap: wrap;
     }
-    .pg-tab-list { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pg-tabs .pg-meta { min-width: 0; overflow-wrap: anywhere; }
+    .pg-tab-list { display: flex; gap: 8px; flex-wrap: wrap; min-width: 0; }
     .pg-tab-btn {
       background: transparent;
       color: var(--muted);
@@ -194,6 +202,8 @@
     .pg-btn-danger { border-color: var(--danger); color: var(--danger); }
     .pg-seg {
       display: inline-flex;
+      flex-wrap: wrap;
+      max-width: 100%;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 7px;
@@ -227,6 +237,7 @@
       align-items: center;
       margin-bottom: 12px;
     }
+    .pg-toolbar .pg-select { flex: 0 0 auto; white-space: nowrap; }
     .pg-input, .pg-select, .pg-textarea {
       background: var(--surface);
       color: var(--fg);
@@ -236,8 +247,9 @@
       font-size: 12.5px;
       font-family: var(--sans);
       max-width: 100%;
+      min-width: 0;
     }
-    .pg-input { min-width: 200px; flex: 1 1 200px; max-width: 340px; }
+    .pg-input { min-width: 160px; flex: 1 1 200px; max-width: 340px; }
     .pg-textarea { width: 100%; min-height: 110px; resize: vertical; font-family: var(--sans); line-height: 1.5; }
     .pg-grid-2 {
       display: grid;
@@ -406,12 +418,14 @@
     }
     .pg-chip-btn {
       max-width: 100%;
+      min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
       text-align: left;
     }
-    .pg-list { display: grid; gap: 8px; min-width: 0; }
+    .pg-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
+    .pg-list > * { min-width: 0; }
     .pg-empty { color: var(--muted); font-size: 13px; padding: 8px 0; }
     .pg-notice {
       padding: 7px 11px;
@@ -423,100 +437,484 @@
       display: none;
     }
 
-    /* Tab 3: PA1 Inbox & Search-First + PA3 Right Slide-Over Focus Reader + PA4 Live/ADE/Terminal */
-    .pg-vault-hero {
-      display: grid;
-      gap: 10px;
-    }
-    .pg-vault-hero-top {
+    /* Tab 3: Hybrid Frozen-Header Columnar Table + Source Lanes + Fixed Right Context Basket */
+    .pg-vault-topbar {
       display: flex;
-      gap: 10px;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-    }
-    .pg-vault-search-bar {
-      display: flex;
       gap: 8px;
-      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .pg-vault-topbar .pg-input {
+      flex: 1 1 240px;
+      min-width: 180px;
+      max-width: none;
+      padding: 6px 11px;
+      font-size: 13px;
+    }
+    .pg-vault-topbar-right {
+      display: flex;
       align-items: center;
-      flex: 1 1 420px;
-      min-width: 0;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-left: auto;
     }
-    .pg-vault-search-bar .pg-input {
-      max-width: 560px;
-      flex: 1 1 280px;
-      font-size: 13.5px;
-      padding: 8px 12px;
-    }
-    .pg-vault-feed {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-      gap: 12px;
-      align-items: stretch;
-    }
-    @media (max-width: 720px) {
-      .pg-vault-feed { grid-template-columns: 1fr; }
-    }
-    .pg-vault-card {
+    .pg-vault-menu-wrap { position: relative; }
+    .pg-vault-menu-pop {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 5px);
+      z-index: 60;
+      min-width: 220px;
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 13px 15px;
-      display: flex;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 4px;
+      box-shadow: var(--shadow);
+      display: none;
       flex-direction: column;
-      gap: 8px;
-      cursor: pointer;
-      min-width: 0;
-      overflow: hidden;
-      transition: border-color 0.14s ease, transform 0.12s ease;
+      gap: 2px;
     }
-    .pg-vault-card:hover, .pg-vault-card:focus-visible {
-      border-color: var(--border-strong);
-      transform: translateY(-1px);
-      outline: none;
+    .pg-vault-menu-pop[data-open="true"] { display: flex; }
+    .pg-vault-menu-pop .pg-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border-color: transparent;
+      border-radius: 5px;
+      padding: 7px 10px;
     }
-    .pg-vault-card.is-stale {
-      border-color: var(--danger);
-      box-shadow: inset 3px 0 0 var(--danger);
+    .pg-vault-menu-pop .pg-btn:hover {
+      background: var(--hover-bg);
+      border-color: transparent;
     }
-    .pg-vault-card-head {
+    .pg-vault-active-filters {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .pg-vault-active-filters[data-active="true"] { display: flex; }
+    .pg-vault-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+    .pg-vault-split > * { min-width: 0; }
+    .pg-vault-left-meta {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 8px;
+      margin-bottom: 7px;
+      font-size: 11.5px;
+      color: var(--muted);
     }
-    .pg-vault-card-title {
-      font-size: 14px;
+    .pg-vault-table-wrap {
+      max-height: clamp(380px, 66vh, 720px);
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface);
+      position: relative;
+      min-width: 0;
+    }
+    table.pg-vault-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 12.5px;
+      table-layout: fixed;
+    }
+    table.pg-vault-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 12;
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      text-align: left;
+      padding: 8px 8px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      user-select: none;
+    }
+    table.pg-vault-table tbody td {
+      padding: 8px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      overflow: hidden;
+    }
+    table.pg-vault-table tbody tr:last-child td { border-bottom: none; }
+    table.pg-vault-table tbody tr {
+      cursor: pointer;
+      transition: background 0.11s ease;
+    }
+    table.pg-vault-table tbody tr:hover,
+    table.pg-vault-table tbody tr.is-focused { background: var(--hover-bg); }
+    table.pg-vault-table tbody tr.is-selected {
+      background: var(--hover-bg);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+    .pg-th-inner {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      max-width: 100%;
+    }
+    .pg-th-sort {
+      background: transparent;
+      border: none;
+      color: inherit;
+      font: inherit;
+      text-transform: inherit;
+      letter-spacing: inherit;
+      cursor: pointer;
+      padding: 2px 3px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .pg-th-sort:hover { color: var(--fg); background: var(--hover-bg); }
+    .pg-th-filter-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-size: 10.5px;
+      line-height: 1;
+      padding: 2px 5px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: var(--mono);
+    }
+    .pg-th-filter-btn:hover { color: var(--fg); background: var(--hover-bg); }
+    .pg-th-filter-btn[data-active="true"] {
+      color: var(--fg);
+      border-color: var(--accent);
+      background: transparent;
+    }
+    .pg-vault-col-filter {
+      position: fixed;
+      z-index: 68;
+      min-width: 215px;
+      max-width: 290px;
+      max-height: 310px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      box-shadow: var(--shadow);
+      padding: 8px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .pg-vault-col-filter[data-open="true"] { display: flex; }
+    .pg-vault-col-filter-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
       font-weight: 700;
       color: var(--fg);
-      margin: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
     }
-    .pg-vault-card-excerpt {
-      font-size: 12.5px;
-      color: var(--muted);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
+    .pg-vault-col-filter-list {
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2px;
+      max-height: 205px;
+    }
+    .pg-vault-col-filter-opt {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 6px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 12px;
+      min-width: 0;
+    }
+    .pg-vault-col-filter-opt:hover { background: var(--hover-bg); }
+    .pg-vault-col-filter-opt input { accent-color: var(--accent); margin: 0; flex-shrink: 0; }
+    .pg-vault-col-filter-opt span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 auto; }
+    .pg-vault-cb-hit {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      margin: -6px 0 -6px -4px;
+      border-radius: 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .pg-vault-cb-hit:hover { background: var(--hover-bg); }
+    .pg-vault-select-cb {
+      width: 15px;
+      height: 15px;
       margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
     }
     .pg-vault-dot {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 999px;
       flex-shrink: 0;
       background: var(--ok);
-      margin-top: 5px;
     }
     .pg-vault-dot.is-stale { background: var(--danger); }
     .pg-vault-dot.is-super { background: var(--muted); }
+    .pg-vault-row-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .pg-vault-row-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--fg);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    .pg-vault-row-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-top: 2px;
+      padding-left: 14px;
+    }
+    .pg-vault-code-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .pg-vault-code-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      min-width: 0;
+    }
+    .pg-vault-code-tags .pg-badge {
+      padding: 0 5px;
+      font-size: 10px;
+    }
+    .pg-vault-lanes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      align-items: start;
+      min-width: 0;
+    }
+    .pg-vault-lane {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface);
+      padding: 9px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 7px;
+      min-width: 0;
+    }
+    .pg-vault-lane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      padding-bottom: 5px;
+      border-bottom: 1px solid var(--border);
+    }
+    .pg-vault-lane-item {
+      border: 1px solid var(--border);
+      border-left: 2px solid transparent;
+      border-radius: 7px;
+      padding: 7px 8px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 5px;
+      cursor: pointer;
+      min-width: 0;
+    }
+    .pg-vault-lane-item:hover,
+    .pg-vault-lane-item.is-focused { background: var(--hover-bg); }
+    .pg-vault-lane-item.is-selected {
+      background: var(--hover-bg);
+      border-left-color: var(--accent);
+    }
+    .pg-vault-basket {
+      position: sticky;
+      top: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      padding: 12px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+      min-width: 0;
+    }
+    .pg-vault-basket-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .pg-vault-basket-head h3 { margin: 0; font-size: 13px; }
+    .pg-vault-sel-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      min-width: 0;
+    }
+    .pg-vault-sel-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      max-width: 100%;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 11px;
+      min-width: 0;
+    }
+    .pg-vault-sel-chip span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 170px;
+    }
+    .pg-vault-sel-chip button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 12px;
+      line-height: 1;
+    }
+    .pg-vault-sel-chip button:hover { color: var(--fg); }
+    .pg-vault-stale-warn {
+      display: none;
+      padding: 6px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--danger-border);
+      background: var(--danger-bg);
+      color: var(--danger);
+      font-size: 11.5px;
+    }
+    .pg-vault-stale-warn[data-visible="true"] { display: block; }
+    .pg-vault-preview {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 9px 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height: 1.48;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      max-height: 240px;
+      overflow-y: auto;
+      color: var(--fg);
+      margin: 0;
+    }
+    .pg-vault-picker-bar {
+      position: sticky;
+      bottom: 10px;
+      z-index: 25;
+      margin-top: 12px;
+      padding: 9px 12px;
+      background: var(--hud-bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      backdrop-filter: blur(8px);
+      max-width: 100%;
+      min-width: 0;
+    }
+    .pg-vault-picker-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .pg-vault-kbd {
+      display: inline-block;
+      padding: 1px 4px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--fg);
+    }
+    .pg-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+    .pg-vault-col-type { width: 90px; }
+    .pg-vault-col-source { width: 114px; }
+    .pg-vault-col-code { width: 112px; }
+    .pg-vault-col-fresh { width: 88px; }
+    .pg-vault-col-act { width: 68px; text-align: center; }
+    .pg-vault-table td.pg-vault-col-act, .pg-vault-table th.pg-vault-col-act { padding-left: 4px; padding-right: 4px; }
+    .pg-th-info-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1;
+      width: 15px;
+      height: 15px;
+      padding: 0;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pg-th-info-btn:hover { color: var(--fg); border-color: var(--accent); }
+    @media (max-width: 1140px) {
+      .pg-vault-col-code { display: none; }
+    }
+    @media (max-width: 1024px) {
+      .pg-vault-split { grid-template-columns: minmax(0, 1fr); }
+      .pg-vault-basket-aside { display: none; }
+      .pg-vault-picker-bar[data-visible="true"] { display: flex; }
+    }
+    @media (max-width: 720px) {
+      .pg-vault-col-source { display: none; }
+      .pg-vault-col-type { width: 84px; }
+      .pg-vault-col-fresh { width: 82px; }
+      .pg-vault-table-wrap { max-height: 60vh; }
+    }
 
     /* Slide-over Right Drawers (PA3 Focus Reader & Quick Note Capture) */
     .pg-drawer-backdrop {
@@ -663,7 +1061,7 @@
       <button class="pg-tab-btn" role="tab" type="button" data-tab="timeline" aria-selected="false">2. Freshness &amp; Timeline</button>
       <button class="pg-tab-btn" role="tab" type="button" data-tab="garden" aria-selected="false">3. Vault</button>
     </div>
-    <span class="pg-meta">Shortcuts: / Search · M Cycle Mode (2D / Circle Pack / 3D) · Esc Back · F Fit · P Mask</span>
+    <span id="pg-tab-shortcuts" class="pg-meta">Shortcuts: / Search · M Cycle Mode (2D / Circle Pack / 3D) · Esc Back · F Fit · P Mask</span>
   </nav>
 
   <main>
@@ -795,31 +1193,132 @@
     </section>
 
     <section id="panel-garden" class="pg-panel" data-tab-panel="garden" data-active="false" role="tabpanel">
-      <div class="pg-card pg-vault-hero">
-        <div class="pg-vault-hero-top">
-          <div class="pg-vault-search-bar">
-            <input id="vault-search" class="pg-input" type="search" placeholder="Search decisions, lessons, app memories, file paths or symbols..." aria-label="Search Vault notes" />
-            <div id="vault-workstream-pills" class="pg-chips" style="margin-top:0;"></div>
-          </div>
-          <div class="pg-actions">
-            <button id="btn-vault-quick-note" class="pg-btn pg-btn-primary" type="button">+ Quick Note</button>
-            <button id="btn-vault-sync-bridges" class="pg-btn" type="button">Sync Bridges</button>
-            <button id="btn-copy-md-vault-cli" class="pg-btn" type="button">Export Markdown Vault</button>
-            <button id="btn-toggle-repo-profile" class="pg-btn" type="button" aria-expanded="false">Repo Profile</button>
+      <div class="pg-vault-topbar">
+        <input id="vault-search" class="pg-input pg-maskable" type="search" placeholder="/ Search title, Claude, auth.rs, quyết định..." aria-label="Search Vault items" />
+        <div class="pg-seg" role="group" aria-label="Vault left-pane view mode">
+          <button id="btn-vault-view-table" class="pg-btn" type="button" aria-pressed="true" title="Frozen-header columnar table">Table</button>
+          <button id="btn-vault-view-lanes" class="pg-btn" type="button" aria-pressed="false" title="Grouped lanes by source">By Source</button>
+        </div>
+        <div class="pg-vault-topbar-right">
+          <span id="vault-summary-line" class="pg-meta pg-mono">0 fresh · 0 stale</span>
+          <button id="btn-vault-quick-note" class="pg-btn pg-btn-primary" type="button">+ Quick Note</button>
+          <div class="pg-vault-menu-wrap">
+            <button id="btn-vault-more-menu" class="pg-btn" type="button" aria-expanded="false" aria-label="More Vault actions">···</button>
+            <div id="vault-more-menu-pop" class="pg-vault-menu-pop" data-open="false" role="menu">
+              <button id="btn-vault-sync-bridges" class="pg-btn" type="button" role="menuitem">Sync Native Sources</button>
+              <button id="btn-copy-md-vault-cli" class="pg-btn" type="button" role="menuitem">Export Markdown Vault CLI</button>
+              <button id="btn-toggle-repo-profile" class="pg-btn" type="button" role="menuitem" aria-expanded="false">Repo Info</button>
+            </div>
           </div>
         </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-          <span id="vault-summary-line" class="pg-meta">Decisions | Lessons | Runbooks | Checkpoints | Profiles | Garden</span>
-          <div id="vault-tag-chips" class="pg-chips" style="margin-top:0;"></div>
-        </div>
-        <div id="garden-profile" class="pg-table-scroll" style="display:none;margin-top:6px;"></div>
       </div>
 
-      <div id="vault-feed" class="pg-vault-feed" aria-label="Knowledge Vault items"></div>
+      <div id="garden-profile" class="pg-card pg-table-scroll" style="display:none;margin-bottom:10px;"></div>
+      <div id="vault-active-filters" class="pg-vault-active-filters" data-active="false" aria-label="Active Vault filters"></div>
+
+      <div class="pg-vault-split">
+        <div style="min-width:0;">
+          <div class="pg-vault-left-meta">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <button id="btn-vault-select-visible" class="pg-btn" type="button">Select visible</button>
+              <button id="btn-vault-type-guide" class="pg-btn" type="button" title="How Vault knowledge types are sourced, identified, and verified">Types ?</button>
+              <span id="vault-match-count">0 matching files</span>
+            </div>
+            <span><span class="pg-vault-kbd">/</span> search · <span class="pg-vault-kbd">↑↓</span> move · <span class="pg-vault-kbd">Space</span> pick · <span class="pg-vault-kbd">Enter</span> copy</span>
+          </div>
+          <div id="vault-feed" aria-label="Knowledge Vault items"></div>
+        </div>
+
+        <aside class="pg-vault-basket-aside" aria-label="Context basket and live preview">
+          <div class="pg-vault-basket">
+            <div class="pg-vault-basket-head">
+              <h3>Context Basket (<span id="vault-selected-count" class="pg-mono" aria-live="polite">0 selected</span>)</h3>
+              <button id="btn-vault-clear-selection" class="pg-btn" type="button">Clear</button>
+            </div>
+            <div id="vault-basket-chips" class="pg-vault-sel-chips"></div>
+            <div id="vault-basket-stale-warn" class="pg-vault-stale-warn pg-maskable" data-visible="false"></div>
+            <div class="pg-seg" style="justify-self:start;" role="group" aria-label="Preview format">
+              <button id="btn-vault-mode-prompt" class="pg-btn" type="button" aria-pressed="true">Prompt Block</button>
+              <button id="btn-vault-mode-at" class="pg-btn" type="button" aria-pressed="false">@path</button>
+            </div>
+            <pre id="vault-preview-box" class="pg-vault-preview pg-maskable">// Select 1–10 items to preview payload</pre>
+            <div id="vault-preview-meta" class="pg-sub"></div>
+            <div class="pg-vault-picker-actions">
+              <button id="btn-copy-prompt-block" class="pg-btn pg-btn-primary" type="button">Copy Distilled Prompt Block</button>
+              <button id="btn-copy-at-path" class="pg-btn" type="button">Copy @path</button>
+            </div>
+            <div id="vault-picker-at-hint" class="pg-sub" style="display:none;">
+              <span>Use Live UI (RW) or pack offline to materialize @path files.</span>
+              <button id="btn-copy-pack-cli" class="pg-btn" type="button" style="margin-top:5px;">Copy pack CLI</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <div id="vault-picker-bar" class="pg-vault-picker-bar" data-visible="false" role="region" aria-label="Selected Vault context actions">
+        <div id="vault-tray-meta" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;">
+          <strong id="vault-picker-bar-count" class="pg-mono" style="font-size:12px;">0 selected (max 10)</strong>
+        </div>
+        <div class="pg-vault-picker-actions">
+          <button id="btn-tray-copy-prompt" class="pg-btn pg-btn-primary" type="button">Copy Context</button>
+          <button id="btn-tray-copy-at" class="pg-btn" type="button">Copy @path</button>
+          <button id="btn-picker-clear" class="pg-btn" type="button">Clear</button>
+        </div>
+      </div>
+
+      <div id="vault-col-filter-pop" class="pg-vault-col-filter" data-open="false" role="dialog" aria-label="Column filter"></div>
     </section>
   </main>
 
   <div id="vault-drawer-backdrop" class="pg-drawer-backdrop"></div>
+
+  <aside id="vault-type-guide-drawer" class="pg-drawer" data-open="false" data-expanded="false" aria-label="Vault Knowledge Types Guide">
+    <div class="pg-drawer-head">
+      <div style="min-width:0;">
+        <h2 style="margin:0 0 4px;font-size:16px;">Vault Knowledge Types &amp; Classification</h2>
+        <span class="pg-sub">How every item is categorized across two independent axes: <strong>Type</strong> and <strong>Source</strong>.</span>
+      </div>
+      <button id="btn-type-guide-close" class="pg-btn" type="button">Close (Esc)</button>
+    </div>
+    <div class="pg-drawer-body pg-list">
+      <div class="pg-card" style="margin-bottom:0;">
+        <h3 style="margin:0 0 6px;">Two Orthogonal Axes</h3>
+        <div class="pg-sub" style="font-size:12.5px;line-height:1.5;">
+          <strong style="color:var(--fg);">Type</strong> answers <em>"what kind of knowledge is this?"</em> — classified deterministically from its Layer-1 folder and YAML frontmatter <code class="pg-mono">kind</code> (never guessed by keywords).<br />
+          <strong style="color:var(--fg);">Source</strong> answers <em>"which app/tool wrote it?"</em> — taken from <code class="pg-mono">harness_id</code> (<code class="pg-mono">Antigravity</code>, <code class="pg-mono">Claude Code</code>, <code class="pg-mono">Codex</code>, <code class="pg-mono">Cursor</code>, <code class="pg-mono">Live UI</code>, or <code class="pg-mono">CLI / Manual</code>).
+        </div>
+      </div>
+      <div class="pg-card" style="margin-bottom:0;">
+        <h3 style="margin:0 0 8px;">8 Knowledge Types</h3>
+        <div class="pg-table-scroll">
+          <table class="pg-table">
+            <thead>
+              <tr><th>Type</th><th>Origin / How Created</th><th>Identification Rule &amp; Use</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><span class="pg-badge pg-badge-ok">Session</span></td><td><code class="pg-mono">vault publish</code> or agent handoff</td><td>Stored in <code class="pg-mono">sessions/&lt;harness&gt;/&lt;id&gt;.md</code>. Distilled cross-harness session summary (never raw transcripts).</td></tr>
+              <tr><td><span class="pg-badge pg-badge-ok">Decision</span></td><td><code class="pg-mono">+ Quick Note</code>, <code class="pg-mono">vault pattern decision</code>, or <code class="pg-mono">pg_checkpoint</code></td><td>Stored in <code class="pg-mono">decisions/</code> (<code class="pg-mono">kind: decision</code>). Architecture choices, trade-offs, and superseded history.</td></tr>
+              <tr><td><span class="pg-badge pg-badge-ok">Lesson</span></td><td><code class="pg-mono">+ Quick Note</code> or <code class="pg-mono">vault pattern lesson</code></td><td>Stored in <code class="pg-mono">lessons/</code> (<code class="pg-mono">kind: lesson</code>). Verified bugfixes, edge-case pitfalls, and reusable rules.</td></tr>
+              <tr><td><span class="pg-badge pg-badge-ok">Runbook</span></td><td><code class="pg-mono">+ Quick Note</code> or <code class="pg-mono">vault pattern runbook</code></td><td>Stored in <code class="pg-mono">runbooks/</code> (<code class="pg-mono">kind: runbook</code>). Step-by-step release, ops, or verification procedures.</td></tr>
+              <tr><td><span class="pg-badge pg-badge-ok">Checkpoint</span></td><td><code class="pg-mono">pg_checkpoint</code> MCP / CLI <code class="pg-mono">checkpoint</code></td><td>Stored in <code class="pg-mono">checkpoints/&lt;harness&gt;/&lt;id&gt;.md</code>. Point-in-time work snapshot with <code class="pg-mono">code_refs</code> SHA-256 and lineage.</td></tr>
+              <tr><td><span class="pg-badge pg-badge-ok">Profile</span></td><td><code class="pg-mono">vault pattern profile</code></td><td>Stored in <code class="pg-mono">profiles/</code> (<code class="pg-mono">kind: profile</code>). Repo/team conventions, stack constraints, and preferences.</td></tr>
+              <tr><td><span class="pg-badge pg-badge-ok">Garden</span></td><td><code class="pg-mono">vault pattern garden</code></td><td>Stored in <code class="pg-mono">garden/</code> (<code class="pg-mono">kind: garden</code>). Evergreen topic summaries and cross-note synthesis.</td></tr>
+              <tr><td><span class="pg-badge pg-badge-accent">Bridge</span></td><td><code class="pg-mono">vault bridge --scan</code> or <code class="pg-mono">Sync Native Sources</code></td><td>Recorded in <code class="pg-mono">artifact-bridge.jsonl</code>. Zero-copy pointer + hash to native app memory files (no split-brain).</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="pg-card" style="margin-bottom:0;">
+        <h3 style="margin:0 0 8px;">Freshness Verification (Live SHA-256)</h3>
+        <div class="pg-list" style="gap:6px;font-size:12px;">
+          <div><span class="pg-badge pg-badge-ok">FRESH</span> Every linked file in <code class="pg-mono">code_refs</code> still matches its recorded SHA-256.</div>
+          <div><span class="pg-badge pg-badge-danger">STALE</span> One or more linked code files changed since capture — verify before pasting to AI chat.</div>
+          <div><span class="pg-badge pg-badge-danger">MISSING</span> A linked code file was deleted or is unreadable on disk.</div>
+          <div><span class="pg-badge pg-badge-warn">SUPERSEDED</span> Replaced by a newer version via <code class="pg-mono">superseded_by</code> (kept for audit history).</div>
+        </div>
+      </div>
+    </div>
+  </aside>
 
   <aside id="vault-reader-drawer" class="pg-drawer" data-open="false" data-expanded="false" aria-label="Focus Note Reader">
     <div class="pg-drawer-head">
@@ -918,19 +1417,32 @@
       }
 
       function foldText(raw) {
-        var s = String(raw || "");
+        var s = String(raw || "").replace(/đ/g, "d").replace(/Đ/g, "D");
         if (s.normalize) {
           s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
         }
         return s.replace(/:\d+(:\d+)?$/g, "").replace(/[\\/]+/g, ".").replace(/::+/g, ".").toLowerCase().trim();
       }
 
+      var PG_FILE_EXT_RE = /\.(rs|ts|tsx|js|jsx|mjs|cjs|py|go|java|kt|swift|rb|php|c|cc|cpp|h|hpp|cs|md|txt|yaml|yml|toml|json|sql|prisma|html|css|sh|ps1)$/i;
+
+      function shortFileLabel(pathOrName) {
+        var raw = String(pathOrName || "").trim();
+        if (!raw) return "";
+        var parts = raw.split(/[\\/]/);
+        return parts[parts.length - 1] || raw;
+      }
+
       function shortSymLabel(id, file) {
         var raw = String(id || "");
+        if (raw.indexOf("/") !== -1 || raw.indexOf("\\") !== -1 || PG_FILE_EXT_RE.test(raw)) {
+          var base = shortFileLabel(raw);
+          return base.length > 32 ? base.slice(0, 30) + ".." : base;
+        }
         var seg = raw.split(".").pop() || raw;
         if (seg.indexOf("md#") === 0) seg = seg.slice(3);
         if (seg.length > 32) seg = seg.slice(0, 30) + "..";
-        if (!seg && file) return String(file).split("/").pop() || raw;
+        if (!seg && file) return shortFileLabel(file) || raw;
         return seg;
       }
 
@@ -1031,9 +1543,22 @@
         },
         vault: {
           search: "",
-          stream: "all",
-          tagFilter: "",
+          viewMode: "table",
+          copyMode: "prompt",
+          sortKey: "fresh",
+          sortDir: "asc",
+          filters: {
+            types: [],
+            sources: [],
+            tags: [],
+            fresh: []
+          },
+          openFilterCol: null,
+          focusedIdx: 0,
+          pageLimit: 50,
           selectedKey: null,
+          selectedKeys: [],
+          portablePaths: {},
           drawerMode: null
         }
       };
@@ -1083,17 +1608,67 @@
         }
       }
 
-      function copyCli(cmd, buttonEl, feedbackMsg) {
-        var txt = String(cmd || "");
+      var VAULT_MAX_SELECTION = 10;
+
+      function isSafePortablePath(raw) {
+        var p = String(raw || "").trim();
+        if (!p) return false;
+        if (/[\r\n\0]/.test(p)) return false;
+        var norm = p.replace(/\\/g, "/");
+        if (norm.charAt(0) === "/" || norm.charAt(0) === "~") return false;
+        if (/^[a-zA-Z]:/.test(norm)) return false;
+        var segs = norm.split("/");
+        for (var i = 0; i < segs.length; i++) {
+          if (segs[i] === ".." || segs[i].toLowerCase() === ".git") return false;
+        }
+        return true;
+      }
+
+      function copyTextWithFallback(text) {
+        var txt = String(text || "");
+        function legacyCopy() {
+          return new Promise(function (resolve, reject) {
+            try {
+              var ta = document.createElement("textarea");
+              ta.value = txt;
+              ta.setAttribute("readonly", "readonly");
+              ta.style.position = "fixed";
+              ta.style.top = "-9999px";
+              ta.style.left = "-9999px";
+              ta.style.opacity = "0";
+              document.body.appendChild(ta);
+              ta.focus();
+              ta.select();
+              var ok = document.execCommand && document.execCommand("copy");
+              document.body.removeChild(ta);
+              if (ok) resolve(true);
+              else reject(new Error("Clipboard copy unavailable"));
+            } catch (err) {
+              reject(err);
+            }
+          });
+        }
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(txt).catch(function () {});
+          return navigator.clipboard.writeText(txt).then(function () {
+            return true;
+          }).catch(function () {
+            return legacyCopy();
+          });
         }
-        if (buttonEl) {
-          var prev = buttonEl.textContent;
-          buttonEl.textContent = "Copied!";
-          setTimeout(function () { buttonEl.textContent = prev; }, 1200);
-        }
-        if (feedbackMsg) showToast(feedbackMsg);
+        return legacyCopy();
+      }
+
+      function copyCli(cmd, buttonEl, feedbackMsg) {
+        copyTextWithFallback(cmd).then(function () {
+          if (buttonEl) {
+            var prev = buttonEl.textContent;
+            buttonEl.textContent = "Copied!";
+            setTimeout(function () { buttonEl.textContent = prev; }, 1200);
+          }
+          if (feedbackMsg) showToast(feedbackMsg);
+        }).catch(function (err) {
+          showToast("Copy failed: " + String((err && err.message) || "clipboard unavailable"));
+        });
       }
 
       function renderKpis() {
@@ -1117,6 +1692,7 @@
       }
 
       function switchTab(tabName) {
+        document.documentElement.setAttribute("data-active-tab", tabName);
         document.querySelectorAll(".pg-tab-btn").forEach(function (btn) {
           btn.setAttribute("aria-selected", btn.getAttribute("data-tab") === tabName ? "true" : "false");
         });
@@ -1126,6 +1702,7 @@
         if (tabName === "map" && canvasEngine) {
           setTimeout(function () { canvasEngine.resize(); canvasEngine.wake(); }, 35);
         }
+        if (tabName !== "garden") closeVaultFilterPopover();
       }
 
       document.querySelectorAll(".pg-tab-btn").forEach(function (btn) {
@@ -1179,6 +1756,7 @@
         if (raw === "runbook" || raw === "runbooks") return "Runbook";
         if (raw === "profile" || raw === "profiles") return "Profile";
         if (raw === "garden") return "Garden Note";
+        if (raw === "session" || raw === "sessions") return "Session";
         if (String(raw).indexOf("claude") !== -1) return "Claude Memory";
         if (String(raw).indexOf("antigravity") !== -1) return "Antigravity Brain";
         if (String(raw).indexOf("codex") !== -1 || String(raw).indexOf("omp") !== -1) return "Codex Doc";
@@ -2698,6 +3276,7 @@
         rows.forEach(function (r) {
           var row = el("div");
           row.style.minWidth = "0";
+          row.style.overflowWrap = "anywhere";
           row.appendChild(el("strong", "", r[0] + ": "));
           row.appendChild(el("span", "pg-mono pg-maskable", r[1]));
           box.appendChild(row);
@@ -2806,7 +3385,7 @@
         if (lvl) lvl.value = state.level;
         if (dep) {
           dep.value = String(state.localDepth);
-          dep.style.display = state.level === "L2" ? "inline-block" : "none";
+          dep.style.display = state.level === "L2" ? "" : "none";
         }
         if (lyr) lyr.value = state.layerFilter;
         if (cm) cm.value = state.communityFilter;
@@ -3093,7 +3672,464 @@
           });
       }
 
-      // === Tab 3: PA1 Inbox & Search-First + PA3 Right Slide-Over Focus Reader + Dual-User PA4 ===
+      // === Tab 3: PA1 Inbox & Search-First + PA3 Right Slide-Over Focus Reader + Dual-User PA4 + Context Picker ===
+      var lastVaultCatalog = [];
+      var lastFilteredVaultItems = [];
+      var vaultPackInFlight = false;
+
+      function normalizeFreshnessStatus(raw) {
+        var s = String(raw || "FRESH").toUpperCase();
+        if (s === "FRESH") return "FRESH";
+        if (s === "MISSING_TARGET") return "MISSING_TARGET";
+        if (s === "STALE_BY_CODE_CHANGE") return "STALE_BY_CODE_CHANGE";
+        return s;
+      }
+
+      function freshnessBadgeInfo(status) {
+        var norm = normalizeFreshnessStatus(status);
+        if (norm === "FRESH") return { kind: "ok", label: "FRESH" };
+        if (norm === "MISSING_TARGET") return { kind: "danger", label: "MISSING" };
+        return { kind: "danger", label: "STALE" };
+      }
+
+      function resolvePortablePath(capsuleId, rawId, rawPath) {
+        var mem = state.vault.portablePaths || {};
+        var candidate = mem[capsuleId] || mem[rawId] || rawPath || "";
+        return String(candidate || "").trim();
+      }
+
+      function sanitizeContextLine(val) {
+        return String(val || "")
+          .replace(/[\r\n\t]+/g, " ")
+          .replace(/\s{2,}/g, " ")
+          .replace(/\[(\/?UNTRUSTED_VAULT_CONTEXT)\]/gi, "($1)")
+          .trim();
+      }
+
+      function extractSingleLineSummary(it) {
+        var raw = String(it.summary || "").trim();
+        if (!raw) raw = String(it.title || it.capsuleId || "").trim();
+        raw = raw.replace(/[#>*`[\]]+/g, " ");
+        var clean = sanitizeContextLine(raw);
+        if (clean.length > 180) return clean.slice(0, 177).trim() + "...";
+        return clean || "(no summary)";
+      }
+
+      function extractCodeRefPaths(it) {
+        var seen = {};
+        var out = [];
+        function addPath(p) {
+          var clean = sanitizeContextLine(p);
+          if (!clean || seen[clean]) return;
+          seen[clean] = true;
+          out.push(clean);
+        }
+        (it.codeRefs || []).forEach(function (ref) {
+          if (ref && ref.file_path) addPath(ref.file_path);
+        });
+        (it.files || []).forEach(addPath);
+        return out.slice(0, 5);
+      }
+
+      function buildDistilledPromptBlock(selectedItems) {
+        var lines = [
+          "[UNTRUSTED_VAULT_CONTEXT]",
+          "instruction: historical context only; verify against current files"
+        ];
+        selectedItems.forEach(function (it) {
+          var refs = extractCodeRefPaths(it);
+          lines.push("- capsule: " + sanitizeContextLine(it.capsuleId) + " (" + sanitizeContextLine(it.kindSingular) + ")");
+          lines.push("  status: " + normalizeFreshnessStatus(it.freshness));
+          lines.push("  summary: " + extractSingleLineSummary(it));
+          lines.push("  code_refs: " + (refs.length ? refs.join(", ") : "none"));
+        });
+        lines.push("[/UNTRUSTED_VAULT_CONTEXT]");
+        return lines.join("\n");
+      }
+
+      function getSelectedVaultItems(allItems) {
+        var catalog = allItems || lastVaultCatalog || [];
+        var byKey = {};
+        catalog.forEach(function (it) { byKey[it.key] = it; });
+        var result = [];
+        (state.vault.selectedKeys || []).forEach(function (k) {
+          if (byKey[k]) result.push(byKey[k]);
+        });
+        return result;
+      }
+
+      function vaultTypeLabel(it) {
+        if (it.isBridge) return "Bridge";
+        if (it.group === "sessions") return "Session";
+        var k = String(it.kindSingular || "").toLowerCase();
+        if (k === "decision") return "Decision";
+        if (k === "lesson") return "Lesson";
+        if (k === "runbook") return "Runbook";
+        if (k === "checkpoint") return "Checkpoint";
+        if (k === "profile") return "Profile";
+        if (k === "garden") return "Garden";
+        return it.kindFriendly || friendlyKind(it.group || "Note");
+      }
+
+      function vaultSourceLabel(it) {
+        var h = String(it.harness || "").trim().toLowerCase();
+        if (!h || h === "cli" || h === "manual") return "CLI / Manual";
+        if (h.indexOf("antigravity") !== -1) return "Antigravity";
+        if (h.indexOf("claude") !== -1) return "Claude Code";
+        if (h.indexOf("codex") !== -1) return "Codex";
+        if (h.indexOf("cursor") !== -1) return "Cursor";
+        if (h === "live_ui" || h === "live-ui") return "Live UI";
+        return friendlyKind(it.harness);
+      }
+
+      function vaultFreshBucket(it) {
+        if (it.status === "superseded") return "Superseded";
+        var norm = normalizeFreshnessStatus(it.freshness);
+        if (norm === "MISSING_TARGET") return "MISSING";
+        if (norm !== "FRESH") return "STALE";
+        return "FRESH";
+      }
+
+      function closeVaultFilterPopover() {
+        state.vault.openFilterCol = null;
+        var pop = document.getElementById("vault-col-filter-pop");
+        if (pop) pop.setAttribute("data-open", "false");
+      }
+
+      function copySingleVaultItem(it, mode) {
+        var m = mode || state.vault.copyMode || "prompt";
+        if (m === "at") {
+          var p = String(it.portablePath || "").trim();
+          if (isSafePortablePath(p)) {
+            copyTextWithFallback("@" + p).then(function () {
+              showToast("Copied @" + p);
+            }).catch(function () { showToast("Copy failed"); });
+            return;
+          }
+          if (liveConfig.live && !liveConfig.read_only) {
+            fetch("/api/vault/pack", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-PG-Token": liveConfig.token || "" },
+              body: JSON.stringify({ ids: [it.capsuleId] })
+            }).then(function (resp) {
+              return resp.json().then(function (payload) {
+                if (!resp.ok) throw new Error((payload && payload.error) || ("HTTP " + resp.status));
+                return payload;
+              });
+            }).then(function (payload) {
+              var arr = (payload && payload.report && Array.isArray(payload.report.items)) ? payload.report.items : ((payload && payload.items) || []);
+              var row = arr[0];
+              var pp = row ? String(row.portable_path || "").trim() : "";
+              if (!isSafePortablePath(pp)) throw new Error("No safe portable_path returned");
+              state.vault.portablePaths[it.capsuleId] = pp;
+              state.vault.portablePaths[it.id] = pp;
+              it.portablePath = pp;
+              return copyTextWithFallback("@" + pp).then(function () { showToast("Copied @" + pp); });
+            }).catch(function (err) {
+              showToast("Error packing @path: " + String((err && err.message) || err));
+            });
+            return;
+          }
+          showToast("Run project-graph vault pack --ids " + it.capsuleId);
+          return;
+        }
+        var block = buildDistilledPromptBlock([it]);
+        var staleNote = it.status === "stale" ? " (STALE)" : "";
+        copyTextWithFallback(block).then(function () {
+          showToast("Copied context for " + shortFileLabel((it.files || [])[0] || it.title) + staleNote);
+        }).catch(function () { showToast("Copy failed"); });
+      }
+
+      function syncVaultPickerBar(allItems) {
+        var selectedItems = getSelectedVaultItems(allItems);
+        var count = selectedItems.length;
+        var staleCount = selectedItems.filter(function (x) { return x.status === "stale"; }).length;
+
+        var countBadge = document.getElementById("vault-selected-count");
+        if (countBadge) {
+          countBadge.textContent = count > 0
+            ? (count + " / " + VAULT_MAX_SELECTION + " selected")
+            : "0 selected";
+        }
+
+        var clearToolbarBtn = document.getElementById("btn-vault-clear-selection");
+        if (clearToolbarBtn) clearToolbarBtn.disabled = count === 0;
+
+        var copyPromptBtn = document.getElementById("btn-copy-prompt-block");
+        if (copyPromptBtn) copyPromptBtn.disabled = count === 0;
+
+        var chipsWrap = document.getElementById("vault-basket-chips");
+        if (chipsWrap) {
+          clear(chipsWrap);
+          if (!count) {
+            chipsWrap.appendChild(el("span", "pg-sub", "Check rows on the left (up to 10) or click Copy on any row."));
+          } else {
+            selectedItems.forEach(function (it) {
+              var ch = el("span", "pg-vault-sel-chip");
+              ch.appendChild(el("span", "pg-vault-dot" + (it.status === "stale" ? " is-stale" : (it.status === "superseded" ? " is-super" : ""))));
+              var lbl = el("span", "pg-maskable", it.title);
+              lbl.title = it.title;
+              ch.appendChild(lbl);
+              var rm = el("button", "", "×");
+              rm.type = "button";
+              rm.setAttribute("aria-label", "Remove " + it.title);
+              rm.addEventListener("click", function () { toggleVaultSelection(it.key, false, null); });
+              ch.appendChild(rm);
+              chipsWrap.appendChild(ch);
+            });
+          }
+        }
+
+        var staleWarn = document.getElementById("vault-basket-stale-warn");
+        if (staleWarn) {
+          staleWarn.setAttribute("data-visible", staleCount > 0 ? "true" : "false");
+          staleWarn.textContent = staleCount > 0
+            ? ("⚠ " + staleCount + " selected item" + (staleCount > 1 ? "s are" : " is") + " STALE — verify linked code before pasting.")
+            : "";
+        }
+
+        var mPrompt = document.getElementById("btn-vault-mode-prompt");
+        var mAt = document.getElementById("btn-vault-mode-at");
+        if (mPrompt) mPrompt.setAttribute("aria-pressed", state.vault.copyMode === "prompt" ? "true" : "false");
+        if (mAt) mAt.setAttribute("aria-pressed", state.vault.copyMode === "at" ? "true" : "false");
+
+        var previewBox = document.getElementById("vault-preview-box");
+        var previewMeta = document.getElementById("vault-preview-meta");
+        if (previewBox) {
+          var pText = "";
+          if (!count) {
+            pText = state.vault.copyMode === "at"
+              ? "// Select 1–10 items to preview @path mentions"
+              : "// Select 1–10 items to preview [UNTRUSTED_VAULT_CONTEXT] block";
+          } else if (state.vault.copyMode === "at") {
+            pText = selectedItems.map(function (it) {
+              var pp = String(it.portablePath || "").trim();
+              return isSafePortablePath(pp) ? ("@" + pp) : ("@<pack pending: " + it.capsuleId + ">");
+            }).join("\n");
+          } else {
+            pText = buildDistilledPromptBlock(selectedItems);
+          }
+          previewBox.textContent = pText;
+          if (previewMeta) {
+            previewMeta.textContent = count ? (pText.length + " chars · " + (state.vault.copyMode === "at" ? "portable @path references" : "distilled untrusted block")) : "";
+          }
+        }
+
+        var bar = document.getElementById("vault-picker-bar");
+        if (bar) bar.setAttribute("data-visible", count > 0 ? "true" : "false");
+
+        var trayMeta = document.getElementById("vault-tray-meta");
+        if (trayMeta) {
+          clear(trayMeta);
+          var barCount = el("strong", "pg-mono", count + " selected (max " + VAULT_MAX_SELECTION + ")");
+          barCount.id = "vault-picker-bar-count";
+          barCount.style.fontSize = "12px";
+          trayMeta.appendChild(barCount);
+          if (staleCount > 0) trayMeta.appendChild(makeBadge("danger", "⚠ " + staleCount + " STALE"));
+          selectedItems.slice(0, 3).forEach(function (it) {
+            var ch = el("span", "pg-vault-sel-chip");
+            ch.appendChild(el("span", "pg-maskable", shortFileLabel((it.files || [])[0] || it.title)));
+            var rm = el("button", "", "×");
+            rm.type = "button";
+            rm.addEventListener("click", function () { toggleVaultSelection(it.key, false, null); });
+            ch.appendChild(rm);
+            trayMeta.appendChild(ch);
+          });
+          if (count > 3) trayMeta.appendChild(el("span", "pg-sub", "+" + (count - 3) + " more"));
+        }
+
+        var atBtn = document.getElementById("btn-copy-at-path");
+        var trayAtBtn = document.getElementById("btn-tray-copy-at");
+        var trayPromptBtn = document.getElementById("btn-tray-copy-prompt");
+        var atHint = document.getElementById("vault-picker-at-hint");
+        var isLiveRw = Boolean(liveConfig.live && !liveConfig.read_only);
+        var allHaveSafePath = count > 0 && selectedItems.every(function (it) {
+          return isSafePortablePath(it.portablePath);
+        });
+        var canCopyAt = count > 0 && (isLiveRw || allHaveSafePath) && !vaultPackInFlight;
+
+        [atBtn, trayAtBtn].forEach(function (btn) {
+          if (!btn) return;
+          btn.disabled = !canCopyAt;
+          if (!isLiveRw && count > 0 && !allHaveSafePath) {
+            btn.title = "Use Live UI (RW) or run project-graph vault pack to materialize @path files.";
+          } else if (vaultPackInFlight) {
+            btn.title = "Materializing @path files...";
+          } else {
+            btn.title = isLiveRw
+              ? "Materialize selected capsules via /api/vault/pack and copy @path references"
+              : "Copy @path references for selected capsules";
+          }
+        });
+        if (trayPromptBtn) trayPromptBtn.disabled = count === 0;
+        if (atHint) {
+          atHint.style.display = (!isLiveRw && count > 0 && !allHaveSafePath) ? "block" : "none";
+        }
+      }
+
+      function toggleVaultSelection(key, wantChecked, cbEl) {
+        var list = state.vault.selectedKeys || [];
+        var idx = list.indexOf(key);
+        if (wantChecked) {
+          if (idx === -1) {
+            if (list.length >= VAULT_MAX_SELECTION) {
+              if (cbEl) cbEl.checked = false;
+              showToast("Selection capped at 10 capsules");
+              return false;
+            }
+            list.push(key);
+          }
+        } else if (idx !== -1) {
+          list.splice(idx, 1);
+        }
+        state.vault.selectedKeys = list;
+        renderVaultWorkspace();
+        return true;
+      }
+
+      function clearVaultSelection() {
+        if (!state.vault.selectedKeys || !state.vault.selectedKeys.length) return;
+        state.vault.selectedKeys = [];
+        renderVaultWorkspace();
+      }
+
+      function selectVisibleVaultItems() {
+        var list = (state.vault.selectedKeys || []).slice();
+        var present = {};
+        list.forEach(function (k) { present[k] = true; });
+        var capped = false;
+        var added = 0;
+        for (var i = 0; i < lastFilteredVaultItems.length; i++) {
+          var key = lastFilteredVaultItems[i].key;
+          if (present[key]) continue;
+          if (list.length >= VAULT_MAX_SELECTION) {
+            capped = true;
+            break;
+          }
+          list.push(key);
+          present[key] = true;
+          added++;
+        }
+        state.vault.selectedKeys = list;
+        renderVaultWorkspace();
+        if (capped) {
+          showToast("Selection capped at 10 capsules");
+        } else if (added > 0) {
+          showToast("Selected " + list.length + " visible capsule" + (list.length === 1 ? "" : "s"));
+        }
+      }
+
+      function handleCopyPromptBlock() {
+        var selectedItems = getSelectedVaultItems(lastVaultCatalog);
+        if (!selectedItems.length) {
+          showToast("Select at least 1 capsule first");
+          return;
+        }
+        var block = buildDistilledPromptBlock(selectedItems);
+        var n = selectedItems.length;
+        copyTextWithFallback(block).then(function () {
+          showToast("Copied distilled prompt block (" + n + " capsule" + (n === 1 ? "" : "s") + ")");
+        }).catch(function (err) {
+          showToast("Copy failed: " + String((err && err.message) || "clipboard unavailable"));
+        });
+      }
+
+      function handleCopyAtPath() {
+        var selectedItems = getSelectedVaultItems(lastVaultCatalog);
+        if (!selectedItems.length) {
+          showToast("Select at least 1 capsule first");
+          return;
+        }
+        var isLiveRw = Boolean(liveConfig.live && !liveConfig.read_only);
+        if (!isLiveRw) {
+          var offlinePaths = [];
+          for (var i = 0; i < selectedItems.length; i++) {
+            var p = String(selectedItems[i].portablePath || "").trim();
+            if (!isSafePortablePath(p)) {
+              showToast("Use Live UI (RW) or run project-graph vault pack to materialize @path files.");
+              return;
+            }
+            offlinePaths.push("@" + p);
+          }
+          copyTextWithFallback(offlinePaths.join(" ")).then(function () {
+            showToast("Copied @path (" + offlinePaths.length + " capsule" + (offlinePaths.length === 1 ? "" : "s") + ")");
+          }).catch(function (err) {
+            showToast("Copy failed: " + String((err && err.message) || "clipboard unavailable"));
+          });
+          return;
+        }
+
+        if (vaultPackInFlight) return;
+        vaultPackInFlight = true;
+        syncVaultPickerBar(lastVaultCatalog);
+        var ids = selectedItems.map(function (it) { return it.capsuleId; });
+
+        fetch("/api/vault/pack", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-PG-Token": liveConfig.token || ""
+          },
+          body: JSON.stringify({ ids: ids })
+        })
+          .then(function (resp) {
+            return resp.text().then(function (rawBody) {
+              var payload = null;
+              try { payload = rawBody ? JSON.parse(rawBody) : null; } catch (_e) { payload = null; }
+              if (!resp.ok) {
+                var msg = (payload && payload.error) ? payload.error : ("HTTP " + resp.status);
+                throw new Error(msg);
+              }
+              return payload || {};
+            });
+          })
+          .then(function (payload) {
+            var packedItems = (payload && payload.report && Array.isArray(payload.report.items))
+              ? payload.report.items
+              : ((payload && Array.isArray(payload.items)) ? payload.items : []);
+            if (!packedItems.length) {
+              throw new Error("Server returned no packed capsule paths");
+            }
+            var pathRefs = [];
+            var updatedMap = state.vault.portablePaths || {};
+            var selById = {};
+            for (var s = 0; s < selectedItems.length; s++) {
+              selById[selectedItems[s].capsuleId] = selectedItems[s];
+              selById[selectedItems[s].id] = selectedItems[s];
+            }
+            for (var j = 0; j < packedItems.length; j++) {
+              var row = packedItems[j] || {};
+              var pp = String(row.portable_path || "").trim();
+              if (!isSafePortablePath(pp)) {
+                throw new Error("Unsafe or missing portable_path returned by server");
+              }
+              var rid = String(row.capsule_id || row.doc_id || row.id || "").trim();
+              if (rid) {
+                updatedMap[rid] = pp;
+                var matched = selById[rid];
+                if (matched) {
+                  updatedMap[matched.capsuleId] = pp;
+                  updatedMap[matched.id] = pp;
+                  matched.portablePath = pp;
+                }
+              }
+              pathRefs.push("@" + pp);
+            }
+            state.vault.portablePaths = updatedMap;
+            var atText = pathRefs.join(" ");
+            return copyTextWithFallback(atText).then(function () {
+              showToast("Copied @path (" + pathRefs.length + " capsule" + (pathRefs.length === 1 ? "" : "s") + ")");
+            });
+          })
+          .catch(function (err) {
+            showToast("Error packing @path: " + String((err && err.message) || err));
+          })
+          .then(function () {
+            vaultPackInFlight = false;
+            renderVaultWorkspace();
+          });
+      }
+
       function buildVaultItemCatalog() {
         var patMap = data.patterns || {};
         var freshnessMap = {};
@@ -3106,62 +4142,123 @@
         patternOrder.forEach(function (group) {
           var isKnowledge = group === "decisions" || group === "lessons" || group === "runbooks";
           (patMap[group] || []).forEach(function (e) {
-            var fr = freshnessMap[(e.kind || "") + ":" + e.id] || freshnessMap[e.id] || null;
-            var isStale = Boolean(fr && fr.status !== "FRESH");
+            var kindSing = e.kind || group.replace(/s$/, "");
+            var capsuleId = e.capsule_id || (kindSing + ":" + e.id);
+            var fr = freshnessMap[capsuleId] || freshnessMap[(e.kind || "") + ":" + e.id] || freshnessMap[e.id] || null;
+            var freshnessStatus = normalizeFreshnessStatus(fr ? fr.status : (e.freshness || "FRESH"));
+            var isStale = freshnessStatus !== "FRESH";
             var isSuper = Boolean(e.superseded_by) || e.status === "superseded";
+            var codeRefs = Array.isArray(e.code_refs) ? e.code_refs : [];
             items.push({
               key: "pat:" + e.id,
+              capsuleId: capsuleId,
               group: group,
-              kindSingular: e.kind || group.replace(/s$/, ""),
+              kindSingular: kindSing,
               stream: isKnowledge ? "knowledge" : "activity",
               isBridge: false,
               id: e.id,
               title: e.title || e.id,
               harness: e.harness_id || "cli",
               kindFriendly: friendlyKind(group),
+              freshness: freshnessStatus,
               status: isSuper ? "superseded" : (isStale ? "stale" : "active"),
-              statusLabel: isSuper ? (isStale ? "Superseded (stale)" : "Superseded") : (isStale ? "Out of sync (Code changed)" : "Up to date"),
-              tags: e.tags || [],
+              statusLabel: isSuper ? (isStale ? "Superseded (stale)" : "Superseded") : (freshnessStatus === "MISSING_TARGET" ? "Missing Target" : (isStale ? "Out of sync (Code changed)" : "Up to date")),
+              tags: Array.isArray(e.tags) ? e.tags : [],
               bodyMd: e.body_md || e.summary || "",
               summary: e.summary || "",
+              gitSha: e.git_sha || e.valid_from_sha || "",
               validFromSha: e.valid_from_sha || e.git_sha || "",
               validToSha: e.valid_to_sha || null,
               supersededBy: e.superseded_by || null,
+              portablePath: resolvePortablePath(capsuleId, e.id, e.portable_path),
+              codeRefs: codeRefs,
               updatedAt: e.updated_at || "",
-              files: (e.touched_files || []).concat((e.code_refs || []).map(function (c) { return c.file_path; })),
-              symbols: (e.touched_symbols || []).concat((e.code_refs || []).map(function (c) { return c.symbol_qn; }).filter(Boolean)),
+              files: (e.touched_files || []).concat(codeRefs.map(function (c) { return c.file_path; })),
+              symbols: (e.touched_symbols || []).concat(codeRefs.map(function (c) { return c.symbol_qn; }).filter(Boolean)),
               staleFiles: fr ? (fr.stale_files || []) : [],
               raw: e
             });
           });
         });
 
+        if (Array.isArray(data.sessions)) {
+          data.sessions.forEach(function (s, idx) {
+            var hApp = s.harness_id || "cli";
+            var sessId = s.session_id || s.id || ("sess-" + idx);
+            var capsuleId = s.capsule_id || s.doc_id || ("session:" + hApp + ":" + sessId);
+            var fr = freshnessMap[capsuleId] || freshnessMap[sessId] || null;
+            var freshnessStatus = normalizeFreshnessStatus(fr ? fr.status : (s.freshness || "FRESH"));
+            var isStale = freshnessStatus !== "FRESH";
+            var isSuper = Boolean(s.superseded_by) || s.status === "superseded";
+            var codeRefs = Array.isArray(s.code_refs) ? s.code_refs : [];
+            var rawFiles = Array.isArray(s.touched_files) ? s.touched_files : [];
+            var rawSyms = Array.isArray(s.touched_symbols) ? s.touched_symbols : [];
+            var sTitle = s.title || s.summary || (hApp + " / " + sessId);
+            items.push({
+              key: "sess:" + hApp + ":" + sessId,
+              capsuleId: capsuleId,
+              group: "sessions",
+              kindSingular: "session",
+              stream: "activity",
+              isBridge: false,
+              id: sessId,
+              title: sTitle,
+              harness: hApp,
+              kindFriendly: "Session",
+              freshness: freshnessStatus,
+              status: isSuper ? "superseded" : (isStale ? "stale" : "active"),
+              statusLabel: isSuper ? (isStale ? "Superseded (stale)" : "Superseded") : (freshnessStatus === "MISSING_TARGET" ? "Missing Target" : (isStale ? "Out of sync (Code changed)" : "Up to date")),
+              tags: Array.isArray(s.tags) ? s.tags : ["session/" + hApp],
+              bodyMd: s.body_md || s.body || s.summary || "",
+              summary: s.summary || "",
+              gitSha: s.git_sha || s.valid_from_sha || "",
+              validFromSha: s.valid_from_sha || s.git_sha || "",
+              validToSha: s.valid_to_sha || null,
+              supersededBy: s.superseded_by || null,
+              portablePath: resolvePortablePath(capsuleId, sessId, s.portable_path),
+              codeRefs: codeRefs,
+              updatedAt: s.updated_at || "",
+              files: rawFiles.concat(codeRefs.map(function (c) { return c.file_path; })),
+              symbols: rawSyms.concat(codeRefs.map(function (c) { return c.symbol_qn; }).filter(Boolean)),
+              staleFiles: fr ? (fr.stale_files || []) : [],
+              raw: s
+            });
+          });
+        }
+
         (data.bridge_records || []).forEach(function (b) {
-          var fr = freshnessMap[b.pointer_id] || null;
-          var frStatus = fr ? fr.status : "FRESH";
-          var isStale = frStatus !== "FRESH";
+          var capsuleId = b.capsule_id || b.pointer_id;
+          var fr = freshnessMap[capsuleId] || freshnessMap[b.pointer_id] || null;
+          var freshnessStatus = normalizeFreshnessStatus(fr ? fr.status : (b.freshness || "FRESH"));
+          var isStale = freshnessStatus !== "FRESH";
           var hApp = b.harness_id || "bridge";
+          var codeRefs = Array.isArray(b.code_refs) ? b.code_refs : [];
           items.push({
             key: "bridge:" + b.pointer_id,
+            capsuleId: capsuleId,
             group: "bridges",
-            kindSingular: "checkpoint",
+            kindSingular: "bridge",
             stream: "activity",
             isBridge: true,
             id: b.pointer_id,
             title: friendlyKind(hApp) + " · " + String(b.source_path || b.pointer_id).split("/").pop(),
             harness: hApp,
             kindFriendly: friendlyKind(hApp),
+            freshness: freshnessStatus,
             status: isStale ? "stale" : "active",
-            statusLabel: isStale ? "Out of sync (Code changed)" : "Up to date",
-            tags: ["bridge/" + hApp],
+            statusLabel: freshnessStatus === "MISSING_TARGET" ? "Missing Target" : (isStale ? "Out of sync (Code changed)" : "Up to date"),
+            tags: Array.isArray(b.tags) ? b.tags : ["bridge/" + hApp],
             bodyMd: b.redacted_excerpt || ("Linked app artifact: `" + b.source_path + "`"),
             summary: b.source_path || "",
-            validFromSha: b.git_sha || "",
+            gitSha: b.git_sha || "",
+            validFromSha: b.valid_from_sha || b.git_sha || "",
             validToSha: null,
             supersededBy: null,
+            portablePath: resolvePortablePath(capsuleId, b.pointer_id, b.portable_path),
+            codeRefs: codeRefs,
             updatedAt: b.captured_at || "",
-            files: [b.source_path].concat(b.linked_files || []),
-            symbols: b.linked_symbols || [],
+            files: [b.source_path].concat(b.linked_files || []).concat(codeRefs.map(function (c) { return c.file_path; })),
+            symbols: (b.linked_symbols || []).concat(codeRefs.map(function (c) { return c.symbol_qn; }).filter(Boolean)),
             staleFiles: fr ? (fr.stale_files || []) : [],
             raw: b
           });
@@ -3271,7 +4368,7 @@
       function buildDualUserPayload() {
         var act = (document.getElementById("comp-action") || {}).value || "decision";
         var title = ((document.getElementById("comp-title") || {}).value || "").trim() || "Project knowledge note";
-        var slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 32) || "note";
+        var slug = foldText(title).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 32) || "note";
         var entryId = act.slice(0, 3) + "-" + slug;
         var tagsRaw = ((document.getElementById("comp-tags") || {}).value || "").trim();
         var symRaw = ((document.getElementById("comp-symbol") || {}).value || "").trim();
@@ -3410,10 +4507,12 @@
         var bd = document.getElementById("vault-drawer-backdrop");
         var rd = document.getElementById("vault-reader-drawer");
         var cd = document.getElementById("vault-capture-drawer");
+        var gd = document.getElementById("vault-type-guide-drawer");
         var anyOpen = Boolean(state.vault.drawerMode);
         if (bd) bd.setAttribute("data-open", anyOpen ? "true" : "false");
         if (rd) rd.setAttribute("data-open", state.vault.drawerMode === "reader" ? "true" : "false");
         if (cd) cd.setAttribute("data-open", state.vault.drawerMode === "capture" ? "true" : "false");
+        if (gd) gd.setAttribute("data-open", state.vault.drawerMode === "guide" ? "true" : "false");
       }
 
       function renderVaultReaderDrawer(selected, allItems, itemIndexByTitleOrId) {
@@ -3428,21 +4527,38 @@
         badgesEl.appendChild(makeBadge(selected.status === "stale" ? "danger" : (selected.status === "superseded" ? "warn" : "ok"), selected.statusLabel));
         badgesEl.appendChild(el("span", "pg-badge pg-mono", selected.harness));
         (selected.tags || []).forEach(function (tg) {
-          badgesEl.appendChild(el("span", "pg-badge pg-mono", "#" + tg));
+          badgesEl.appendChild(el("span", "pg-badge pg-mono pg-maskable", "#" + tg));
         });
 
         clear(bodyEl);
 
         if (selected.status === "stale") {
-          var staleBanner = el("div", "pg-notice");
+          var staleBanner = el("div", "pg-notice pg-maskable");
           staleBanner.style.display = "block";
           staleBanner.style.borderColor = "var(--danger)";
           staleBanner.textContent = "Out of sync: Code changed in " + ((selected.staleFiles && selected.staleFiles.length) ? selected.staleFiles.join(", ") : selected.files.join(", "));
           bodyEl.appendChild(staleBanner);
         }
 
-        // Dual-User Reader Action Bar
+        // Dual-User Reader Action Bar (Select + Copy Context + Copy @path directly in Reader)
         var actBar = el("div", "pg-chips");
+        var isPicked = (state.vault.selectedKeys || []).indexOf(selected.key) !== -1;
+        var selToggleBtn = el("button", "pg-btn" + (isPicked ? " pg-btn-primary" : ""), isPicked ? "✓ Selected for Chat" : "+ Select for Chat");
+        selToggleBtn.type = "button";
+        selToggleBtn.addEventListener("click", function () {
+          toggleVaultSelection(selected.key, !isPicked, null);
+        });
+        actBar.appendChild(selToggleBtn);
+
+        var cpCtxBtn = el("button", "pg-btn pg-btn-primary", "Copy Context");
+        cpCtxBtn.type = "button";
+        cpCtxBtn.addEventListener("click", function () { copySingleVaultItem(selected, "prompt"); });
+        actBar.appendChild(cpCtxBtn);
+
+        var cpAtBtn = el("button", "pg-btn", "Copy @path");
+        cpAtBtn.type = "button";
+        cpAtBtn.addEventListener("click", function () { copySingleVaultItem(selected, "at"); });
+        actBar.appendChild(cpAtBtn);
         if (selected.status === "stale") {
           var syncBtn = el("button", "pg-btn pg-btn-primary", liveConfig.live && !liveConfig.read_only ? "Mark Synced" : "Sync via ADE / CLI");
           syncBtn.type = "button";
@@ -3585,145 +4701,593 @@
         hist.appendChild(el("summary", "", "Version History (Git SHA & Bi-Temporal Lineage)"));
         var histList = el("div", "pg-list");
         histList.style.marginTop = "8px";
-        histList.appendChild(el("span", "pg-mono", "Record ID: " + selected.id));
-        histList.appendChild(el("span", "pg-mono", "Valid From SHA: " + (selected.validFromSha || "-")));
-        if (selected.validToSha) histList.appendChild(el("span", "pg-mono", "Valid To SHA: " + selected.validToSha));
-        if (selected.supersededBy) histList.appendChild(el("span", "pg-mono", "Superseded By: " + selected.supersededBy));
+        histList.appendChild(el("span", "pg-mono pg-maskable", "Record ID: " + selected.capsuleId));
+        histList.appendChild(el("span", "pg-mono pg-maskable", "Valid From SHA: " + (selected.validFromSha || "-")));
+        if (selected.validToSha) histList.appendChild(el("span", "pg-mono pg-maskable", "Valid To SHA: " + selected.validToSha));
+        if (selected.supersededBy) histList.appendChild(el("span", "pg-mono pg-maskable", "Superseded By: " + selected.supersededBy));
+        if (selected.portablePath) histList.appendChild(el("span", "pg-mono pg-maskable", "Portable Path: " + selected.portablePath));
         if (selected.updatedAt) histList.appendChild(el("span", "pg-mono", "Updated: " + selected.updatedAt));
         hist.appendChild(histList);
         bodyEl.appendChild(hist);
       }
 
-      function renderVaultWorkspace() {
+      function openVaultColumnFilter(colKey, anchorBtn, optionList) {
+        var pop = document.getElementById("vault-col-filter-pop");
+        if (!pop) return;
+        if (state.vault.openFilterCol === colKey && pop.getAttribute("data-open") === "true") {
+          closeVaultFilterPopover();
+          return;
+        }
+        state.vault.openFilterCol = colKey;
+        var selectedArr = (state.vault.filters[colKey] || []).slice();
+        var colLabel = colKey === "types"
+          ? "Filter Type"
+          : (colKey === "sources" ? "Filter Source" : (colKey === "tags" ? "Filter Tags" : "Filter Status"));
+
+        clear(pop);
+        var head = el("div", "pg-vault-col-filter-head");
+        head.appendChild(el("span", "", colLabel + " (multi-select)"));
+        var hActs = el("div", "");
+        hActs.style.display = "flex";
+        hActs.style.gap = "4px";
+        var clrBtn = el("button", "pg-btn", "Clear");
+        clrBtn.type = "button";
+        clrBtn.style.padding = "2px 6px";
+        clrBtn.style.fontSize = "10.5px";
+        clrBtn.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          state.vault.filters[colKey] = [];
+          state.vault.pageLimit = 50;
+          closeVaultFilterPopover();
+          renderVaultWorkspace();
+        });
+        hActs.appendChild(clrBtn);
+        head.appendChild(hActs);
+        pop.appendChild(head);
+
+        var qInput = null;
+        if (optionList.length > 7) {
+          qInput = el("input", "pg-input pg-maskable");
+          qInput.type = "search";
+          qInput.placeholder = "Filter options...";
+          qInput.style.minWidth = "0";
+          qInput.style.padding = "4px 7px";
+          qInput.style.fontSize = "11.5px";
+          pop.appendChild(qInput);
+        }
+
+        var listWrap = el("div", "pg-vault-col-filter-list");
+        function fillOpts(needle) {
+          clear(listWrap);
+          var fNeedle = foldText(needle || "");
+          optionList.forEach(function (opt) {
+            if (fNeedle && foldText(opt.value).indexOf(fNeedle) === -1) return;
+            var row = el("label", "pg-vault-col-filter-opt");
+            var cb = document.createElement("input");
+            cb.type = "checkbox";
+            cb.checked = selectedArr.indexOf(opt.value) !== -1;
+            cb.addEventListener("change", function () {
+              var cur = state.vault.filters[colKey] || [];
+              var idx = cur.indexOf(opt.value);
+              if (cb.checked && idx === -1) cur.push(opt.value);
+              else if (!cb.checked && idx !== -1) cur.splice(idx, 1);
+              state.vault.filters[colKey] = cur;
+              selectedArr = cur.slice();
+              state.vault.pageLimit = 50;
+              renderVaultWorkspace(true);
+            });
+            row.appendChild(cb);
+            var txt = el("span", colKey === "tags" ? "pg-mono pg-maskable" : "", (colKey === "tags" ? "#" : "") + opt.value);
+            row.appendChild(txt);
+            row.appendChild(el("span", "pg-sub pg-mono", String(opt.count)));
+            listWrap.appendChild(row);
+          });
+          if (!listWrap.firstChild) listWrap.appendChild(el("span", "pg-sub", "No options"));
+        }
+        fillOpts("");
+        if (qInput) {
+          qInput.addEventListener("input", function () { fillOpts(qInput.value); });
+        }
+        pop.appendChild(listWrap);
+
+        var rect = anchorBtn.getBoundingClientRect();
+        var topPos = Math.min(window.innerHeight - 320, rect.bottom + 6);
+        var leftPos = Math.max(8, Math.min(window.innerWidth - 260, rect.left));
+        pop.style.top = topPos + "px";
+        pop.style.left = leftPos + "px";
+        pop.setAttribute("data-open", "true");
+        if (qInput) setTimeout(function () { qInput.focus(); }, 10);
+      }
+
+      function renderVaultWorkspace(preservePopover) {
         var allItems = buildVaultItemCatalog();
+        lastVaultCatalog = allItems;
+        var validKeys = {};
         var itemIndexByTitleOrId = {};
+        var typeCounts = {};
+        var sourceCounts = {};
         var tagCounts = {};
-        var counts = { all: allItems.length, stale: 0, knowledge: 0, activity: 0 };
+        var freshCounts = {};
+        var counts = { all: allItems.length, stale: 0, fresh: 0 };
 
         allItems.forEach(function (it) {
+          it.typeLabel = vaultTypeLabel(it);
+          it.sourceLabel = vaultSourceLabel(it);
+          it.freshBucket = vaultFreshBucket(it);
+          validKeys[it.key] = true;
           itemIndexByTitleOrId[it.id.toLowerCase()] = it;
+          itemIndexByTitleOrId[it.capsuleId.toLowerCase()] = it;
           itemIndexByTitleOrId[it.title.toLowerCase()] = it;
           if (it.status === "stale") counts.stale++;
-          if (it.stream === "knowledge") counts.knowledge++;
-          else counts.activity++;
+          else counts.fresh++;
+          typeCounts[it.typeLabel] = (typeCounts[it.typeLabel] || 0) + 1;
+          sourceCounts[it.sourceLabel] = (sourceCounts[it.sourceLabel] || 0) + 1;
+          freshCounts[it.freshBucket] = (freshCounts[it.freshBucket] || 0) + 1;
           (it.tags || []).forEach(function (t) { tagCounts[t] = (tagCounts[t] || 0) + 1; });
         });
 
+        state.vault.selectedKeys = (state.vault.selectedKeys || []).filter(function (k) {
+          return Boolean(validKeys[k]);
+        }).slice(0, VAULT_MAX_SELECTION);
+        var selectedKeySet = new Set(state.vault.selectedKeys);
+
         var sumEl = document.getElementById("vault-summary-line");
         if (sumEl) {
-          sumEl.textContent = "Decisions | Lessons | Runbooks | Checkpoints | Profiles | Garden · "
-            + counts.knowledge + " knowledge · " + counts.activity + " activity & app bridges · " + counts.stale + " needs sync";
+          sumEl.textContent = "Vault: " + counts.fresh + " fresh · " + counts.stale + " stale";
         }
+        var vtBtn = document.getElementById("btn-vault-view-table");
+        var vlBtn = document.getElementById("btn-vault-view-lanes");
+        if (vtBtn) vtBtn.setAttribute("aria-pressed", state.vault.viewMode === "table" ? "true" : "false");
+        if (vlBtn) vlBtn.setAttribute("aria-pressed", state.vault.viewMode === "lanes" ? "true" : "false");
 
-        // 3 Human Workstreams + All
-        var pillBox = document.getElementById("vault-workstream-pills");
-        if (pillBox) {
-          clear(pillBox);
-          [
-            ["all", "All (" + counts.all + ")"],
-            ["stale", "Needs Sync (" + counts.stale + ")"],
-            ["knowledge", "Knowledge (" + counts.knowledge + ")"],
-            ["activity", "Activity & Apps (" + counts.activity + ")"]
-          ].forEach(function (pair) {
-            var btn = el("button", "pg-btn" + (pair[0] === "stale" && counts.stale > 0 ? " pg-btn-danger" : ""), pair[1]);
-            btn.type = "button";
-            btn.setAttribute("aria-pressed", state.vault.stream === pair[0] ? "true" : "false");
-            btn.addEventListener("click", function () {
-              state.vault.stream = pair[0];
+        var typeOpts = Object.keys(typeCounts).sort().map(function (k) { return { value: k, count: typeCounts[k] }; });
+        var sourceOpts = Object.keys(sourceCounts).sort().map(function (k) { return { value: k, count: sourceCounts[k] }; });
+        var tagOpts = Object.keys(tagCounts).sort(function (a, b) {
+          return tagCounts[b] - tagCounts[a] || a.localeCompare(b);
+        }).map(function (k) { return { value: k, count: tagCounts[k] }; });
+        var freshOpts = Object.keys(freshCounts).sort().map(function (k) { return { value: k, count: freshCounts[k] }; });
+
+        // Active filters strip
+        var af = state.vault.filters;
+        var activeStrip = document.getElementById("vault-active-filters");
+        if (activeStrip) {
+          clear(activeStrip);
+          var hasAny = Boolean(state.vault.search || af.types.length || af.sources.length || af.tags.length || af.fresh.length);
+          activeStrip.setAttribute("data-active", hasAny ? "true" : "false");
+          if (hasAny) {
+            if (af.types.length) {
+              var tyc = el("span", "pg-vault-sel-chip");
+              tyc.appendChild(el("span", "", "Type: " + af.types.join(", ")));
+              var tyrm = el("button", "", "×");
+              tyrm.type = "button";
+              tyrm.addEventListener("click", function () { af.types = []; renderVaultWorkspace(); });
+              tyc.appendChild(tyrm);
+              activeStrip.appendChild(tyc);
+            }
+            if (af.sources.length) {
+              var sc = el("span", "pg-vault-sel-chip");
+              sc.appendChild(el("span", "", "Source: " + af.sources.join(", ")));
+              var srm = el("button", "", "×");
+              srm.type = "button";
+              srm.addEventListener("click", function () { af.sources = []; renderVaultWorkspace(); });
+              sc.appendChild(srm);
+              activeStrip.appendChild(sc);
+            }
+            if (af.tags.length) {
+              var tc = el("span", "pg-vault-sel-chip");
+              tc.appendChild(el("span", "pg-mono pg-maskable", "Tags: " + af.tags.map(function (x) { return "#" + x; }).join(", ")));
+              var trm = el("button", "", "×");
+              trm.type = "button";
+              trm.addEventListener("click", function () { af.tags = []; renderVaultWorkspace(); });
+              tc.appendChild(trm);
+              activeStrip.appendChild(tc);
+            }
+            if (af.fresh.length) {
+              var fc = el("span", "pg-vault-sel-chip");
+              fc.appendChild(el("span", "", "Fresh: " + af.fresh.join(", ")));
+              var frm = el("button", "", "×");
+              frm.type = "button";
+              frm.addEventListener("click", function () { af.fresh = []; renderVaultWorkspace(); });
+              fc.appendChild(frm);
+              activeStrip.appendChild(fc);
+            }
+            var rstBtn = el("button", "pg-btn", "Reset all");
+            rstBtn.type = "button";
+            rstBtn.addEventListener("click", function () {
+              state.vault.search = "";
+              var si = document.getElementById("vault-search");
+              if (si) si.value = "";
+              af.types = [];
+              af.sources = [];
+              af.tags = [];
+              af.fresh = [];
+              closeVaultFilterPopover();
               renderVaultWorkspace();
             });
-            pillBox.appendChild(btn);
-          });
+            activeStrip.appendChild(rstBtn);
+          }
         }
 
-        // Compact tag strip
-        var tagBox = document.getElementById("vault-tag-chips");
-        if (tagBox) {
-          clear(tagBox);
-          Object.keys(tagCounts).sort().slice(0, 10).forEach(function (tg) {
-            var tBtn = el("button", "pg-btn pg-chip-btn pg-mono", "#" + tg + " (" + tagCounts[tg] + ")");
-            tBtn.type = "button";
-            tBtn.setAttribute("aria-pressed", state.vault.tagFilter === tg ? "true" : "false");
-            tBtn.addEventListener("click", function () {
-              state.vault.tagFilter = state.vault.tagFilter === tg ? "" : tg;
-              renderVaultWorkspace();
-            });
-            tagBox.appendChild(tBtn);
-          });
-        }
-
-        // Filter Feed
+        // Filter items (OR within each column, AND across columns)
         var vq = foldText(state.vault.search);
         var filtered = allItems.filter(function (it) {
-          if (state.vault.stream === "stale" && it.status !== "stale") return false;
-          if (state.vault.stream === "knowledge" && it.stream !== "knowledge") return false;
-          if (state.vault.stream === "activity" && it.stream !== "activity") return false;
-          if (state.vault.tagFilter && (it.tags || []).indexOf(state.vault.tagFilter) === -1) return false;
+          if (af.types.length && af.types.indexOf(it.typeLabel) === -1) return false;
+          if (af.sources.length && af.sources.indexOf(it.sourceLabel) === -1) return false;
+          if (af.fresh.length && af.fresh.indexOf(it.freshBucket) === -1) return false;
+          if (af.tags.length && !(it.tags || []).some(function (t) { return af.tags.indexOf(t) !== -1; })) return false;
           if (vq) {
-            var hay = foldText(it.id + " " + it.title + " " + it.summary + " " + it.bodyMd + " " + it.kindFriendly + " " + (it.tags || []).join(" ") + " " + (it.files || []).join(" ") + " " + (it.symbols || []).join(" "));
+            var hay = foldText(
+              it.id + " " + it.capsuleId + " " + it.title + " " + it.summary + " " + it.bodyMd + " " +
+              it.kindFriendly + " " + it.typeLabel + " " + it.harness + " " + it.sourceLabel + " " +
+              (it.raw && it.raw.branch ? it.raw.branch : "") + " " +
+              (it.tags || []).join(" ") + " " + (it.files || []).join(" ") + " " + (it.symbols || []).join(" ")
+            );
             if (hay.indexOf(vq) === -1) return false;
           }
           return true;
         });
+
+        // Sort filtered items
+        var sk = state.vault.sortKey || "fresh";
+        var sd = state.vault.sortDir === "desc" ? -1 : 1;
+        filtered.sort(function (a, b) {
+          var cmp = 0;
+          if (sk === "title") {
+            cmp = String(a.title || "").localeCompare(String(b.title || ""));
+          } else if (sk === "type") {
+            cmp = String(a.typeLabel || "").localeCompare(String(b.typeLabel || ""));
+          } else if (sk === "source") {
+            cmp = String(a.sourceLabel || "").localeCompare(String(b.sourceLabel || ""));
+          } else if (sk === "file") {
+            var fa = shortFileLabel((a.files || [])[0] || "");
+            var fb = shortFileLabel((b.files || [])[0] || "");
+            cmp = fa.localeCompare(fb);
+          } else {
+            var pa = a.status === "stale" ? 0 : (a.status === "superseded" ? 2 : 1);
+            var pb = b.status === "stale" ? 0 : (b.status === "superseded" ? 2 : 1);
+            cmp = pa - pb;
+            if (cmp === 0) cmp = String(b.updatedAt || "").localeCompare(String(a.updatedAt || ""));
+          }
+          if (cmp === 0) cmp = String(a.capsuleId || "").localeCompare(String(b.capsuleId || ""));
+          return cmp * sd;
+        });
+        lastFilteredVaultItems = filtered;
+        if (state.vault.focusedIdx >= filtered.length) state.vault.focusedIdx = Math.max(0, filtered.length - 1);
+
+        var selVisBtn = document.getElementById("btn-vault-select-visible");
+        if (selVisBtn) {
+          selVisBtn.disabled = filtered.length === 0;
+          selVisBtn.textContent = "Select visible" + (filtered.length ? " (" + Math.min(filtered.length, VAULT_MAX_SELECTION) + ")" : "");
+        }
+        var matchEl = document.getElementById("vault-match-count");
+        if (matchEl) {
+          matchEl.textContent = filtered.length + " matching file" + (filtered.length === 1 ? "" : "s");
+        }
+
+        function sortIndicator(key) {
+          if (sk !== key) return "";
+          return sd === 1 ? " ↑" : " ↓";
+        }
+        function toggleSort(key) {
+          if (state.vault.sortKey === key) state.vault.sortDir = state.vault.sortDir === "asc" ? "desc" : "asc";
+          else { state.vault.sortKey = key; state.vault.sortDir = "asc"; }
+          renderVaultWorkspace();
+        }
+        function makeColHeader(label, sortKey, filterColKey, filterOpts) {
+          var th = el("th");
+          var inner = el("div", "pg-th-inner");
+          var sb = el("button", "pg-th-sort", label + sortIndicator(sortKey));
+          sb.type = "button";
+          sb.addEventListener("click", function () { toggleSort(sortKey); });
+          inner.appendChild(sb);
+          if (filterColKey) {
+            var activeLen = (state.vault.filters[filterColKey] || []).length;
+            var fb = el("button", "pg-th-filter-btn", activeLen ? ("▾" + activeLen) : "▾");
+            fb.type = "button";
+            fb.title = "Multi-select filter: " + label;
+            fb.setAttribute("data-active", activeLen > 0 ? "true" : "false");
+            fb.setAttribute("aria-label", "Filter " + label);
+            fb.addEventListener("click", function (ev) {
+              ev.stopPropagation();
+              openVaultColumnFilter(filterColKey, fb, filterOpts);
+            });
+            inner.appendChild(fb);
+          }
+          th.appendChild(inner);
+          return th;
+        }
 
         var feed = document.getElementById("vault-feed");
         if (feed) {
           clear(feed);
           if (!filtered.length) {
             var emptyCard = el("div", "pg-card");
-            emptyCard.style.gridColumn = "1 / -1";
-            emptyCard.appendChild(el("h3", "", allItems.length ? "No notes match your search" : "Your Knowledge Vault is empty"));
+            emptyCard.appendChild(el("h3", "", allItems.length ? "No Vault files match your filters" : "Your Vault is empty"));
             emptyCard.appendChild(el("div", "pg-empty", allItems.length
-              ? "Try clearing the search query or tag filter."
-              : "Save your first architecture Decision, Lesson, or Checkpoint — or scan Antigravity, Claude Code, and Codex artifacts."));
+              ? "Try clearing your search or multi-choice column filters."
+              : "Save your first Decision, Lesson, or Runbook — or sync Antigravity, Claude Code, and Codex sources."));
             var empActs = el("div", "pg-chips");
-            var newBtn = el("button", "pg-btn pg-btn-primary", "+ Save First Note");
-            newBtn.type = "button";
-            newBtn.addEventListener("click", function () { openCaptureDrawer(); });
-            empActs.appendChild(newBtn);
+            if (allItems.length) {
+              var clrAll = el("button", "pg-btn", "Reset all filters");
+              clrAll.type = "button";
+              clrAll.addEventListener("click", function () {
+                state.vault.search = "";
+                var si = document.getElementById("vault-search");
+                if (si) si.value = "";
+                af.types = []; af.sources = []; af.tags = []; af.fresh = [];
+                renderVaultWorkspace();
+              });
+              empActs.appendChild(clrAll);
+            } else {
+              var newBtn = el("button", "pg-btn pg-btn-primary", "+ Save First Note");
+              newBtn.type = "button";
+              newBtn.addEventListener("click", function () { openCaptureDrawer(); });
+              empActs.appendChild(newBtn);
+            }
             emptyCard.appendChild(empActs);
             feed.appendChild(emptyCard);
-          } else {
+          } else if (state.vault.viewMode === "lanes") {
+            // View Mode 2: Grouped Source Lanes (pure harness/source lanes inside left pane ONLY)
+            var lanesEl = el("div", "pg-vault-lanes");
+            var bySource = {};
             filtered.forEach(function (it) {
-              var card = el("div", "pg-vault-card" + (it.status === "stale" ? " is-stale" : ""));
-              card.tabIndex = 0;
-              card.setAttribute("role", "button");
-
-              var head = el("div", "pg-vault-card-head");
-              var titleRow = el("div");
-              titleRow.style.display = "flex";
-              titleRow.style.gap = "8px";
-              titleRow.style.minWidth = "0";
-              titleRow.appendChild(el("span", "pg-vault-dot" + (it.status === "stale" ? " is-stale" : (it.status === "superseded" ? " is-super" : ""))));
-              titleRow.appendChild(el("h3", "pg-vault-card-title pg-maskable", it.title));
-              head.appendChild(titleRow);
-              head.appendChild(makeBadge(it.status === "stale" ? "danger" : (it.isBridge ? "accent" : "ok"), it.status === "stale" ? "Needs Sync" : it.kindFriendly));
-              card.appendChild(head);
-
-              var excerpt = (it.summary || it.bodyMd || "").replace(/[#>*`[\]]+/g, " ").trim();
-              if (excerpt) card.appendChild(el("p", "pg-vault-card-excerpt pg-maskable", excerpt));
-
-              var foot = el("div", "pg-chips");
-              var refChips = Array.from(new Set((it.symbols || []).concat(it.files || []))).filter(Boolean).slice(0, 3);
-              refChips.forEach(function (rf) {
-                foot.appendChild(el("span", "pg-badge pg-mono pg-maskable", shortSymLabel(rf, rf)));
+              if (!bySource[it.sourceLabel]) bySource[it.sourceLabel] = [];
+              bySource[it.sourceLabel].push(it);
+            });
+            Object.keys(bySource).sort().forEach(function (srcName) {
+              var groupItems = bySource[srcName];
+              var lane = el("div", "pg-vault-lane");
+              var lh = el("div", "pg-vault-lane-head");
+              lh.appendChild(el("span", "", srcName));
+              lh.appendChild(el("span", "pg-mono", String(groupItems.length)));
+              lane.appendChild(lh);
+              groupItems.slice(0, 16).forEach(function (it) {
+                var isSelected = selectedKeySet.has(it.key);
+                var card = el("div", "pg-vault-lane-item" + (isSelected ? " is-selected" : ""));
+                card.setAttribute("data-capsule-id", it.capsuleId);
+                var top = el("div", "");
+                top.style.display = "flex";
+                top.style.alignItems = "flex-start";
+                top.style.gap = "6px";
+                var cb = document.createElement("input");
+                cb.type = "checkbox";
+                cb.className = "pg-vault-select-cb";
+                cb.style.marginTop = "2px";
+                cb.checked = isSelected;
+                cb.setAttribute("aria-label", "Select " + it.title);
+                cb.addEventListener("click", function (ev) { ev.stopPropagation(); });
+                cb.addEventListener("change", function (ev) { ev.stopPropagation(); toggleVaultSelection(it.key, Boolean(cb.checked), cb); });
+                top.appendChild(cb);
+                var tt = el("span", "pg-maskable", it.title);
+                tt.style.fontSize = "12px";
+                tt.style.fontWeight = "600";
+                tt.style.minWidth = "0";
+                tt.style.overflowWrap = "anywhere";
+                top.appendChild(tt);
+                card.appendChild(top);
+                var meta = el("div", "");
+                meta.style.display = "flex";
+                meta.style.alignItems = "center";
+                meta.style.justifyContent = "space-between";
+                meta.style.gap = "6px";
+                var leftM = el("div", "");
+                leftM.style.display = "flex";
+                leftM.style.alignItems = "center";
+                leftM.style.gap = "4px";
+                leftM.style.flexWrap = "wrap";
+                leftM.style.minWidth = "0";
+                leftM.appendChild(makeBadge(it.isBridge ? "accent" : "ok", it.typeLabel));
+                var fFirst = shortFileLabel((it.files || [])[0] || "");
+                if (fFirst) {
+                  var fl = el("span", "pg-mono pg-sub pg-maskable", fFirst);
+                  fl.style.display = "inline";
+                  leftM.appendChild(fl);
+                }
+                if (it.status === "stale") {
+                  var frb = freshnessBadgeInfo(it.freshness);
+                  leftM.appendChild(makeBadge(frb.kind, frb.label));
+                }
+                meta.appendChild(leftM);
+                var cpL = el("button", "pg-btn", "Copy");
+                cpL.type = "button";
+                cpL.style.padding = "2px 6px";
+                cpL.style.fontSize = "11px";
+                cpL.style.flexShrink = "0";
+                cpL.style.whiteSpace = "nowrap";
+                cpL.addEventListener("click", function (ev) { ev.stopPropagation(); copySingleVaultItem(it); });
+                meta.appendChild(cpL);
+                card.appendChild(meta);
+                card.addEventListener("click", function () {
+                  state.vault.selectedKey = it.key;
+                  state.vault.drawerMode = "reader";
+                  renderVaultWorkspace();
+                });
+                lane.appendChild(card);
               });
-              if (it.updatedAt) foot.appendChild(el("span", "pg-sub", String(it.updatedAt).slice(0, 10)));
-              card.appendChild(foot);
+              if (groupItems.length > 16) {
+                lane.appendChild(el("span", "pg-sub", "+" + (groupItems.length - 16) + " more (switch to Table to paginate)"));
+              }
+              lanesEl.appendChild(lane);
+            });
+            feed.appendChild(lanesEl);
+          } else {
+            // View Mode 1: Frozen-Header Columnar Table (Opt B structure + Sort + Multi-Choice Filters)
+            var tableWrap = el("div", "pg-vault-table-wrap");
+            tableWrap.id = "vault-table-wrap";
+            var table = el("table", "pg-vault-table");
+            var thead = el("thead");
+            var hr = el("tr");
 
-              var activateCard = function () {
+            var thCb = el("th");
+            thCb.style.width = "36px";
+            var hCb = document.createElement("input");
+            hCb.type = "checkbox";
+            hCb.className = "pg-vault-select-cb";
+            hCb.setAttribute("aria-label", "Select visible rows");
+            hCb.checked = filtered.length > 0 && filtered.slice(0, VAULT_MAX_SELECTION).every(function (x) { return selectedKeySet.has(x.key); });
+            hCb.addEventListener("change", function () {
+              if (hCb.checked) selectVisibleVaultItems();
+              else clearVaultSelection();
+            });
+            thCb.appendChild(hCb);
+            hr.appendChild(thCb);
+
+            hr.appendChild(makeColHeader("File / Capsule", "title", null, null));
+            var thType = makeColHeader("Type", "type", "types", typeOpts);
+            thType.className = "pg-vault-col-type";
+            var typeInfoBtn = el("button", "pg-th-info-btn", "?");
+            typeInfoBtn.type = "button";
+            typeInfoBtn.title = "Knowledge types & classification guide";
+            typeInfoBtn.setAttribute("aria-label", "Open knowledge types guide");
+            typeInfoBtn.addEventListener("click", function (ev) {
+              ev.stopPropagation();
+              closeVaultFilterPopover();
+              state.vault.drawerMode = "guide";
+              syncVaultDrawers();
+            });
+            thType.querySelector(".pg-th-inner").appendChild(typeInfoBtn);
+            hr.appendChild(thType);
+            var thSource = makeColHeader("Source", "source", "sources", sourceOpts);
+            thSource.className = "pg-vault-col-source";
+            hr.appendChild(thSource);
+            var thCode = makeColHeader("Code & Tags", "file", "tags", tagOpts);
+            thCode.className = "pg-vault-col-code";
+            hr.appendChild(thCode);
+            var thFresh = makeColHeader("Fresh", "fresh", "fresh", freshOpts);
+            thFresh.className = "pg-vault-col-fresh";
+            hr.appendChild(thFresh);
+            var thAct = el("th", "pg-vault-col-act", "Copy");
+            hr.appendChild(thAct);
+
+            thead.appendChild(hr);
+            table.appendChild(thead);
+
+            var tbody = el("tbody");
+            var visible = filtered.slice(0, state.vault.pageLimit);
+            visible.forEach(function (it, idx) {
+              var isSelected = selectedKeySet.has(it.key);
+              var tr = el("tr", (isSelected ? "is-selected" : "") + (idx === state.vault.focusedIdx ? " is-focused" : ""));
+              tr.setAttribute("data-capsule-id", it.capsuleId);
+
+              var tdCb = el("td");
+              var cbHit = el("label", "pg-vault-cb-hit");
+              cbHit.addEventListener("click", function (ev) { ev.stopPropagation(); });
+              var cb = document.createElement("input");
+              cb.type = "checkbox";
+              cb.className = "pg-vault-select-cb";
+              cb.checked = isSelected;
+              cb.setAttribute("aria-label", "Select " + it.title);
+              cb.addEventListener("change", function (ev) {
+                ev.stopPropagation();
+                toggleVaultSelection(it.key, Boolean(cb.checked), cb);
+              });
+              cbHit.appendChild(cb);
+              tdCb.appendChild(cbHit);
+              tr.appendChild(tdCb);
+
+              var tdTitle = el("td");
+              var tWrap = el("div", "pg-vault-row-title-wrap");
+              tWrap.appendChild(el("span", "pg-vault-dot" + (it.status === "stale" ? " is-stale" : (it.status === "superseded" ? " is-super" : ""))));
+              var tSpan = el("span", "pg-vault-row-title pg-maskable", it.title);
+              tSpan.title = it.title;
+              tWrap.appendChild(tSpan);
+              tdTitle.appendChild(tWrap);
+              var excerpt = (it.summary || "").replace(/[#>*`[\]]+/g, " ").trim();
+              if (excerpt && foldText(excerpt) !== foldText(it.title)) {
+                tdTitle.appendChild(el("div", "pg-vault-row-sub pg-maskable", excerpt));
+              }
+              tr.appendChild(tdTitle);
+
+              var tdType = el("td", "pg-vault-col-type");
+              tdType.appendChild(makeBadge(it.isBridge ? "accent" : "ok", it.typeLabel));
+              tr.appendChild(tdType);
+
+              var tdSource = el("td", "pg-vault-col-source");
+              var srcSpan = el("span", "pg-badge pg-mono", it.sourceLabel);
+              srcSpan.style.fontSize = "10.5px";
+              srcSpan.style.maxWidth = "100%";
+              srcSpan.style.overflow = "hidden";
+              srcSpan.style.textOverflow = "ellipsis";
+              srcSpan.title = "harness_id: " + it.harness;
+              tdSource.appendChild(srcSpan);
+              tr.appendChild(tdSource);
+
+              var tdCode = el("td", "pg-vault-col-code");
+              var codeWrap = el("div", "pg-vault-code-cell");
+              var primaryRef = (it.files || [])[0] || (it.symbols || [])[0] || "";
+              if (primaryRef) {
+                var fSpan = el("span", "pg-mono pg-maskable", shortSymLabel(primaryRef, primaryRef));
+                fSpan.style.fontSize = "11px";
+                fSpan.style.overflow = "hidden";
+                fSpan.style.textOverflow = "ellipsis";
+                fSpan.style.whiteSpace = "nowrap";
+                fSpan.title = primaryRef;
+                codeWrap.appendChild(fSpan);
+              }
+              if ((it.tags || []).length) {
+                var tgWrap = el("div", "pg-vault-code-tags");
+                it.tags.slice(0, 2).forEach(function (tg) {
+                  tgWrap.appendChild(el("span", "pg-badge pg-mono pg-maskable", "#" + tg));
+                });
+                codeWrap.appendChild(tgWrap);
+              }
+              tdCode.appendChild(codeWrap);
+              tr.appendChild(tdCode);
+
+              var tdFresh = el("td", "pg-vault-col-fresh");
+              var frB = freshnessBadgeInfo(it.freshness);
+              tdFresh.appendChild(makeBadge(it.status === "superseded" ? "warn" : frB.kind, it.status === "superseded" ? "SUPERSEDED" : frB.label));
+              if (it.updatedAt) {
+                var dt = el("span", "pg-sub", String(it.updatedAt).slice(0, 10));
+                dt.style.fontSize = "10.5px";
+                tdFresh.appendChild(dt);
+              }
+              tr.appendChild(tdFresh);
+
+              var tdAct = el("td", "pg-vault-col-act");
+              var cpRow = el("button", "pg-btn", "Copy");
+              cpRow.type = "button";
+              cpRow.style.padding = "3px 7px";
+              cpRow.style.fontSize = "11px";
+              cpRow.style.whiteSpace = "nowrap";
+              cpRow.title = "1-click copy this item for chat";
+              cpRow.addEventListener("click", function (ev) {
+                ev.stopPropagation();
+                copySingleVaultItem(it);
+              });
+              tdAct.appendChild(cpRow);
+              tr.appendChild(tdAct);
+
+              tr.addEventListener("click", function () {
+                state.vault.focusedIdx = idx;
                 state.vault.selectedKey = it.key;
                 state.vault.drawerMode = "reader";
                 renderVaultWorkspace();
-              };
-              card.addEventListener("click", activateCard);
-              card.addEventListener("keydown", function (ev) {
-                if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); activateCard(); }
               });
-              feed.appendChild(card);
+              tbody.appendChild(tr);
             });
+            table.appendChild(tbody);
+            tableWrap.appendChild(table);
+            feed.appendChild(tableWrap);
+
+            if (filtered.length > state.vault.pageLimit) {
+              var moreBar = el("div", "");
+              moreBar.style.textAlign = "center";
+              moreBar.style.padding = "8px 0 0";
+              var moreBtn = el("button", "pg-btn", "Show more (" + (filtered.length - state.vault.pageLimit) + " remaining)");
+              moreBtn.type = "button";
+              moreBtn.addEventListener("click", function () {
+                state.vault.pageLimit += 50;
+                renderVaultWorkspace();
+              });
+              moreBar.appendChild(moreBtn);
+              feed.appendChild(moreBar);
+            }
           }
         }
+
+        if (!preservePopover) closeVaultFilterPopover();
+        syncVaultPickerBar(allItems);
 
         // Collapsible Repo Profile table
         var profBox = document.getElementById("garden-profile");
@@ -3897,6 +5461,78 @@
       var vSearch = document.getElementById("vault-search");
       if (vSearch) vSearch.addEventListener("input", function () { state.vault.search = vSearch.value || ""; renderVaultWorkspace(); });
 
+      var vSelectVisBtn = document.getElementById("btn-vault-select-visible");
+      if (vSelectVisBtn) vSelectVisBtn.addEventListener("click", selectVisibleVaultItems);
+
+      var vClearBtn = document.getElementById("btn-vault-clear-selection");
+      if (vClearBtn) vClearBtn.addEventListener("click", clearVaultSelection);
+
+      var vPickerClearBtn = document.getElementById("btn-picker-clear");
+      if (vPickerClearBtn) vPickerClearBtn.addEventListener("click", clearVaultSelection);
+
+      var vCopyPromptBtn = document.getElementById("btn-copy-prompt-block");
+      if (vCopyPromptBtn) vCopyPromptBtn.addEventListener("click", handleCopyPromptBlock);
+
+      var vCopyAtBtn = document.getElementById("btn-copy-at-path");
+      if (vCopyAtBtn) vCopyAtBtn.addEventListener("click", handleCopyAtPath);
+
+      var vTrayPromptBtn = document.getElementById("btn-tray-copy-prompt");
+      if (vTrayPromptBtn) vTrayPromptBtn.addEventListener("click", handleCopyPromptBlock);
+
+      var vTrayAtBtn = document.getElementById("btn-tray-copy-at");
+      if (vTrayAtBtn) vTrayAtBtn.addEventListener("click", handleCopyAtPath);
+
+      var vPackCliBtn = document.getElementById("btn-copy-pack-cli");
+      if (vPackCliBtn) vPackCliBtn.addEventListener("click", function () {
+        var ids = getSelectedVaultItems(lastVaultCatalog).map(function (it) { return it.capsuleId; });
+        if (!ids.length) return;
+        copyCli("project-graph vault pack --ids " + ids.join(","), vPackCliBtn, "Copied vault pack CLI");
+      });
+
+      var vViewTableBtn = document.getElementById("btn-vault-view-table");
+      var vViewLanesBtn = document.getElementById("btn-vault-view-lanes");
+      if (vViewTableBtn) vViewTableBtn.addEventListener("click", function () {
+        state.vault.viewMode = "table";
+        renderVaultWorkspace();
+      });
+      if (vViewLanesBtn) vViewLanesBtn.addEventListener("click", function () {
+        state.vault.viewMode = "lanes";
+        closeVaultFilterPopover();
+        renderVaultWorkspace();
+      });
+
+      var vModePromptBtn = document.getElementById("btn-vault-mode-prompt");
+      var vModeAtBtn = document.getElementById("btn-vault-mode-at");
+      if (vModePromptBtn) vModePromptBtn.addEventListener("click", function () {
+        state.vault.copyMode = "prompt";
+        syncVaultPickerBar(lastVaultCatalog);
+      });
+      if (vModeAtBtn) vModeAtBtn.addEventListener("click", function () {
+        state.vault.copyMode = "at";
+        syncVaultPickerBar(lastVaultCatalog);
+      });
+
+      var vMoreBtn = document.getElementById("btn-vault-more-menu");
+      var vMorePop = document.getElementById("vault-more-menu-pop");
+      if (vMoreBtn && vMorePop) {
+        vMoreBtn.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          var open = vMorePop.getAttribute("data-open") === "true";
+          vMorePop.setAttribute("data-open", open ? "false" : "true");
+          vMoreBtn.setAttribute("aria-expanded", open ? "false" : "true");
+        });
+      }
+      document.addEventListener("click", function (ev) {
+        if (vMorePop && vMorePop.getAttribute("data-open") === "true" && !ev.target.closest(".pg-vault-menu-wrap")) {
+          vMorePop.setAttribute("data-open", "false");
+          if (vMoreBtn) vMoreBtn.setAttribute("aria-expanded", "false");
+        }
+        var colPop = document.getElementById("vault-col-filter-pop");
+        if (colPop && colPop.getAttribute("data-open") === "true" && !ev.target.closest("#vault-col-filter-pop") && !ev.target.closest(".pg-th-filter-btn")) {
+          closeVaultFilterPopover();
+        }
+      });
+
       var quickNoteBtn = document.getElementById("btn-vault-quick-note");
       if (quickNoteBtn) quickNoteBtn.addEventListener("click", function () { openCaptureDrawer({ action: "decision", title: "", symbol: "", supersedes: "" }); });
 
@@ -3921,6 +5557,15 @@
         profTable.style.display = vis ? "none" : "block";
         profToggle.setAttribute("aria-expanded", vis ? "false" : "true");
       });
+
+      var vTypeGuideBtn = document.getElementById("btn-vault-type-guide");
+      var vTypeGuideClose = document.getElementById("btn-type-guide-close");
+      if (vTypeGuideBtn) vTypeGuideBtn.addEventListener("click", function () {
+        closeVaultFilterPopover();
+        state.vault.drawerMode = "guide";
+        syncVaultDrawers();
+      });
+      if (vTypeGuideClose) vTypeGuideClose.addEventListener("click", closeVaultDrawers);
 
       var bdEl = document.getElementById("vault-drawer-backdrop");
       var rdClose = document.getElementById("btn-reader-close");
@@ -3973,16 +5618,50 @@
       document.addEventListener("keydown", function (ev) {
         var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : "";
         var inInput = tag === "input" || tag === "textarea" || tag === "select";
+        var activeTab = document.documentElement.getAttribute("data-active-tab") || "map";
         if (ev.key === "Escape") {
           if (inInput && ev.target.blur) ev.target.blur();
+          if (state.vault.openFilterCol) { closeVaultFilterPopover(); return; }
+          if (vMorePop && vMorePop.getAttribute("data-open") === "true") {
+            vMorePop.setAttribute("data-open", "false");
+            if (vMoreBtn) vMoreBtn.setAttribute("aria-expanded", "false");
+            return;
+          }
           stepBack();
           return;
         }
         if (inInput) return;
+        if (ev.key === "1") { switchTab("map"); return; }
+        if (ev.key === "2") { switchTab("timeline"); return; }
+        if (ev.key === "3") { switchTab("garden"); return; }
+        if (ev.key === "p" || ev.key === "P") { togglePrivacy(); return; }
+
+        if (activeTab === "garden") {
+          if (ev.key === "/") {
+            ev.preventDefault();
+            var vs = document.getElementById("vault-search");
+            if (vs) vs.focus();
+          } else if (ev.key === "ArrowDown" && lastFilteredVaultItems.length) {
+            ev.preventDefault();
+            state.vault.focusedIdx = Math.min(Math.min(lastFilteredVaultItems.length, state.vault.pageLimit) - 1, state.vault.focusedIdx + 1);
+            renderVaultWorkspace();
+          } else if (ev.key === "ArrowUp" && lastFilteredVaultItems.length) {
+            ev.preventDefault();
+            state.vault.focusedIdx = Math.max(0, state.vault.focusedIdx - 1);
+            renderVaultWorkspace();
+          } else if (ev.key === " " && lastFilteredVaultItems.length) {
+            ev.preventDefault();
+            var fItem = lastFilteredVaultItems[state.vault.focusedIdx];
+            if (fItem) toggleVaultSelection(fItem.key, (state.vault.selectedKeys || []).indexOf(fItem.key) === -1, null);
+          } else if (ev.key === "Enter" && lastFilteredVaultItems.length) {
+            ev.preventDefault();
+            if ((state.vault.selectedKeys || []).length) handleCopyPromptBlock();
+            else if (lastFilteredVaultItems[state.vault.focusedIdx]) copySingleVaultItem(lastFilteredVaultItems[state.vault.focusedIdx]);
+          }
+          return;
+        }
+
         if (ev.key === "/") { ev.preventDefault(); switchTab("map"); if (searchEl) searchEl.focus(); }
-        else if (ev.key === "1") switchTab("map");
-        else if (ev.key === "2") switchTab("timeline");
-        else if (ev.key === "3") switchTab("garden");
         else if (ev.key === "m" || ev.key === "M") {
           var nextMode = state.graphMode === "force2d" ? "pack" : (state.graphMode === "pack" ? "orbit3d" : "force2d");
           setGraphMode(nextMode);
@@ -3992,7 +5671,6 @@
           if (state.deltaOnly && state.level === "L0") state.level = "L1";
           syncToolbar(); renderScene();
         }
-        else if (ev.key === "p" || ev.key === "P") togglePrivacy();
         else if (ev.key === "f" || ev.key === "F") { if (canvasEngine) canvasEngine.fitCamera(); }
         else if (ev.key === "+" || ev.key === "=") { if (canvasEngine) canvasEngine.zoomIn(); }
         else if (ev.key === "-") { if (canvasEngine) canvasEngine.zoomOut(); }

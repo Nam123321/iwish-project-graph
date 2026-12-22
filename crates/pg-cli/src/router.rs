@@ -1,7 +1,7 @@
 //! Chromeless CLI command parser, `--read-only` PEP guard, and command handlers.
 
 use crate::context_pack::{
-    build_context_pack, format_context_pack, DEFAULT_CONTEXT_PACK_MAX_CHARS,
+    build_context_pack_with_options, format_context_pack, DEFAULT_CONTEXT_PACK_MAX_CHARS,
 };
 use crate::export::{
     build_canonical_ir, build_kpi_summary, render_dot, render_ir_json, render_kpi_summary_json,
@@ -12,7 +12,7 @@ use crate::markdown_vault_export::export_markdown_vault;
 use crate::ui_server::{is_prohibited_port, run_ui_server, UiServerConfig};
 use crate::CliError;
 use pg_core::{
-    resolve_repo_identity, resolve_storage_paths, to_posix_rel, utc_now_rfc3339,
+    resolve_repo_identity, resolve_storage_paths, run_corpus_census, to_posix_rel, utc_now_rfc3339,
     ProjectGraphConfig, RepoIdentity, StoragePaths, WorkspaceJail,
 };
 use pg_extract::{index_files_with_reader, index_workspace};
@@ -21,12 +21,12 @@ use pg_store::{classify_edge_props, GraphReader, GraphWriter};
 use pg_vault::{
     bridge_native_artifacts_with_axis, claim_paths, create_checkpoint_with_options,
     enqueue_handoff, evaluate_freshness, link_vault_to_graph, list_pattern_entries,
-    publish_pattern_entry, publish_session_capsule, query_vault_links_filtered,
-    read_artifact_bridge, read_handoff_queue, read_timeline_enveloped, read_vault_sessions,
-    release_paths, scan_native_artifacts, search_vault, snapshot_code_refs,
-    supersede_pattern_entry, sync_vault_index, transition_handoff, validate_safe_id,
-    CheckpointInput, HandoffRecord, HandoffStatus, PathClaim, SessionCapsule, VaultPatternEntry,
-    VaultPatternKind, VaultSearchFilters,
+    pack_portable_capsules, publish_pattern_entry, publish_session_capsule, query_vault_links_filtered,
+    read_artifact_bridge, read_handoff_queue, read_portable_capsule, read_timeline_enveloped,
+    read_vault_sessions, rebuild_vault_routing_index, release_paths, scan_native_artifacts,
+    search_vault, snapshot_code_refs, supersede_pattern_entry, sync_vault_index, transition_handoff,
+    validate_safe_id, CheckpointInput, HandoffRecord, HandoffStatus, PathClaim, SessionCapsule,
+    VaultPatternEntry, VaultPatternKind, VaultSearchFilters, DEFAULT_ROUTING_INDEX_MAX_BYTES,
 };
 use pg_worktree::{
     analyze_overlay_with_repo, build_swarm_env_descriptor, compare_overlays, compute_nongit_delta,
@@ -98,8 +98,10 @@ pub fn help_text() -> &'static str {
         "  -V, --version     Show version\n\n",
         "SUBCOMMANDS:\n",
         "  index [--base] [--worktree <id>]\n",
+        "  census [--json]\n",
         "  status [--json]\n",
         "  query <symbol> [--limit <n>]\n",
+        "  locate <file:line>... [--compact] [--neighbors] [--json]\n",
         "  callers <symbol> [--depth <n>]\n",
         "  trace <from> <to> [--max-depth <n>]\n",
         "  impact <symbol> [--depth <n>]\n",
@@ -108,11 +110,11 @@ pub fn help_text() -> &'static str {
         "  compare <base_wt> <head_wt>\n",
         "  export --format json|mermaid|dot|html|markdown-vault [--summary] [--embed] [--output <path>] [--limit <n>] [--entry <symbol>]\n",
         "  ui [--port <n>] [--no-open]\n",
-        "  vault <publish|search|sync|claim|release|handoff-enqueue|handoff-transition|timeline|links|pattern|bridge>\n",
+        "  vault <publish|search|sync|pack|read|claim|release|handoff-enqueue|handoff-transition|timeline|links|pattern|bridge>\n",
         "  context <task> [--files <csv>] [--harness <id>] [--max-chars <n>]\n",
         "  checkpoint --harness <id> --session <id> --goal <text> [--files <csv>] [--native-artifact <path>]\n",
-        "  ingest <calls|sarif|annotations> <file>\n",
-        "  context-pack <task> [--max-chars <n>]\n",
+        "  ingest <calls|sarif|annotations|scip> <file>\n",
+        "  context-pack <task> [--include-source] [--max-files <n>] [--max-chars <n>]\n",
         "  doctor [--worktree <id>]\n",
         "  mcp [--read-only]\n"
     )
@@ -211,8 +213,10 @@ where
 
     match subcmd {
         "index" => handle_index(&mut opts, sub_args),
+        "census" => handle_census(&mut opts, sub_args),
         "status" => handle_status(&mut opts, sub_args),
         "query" => handle_query(&mut opts, sub_args),
+        "locate" => handle_locate(&mut opts, sub_args),
         "callers" => handle_callers(&mut opts, sub_args),
         "trace" => handle_trace(&mut opts, sub_args),
         "impact" => handle_impact(&mut opts, sub_args),
@@ -1390,6 +1394,7 @@ fn handle_vault(opts: &mut GlobalOptions, args: &[String]) -> Result<String, Cli
             let mut touched_files = Vec::new();
             let mut touched_symbols = Vec::new();
             let mut annotations = Vec::new();
+            let mut tags = Vec::new();
 
             let mut iter = rest.iter();
             while let Some(arg) = iter.next() {
@@ -1408,6 +1413,7 @@ fn handle_vault(opts: &mut GlobalOptions, args: &[String]) -> Result<String, Cli
                     "--file" => touched_files.push(next_flag_value("--file", &mut iter)?.into()),
                     "--symbol" => touched_symbols.push(next_flag_value("--symbol", &mut iter)?.into()),
                     "--annotation" => annotations.push(next_flag_value("--annotation", &mut iter)?.into()),
+                    "--tag" | "--tags" => push_csv(&mut tags, next_flag_value(arg, &mut iter)?),
                     other => {
                         return Err(CliError::InvalidArgs(format!(
                             "unexpected argument for vault publish: {other}"
@@ -1418,22 +1424,42 @@ fn handle_vault(opts: &mut GlobalOptions, args: &[String]) -> Result<String, Cli
 
             require_writable(opts, "vault publish")?;
             let (identity, _, paths) = resolve_context(&opts.root, None, true)?;
+            let code_refs = snapshot_code_refs(
+                &identity.worktree_root,
+                &touched_files,
+                &touched_symbols,
+            );
             let capsule = SessionCapsule {
+                schema_version: 2,
                 session_id: session_id
                     .ok_or_else(|| CliError::InvalidArgs("vault publish requires --session".into()))?,
                 harness_id: harness_id
                     .ok_or_else(|| CliError::InvalidArgs("vault publish requires --harness".into()))?,
+                repo_id: identity.repo_id.clone(),
+                git_sha: identity.head_sha.clone(),
+                valid_from_sha: identity.head_sha.clone(),
+                superseded_by: None,
                 branch: branch.unwrap_or_else(|| identity.branch.clone()),
                 worktree_id: worktree_id.unwrap_or_else(|| identity.worktree_id.clone()),
                 story_id,
+                tags,
                 touched_files,
                 touched_symbols,
                 annotations,
+                code_refs,
+                truncated: false,
+                untrusted_data: true,
                 updated_at,
                 summary,
                 body,
             };
             let written = publish_session_capsule(&paths.vault_root, &capsule)?;
+            let _ = rebuild_vault_routing_index(
+                &identity.worktree_root,
+                &paths.vault_root,
+                &identity.repo_id,
+                DEFAULT_ROUTING_INDEX_MAX_BYTES,
+            );
             if opts.json {
                 Ok(serde_json::to_string_pretty(&serde_json::json!({
                     "published": true,
@@ -1541,6 +1567,94 @@ fn handle_vault(opts: &mut GlobalOptions, args: &[String]) -> Result<String, Cli
                     sync_stats.updated,
                     sync_stats.pruned,
                     link_stats.links_written
+                ))
+            }
+        }
+        "pack" => {
+            let mut ids: Vec<String> = Vec::new();
+            let mut output_dir: Option<String> = None;
+            let mut iter = rest.iter();
+            while let Some(arg) = iter.next() {
+                if try_consume_global_flag(arg, &mut iter, opts)? {
+                    continue;
+                }
+                match arg.as_str() {
+                    "--output" | "-o" => {
+                        output_dir = Some(next_flag_value(arg, &mut iter)?.into());
+                    }
+                    other if other.starts_with('-') => {
+                        return Err(CliError::InvalidArgs(format!(
+                            "unexpected flag for vault pack: {other}"
+                        )))
+                    }
+                    other => ids.push(other.to_string()),
+                }
+            }
+            require_writable(opts, "vault pack")?;
+            let (identity, _, paths) = resolve_context(&opts.root, None, true)?;
+            let report = pack_portable_capsules(
+                &identity.worktree_root,
+                &paths.vault_root,
+                &identity.repo_id,
+                &ids,
+                output_dir.as_deref(),
+            )?;
+            if opts.json {
+                Ok(serde_json::to_string_pretty(&report)?)
+            } else {
+                let mut out = format!(
+                    "packed {} portable capsule(s) into {} (vault-index.yaml={} bytes)",
+                    report.packed_count, report.output_dir, report.routing_index_bytes
+                );
+                for item in report.items {
+                    let _ = write!(&mut out, "\n  @{} [{}]", item.portable_path, item.freshness);
+                }
+                Ok(out)
+            }
+        }
+        "read" => {
+            let mut id_opt: Option<String> = None;
+            let mut iter = rest.iter();
+            while let Some(arg) = iter.next() {
+                if try_consume_global_flag(arg, &mut iter, opts)? {
+                    continue;
+                }
+                if arg.starts_with('-') {
+                    return Err(CliError::InvalidArgs(format!(
+                        "unexpected flag for vault read: {arg}"
+                    )));
+                } else if id_opt.is_none() {
+                    id_opt = Some(arg.clone());
+                } else {
+                    return Err(CliError::InvalidArgs(format!(
+                        "unexpected extra arg for vault read: {arg}"
+                    )));
+                }
+            }
+            let target_id =
+                id_opt.ok_or_else(|| CliError::InvalidArgs("vault read requires <id>".into()))?;
+            let (identity, _, paths) = resolve_context(&opts.root, None, true)?;
+            let base_opt = paths
+                .base_db_path
+                .is_file()
+                .then_some(paths.base_db_path.as_path());
+            let delta_opt = paths
+                .delta_db_path
+                .is_file()
+                .then_some(paths.delta_db_path.as_path());
+            let res = read_portable_capsule(
+                &identity.worktree_root,
+                &paths.vault_root,
+                &target_id,
+                base_opt,
+                delta_opt,
+            )?;
+            if opts.json {
+                Ok(serde_json::to_string_pretty(&res)?)
+            } else {
+                Ok(format!(
+                    "# {} [{}] (freshness={})\n\n{}",
+                    res.capsule_id, res.kind, res.freshness, res.markdown
                 ))
             }
         }
@@ -2279,15 +2393,15 @@ fn handle_ingest(opts: &mut GlobalOptions, args: &[String]) -> Result<String, Cl
     }
     if positional.len() != 2 {
         return Err(CliError::InvalidArgs(
-            "ingest requires <calls|sarif|annotations> <file>".into(),
+            "ingest requires <calls|sarif|annotations|scip> <file>".into(),
         ));
     }
 
     let kind = positional[0].as_str();
     let file_arg = positional[1].as_str();
-    if !matches!(kind, "calls" | "sarif" | "annotations") {
+    if !matches!(kind, "calls" | "sarif" | "annotations" | "scip") {
         return Err(CliError::InvalidArgs(format!(
-            "unsupported ingest kind '{kind}' (expected calls, sarif, or annotations)"
+            "unsupported ingest kind '{kind}' (expected calls, sarif, annotations, or scip)"
         )));
     }
 
@@ -2298,7 +2412,16 @@ fn handle_ingest(opts: &mut GlobalOptions, args: &[String]) -> Result<String, Cl
     let resolved_file = jail.resolve(Path::new(file_arg))?;
     let raw_json = fs::read_to_string(&resolved_file)?;
 
-    let target_layer = if paths.base_db_path.is_file() {
+    let target_layer = if kind == "scip" {
+        if paths.base_db_path.is_file() {
+            "base"
+        } else {
+            return Err(CliError::InvalidArgs(
+                "ingest scip requires an existing base index; run `project-graph index --base` first"
+                    .into(),
+            ));
+        }
+    } else if paths.base_db_path.is_file() {
         "delta"
     } else {
         "base"
@@ -2343,6 +2466,10 @@ fn handle_ingest(opts: &mut GlobalOptions, args: &[String]) -> Result<String, Cl
             }
             payload.insert("sarif".to_string(), val);
         }
+        "scip" => {
+            payload.insert("kind".to_string(), serde_json::json!("scip"));
+            payload.insert("scip".to_string(), val);
+        }
         _ => unreachable!(),
     }
 
@@ -2355,6 +2482,7 @@ fn handle_ingest(opts: &mut GlobalOptions, args: &[String]) -> Result<String, Cl
         "calls" => report.observed_calls_upserted,
         "annotations" => report.annotations_upserted,
         "sarif" => report.diagnostics_inserted,
+        "scip" => report.scip_edges_upserted,
         _ => 0,
     };
 
@@ -2367,6 +2495,7 @@ fn handle_ingest(opts: &mut GlobalOptions, args: &[String]) -> Result<String, Cl
             "observed_calls_upserted": report.observed_calls_upserted,
             "diagnostics_inserted": report.diagnostics_inserted,
             "annotations_upserted": report.annotations_upserted,
+            "scip_edges_upserted": report.scip_edges_upserted,
         }))?)
     } else {
         Ok(format!(
@@ -2376,38 +2505,152 @@ fn handle_ingest(opts: &mut GlobalOptions, args: &[String]) -> Result<String, Cl
     }
 }
 
+fn handle_census(opts: &mut GlobalOptions, args: &[String]) -> Result<String, CliError> {
+    let mut iter = args.iter();
+    while let Some(arg) = iter.next() {
+        if try_consume_global_flag(arg, &mut iter, opts)? {
+            continue;
+        }
+        return Err(CliError::InvalidArgs(format!(
+            "unexpected flag or argument for census: {arg}"
+        )));
+    }
+    let config = ProjectGraphConfig::load_from_root(&opts.root)?;
+    let report = run_corpus_census(&opts.root, &config)?;
+    if opts.json {
+        Ok(serde_json::to_string_pretty(&report)?)
+    } else {
+        let code = report.counts_by_role.get("code").copied().unwrap_or(0);
+        let test = report.counts_by_role.get("test").copied().unwrap_or(0);
+        let fixture = report.counts_by_role.get("fixture").copied().unwrap_or(0);
+        let generated = report.counts_by_role.get("generated").copied().unwrap_or(0);
+        let mut out = format!(
+            "census: total={} (code={code}, test={test}, fixture={fixture}, generated={generated}, bloat_warning={})",
+            report.total_files, report.bloat_warning
+        );
+        if !report.recommended_pgignore.is_empty() {
+            let _ = write!(
+                &mut out,
+                "\nrecommended .pgignore: {}",
+                report.recommended_pgignore.join(", ")
+            );
+        }
+        Ok(out)
+    }
+}
+
+fn handle_locate(opts: &mut GlobalOptions, args: &[String]) -> Result<String, CliError> {
+    let mut compact = false;
+    let mut include_neighbors = false;
+    let mut targets: Vec<String> = Vec::new();
+    let mut iter = args.iter();
+    while let Some(arg) = iter.next() {
+        if try_consume_global_flag(arg, &mut iter, opts)? {
+            continue;
+        }
+        match arg.as_str() {
+            "--compact" => compact = true,
+            "--neighbors" => include_neighbors = true,
+            other if other.starts_with('-') => {
+                return Err(CliError::InvalidArgs(format!(
+                    "unexpected flag for locate: {other}"
+                )))
+            }
+            other => targets.push(other.to_string()),
+        }
+    }
+    if targets.is_empty() {
+        return Err(CliError::InvalidArgs(
+            "locate requires at least one <file:line> target".into(),
+        ));
+    }
+    let (identity, _, paths) = resolve_context(&opts.root, None, true)?;
+    let overlay = OverlayReader::open(&paths)?;
+    let hits = overlay.locate_enclosing_symbols(
+        &identity.worktree_root,
+        &targets,
+        include_neighbors,
+    )?;
+    let compact_lines: Vec<String> = hits.iter().map(|h| h.compact_ref.clone()).collect();
+    if opts.json {
+        Ok(serde_json::to_string_pretty(&serde_json::json!({
+            "count": hits.len(),
+            "hits": hits,
+            "compact_lines": compact_lines,
+        }))?)
+    } else if compact || !hits.is_empty() {
+        Ok(compact_lines.join("\n"))
+    } else {
+        Ok("no enclosing symbols found".to_string())
+    }
+}
+
 fn handle_context_pack(opts: &mut GlobalOptions, args: &[String]) -> Result<String, CliError> {
     let mut task: Option<String> = None;
-    let mut max_chars: usize = DEFAULT_CONTEXT_PACK_MAX_CHARS;
+    let mut max_chars: Option<usize> = None;
+    let mut include_source = false;
+    let mut max_files: Option<usize> = None;
 
     let mut iter = args.iter();
     while let Some(arg) = iter.next() {
         if try_consume_global_flag(arg, &mut iter, opts)? {
             continue;
         }
-        if arg == "--max-chars" {
-            let v = next_flag_value("--max-chars", &mut iter)?;
-            max_chars = v
-                .parse::<usize>()
-                .map_err(|_| CliError::InvalidArgs(format!("invalid --max-chars: {v}")))?;
-        } else if arg.starts_with('-') {
-            return Err(CliError::InvalidArgs(format!(
-                "unexpected flag for context-pack: {arg}"
-            )));
-        } else if task.is_none() {
-            task = Some(arg.clone());
-        } else {
-            return Err(CliError::InvalidArgs(format!(
-                "unexpected extra arg for context-pack: {arg}"
-            )));
+        match arg.as_str() {
+            "--max-chars" => {
+                let v = next_flag_value("--max-chars", &mut iter)?;
+                max_chars = Some(
+                    v.parse::<usize>()
+                        .map_err(|_| CliError::InvalidArgs(format!("invalid --max-chars: {v}")))?,
+                );
+            }
+            "--include-source" => include_source = true,
+            "--max-files" => {
+                let v = next_flag_value("--max-files", &mut iter)?;
+                max_files = Some(
+                    v.parse::<usize>()
+                        .map_err(|_| CliError::InvalidArgs(format!("invalid --max-files: {v}")))?,
+                );
+            }
+            other if other.starts_with('-') => {
+                return Err(CliError::InvalidArgs(format!(
+                    "unexpected flag for context-pack: {other}"
+                )))
+            }
+            other if task.is_none() => task = Some(other.to_string()),
+            other => {
+                return Err(CliError::InvalidArgs(format!(
+                    "unexpected extra arg for context-pack: {other}"
+                )))
+            }
         }
     }
 
     let task_str =
         task.ok_or_else(|| CliError::InvalidArgs("context-pack requires <task>".into()))?;
     let (identity, _, paths) = resolve_context(&opts.root, None, true)?;
-    let pack = build_context_pack(&identity, &paths, &task_str)?;
-    let bounded_cap = if max_chars > 1 { max_chars - 1 } else { max_chars };
+    let pack = build_context_pack_with_options(
+        &identity,
+        &paths,
+        &task_str,
+        include_source,
+        max_files,
+    )?;
+    let (default_cap, ceiling_cap) = if include_source {
+        let tier_cap = pack
+            .source_budget
+            .map(|b| b.max_output_chars)
+            .unwrap_or(13_000);
+        (tier_cap, 24_000)
+    } else {
+        (DEFAULT_CONTEXT_PACK_MAX_CHARS, 5_000)
+    };
+    let effective_cap = max_chars.unwrap_or(default_cap).min(ceiling_cap);
+    let bounded_cap = if effective_cap > 1 {
+        effective_cap - 1
+    } else {
+        effective_cap
+    };
     format_context_pack(&pack, opts.json, bounded_cap)
 }
 

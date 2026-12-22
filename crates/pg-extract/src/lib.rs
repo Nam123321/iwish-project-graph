@@ -17,6 +17,7 @@ pub use model::{
     module_qn_from_rel_path, CoverageFault, ExtractContext, ExtractedNode, FileExtraction,
     ImportSpec, LanguageExtractor, RefKind, UnresolvedRef,
 };
+pub use pg_core::segments::{build_node_segments, fold_latin_diacritics, split_identifier_segments};
 pub use pg_store::{EncodedSurface, SurfaceDiff};
 pub use registry::ExtractorRegistry;
 pub use resolver::{index_files, index_files_with_reader, index_workspace, plan_surface_repair};

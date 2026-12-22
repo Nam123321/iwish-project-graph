@@ -4,8 +4,11 @@ use pg_vault::{truncate_chars, ProvenanceEnvelope, VaultSearchHit};
 use serde::Serialize;
 use serde_json::{json, Value};
 
-/// Hard inline character ceiling enforced on every MCP tool response.
+/// Hard inline character ceiling enforced on every default MCP tool response.
 pub const MAX_MCP_PAYLOAD_CHARS: usize = 5_000;
+
+/// Adaptive inline ceiling allowed strictly for `pg_context` when `include_source: true`.
+pub const MAX_MCP_SOURCE_PAYLOAD_CHARS: usize = 24_000;
 
 /// Recursively applies `pg_core::redact_secrets_and_paths` to every JSON string value.
 pub fn redact_json_strings(value: &mut Value) {
@@ -19,8 +22,18 @@ pub fn redact_json_strings(value: &mut Value) {
             }
         }
         Value::Object(map) => {
-            for (_, v) in map.iter_mut() {
-                redact_json_strings(v);
+            let needs_key_rewrite = map.keys().any(|k| redact_secrets_and_paths(k) != *k);
+            if needs_key_rewrite {
+                let mut rebuilt = serde_json::Map::with_capacity(map.len());
+                for (k, mut v) in std::mem::take(map) {
+                    redact_json_strings(&mut v);
+                    rebuilt.insert(redact_secrets_and_paths(&k), v);
+                }
+                *map = rebuilt;
+            } else {
+                for (_, v) in map.iter_mut() {
+                    redact_json_strings(v);
+                }
             }
         }
         Value::Null | Value::Bool(_) | Value::Number(_) => {}

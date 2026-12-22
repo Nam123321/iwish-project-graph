@@ -26,6 +26,7 @@ fn make_capsule(harness_id: &str, session_id: &str, summary: &str, body: &str) -
         updated_at: "2026-12-08T06:10:00Z".to_string(),
         summary: summary.to_string(),
         body: body.to_string(),
+        ..Default::default()
     }
 }
 
@@ -493,6 +494,7 @@ fn layer3_vault_links_graph_reader_join_and_cascade_prune() {
         updated_at: "2026-12-08T06:20:00Z".to_string(),
         summary: "Cross-link vault session to graph nodes".to_string(),
         body: "Verified graph enrichment for publish_capsule and create_order.".to_string(),
+        ..Default::default()
     };
     let cap_path = publish_session_capsule(&vault_root, &cap).expect("publish");
 
@@ -689,4 +691,186 @@ fn layer1_claim_path_normalization_malformed_tolerance_and_envelopes() {
     let tl_envs = read_timeline_enveloped(&vault_root).expect("tl env");
     assert_eq!(tl_envs.len(), 1);
     assert!(tl_envs[0].untrusted_data);
+}
+
+#[test]
+fn e11_session_capsule_idpi_cap_mode_freshness_routing_index_and_filters() {
+    use pg_core::sha256_hex;
+    use pg_vault::{
+        evaluate_freshness, read_vault_routing_index, rebuild_vault_routing_index,
+        CodeRefSnapshot, FreshnessStatus, DEFAULT_ROUTING_INDEX_MAX_BYTES, IDPI_FENCE_HEADER,
+    };
+
+    let dir = TempDir::new().expect("tempdir");
+    let repo_root = dir.path().join("repo");
+    fs::create_dir_all(repo_root.join("src")).expect("mkdir src");
+    let target_file = repo_root.join("src/auth.rs");
+    let initial_bytes = b"pub fn verify() -> bool { true }\n";
+    fs::write(&target_file, initial_bytes).expect("write target");
+    let initial_sha = sha256_hex(initial_bytes);
+
+    let vault_root = repo_root.join(".project-graph/vault");
+
+    // 1. Over-long session body (> 8,000 chars) gets write-time capped, IDPI-fenced, and chmod 0600
+    let long_body = format!("e11_unique_marker {}", "z".repeat(9_500));
+    let cap = SessionCapsule {
+        session_id: "sess-e11-alpha".to_string(),
+        harness_id: "harness-a".to_string(),
+        repo_id: "repo-e11".to_string(),
+        git_sha: "abc1234567890".to_string(),
+        valid_from_sha: "abc1234567890".to_string(),
+        branch: "feat/e11".to_string(),
+        worktree_id: "wt-main".to_string(),
+        story_id: "E11-S02".to_string(),
+        tags: vec!["auth".to_string(), "portable".to_string()],
+        code_refs: vec![CodeRefSnapshot {
+            file_path: "src/auth.rs".to_string(),
+            symbol_qn: Some("verify".to_string()),
+            file_sha256: initial_sha.clone(),
+        }],
+        touched_files: vec!["src/auth.rs".to_string()],
+        touched_symbols: vec!["verify".to_string()],
+        annotations: vec!["fr:FR-11".to_string()],
+        updated_at: "2026-12-22T07:00:00Z".to_string(),
+        summary: "Auth verification handoff".to_string(),
+        body: long_body,
+        ..Default::default()
+    };
+
+    let cap_path = publish_session_capsule(&vault_root, &cap).expect("publish e11 cap");
+    let raw_disk = fs::read_to_string(&cap_path).expect("read disk");
+    assert!(
+        raw_disk.contains(IDPI_FENCE_HEADER),
+        "session capsule on disk must carry IDPI fence"
+    );
+    assert!(
+        raw_disk.contains("truncated: true"),
+        "over-long capsule must set truncated: true"
+    );
+    assert!(
+        raw_disk.len() < 9_200,
+        "write-time cap must bound body before writing to disk, got {} bytes",
+        raw_disk.len()
+    );
+
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = fs::metadata(&cap_path).expect("stat").permissions().mode() & 0o777;
+        assert_eq!(mode, 0o600, "session capsule must be written with mode 0600");
+    }
+
+    // 2. Second capsule with different session_id and tags for filter tests
+    let cap_other = SessionCapsule {
+        session_id: "sess-e11-beta".to_string(),
+        harness_id: "harness-b".to_string(),
+        branch: "feat/e11".to_string(),
+        worktree_id: "wt-main".to_string(),
+        story_id: "E11-S03".to_string(),
+        tags: vec!["ui".to_string()],
+        updated_at: "2026-12-22T07:01:00Z".to_string(),
+        summary: "UI picker note".to_string(),
+        body: "e11_unique_marker unrelated ui note".to_string(),
+        ..Default::default()
+    };
+    publish_session_capsule(&vault_root, &cap_other).expect("publish beta");
+
+    // 3. Legacy SessionCapsule YAML without code_refs/tags parses cleanly
+    let legacy_dir = vault_root.join("sessions/harness-legacy");
+    fs::create_dir_all(&legacy_dir).expect("mkdir legacy");
+    let legacy_md = concat!(
+        "---\n",
+        "session_id: \"sess-legacy\"\n",
+        "harness_id: \"harness-legacy\"\n",
+        "branch: \"main\"\n",
+        "worktree_id: \"wt-main\"\n",
+        "story_id: \"E04-S01\"\n",
+        "touched_files: []\n",
+        "touched_symbols: []\n",
+        "annotations: []\n",
+        "updated_at: \"2026-12-01T00:00:00Z\"\n",
+        "summary: \"Legacy summary\"\n",
+        "---\n\n",
+        "Legacy body content\n",
+    );
+    fs::write(legacy_dir.join("sess-legacy.md"), legacy_md).expect("write legacy");
+    let legacy_env =
+        read_session_capsule(&vault_root, "harness-legacy", "sess-legacy").expect("read legacy");
+    assert_eq!(legacy_env.data.session_id, "sess-legacy");
+    assert!(legacy_env.data.tags.is_empty());
+    assert!(legacy_env.data.code_refs.is_empty());
+    assert!(legacy_env.data.untrusted_data);
+
+    // 4. code_refs freshness lifecycle: FRESH -> STALE_BY_CODE_CHANGE -> MISSING_TARGET
+    let fresh_report =
+        evaluate_freshness(&repo_root, &vault_root, None, None).expect("fresh");
+    let sess_row = fresh_report
+        .items
+        .iter()
+        .find(|r| {
+            r.item_kind == "session_capsule" && r.item_id == "session:harness-a:sess-e11-alpha"
+        })
+        .expect("session freshness row");
+    assert_eq!(sess_row.status, FreshnessStatus::Fresh);
+
+    fs::write(&target_file, b"pub fn verify() -> bool { false }\n").expect("modify target");
+    let stale_report =
+        evaluate_freshness(&repo_root, &vault_root, None, None).expect("stale");
+    let stale_row = stale_report
+        .items
+        .iter()
+        .find(|r| {
+            r.item_kind == "session_capsule" && r.item_id == "session:harness-a:sess-e11-alpha"
+        })
+        .expect("stale row");
+    assert_eq!(stale_row.status, FreshnessStatus::StaleByCodeChange);
+
+    fs::remove_file(&target_file).expect("delete target");
+    let missing_report =
+        evaluate_freshness(&repo_root, &vault_root, None, None).expect("missing");
+    let missing_row = missing_report
+        .items
+        .iter()
+        .find(|r| {
+            r.item_kind == "session_capsule" && r.item_id == "session:harness-a:sess-e11-alpha"
+        })
+        .expect("missing row");
+    assert_eq!(missing_row.status, FreshnessStatus::MissingTarget);
+
+    // 5. Routing index bounded <= 2,048 bytes
+    rebuild_vault_routing_index(
+        &repo_root,
+        &vault_root,
+        "repo-e11",
+        DEFAULT_ROUTING_INDEX_MAX_BYTES,
+    )
+    .expect("rebuild index");
+    let idx_bytes = fs::read(vault_root.join("vault-index.yaml")).expect("read index bytes");
+    assert!(
+        idx_bytes.len() <= DEFAULT_ROUTING_INDEX_MAX_BYTES,
+        "vault-index.yaml must be <= 2048 bytes, got {}",
+        idx_bytes.len()
+    );
+    let idx_doc = read_vault_routing_index(&vault_root)
+        .expect("parse routing index")
+        .expect("routing index exists");
+    assert!(idx_doc.capsules.len() >= 3);
+
+    // 6. search_vault filtering by session_id + tags works BOTH with SQLite FTS5 AND Layer-1 fallback
+    sync_vault_index(&vault_root).expect("sync sqlite");
+    let filters = VaultSearchFilters {
+        session_id: Some("sess-e11-alpha".to_string()),
+        tags: vec!["auth".to_string()],
+        ..Default::default()
+    };
+    let hits_sqlite =
+        search_vault(&vault_root, "e11_unique_marker", &filters, 10).expect("search sqlite");
+    assert_eq!(hits_sqlite.len(), 1);
+    assert_eq!(hits_sqlite[0].session_id, "sess-e11-alpha");
+
+    fs::remove_file(vault_root.join("vault-index.sqlite")).expect("remove sqlite");
+    let hits_fallback =
+        search_vault(&vault_root, "e11_unique_marker", &filters, 10).expect("search fallback");
+    assert_eq!(hits_fallback.len(), 1);
+    assert_eq!(hits_fallback[0].session_id, "sess-e11-alpha");
 }

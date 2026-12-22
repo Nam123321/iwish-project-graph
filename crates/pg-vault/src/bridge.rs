@@ -764,6 +764,7 @@ pub(crate) fn scan_bridge_docs(jail: &WorkspaceJail) -> Result<Vec<ScannedVaultD
             touched_files: rec.linked_files,
             touched_symbols: rec.linked_symbols,
             annotations: vec!["native_artifact".to_string()],
+            tags: vec!["native_artifact".to_string()],
         });
     }
     Ok(docs)
@@ -806,13 +807,14 @@ fn classify_code_refs_freshness(
             continue;
         }
         match repo_jail.resolve(Path::new(rel)) {
-            Ok(abs) if abs.is_file() => {
-                if let Ok(bytes) = fs::read(&abs) {
+            Ok(abs) if abs.is_file() => match fs::read(&abs) {
+                Ok(bytes) => {
                     if sha256_hex(&bytes) != cr.file_sha256 {
                         stale_files.push(rel.to_string());
                     }
                 }
-            }
+                Err(_) => missing_files.push(rel.to_string()),
+            },
             _ => missing_files.push(rel.to_string()),
         }
     }
@@ -863,9 +865,42 @@ pub fn evaluate_freshness(
             }
             FreshnessStatus::StaleByArtifactEdit => "artifact updated".to_string(),
         };
+        let item_id = match entry.kind {
+            VaultPatternKind::Checkpoint => {
+                format!("checkpoint:{}:{}", entry.harness_id, entry.id)
+            }
+            other => format!("{}:{}", other.as_str(), entry.id),
+        };
         report.items.push(FreshnessItem {
-            item_id: format!("{}:{}", entry.kind.as_str(), entry.id),
+            item_id,
             item_kind: entry.kind.as_str().to_string(),
+            status,
+            stale_files,
+            reason,
+        });
+    }
+
+    for session in crate::layer1::list_session_capsules_in_jail(&vault_jail)? {
+        if session.code_refs.is_empty() {
+            continue;
+        }
+        let (status, stale_files) =
+            classify_code_refs_freshness(&repo_jail, &session.code_refs, &tombstones);
+        let reason = match status {
+            FreshnessStatus::Fresh => "all session code_refs match live SHA-256".to_string(),
+            FreshnessStatus::StaleByCodeChange => format!(
+                "linked code modified since session capture: {}",
+                stale_files.join(", ")
+            ),
+            FreshnessStatus::MissingTarget => format!(
+                "linked code missing on disk: {}",
+                stale_files.join(", ")
+            ),
+            FreshnessStatus::StaleByArtifactEdit => "session updated".to_string(),
+        };
+        report.items.push(FreshnessItem {
+            item_id: format!("session:{}:{}", session.harness_id, session.session_id),
+            item_kind: "session_capsule".to_string(),
             status,
             stale_files,
             reason,

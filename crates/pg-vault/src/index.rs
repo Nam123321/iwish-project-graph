@@ -21,7 +21,9 @@ CREATE TABLE IF NOT EXISTS vault_docs (
   file_path TEXT NOT NULL,
   sha256 TEXT NOT NULL,
   updated_at TEXT NOT NULL,
-  body_md TEXT NOT NULL
+  body_md TEXT NOT NULL,
+  title TEXT NOT NULL DEFAULT '',
+  tags_json TEXT NOT NULL DEFAULT '[]'
 );
 
 CREATE TABLE IF NOT EXISTS vault_links (
@@ -55,6 +57,10 @@ pub struct VaultSearchFilters {
     pub kind: Option<String>,
     pub branch: Option<String>,
     pub worktree_id: Option<String>,
+    #[serde(default)]
+    pub session_id: Option<String>,
+    #[serde(default)]
+    pub tags: Vec<String>,
 }
 
 /// Search match returned inside a [`ProvenanceEnvelope`] from [`search_vault`].
@@ -80,6 +86,17 @@ pub(crate) fn open_vault_sqlite_rw(jail: &WorkspaceJail) -> Result<(Connection, 
          PRAGMA synchronous = NORMAL;",
     )?;
     conn.execute_batch(VAULT_SCHEMA_SQL)?;
+    let cols: HashSet<String> = conn
+        .prepare("PRAGMA table_info(vault_docs)")?
+        .query_map([], |r| r.get::<_, String>(1))?
+        .filter_map(Result::ok)
+        .collect();
+    if !cols.contains("title") {
+        conn.execute_batch("ALTER TABLE vault_docs ADD COLUMN title TEXT NOT NULL DEFAULT '';")?;
+    }
+    if !cols.contains("tags_json") {
+        conn.execute_batch("ALTER TABLE vault_docs ADD COLUMN tags_json TEXT NOT NULL DEFAULT '[]';")?;
+    }
     Ok((conn, db_path))
 }
 
@@ -116,8 +133,8 @@ pub(crate) fn sync_docs_into_conn(
         let mut upsert_doc = tx.prepare_cached(
             "INSERT INTO vault_docs (
                 doc_id, kind, harness_id, session_id, branch, worktree_id,
-                file_path, sha256, updated_at, body_md
-             ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
+                file_path, sha256, updated_at, body_md, title, tags_json
+             ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)
              ON CONFLICT(doc_id) DO UPDATE SET
                kind = excluded.kind,
                harness_id = excluded.harness_id,
@@ -127,7 +144,9 @@ pub(crate) fn sync_docs_into_conn(
                file_path = excluded.file_path,
                sha256 = excluded.sha256,
                updated_at = excluded.updated_at,
-               body_md = excluded.body_md",
+               body_md = excluded.body_md,
+               title = excluded.title,
+               tags_json = excluded.tags_json",
         )?;
         let mut del_fts = tx.prepare_cached("DELETE FROM vault_fts WHERE doc_id = ?1")?;
         let mut ins_fts = tx.prepare_cached(
@@ -146,6 +165,7 @@ pub(crate) fn sync_docs_into_conn(
             } else {
                 stats.added += 1;
             }
+            let tags_json = serde_json::to_string(&doc.tags).unwrap_or_else(|_| "[]".to_string());
             upsert_doc.execute(params![
                 doc.doc_id,
                 doc.kind,
@@ -157,6 +177,8 @@ pub(crate) fn sync_docs_into_conn(
                 doc.sha256,
                 doc.updated_at,
                 doc.body_md,
+                doc.title,
+                tags_json,
             ])?;
             del_fts.execute(params![doc.doc_id])?;
             ins_fts.execute(params![
@@ -260,11 +282,37 @@ fn try_search_sqlite(
         .collect::<Vec<_>>()
         .join(" ");
 
-    let mut stmt = conn.prepare(
+    let has_tags_col: bool = conn
+        .prepare("PRAGMA table_info(vault_docs)")?
+        .query_map([], |r| r.get::<_, String>(1))?
+        .filter_map(Result::ok)
+        .any(|c| c == "tags_json");
+    let tags_select = if has_tags_col {
+        "d.tags_json"
+    } else {
+        "'[]'"
+    };
+    let req_tags: Vec<String> = filters
+        .tags
+        .iter()
+        .map(|t| t.trim().to_ascii_lowercase())
+        .filter(|t| !t.is_empty())
+        .collect();
+    if !req_tags.is_empty() && !has_tags_col {
+        return Ok(None);
+    }
+    let mut tag_clauses = String::new();
+    for idx in 0..req_tags.len() {
+        let param_num = 8 + idx;
+        tag_clauses.push_str(&format!(
+            " AND EXISTS (SELECT 1 FROM json_each(d.tags_json) AS jt WHERE lower(jt.value) = ?{param_num})"
+        ));
+    }
+    let sql = format!(
         "SELECT d.doc_id, d.kind, d.harness_id, d.session_id, d.branch, d.worktree_id,
                 d.file_path, d.updated_at, f.title,
                 snippet(vault_fts, -1, '[', ']', '...', 32) AS snip,
-                d.body_md, bm25(vault_fts) AS rank
+                d.body_md, bm25(vault_fts) AS rank, {tags_select}
          FROM vault_fts f
          JOIN vault_docs d ON d.doc_id = f.doc_id
          WHERE vault_fts MATCH ?1
@@ -272,48 +320,75 @@ fn try_search_sqlite(
            AND (?3 IS NULL OR d.kind = ?3)
            AND (?4 IS NULL OR d.branch = ?4)
            AND (?5 IS NULL OR d.worktree_id = ?5)
+           AND (?6 IS NULL OR d.session_id = ?6){tag_clauses}
          ORDER BY rank ASC, d.updated_at DESC
-         LIMIT ?6",
-    )?;
+         LIMIT ?7"
+    );
+    let mut stmt = conn.prepare(&sql)?;
+    let fetch_limit = cap as i64;
+    let mut bind_vals: Vec<rusqlite::types::Value> = vec![
+        rusqlite::types::Value::Text(fts_expr),
+        filters
+            .harness_id
+            .clone()
+            .map(rusqlite::types::Value::Text)
+            .unwrap_or(rusqlite::types::Value::Null),
+        filters
+            .kind
+            .clone()
+            .map(rusqlite::types::Value::Text)
+            .unwrap_or(rusqlite::types::Value::Null),
+        filters
+            .branch
+            .clone()
+            .map(rusqlite::types::Value::Text)
+            .unwrap_or(rusqlite::types::Value::Null),
+        filters
+            .worktree_id
+            .clone()
+            .map(rusqlite::types::Value::Text)
+            .unwrap_or(rusqlite::types::Value::Null),
+        filters
+            .session_id
+            .clone()
+            .map(rusqlite::types::Value::Text)
+            .unwrap_or(rusqlite::types::Value::Null),
+        rusqlite::types::Value::Integer(fetch_limit),
+    ];
+    for t in &req_tags {
+        bind_vals.push(rusqlite::types::Value::Text(t.clone()));
+    }
 
-    let rows = stmt.query_map(
-        params![
-            fts_expr,
-            filters.harness_id.as_deref(),
-            filters.kind.as_deref(),
-            filters.branch.as_deref(),
-            filters.worktree_id.as_deref(),
-            cap as i64,
-        ],
-        |r| {
-            let doc_id: String = r.get(0)?;
-            let kind: String = r.get(1)?;
-            let harness_id: String = r.get(2)?;
-            let session_id: String = r.get(3)?;
-            let branch: String = r.get(4)?;
-            let worktree_id: String = r.get(5)?;
-            let file_path: String = r.get(6)?;
-            let updated_at: String = r.get(7)?;
-            let title: String = r.get(8)?;
-            let snip: String = r.get(9)?;
-            let body_md: String = r.get(10)?;
-            let bm25_rank: f64 = r.get(11)?;
-            Ok((
-                doc_id,
-                kind,
-                harness_id,
-                session_id,
-                branch,
-                worktree_id,
-                file_path,
-                updated_at,
-                title,
-                snip,
-                body_md,
-                bm25_rank,
-            ))
-        },
-    )?;
+    let rows = stmt.query_map(rusqlite::params_from_iter(bind_vals), |r| {
+        let doc_id: String = r.get(0)?;
+        let kind: String = r.get(1)?;
+        let harness_id: String = r.get(2)?;
+        let session_id: String = r.get(3)?;
+        let branch: String = r.get(4)?;
+        let worktree_id: String = r.get(5)?;
+        let file_path: String = r.get(6)?;
+        let updated_at: String = r.get(7)?;
+        let title: String = r.get(8)?;
+        let snip: String = r.get(9)?;
+        let body_md: String = r.get(10)?;
+        let bm25_rank: f64 = r.get(11)?;
+        let tags_json: String = r.get(12)?;
+        Ok((
+            doc_id,
+            kind,
+            harness_id,
+            session_id,
+            branch,
+            worktree_id,
+            file_path,
+            updated_at,
+            title,
+            snip,
+            body_md,
+            bm25_rank,
+            tags_json,
+        ))
+    })?;
 
     let mut results = Vec::new();
     for row in rows {
@@ -330,6 +405,7 @@ fn try_search_sqlite(
             snip,
             body_md,
             bm25_rank,
+            _tags_json,
         ) = row?;
 
         let raw_snippet = if snip.trim().is_empty() {
@@ -358,6 +434,9 @@ fn try_search_sqlite(
             updated_at,
             hit,
         ));
+        if results.len() >= cap {
+            break;
+        }
     }
 
     Ok(Some(results))
@@ -381,6 +460,20 @@ fn matches_filters(doc: &ScannedVaultDoc, filters: &VaultSearchFilters) -> bool 
     }
     if let Some(ref w) = filters.worktree_id {
         if &doc.worktree_id != w {
+            return false;
+        }
+    }
+    if let Some(ref s) = filters.session_id {
+        if &doc.session_id != s {
+            return false;
+        }
+    }
+    if !filters.tags.is_empty() {
+        let all_match = filters.tags.iter().all(|req| {
+            let req_l = req.trim().to_ascii_lowercase();
+            doc.tags.iter().any(|t| t.to_ascii_lowercase() == req_l)
+        });
+        if !all_match {
             return false;
         }
     }

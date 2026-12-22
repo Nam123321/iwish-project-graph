@@ -14,6 +14,17 @@ pub struct NodeSearchHit {
     pub end_line: i64,
 }
 
+/// Innermost enclosing symbol record returned by reverse `file:line` lookup.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct EnclosingSymbolRow {
+    pub qualified_name: String,
+    pub name: String,
+    pub label: String,
+    pub file_path: String,
+    pub start_line: i64,
+    pub end_line: i64,
+}
+
 /// Returned neighbor record from edge traversal.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NeighborHit {
@@ -38,6 +49,7 @@ pub struct StoreStats {
 /// Lock-free read-only SQLite connection bypassing daemon IPC for `< 15 ms` CLI/agent queries.
 pub struct GraphReader {
     conn: Connection,
+    has_fts_segments: bool,
 }
 
 fn encode_sqlite_uri_path(path: &Path) -> String {
@@ -83,39 +95,28 @@ impl GraphReader {
             }
         };
         conn.execute_batch("PRAGMA query_only = ON;")?;
-        Ok(Self { conn })
+        let has_fts_segments = conn
+            .prepare("PRAGMA table_info(nodes_fts)")
+            .and_then(|mut stmt| {
+                let names = stmt
+                    .query_map([], |r| r.get::<_, String>(1))?
+                    .collect::<Result<Vec<_>, _>>()?;
+                Ok(names.iter().any(|c| c == "segments"))
+            })
+            .unwrap_or(false);
+        Ok(Self {
+            conn,
+            has_fts_segments,
+        })
     }
 
-    /// Searches indexed nodes using FTS5 BM25 first, falling back cleanly to prefix match
-    /// when special punctuation is queried.
-    pub fn search_nodes(&self, query: &str, limit: usize) -> Result<Vec<NodeSearchHit>, StoreError> {
-        self.search_nodes_raw_limit(query, limit.clamp(1, 50))
+    /// Returns `true` when `nodes_fts` includes the `segments` column (`schema_version >= 3`).
+    /// Strictly read-only: cached at open time so hot queries pay zero PRAGMA overhead.
+    pub fn has_fts_segments_column(&self) -> bool {
+        self.has_fts_segments
     }
 
-    /// Searches indexed nodes with a higher cap (`<= 500`) used internally by overlay merging so
-    /// tombstoned base nodes do not prematurely truncate caller results.
-    pub fn search_nodes_raw_limit(
-        &self,
-        query: &str,
-        limit: usize,
-    ) -> Result<Vec<NodeSearchHit>, StoreError> {
-        let cap = limit.clamp(1, 500) as i64;
-        let sanitized: String = query
-            .chars()
-            .map(|c| if c.is_alphanumeric() || c == '_' { c } else { ' ' })
-            .collect();
-        let tokens: Vec<&str> = sanitized.split_whitespace().collect();
-
-        if tokens.is_empty() {
-            return Ok(Vec::new());
-        }
-
-        let fts_expr = tokens
-            .iter()
-            .map(|t| format!("{t}*"))
-            .collect::<Vec<_>>()
-            .join(" ");
-
+    fn execute_fts_query(&self, fts_expr: &str, cap: i64) -> Result<Vec<NodeSearchHit>, StoreError> {
         let mut stmt = self.conn.prepare_cached(
             "SELECT n.qualified_name, n.label, n.name, n.file_path, n.start_line, n.end_line
              FROM nodes_fts f
@@ -137,6 +138,113 @@ impl GraphReader {
             })?
             .collect::<Result<Vec<_>, _>>()?;
         Ok(rows)
+    }
+
+    /// Searches indexed nodes using FTS5 BM25 first, falling back cleanly to prefix match
+    /// when special punctuation is queried. On `schema_version = 3` databases, identifier
+    /// segments (`camelCase`, `PascalCase`, acronym runs, folded diacritics) are indexed and
+    /// searched automatically; `schema_version = 2` read-only snapshots fall back seamlessly.
+    pub fn search_nodes(&self, query: &str, limit: usize) -> Result<Vec<NodeSearchHit>, StoreError> {
+        self.search_nodes_raw_limit(query, limit.clamp(1, 50))
+    }
+
+    /// Searches indexed nodes with a higher cap (`<= 500`) used internally by overlay merging so
+    /// tombstoned base nodes do not prematurely truncate caller results.
+    pub fn search_nodes_raw_limit(
+        &self,
+        query: &str,
+        limit: usize,
+    ) -> Result<Vec<NodeSearchHit>, StoreError> {
+        let cap = limit.clamp(1, 500) as i64;
+        let has_segments = self.has_fts_segments;
+
+        let folded = pg_core::fold_latin_diacritics(query);
+        let sanitized: String = folded
+            .chars()
+            .map(|c| if c.is_alphanumeric() || c == '_' { c } else { ' ' })
+            .collect();
+        let raw_tokens: Vec<String> = sanitized
+            .split_whitespace()
+            .map(|t| t.to_string())
+            .collect();
+
+        if raw_tokens.is_empty() {
+            return Ok(Vec::new());
+        }
+
+        // Exact sanitized quoted prefix query first preserves surgical lookup precision for
+        // identifiers with underscores or digits (e.g. `rust_entry_042`) and prevents FTS5
+        // syntax errors on reserved keywords (`AND`, `OR`, `NOT`, `NEAR`).
+        let raw_expr = raw_tokens
+            .iter()
+            .map(|t| format!("\"{t}\"*"))
+            .collect::<Vec<_>>()
+            .join(" ");
+        let mut hits = self.execute_fts_query(&raw_expr, cap)?;
+        if !hits.is_empty() || !has_segments {
+            return Ok(hits);
+        }
+
+        // On `schema_version >= 3`, fall back to AND-matched identifier segments
+        // (e.g. `"state machine"` or `"OrderStateMachine"` hitting `order state machine`).
+        let seg_tokens = pg_core::split_identifier_segments(query);
+        if !seg_tokens.is_empty() && seg_tokens != raw_tokens {
+            let seg_expr = seg_tokens
+                .iter()
+                .map(|t| format!("\"{t}\"*"))
+                .collect::<Vec<_>>()
+                .join(" ");
+            hits = self.execute_fts_query(&seg_expr, cap)?;
+        }
+        Ok(hits)
+    }
+
+    /// Resolves the innermost enclosing symbol covering `(file_path, line)` via `idx_nodes_file`
+    /// without re-parsing source ASTs.
+    pub fn locate_enclosing_symbol(
+        &self,
+        file_path: &str,
+        line: i64,
+    ) -> Result<Option<EnclosingSymbolRow>, StoreError> {
+        use rusqlite::OptionalExtension;
+        let mut stmt = self.conn.prepare_cached(
+            "SELECT qualified_name, name, label, file_path, start_line, end_line
+             FROM nodes
+             WHERE file_path = ?1 AND start_line <= ?2 AND end_line >= ?2
+             ORDER BY (end_line - start_line) ASC, start_line DESC, qualified_name ASC
+             LIMIT 1",
+        )?;
+        stmt.query_row(params![file_path, line], |r| {
+            Ok(EnclosingSymbolRow {
+                qualified_name: r.get(0)?,
+                name: r.get(1)?,
+                label: r.get(2)?,
+                file_path: r.get(3)?,
+                start_line: r.get(4)?,
+                end_line: r.get(5)?,
+            })
+        })
+        .optional()
+        .map_err(StoreError::from)
+    }
+
+    /// Returns the indexed SHA-256 hash for a single repo-relative POSIX file path.
+    pub fn get_file_hash(&self, rel_path: &str) -> Result<Option<String>, StoreError> {
+        use rusqlite::OptionalExtension;
+        let mut stmt = self
+            .conn
+            .prepare_cached("SELECT sha256 FROM file_hashes WHERE rel_path = ?1")?;
+        stmt.query_row(params![rel_path], |r| r.get(0))
+            .optional()
+            .map_err(StoreError::from)
+    }
+
+    /// Returns total count of tracked entries in `file_hashes`.
+    pub fn file_hashes_count(&self) -> Result<usize, StoreError> {
+        let count: i64 = self
+            .conn
+            .query_row("SELECT COUNT(*) FROM file_hashes", [], |r| r.get(0))?;
+        Ok(count.max(0) as usize)
     }
 
     /// Lists outbound (`outbound = true`) or inbound (`outbound = false`) edges for a symbol QN.

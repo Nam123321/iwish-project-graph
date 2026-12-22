@@ -1,17 +1,31 @@
 //! Core repository identity, path jail, workspace traversal, secret redaction,
 //! and neutral configuration loading for `iwish-project-graph`.
 
+pub mod census;
 pub mod config;
 pub mod jail;
+pub mod portable_io;
 pub mod redact;
 pub mod repo;
+pub mod segments;
+pub mod source_slice;
 pub mod walker;
 
+pub use census::{
+    classify_corpus_file, is_fixture_path, is_generated_file, is_test_path, run_corpus_census,
+    CorpusCensusReport, CorpusFileRole,
+};
 pub use config::{AnnotationRule, ProjectGraphConfig};
 pub use jail::{to_posix_rel, WorkspaceJail};
+pub use portable_io::{is_inside_git_dir, write_file_0600_atomic_nofollow};
 pub use redact::redact_secrets_and_paths;
 pub use repo::{
     resolve_repo_identity, resolve_storage_paths, sha256_hex, RepoIdentity, StoragePaths,
+};
+pub use segments::{build_node_segments, fold_latin_diacritics, split_identifier_segments};
+pub use source_slice::{
+    merge_line_ranges, number_source_lines, read_verified_source_slices, AdaptiveSourceBudget,
+    SourceFreshness, SourceSlice,
 };
 pub use walker::{
     is_internal_excluded_dir, is_sensitive_filename, walk_workspace, CoverageKind,

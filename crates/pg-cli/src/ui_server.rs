@@ -14,9 +14,10 @@ use pg_core::{redact_secrets_and_paths, utc_now_rfc3339};
 use pg_store::GraphReader;
 use pg_vault::{
     bridge_native_artifacts_with_axis, create_checkpoint_with_options, link_vault_to_graph,
-    publish_pattern_entry, refresh_bridge_pointer, snapshot_code_refs, supersede_pattern_entry,
-    validate_safe_id, BridgeRefreshInput, CheckpointInput, VaultError, VaultPatternEntry,
-    VaultPatternKind,
+    pack_portable_capsules, publish_pattern_entry, rebuild_vault_routing_index,
+    refresh_bridge_pointer, snapshot_code_refs, supersede_pattern_entry, validate_safe_id,
+    BridgeRefreshInput, CheckpointInput, VaultError, VaultPatternEntry, VaultPatternKind,
+    DEFAULT_ROUTING_INDEX_MAX_BYTES,
 };
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
@@ -166,6 +167,14 @@ struct CheckpointRequest {
     supersedes: Option<String>,
     #[serde(default)]
     supersedes_harness: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+struct PackRequest {
+    #[serde(default)]
+    ids: Vec<String>,
+    #[serde(default)]
+    output_dir: Option<String>,
 }
 
 struct HttpRequest {
@@ -479,7 +488,10 @@ fn handle_client(
                 Err(e) => write_cli_error_json(&mut stream, &e),
             }
         }
-        ("POST", "/api/vault/publish") | ("POST", "/api/vault/checkpoint") | ("POST", "/api/vault/bridge-scan") => {
+        ("POST", "/api/vault/publish")
+        | ("POST", "/api/vault/checkpoint")
+        | ("POST", "/api/vault/bridge-scan")
+        | ("POST", "/api/vault/pack") => {
             if read_only {
                 write_json_error(&mut stream, 403, "Forbidden", "server started with --read-only");
                 return;
@@ -576,6 +588,12 @@ fn handle_client(
                         None
                     };
                     let _ = link_vault_to_graph(&paths.vault_root, reader.as_ref())?;
+                    let _ = rebuild_vault_routing_index(
+                        &identity.worktree_root,
+                        &paths.vault_root,
+                        &identity.repo_id,
+                        DEFAULT_ROUTING_INDEX_MAX_BYTES,
+                    );
                     Ok(serde_json::json!({ "ok": true, "id": entry_id, "kind": kind.as_str() }))
                 })();
                 match outcome {
@@ -671,6 +689,41 @@ fn handle_client(
                         summary_override,
                     )?;
                     Ok(serde_json::json!({ "ok": true, "checkpoint": res }))
+                })();
+                match outcome {
+                    Ok(v) => {
+                        let b = serde_json::to_vec(&v).unwrap_or_else(|_| b"{}".to_vec());
+                        write_http_response(&mut stream, 200, "OK", "application/json; charset=utf-8", &b);
+                    }
+                    Err(e) => write_cli_error_json(&mut stream, &e),
+                }
+            } else if req.path == "/api/vault/pack" {
+                let parsed: PackRequest = match serde_json::from_slice(&req.body) {
+                    Ok(v) => v,
+                    Err(e) => {
+                        write_json_error(&mut stream, 400, "Bad Request", &format!("invalid JSON: {e}"));
+                        return;
+                    }
+                };
+                if parsed.ids.len() > 100 || parsed.ids.iter().any(|id| id.len() > 256) {
+                    write_json_error(
+                        &mut stream,
+                        400,
+                        "Bad Request",
+                        "ids must contain at most 100 entries, each <= 256 bytes",
+                    );
+                    return;
+                }
+                let outcome = (|| -> Result<serde_json::Value, CliError> {
+                    let (identity, _, paths) = resolve_context(root, None, true)?;
+                    let report = pack_portable_capsules(
+                        &identity.worktree_root,
+                        &paths.vault_root,
+                        &identity.repo_id,
+                        &parsed.ids,
+                        parsed.output_dir.as_deref(),
+                    )?;
+                    Ok(serde_json::json!({ "ok": true, "report": report, "items": report.items }))
                 })();
                 match outcome {
                     Ok(v) => {

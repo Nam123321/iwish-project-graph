@@ -1,0 +1,29 @@
+{
+  "name": "iwish-project-graph",
+  "version": "0.1.0",
+  "description": "Standalone headless Rust polyglot code graph, multi-worktree Base+Delta overlay, and federated knowledge vault MCP plugin.",
+  "license": "MIT",
+  "repository": "https://github.com/iwish/iwish-project-graph",
+  "mcpServers": {
+    "project-graph": {
+      "command": "project-graph",
+      "args": ["mcp"],
+      "transport": "stdio"
+    },
+    "project-graph-readonly": {
+      "command": "project-graph",
+      "args": ["mcp", "--read-only"],
+      "transport": "stdio"
+    }
+  },
+  "capabilities": {
+    "transport": "stdio",
+    "httpListeners": 0,
+    "readOnlyPepErrorCode": -32003,
+    "maxInlinePayloadChars": 5000,
+    "maxInlineSourcePayloadChars": 24000,
+    "watchdogIntervalMs": 500,
+    "toolCount": 11,
+    "toolCatalogSha256": "a1a0e0e9d7109d5e3de858f810235eaf98cdeb6fbf1d2c1113052f7d238cccac"
+  }
+}
