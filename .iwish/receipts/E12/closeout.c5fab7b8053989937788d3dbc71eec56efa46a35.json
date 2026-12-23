@@ -1,0 +1,19 @@
+{
+  "epic_id": "E12",
+  "status": "completed",
+  "passed": true,
+  "newly_unblocked_epics": [],
+  "all_epics_completed": true,
+  "batch_closed_children": [
+    "E12-S01",
+    "E12-S02",
+    "E12-S03",
+    "E12-S04"
+  ],
+  "schema_version": "2.10",
+  "recorded_at": "2026-12-23T14:53:37.994784+00:00",
+  "gate": "closeout",
+  "git_tree_sha": "c5fab7b8053989937788d3dbc71eec56efa46a35",
+  "tree_hash": "c5fab7b805398993",
+  "hmac_sha256": "299c2341f63cf2b65214fddebbbaede37cd2abe9d835024c57fc7828183e8227"
+}

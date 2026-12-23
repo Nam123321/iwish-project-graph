@@ -8,6 +8,7 @@ target/
 .iwish/vault/
 .iwish/telemetry/
 *.lock
+!Cargo.lock
 
 # Local graph / vault databases
 *.db

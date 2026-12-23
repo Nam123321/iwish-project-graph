@@ -794,6 +794,9 @@ fn load_delta_tombstones(delta_db: Option<&Path>) -> HashSet<String> {
     if !path.is_file() {
         return HashSet::new();
     }
+    if pg_store::disable_sqlite_memstatus().is_err() {
+        return HashSet::new();
+    }
     let Ok(conn) = Connection::open_with_flags(
         path,
         OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,

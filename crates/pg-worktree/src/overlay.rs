@@ -880,10 +880,18 @@ impl OverlayReader {
     /// Returns all live edges in canonical deterministic order after applying tombstones & delta overrides.
     pub fn list_all_edges(&self) -> Result<Vec<OverlayEdge>, WorktreeError> {
         let live_nodes = self.merged_nodes_map()?;
+        let delta_shadowed_qns: HashSet<String> = live_nodes
+            .iter()
+            .filter(|(_, node)| node.in_delta)
+            .map(|(qn, _)| qn.clone())
+            .collect();
         let mut merged: BTreeMap<(String, String, String, String), OverlayEdge> = BTreeMap::new();
 
         for (src_file, edge) in load_all_edges_from(&self.base, false)? {
             if self.tombstones.contains(&src_file) {
+                continue;
+            }
+            if delta_shadowed_qns.contains(&edge.source_qn) {
                 continue;
             }
             if !live_nodes.contains_key(&edge.source_qn)

@@ -1115,4 +1115,10 @@ fn test_delta_node_replacement_shadows_stale_base_outbound_and_inbound_edges() {
         stale_inbound.is_empty(),
         "shadowed base caller must not leak stale inbound edges: {stale_inbound:?}"
     );
+
+    let all_edges = overlay.list_all_edges().unwrap();
+    assert_eq!(all_edges.len(), 1, "expected only delta edge: {all_edges:?}");
+    assert_eq!(all_edges[0].source_qn, "src.a.caller");
+    assert_eq!(all_edges[0].target_qn, "src.c.new_target");
+    assert!(all_edges[0].in_delta);
 }
