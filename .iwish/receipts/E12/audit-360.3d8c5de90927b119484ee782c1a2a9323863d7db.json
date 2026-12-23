@@ -1,0 +1,21 @@
+{
+  "schema_version": "2.10",
+  "verdict": "PASS",
+  "status": "CONVERGED_PASS",
+  "passed": true,
+  "round_number": 1,
+  "act_on_count": 0,
+  "waiver_reason": null,
+  "git_sha": "9b09795c376dfbe26474638dbac8861efe63e704",
+  "git_tree_sha": "3d8c5de90927b119484ee782c1a2a9323863d7db",
+  "tree_hash": "3d8c5de90927b119",
+  "auditor_conversation_id": "",
+  "auditor_transcript_verified": false,
+  "epic_id": "E12",
+  "review_id": "E12",
+  "recorded_at": "2026-12-23T15:04:20.987758+00:00",
+  "gate": "audit-360",
+  "generated_by": "iwish-plane-b:review-converge",
+  "provenance_hmac": "156a7f1caefe79c1b5d9912d486d08fc3bef2a755b902d3be7251624382d42bd",
+  "hmac_sha256": "27020a20152658019b4da70232cb5ed4648d9760d320d128c810f8590ec34435"
+}

@@ -1,0 +1,22 @@
+{
+  "arm_id": "cli-security_review-auto_cross_vendor",
+  "status": "OK",
+  "passed": true,
+  "exit_code": 0,
+  "duration_ms": 63580.02,
+  "transport": "cli",
+  "stdout_tail": "Audit complete: no P0/P1 security vulnerabilities or secret leaks found in the current diff.\n\nEvidence:\n\n- `gitleaks 8.30.1` scanned the full tree: **no leaks found**.\n- Changed-line secret heuristics found no credential/token/private-key values.\n- `.gitleaks.toml` allowlists remain path-scoped to test fixtures and known non-secret artifacts.\n- `crates/pg-worktree/src/overlay.rs` changes preserve tombstone and delta-shadow checks; no authorization or isolation bypass was evident.\n- `git diff --check` passed.\n\nNon-security note: CI now skips one benchmark in the workspace run and executes it separately serialized. This may affect test coverage semantics, but it is not a P0/P1 security issue.\n",
+  "stderr_tail": "        Some(src_fp) if !self.tombstones.contains(&src_fp) => {}\n   791\t                        _ => continue,\n   792\t                    }\n   793\t                }\n   794\t                let other_qn = if outbound {\n   795\t                    &hit.target_qn\n   796\t                } else {\n   797\t                    &hit.source_qn\n   798\t                };\n   799\t                if !self.node_exists_by_qn(other_qn)? {\n   800\t                    continue;\n   801\t                }\n   802\t                let key = (\n   803\t                    hit.source_qn.clone(),\n   804\t                    hit.target_qn.clone(),\n   805\t                    hit.edge_type.clone(),\n   806\t                    hit.local_name.clone(),\n   807\t                );\n   808\t                dedup.entry(key).or_insert(hit);\n   809\t            }\n   810\t        }\n   811\t\n   812\t        Ok(dedup.into_values().collect())\n   813\t    }\n   814\t\n   815\t    /// Lists merged annotations (optionally filtered by `namespace`), suppressing tombstoned files.\n--- relevant APIs/tests ---\ncrates/pg-worktree/src/overlay.rs:678:                let inbound = self.get_neighbors(&qualified_name, None, false)?.len();\ncrates/pg-worktree/src/overlay.rs:679:                let outbound = self.get_neighbors(&qualified_name, None, true)?.len();\ncrates/pg-worktree/src/overlay.rs:718:    fn delta_shadows_qn(&self, qualified_name: &str) -> Result<bool, WorktreeError> {\ncrates/pg-worktree/src/overlay.rs:729:    fn node_exists_by_qn(&self, qualified_name: &str) -> Result<bool, WorktreeError> {\ncrates/pg-worktree/src/overlay.rs:741:    pub fn get_neighbors(\ncrates/pg-worktree/src/overlay.rs:763:            for hit in delta.get_neighbors(qualified_name, edge_type, outbound)? {\ncrates/pg-worktree/src/overlay.rs:784:            for hit in self.base.get_neighbors(qualified_name, edge_type, outbound)? {\ncrates/pg-worktree/tests/worktree_invariants.rs:457:        .get_neighbors(\"src.base_keep.keep_caller\", Some(\"CALLS\"), true)\ncrates/pg-worktree/tests/worktree_invariants.rs:464:        .get_neighbors(\"src.base_keep.keep_caller\", None, false)\ncrates/pg-worktree/tests/worktree_invariants.rs:1107:    let outbound = overlay.get_neighbors(\"src.a.caller\", None, true).unwrap();\ncrates/pg-worktree/tests/worktree_invariants.rs:1112:        .get_neighbors(\"src.b.old_target\", None, false)\n\ncodex\nAudit complete: no P0/P1 security vulnerabilities or secret leaks found in the current diff.\n\nEvidence:\n\n- `gitleaks 8.30.1` scanned the full tree: **no leaks found**.\n- Changed-line secret heuristics found no credential/token/private-key values.\n- `.gitleaks.toml` allowlists remain path-scoped to test fixtures and known non-secret artifacts.\n- `crates/pg-worktree/src/overlay.rs` changes preserve tombstone and delta-shadow checks; no authorization or isolation bypass was evident.\n- `git diff --check` passed.\n\nNon-security note: CI now skips one benchmark in the workspace run and executes it separately serialized. This may affect test coverage semantics, but it is not a P0/P1 security issue.\ntokens used\n42,848\n",
+  "token_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cached_tokens": 0,
+    "total_tokens": 0
+  },
+  "cli_binary": "codex",
+  "git_tree_sha": "3d8c5de90927b119484ee782c1a2a9323863d7db",
+  "tree_hash": "3d8c5de90927b119",
+  "schema_version": "3.0",
+  "recorded_at": "2026-12-23T15:02:51.161015+00:00",
+  "hmac_sha256": "5161d6b540fd5b939705ce5b053ffa5552d8e172f1f349a83ee27142fa991d00"
+}

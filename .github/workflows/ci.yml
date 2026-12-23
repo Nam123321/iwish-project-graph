@@ -80,7 +80,9 @@ jobs:
         run: cargo fetch --locked
 
       - name: Run workspace test suite (offline & locked)
-        run: cargo test --workspace --locked --offline
+        run: |
+          cargo test --workspace --locked --offline -- --skip benchmark_16_agent_concurrent_lock_free_reads
+          cargo test -p pg-cli --test benchmark_invariants --locked --offline -- --test-threads=1 benchmark_16_agent_concurrent_lock_free_reads
 
   secret-scan:
     name: Gitleaks Secret Scan

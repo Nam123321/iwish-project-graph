@@ -1,0 +1,18 @@
+{
+  "story_id": "E12-S01",
+  "epic_id": "E12",
+  "status": "completed",
+  "passed": true,
+  "closed_at_utc": "2026-12-23T15:04:21.555622+00:00",
+  "batch_closed_by_epic": "E12",
+  "transcript_compliance_passed": true,
+  "acceptance_receipt_present": true,
+  "acceptance_source": "E12-S01.acceptance.json",
+  "schema_version": "2.10",
+  "recorded_at": "2026-12-23T12:35:04.194025+00:00",
+  "gate": "closeout",
+  "git_tree_sha": "3d8c5de90927b119484ee782c1a2a9323863d7db",
+  "tree_hash": "3d8c5de90927b119",
+  "immutable_receipt_path": ".iwish/receipts/E12-S01/closeout.c5fab7b8053989937788d3dbc71eec56efa46a35.json",
+  "hmac_sha256": "b024d6de568403048e0f42d101a6f0a271088b8d23c5b44dff67690b9836c358"
+}

@@ -744,7 +744,16 @@ impl OverlayReader {
         edge_type: Option<&str>,
         outbound: bool,
     ) -> Result<Vec<NeighborHit>, WorktreeError> {
-        if !self.node_exists_by_qn(qualified_name)? {
+        let source_in_delta = self.delta_shadows_qn(qualified_name)?;
+        let source_in_base = if source_in_delta {
+            false
+        } else {
+            match fetch_node_file_path(&self.base, qualified_name)? {
+                Some(fp) => !self.tombstones.contains(&fp),
+                None => false,
+            }
+        };
+        if !source_in_delta && !source_in_base {
             return Ok(Vec::new());
         }
 
@@ -769,18 +778,7 @@ impl OverlayReader {
             }
         }
 
-        let base_source_allowed = if outbound {
-            if self.delta_shadows_qn(qualified_name)? {
-                false
-            } else {
-                match fetch_node_file_path(&self.base, qualified_name)? {
-                    Some(fp) => !self.tombstones.contains(&fp),
-                    None => false,
-                }
-            }
-        } else {
-            true
-        };
+        let base_source_allowed = if outbound { source_in_base } else { true };
 
         if base_source_allowed {
             for hit in self.base.get_neighbors(qualified_name, edge_type, outbound)? {
