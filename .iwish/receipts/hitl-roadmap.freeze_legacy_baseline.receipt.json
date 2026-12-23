@@ -1,0 +1,16 @@
+{
+  "flag_id": "roadmap.freeze_legacy_baseline",
+  "gate_id": "roadmap.freeze_legacy_baseline",
+  "request_id": "HITL-REQ-88C91F04CCB9C33A",
+  "status": "RESOLVED",
+  "nonce_hmac": "15eb63abd55cec818a75185488e2637b3d244e7eb042eeb066936fa094d98c92",
+  "selected_option": "Approve & Proceed",
+  "user_note": "(Recommended) Approve & Proceed",
+  "turn_id": "in-turn-native-tool",
+  "options_sha256": "37ddd47a112324c54e5a98d89400e02edab57204f4c32070cb80a5d2c56d4eb7",
+  "resolution_hmac": "d06da2b9443ac6c3dbfa4dc9800c51941a2ab5e7769548d40f5717e9aee037cd",
+  "resolved_at": "2026-12-22T15:40:43.000520+00:00",
+  "ask_tool": "ask_question",
+  "user_verbatim": "(Recommended) Approve & Proceed",
+  "attestation_hmac": "a4fbf1fa821837bfda767b7b43a641598d1fd1501ff6208fe25d1b4174cb50f4"
+}

@@ -2,7 +2,10 @@ use crate::delta::{normalize_rel_posix, parse_status_porcelain_z};
 use crate::manifest::run_git_bytes;
 use crate::WorktreeError;
 use flate2::read::ZlibDecoder;
-use pg_core::{sha256_hex, walk_workspace, ProjectGraphConfig, StoragePaths};
+use pg_core::{
+    classify_corpus_file, is_hardlinked_regular_file, sha256_hex, split_identifier_segments,
+    walk_workspace, CorpusFileRole, ProjectGraphConfig, StoragePaths, WorkspaceJail,
+};
 use pg_store::{GraphReader, NeighborHit, NodeSearchHit};
 use rusqlite::{params, OptionalExtension};
 use serde::{Deserialize, Serialize};
@@ -66,6 +69,114 @@ pub struct StalenessReport {
     pub changed_on_disk: bool,
     pub stale_files_count: usize,
     pub stale_files: Vec<String>,
+}
+
+/// Grouped reverse `file:line` enclosing symbol match returned by [`OverlayReader::locate_enclosing_symbols`].
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct EnclosingSymbolHit {
+    pub file_path: String,
+    pub hit_lines: Vec<i64>,
+    pub qualified_name: String,
+    pub label: String,
+    pub start_line: i64,
+    pub end_line: i64,
+    pub compact_ref: String,
+    pub ranges_trustworthy: bool,
+    pub callers_count: usize,
+    pub callees_count: usize,
+}
+
+fn corpus_role_rank(rel_path: &str) -> u8 {
+    match classify_corpus_file(rel_path) {
+        CorpusFileRole::Code => 0,
+        CorpusFileRole::Test => 1,
+        CorpusFileRole::Fixture => 2,
+        CorpusFileRole::Generated => 3,
+    }
+}
+
+fn parse_locate_target(raw: &str) -> Option<(String, Vec<i64>)> {
+    let trimmed = raw.trim();
+    let (file_part, lines_part) = trimmed.rsplit_once(':')?;
+    let rel_path = normalize_rel_posix(file_part);
+    if rel_path.is_empty() {
+        return None;
+    }
+    let mut lines = Vec::new();
+    for seg in lines_part.split(',') {
+        let s = seg.trim();
+        if s.is_empty() {
+            continue;
+        }
+        let line_no = s.parse::<i64>().ok()?;
+        if line_no >= 1 {
+            lines.push(line_no);
+        }
+    }
+    if lines.is_empty() {
+        return None;
+    }
+    Some((rel_path, lines))
+}
+
+fn short_symbol_name(qualified_name: &str) -> &str {
+    qualified_name
+        .rsplit(['.', ':', '/'])
+        .find(|s| !s.is_empty())
+        .unwrap_or(qualified_name)
+}
+
+fn open_regular_nofollow(path: &Path) -> Option<fs::File> {
+    let mut opts = fs::OpenOptions::new();
+    opts.read(true);
+    #[cfg(any(target_os = "macos", target_os = "ios", target_os = "freebsd", target_os = "openbsd", target_os = "netbsd"))]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        opts.custom_flags(0x0100);
+    }
+    #[cfg(target_os = "linux")]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        opts.custom_flags(0x20000);
+    }
+    let file = opts.open(path).ok()?;
+    let meta = file.metadata().ok()?;
+    if !meta.is_file() || is_hardlinked_regular_file(&meta) {
+        return None;
+    }
+    Some(file)
+}
+
+fn verify_file_fresh_in_jail(jail: &WorkspaceJail, rel_path: &str, expected_sha: Option<&str>) -> bool {
+    let Some(expected) = expected_sha else {
+        return false;
+    };
+    if rel_path.contains("..") || rel_path.starts_with('/') {
+        return false;
+    }
+    let mut probe = jail.root().to_path_buf();
+    for seg in rel_path.split('/') {
+        if seg.is_empty() {
+            continue;
+        }
+        probe.push(seg);
+        match fs::symlink_metadata(&probe) {
+            Ok(meta) if meta.file_type().is_symlink() => return false,
+            Ok(_) => {}
+            Err(_) => return false,
+        }
+    }
+    let Ok(resolved) = jail.resolve(Path::new(rel_path)) else {
+        return false;
+    };
+    let Some(mut file) = open_regular_nofollow(&resolved) else {
+        return false;
+    };
+    let mut bytes = Vec::new();
+    if file.read_to_end(&mut bytes).is_err() {
+        return false;
+    }
+    sha256_hex(&bytes) == expected
 }
 
 /// Lock-free read-only UNION reader over immutable `base.db` and optional `wt-<id>.delta.db`.
@@ -322,7 +433,8 @@ impl OverlayReader {
         &self.tombstones
     }
 
-    /// Performs lock-free FTS5 symbol search across delta + non-tombstoned base nodes.
+    /// Performs lock-free FTS5 symbol search across delta + non-tombstoned base nodes,
+    /// down-ranking fixture and generated files strictly below hand-written implementations.
     pub fn search_nodes(
         &self,
         query: &str,
@@ -332,11 +444,12 @@ impl OverlayReader {
             return Ok(Vec::new());
         }
         let cap = limit.min(50);
+        let pool_cap = cap.saturating_mul(3).clamp(30, 500);
         let mut results: Vec<NodeSearchHit> = Vec::new();
         let mut seen_qns: HashSet<String> = HashSet::new();
 
         if let Some(ref delta) = self.delta {
-            for hit in delta.search_nodes(query, cap)? {
+            for hit in delta.search_nodes_raw_limit(query, pool_cap)? {
                 // Never surface `file_path = ""` FK stub rows directly; non-tombstoned
                 // base nodes are returned below by querying `self.base`.
                 if hit.file_path.is_empty() {
@@ -348,12 +461,14 @@ impl OverlayReader {
             }
         }
 
-        let remaining = cap.saturating_sub(results.len());
+        let remaining = pool_cap.saturating_sub(results.len());
         if remaining > 0 {
             let fetch_cap = if self.tombstones.is_empty() {
                 remaining
             } else {
-                remaining.saturating_add(self.tombstones.len().saturating_mul(4)).clamp(50, 500)
+                remaining
+                    .saturating_add(self.tombstones.len().saturating_mul(4))
+                    .clamp(50, 500)
             };
             let base_hits = self.base.search_nodes_raw_limit(query, fetch_cap)?;
             for hit in base_hits {
@@ -362,15 +477,211 @@ impl OverlayReader {
                 }
                 if seen_qns.insert(hit.qualified_name.clone()) {
                     results.push(hit);
-                    if results.len() >= cap {
+                    if results.len() >= pool_cap {
                         break;
                     }
                 }
             }
         }
 
+        // Preserve relative FTS ordering inside each role tier while ensuring
+        // hand-written implementations strictly outrank fixture and generated stubs.
+        results.sort_by_key(|h| corpus_role_rank(&h.file_path));
         results.truncate(cap);
         Ok(results)
+    }
+
+    /// Multi-term corroborated symbol search: gathers candidates across the full query
+    /// and individual terms, promoting real-code hits matching `>= 2` distinct terms above
+    /// single-term dense clusters.
+    pub fn search_nodes_corroborated(
+        &self,
+        query: &str,
+        limit: usize,
+    ) -> Result<Vec<NodeSearchHit>, WorktreeError> {
+        if limit == 0 {
+            return Ok(Vec::new());
+        }
+        let terms = split_identifier_segments(query);
+        if terms.len() < 2 {
+            return self.search_nodes(query, limit);
+        }
+
+        let pool_cap = limit.saturating_mul(4).clamp(32, 120);
+        let mut by_qn: BTreeMap<String, (usize, NodeSearchHit)> = BTreeMap::new();
+        let mut order: Vec<String> = Vec::new();
+        let mut push_hit = |hit: NodeSearchHit| {
+            let qn = hit.qualified_name.clone();
+            if let std::collections::btree_map::Entry::Vacant(e) = by_qn.entry(qn.clone()) {
+                let idx = order.len();
+                order.push(qn);
+                e.insert((idx, hit));
+            }
+        };
+
+        for hit in self.search_nodes(query, pool_cap)? {
+            push_hit(hit);
+        }
+        for term in terms.iter().take(6) {
+            for hit in self.search_nodes(term, 16)? {
+                push_hit(hit);
+            }
+        }
+
+        let mut scored: Vec<(u8, u8, u8, usize, NodeSearchHit)> = by_qn
+            .into_values()
+            .map(|(idx, hit)| {
+                let haystack = format!("{} {} {}", hit.name, hit.qualified_name, hit.file_path);
+                let hay_segs: HashSet<String> =
+                    split_identifier_segments(&haystack).into_iter().collect();
+                let hay_lower = pg_core::fold_latin_diacritics(&haystack);
+                let matched_terms = terms
+                    .iter()
+                    .filter(|t| {
+                        hay_segs.iter().any(|s| s == *t || s.starts_with(t.as_str()))
+                            || hay_lower.contains(t.as_str())
+                    })
+                    .count();
+                let role = corpus_role_rank(&hit.file_path);
+                // Tier 0: real code/test matching >= 2 distinct terms (higher match count first, then role).
+                // Tier 1: remaining hits (strict role priority Code < Test < Fixture < Generated, then match count).
+                let corroborated_tier = if role <= 1 && matched_terms >= 2 {
+                    0u8
+                } else {
+                    1u8
+                };
+                let term_rank = u8::MAX.saturating_sub(matched_terms.min(u8::MAX as usize) as u8);
+                let (primary, secondary) = if corroborated_tier == 0 {
+                    (term_rank, role)
+                } else {
+                    (role, term_rank)
+                };
+                (corroborated_tier, primary, secondary, idx, hit)
+            })
+            .collect();
+
+        scored.sort_by_key(|(corr, p, s, idx, _)| (*corr, *p, *s, *idx));
+        Ok(scored
+            .into_iter()
+            .take(limit)
+            .map(|(_, _, _, _, h)| h)
+            .collect())
+    }
+
+    /// Returns the indexed SHA-256 hash for `rel_path`, honoring delta overrides and tombstones.
+    pub fn get_file_hash(&self, rel_path: &str) -> Result<Option<String>, WorktreeError> {
+        let norm = normalize_rel_posix(rel_path);
+        if let Some(ref delta) = self.delta {
+            if let Some(sha) = delta.get_file_hash(&norm)? {
+                return Ok(Some(sha));
+            }
+        }
+        if self.tombstones.contains(&norm) {
+            return Ok(None);
+        }
+        Ok(self.base.get_file_hash(&norm)?)
+    }
+
+    /// Returns approximate count of tracked files across base (minus tombstones) and delta.
+    pub fn indexed_file_count(&self) -> Result<usize, WorktreeError> {
+        let base_count = self.base.file_hashes_count()?;
+        let delta_count = match self.delta {
+            Some(ref d) => d.file_hashes_count()?,
+            None => 0,
+        };
+        Ok(base_count
+            .saturating_sub(self.tombstones.len())
+            .saturating_add(delta_count))
+    }
+
+    /// Resolves one or more `<file>:<line>` / `<file>:<line1>,<line2>` targets to their
+    /// innermost enclosing symbols, honoring Base+Delta tombstones and verifying disk SHA-256.
+    pub fn locate_enclosing_symbols(
+        &self,
+        worktree_root: &Path,
+        targets: &[String],
+        include_neighbors: bool,
+    ) -> Result<Vec<EnclosingSymbolHit>, WorktreeError> {
+        let jail = WorkspaceJail::new(worktree_root)?;
+        type LocateGroupKey = (String, String, i64, i64);
+        type LocateGroupVal = (String, BTreeSet<i64>);
+        let mut grouped: BTreeMap<LocateGroupKey, LocateGroupVal> = BTreeMap::new();
+        let mut trust_cache: BTreeMap<String, bool> = BTreeMap::new();
+
+        for raw in targets {
+            let Some((rel_path, lines)) = parse_locate_target(raw) else {
+                continue;
+            };
+            for line_no in lines {
+                let delta_match = match self.delta {
+                    Some(ref d) => d.locate_enclosing_symbol(&rel_path, line_no)?,
+                    None => None,
+                };
+                let resolved = if let Some(hit) = delta_match {
+                    Some(hit)
+                } else if !self.tombstones.contains(&rel_path) {
+                    self.base.locate_enclosing_symbol(&rel_path, line_no)?
+                } else {
+                    None
+                };
+                let Some(sym) = resolved else {
+                    continue;
+                };
+                let key = (
+                    sym.file_path.clone(),
+                    sym.qualified_name.clone(),
+                    sym.start_line,
+                    sym.end_line,
+                );
+                grouped
+                    .entry(key)
+                    .or_insert_with(|| (sym.label, BTreeSet::new()))
+                    .1
+                    .insert(line_no);
+            }
+        }
+
+        let mut out = Vec::with_capacity(grouped.len());
+        for ((file_path, qualified_name, start_line, end_line), (label, lines_set)) in grouped {
+            let ranges_trustworthy = if let Some(&cached) = trust_cache.get(&file_path) {
+                cached
+            } else {
+                let expected = self.get_file_hash(&file_path)?;
+                let ok = verify_file_fresh_in_jail(&jail, &file_path, expected.as_deref());
+                trust_cache.insert(file_path.clone(), ok);
+                ok
+            };
+            let hit_lines: Vec<i64> = lines_set.into_iter().collect();
+            let lines_csv = hit_lines
+                .iter()
+                .map(|l| l.to_string())
+                .collect::<Vec<_>>()
+                .join(",");
+            let short_sym = short_symbol_name(&qualified_name);
+            let compact_ref = format!("{file_path}:{start_line}-{end_line} {short_sym} <- {lines_csv}");
+
+            let (callers_count, callees_count) = if include_neighbors {
+                let inbound = self.get_neighbors(&qualified_name, None, false)?.len();
+                let outbound = self.get_neighbors(&qualified_name, None, true)?.len();
+                (inbound, outbound)
+            } else {
+                (0, 0)
+            };
+
+            out.push(EnclosingSymbolHit {
+                file_path,
+                hit_lines,
+                qualified_name,
+                label,
+                start_line,
+                end_line,
+                compact_ref,
+                ranges_trustworthy,
+                callers_count,
+                callees_count,
+            });
+        }
+        Ok(out)
     }
 
     /// Resolves a single node by repo-relative `qualified_name`, honoring tombstones and delta shadowing.

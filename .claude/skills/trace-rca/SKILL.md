@@ -3,6 +3,7 @@ name: trace-rca
 version: "2.10.0"
 category: quality-and-verification
 binds_flow: execution-forensics
+control_mode: read_only_ephemeral
 default_hitl_profile: autonomous
 aliases:
   - forensics
@@ -60,10 +61,10 @@ Serve as an **independent (`iw-auditor`) Execution & ReAct Forensics investigato
 
 ## 2. Three-Wave Execution Spine (`.iwish/flows/execution-forensics.yaml`)
 1. **Wave 0 (`forensics_evidence_pack` — `0`-Token Plane B Cross-Harness Packager):**
-   - Run `iwish forensics pack --json` (`iwish_memory_admit(action="forensics_pack")`; legacy alias `iwish_memory_evolve`) to collect workspace-jailed parent + child subagent transcripts, compute `evidence_mode`, `reasoning_visibility`, `user_disclosure_banners`, and `trace_fingerprint_sha256`.
+   - Run `iwish forensics pack --json` (and optionally `iwish forensics telemetry --days 7 --corrections --p75 --json` to inspect 9-language user corrections, `p50/p75/p90` subagent budgets, and optional `--with-decision1` full-turn shadow diff) to collect workspace-jailed parent + child transcripts, `evidence_mode`, `reasoning_visibility`, `user_disclosure_banners`, and `trace_fingerprint_sha256`.
    - If invoked automatically by a trigger gate and `should_run_trace_rca == false`, stop cleanly with `0` LLM cost.
 2. **Wave 1 (`independent_causal_rca_wave` — Independent `iw-auditor`, Read-Only):**
-   - Inspect `.iwish/state/forensics/evidence-pack.json` from a clean `iw-auditor` context (`target_write_allowed: false`, `allow_weaker_fallback: false`) to prevent self-grading bias.
+   - Inspect `.iwish/state/forensics/evidence-pack.json` from a clean `iw-auditor` context (`target_write_allowed: false`, `allow_weaker_fallback: false`), calibrating inspection tool-call/word depth from empirical `p75` caps when available.
    - Build the **Goal-vs-Artifact Delta**, trace the **Causal Chain (`A -> B -> C -> Failure`) + Blameless 5-Whys**, classify root causes across the **5 Layers** (`Tool/CLI Bug`, `Hook/Sentinel False-Positive`, `Missing Deterministic Gate`, `Skill/Flow Ambiguity`, `Context/Model Drift`), invoke `why` when existing guards/rules are suspect, and invoke `interrogate` (`M4`) to empirically prove suspected tool/hook bugs.
 3. **Wave 2 (`forensics_closure_and_brief` — `audit-trail`, `reflect` & Claim Ledger):**
    - Log high-signal causal decisions to `.iwish/state/decisions.tsv` (`audit-trail` / `iwish trail append`), admit validated `[FACT]`-backed lessons via `reflect` (`iwish evolve admit-lesson`), emit `.iwish/state/forensics/latest-rca-report.json` + optional `.iwish/state/forensics/evolution-brief.md` (recommending Rung 1–4 fixes for `/self-evolve`), and claim the fingerprint in `.iwish/state/forensics/rca-ledger.json` (`iwish forensics pack --claim --scope-key <flow_id>`). Never invoke `/self-evolve` as a nested subflow.

@@ -2,6 +2,7 @@
 name: radar
 version: "4.1.0"
 binds_flow: radar
+control_mode: read_only_ephemeral
 default_hitl_profile: interactive
 aliases:
   - horizon-radar

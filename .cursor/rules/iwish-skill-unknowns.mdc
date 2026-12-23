@@ -1,8 +1,0 @@
----
-description: "Hunts Macro-to-Micro unknown unknowns and FMEA RPN blind spots into unknowns-ledger.yaml artifacts. Use when auditing risks across ideas, PRDs, Epics, or Stories. For code drift use audit-codebase-drift; for debate use party-mode."
-alwaysApply: false
----
-
-# I-Wish 2.0 Skill: `unknowns`
-- Playbook: `../Iwish-2.0/skills/unknowns/SKILL.md`
-- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

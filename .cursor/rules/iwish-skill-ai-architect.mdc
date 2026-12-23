@@ -1,8 +1,0 @@
----
-description: "Authors Hub #5 AI inference planes, hybrid RAG pipelines, agentic loops, fine-tuning, and LLM FinOps into specs/AI_AND_AGENTS.md. Use when architecting LLM features or evals. For macro systems use architect; for MCP servers use mcp-architect."
-alwaysApply: false
----
-
-# I-Wish 2.0 Skill: `ai-architect`
-- Playbook: `../Iwish-2.0/skills/ai-architect/SKILL.md`
-- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

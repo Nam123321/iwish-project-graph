@@ -12,7 +12,7 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "*",
+        "matcher": "Bash|Write|Edit|MultiEdit|NotebookEdit|Read|Grep",
         "hooks": [
           {
             "type": "command",
@@ -30,6 +30,50 @@
           }
         ]
       }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash|Grep",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./bin/iwish hook post-tool --harness claude_code"
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "deny": [
+      "Read(~/.iwish/keys/**)",
+      "Grep(~/.iwish/keys/**)",
+      "Edit(~/.iwish/keys/**)",
+      "Write(~/.iwish/keys/**)",
+      "MultiEdit(~/.iwish/keys/**)",
+      "Read(**/.iwish/state/.*.key)",
+      "Grep(**/.iwish/state/.*.key)",
+      "Edit(**/.iwish/state/.*.key)",
+      "Write(**/.iwish/state/.*.key)",
+      "Read(**/.iwish/state/.hitl-nonces.json)",
+      "Grep(**/.iwish/state/.hitl-nonces.json)",
+      "Edit(**/.iwish/state/.hitl-nonces.json)",
+      "Write(**/.iwish/state/.hitl-nonces.json)",
+      "Edit(tests/eval/sealed/**)",
+      "Write(tests/eval/sealed/**)",
+      "MultiEdit(tests/eval/sealed/**)",
+      "Edit(.iwish/receipts/**)",
+      "Write(.iwish/receipts/**)",
+      "MultiEdit(.iwish/receipts/**)",
+      "Edit(.iwish/state/hitl-locks.json)",
+      "Write(.iwish/state/hitl-locks.json)",
+      "Edit(.iwish/state/eval-locks.json)",
+      "Write(.iwish/state/eval-locks.json)",
+      "Edit(.iwish/state/roadmap-lock.json)",
+      "Write(.iwish/state/roadmap-lock.json)",
+      "Edit(.iwish/state/sentinel/**)",
+      "Write(.iwish/state/sentinel/**)",
+      "Edit(.iwish/events/sentinel-stream.jsonl)",
+      "Write(.iwish/events/sentinel-stream.jsonl)"
     ]
   }
 }

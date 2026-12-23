@@ -3,6 +3,7 @@ name: architect
 version: "2.10.0"
 category: architecture
 binds_flow: architect
+control_mode: causal_dag_artifact
 default_hitl_profile: interactive
 aliases:
   - architect-system

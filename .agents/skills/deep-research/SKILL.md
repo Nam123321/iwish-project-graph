@@ -3,8 +3,9 @@ name: deep-research
 version: "2.9.0"
 category: product-discovery
 binds_flow: deep-research
+control_mode: stage_gated_epistemic
 default_hitl_profile: milestone
-composes_skills: [market-domain-research, competitor-teardown, tech-solution-research, awesome-re, rea, absorb-repo]
+composes_skills: [market-domain-research, competitor-teardown, curate-references, tech-solution-research, awesome-re, rea, absorb-repo]
 description: "Orchestrates causal 3-wave market, competitor, prior-art RE, and tech-solution research into `deep-research-synthesis.md` artifacts. Use when running comprehensive pre-PRD research. For full Stage 1 discovery use discover-and-research."
 use_when:
   - Validating or refuting Stage D1 `[USER_AWARE_ASSUMPTION]` and `[AGENT_INFERRED]` claims across Market, Competitor, RE/Prior-Art, and Tech Solution waves

@@ -10,11 +10,23 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "*",
+        "matcher": "run_command|read_file|view_file|grep_search|write_file|write_to_file|edit_file|replace_file_content|multi_replace_file_content",
         "hooks": [
           {
             "type": "command",
             "command": "../bin/iwish hook pre-tool --harness antigravity -t ..",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "run_command|grep_search",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "../bin/iwish hook post-tool --harness antigravity -t ..",
             "timeout": 10
           }
         ]

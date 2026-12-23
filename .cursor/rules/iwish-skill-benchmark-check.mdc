@@ -1,8 +1,0 @@
----
-description: "Evaluates performance benchmark suites and latency claims via seven empirical checks into report artifacts. Use when verifying speedups. For optimization loops use optimize-loop."
-alwaysApply: false
----
-
-# I-Wish 2.0 Skill: `benchmark-check`
-- Playbook: `../Iwish-2.0/skills/benchmark-check/SKILL.md`
-- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

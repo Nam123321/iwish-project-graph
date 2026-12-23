@@ -1,12 +1,34 @@
 {
   "hooks": {
-    "PreToolUse": [
+    "UserPromptSubmit": [
       {
         "matcher": "*",
         "hooks": [
           {
             "type": "command",
+            "command": "./bin/iwish hook pre-invoke --harness codex"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|exec_command|apply_patch|Edit|Write|Read",
+        "hooks": [
+          {
+            "type": "command",
             "command": "./bin/iwish hook pre-tool --harness codex"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash|Grep|exec_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./bin/iwish hook post-tool --harness codex"
           }
         ]
       }

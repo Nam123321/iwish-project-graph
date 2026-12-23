@@ -1,8 +1,0 @@
----
-description: "Synthesizes progressive, cited explanations of complex systems from code, ADRs, radar, knowledge packs, and lessons into pedagogical reports. Use when explaining architecture or large PRs. For quick catch-up use ketchup; for raw call paths use how."
-alwaysApply: false
----
-
-# I-Wish 2.0 Skill: `teach`
-- Playbook: `../Iwish-2.0/skills/teach/SKILL.md`
-- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

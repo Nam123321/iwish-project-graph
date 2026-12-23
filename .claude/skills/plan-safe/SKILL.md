@@ -7,6 +7,7 @@ aliases:
   - proven-safe
   - plan
 binds_flow: plan-proven-safe
+control_mode: causal_dag_artifact
 default_hitl_profile: milestone
 composes_skills:
   - simulate-user
@@ -27,7 +28,7 @@ references:
 
 ## 1. Primary Goal
 Prove an implementation plan is grounded in the real codebase, free of config/seam contradictions, stress-tested proportionally to `risk_tier`, and explicitly approved by the user (`Gate 3A`) before mutating production source code.
-- **Wave-Stepped Dispatch (`Pattern 5.3`) & `Explain-or-Run`:** Run `iwish brief plan-safe` to load the active planning wave into the Turn-Tail Recency Zone, require concise `mode:return-to-caller` challenger/scout receipts (record 1-line `skip_rationale` in `skipped_skills` if any composed skill is skipped), and advance fail-closed via `iwish brief plan-safe --wave next`.
+- **Option 5 Thin-Kernel Flow & `Explain-or-Run`:** Start with `iwish preflight --skill plan-safe --story <ID>` (`<= 1,024B`, `0` `.cursor.json` writes), require concise `mode:return-to-caller` challenger/scout receipts (record 1-line `skip_rationale` in `skipped_skills` for any skipped skill), and seal Gate 1 via `iwish lock-plan --story <ID>` (verifies `planning.approve_impl_plan` + `roadmap-lock.json`, compiles `.seam-lock.json`, stamps `lock-plan.<git_tree_sha>.json`). Legacy `iwish brief plan-safe --track-cursor` / `--wave next` remains available.
 
 ## 2. Execution Spine (`.iwish/flows/plan-proven-safe.yaml`)
 
@@ -49,7 +50,8 @@ Prove an implementation plan is grounded in the real codebase, free of config/se
    - **Bounded Plan Remediation & Delta R2 Loop (`<= 3` Cycles + Circuit Breaker):** Whenever challengers uncover `ACT_ON`/FMEA blockers, group same-root-cause plan gaps into 1 surgical update batch, patch the plan, and re-run Delta R2 challenge + verification. Halt with `Unified Inline Ask` if **`same_area_churn`** occurs or unresolved blockers remain after **Cycle 3** before entering Gate 3A.
 
 5. **Node 5 (`plan_approval_gate` — Non-Bypassable `Gate 3A` & Sharded Contract Compilation):**
-   - Verify `base_git_head_sha` freshness, `>= 80%` target-file read floor (`--dry-run` zero disk writes), and **Decision-1 Hinge 1 (`iwish eval-rubric hinge --hinge-stage pre_build --cs <N>`)** when `CS >= 3` or adding new UI/Arch seams (`0` tokens on `CS <= 2`). Pause at `planning.approve_impl_plan` via `Unified Inline Ask` (`(Recommended)` first, `"Tạm dừng để tôi đọc kỹ file chi tiết trước khi chốt"` / `"Pause so I can read the detailed file first"`, and Manual Input), and run `iwish plan compile-contracts` (producing `.impl-plan.json` + `.seam-lock.json` when cross-module seams apply; for isolated `CS <= 2` slices, `.impl-plan.json` + `story.md §4` suffices unless seams dictate otherwise -> `PLANNED_PRE_CODE`).
+   - **Pre-Code Visual Schema-Diff & 6-Check DB Scrutiny (Mandatory When Touching DB Schemas/Migrations):** Whenever the Story modifies `prisma/`, `migrations/`, `*.sql`, `drizzle`, or `alembic` schemas (high `Expected Pain` 1-Way Door), present a concise visual diff (`Mermaid erDiagram` diff or `As-Is | To-Be | Breaking Risk` table) BEFORE `Gate 3A` approval verifying: (1) zero-downtime lock safety (`CONCURRENTLY`, `NOT VALID`, default on `NOT NULL`; delegated to `squawk`/`atlas` when installed), (2) 3-phase Expand-and-Contract split for destructive DDL, (3) tenant-first composite index alignment for hot queries, (4) DB-level invariants (`CHECK`, partial `UNIQUE ... WHERE deleted_at IS NULL` for soft-deletes), (5) `ON DELETE` cascade blast-radius audit, and (6) explicit `ops.destructive_migration` user confirmation.
+   - Verify `base_git_head_sha` freshness, `>= 80%` target-file read floor (`--dry-run` zero disk writes), and **Decision-1 Hinge 1 (`iwish eval-rubric hinge --hinge-stage pre_build --cs <N>`)** when `CS >= 3` or adding new UI/Arch seams (`0` tokens on `CS <= 2`). Pause at `planning.approve_impl_plan` via `Unified Inline Ask` (`(Recommended)` first, `"Tạm dừng để tôi đọc kỹ file chi tiết trước khi chốt"` / `"Pause so I can read the detailed file first"`, and Manual Input), then run `iwish lock-plan --story <ID>` (calls `iwish plan compile-contracts` and stamps HMAC-signed `.iwish/receipts/<ID>/lock-plan.<git_tree_sha>.json`).
 
 ## 3. Point-of-Need References
 - [8-Pillar Quantitative FMEA & 7-Dimension Runtime Realism Rubric](references/fmea-8pillar-and-runtime-realism-rubric.md)

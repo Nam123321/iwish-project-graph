@@ -152,10 +152,11 @@ fn initialize_ping_tools_list_and_content_length_framing() {
     assert!(resps[1]["result"].is_object());
 
     let tools = resps[2]["result"]["tools"].as_array().unwrap();
-    assert_eq!(tools.len(), 10, "must expose exact streamlined 10-tool catalog");
+    assert_eq!(tools.len(), 11, "must expose exact streamlined 11-tool catalog");
 
     let expected_ro: BTreeSet<&str> = [
         "pg_context",
+        "pg_locate",
         "pg_search",
         "pg_callers",
         "pg_trace",
@@ -189,7 +190,7 @@ fn initialize_ping_tools_list_and_content_length_framing() {
             panic!("unexpected tool in catalog: {name}");
         }
     }
-    assert_eq!(seen.len(), 10);
+    assert_eq!(seen.len(), 11);
 
     // Removed legacy aliases must return JSON-RPC invalid params (-32602)
     for removed in ["pg_vault_search", "pg_vault_publish", "pg_compare"] {
@@ -238,7 +239,7 @@ fn read_only_pep_rejects_mutating_tools_without_touching_files() {
         })],
     );
     let tools = list_resps[0]["result"]["tools"].as_array().unwrap();
-    assert_eq!(tools.len(), 7, "read-only mode must strip 3 mutating tools");
+    assert_eq!(tools.len(), 8, "read-only mode must strip 3 mutating tools");
     for tool in tools {
         let name = tool["name"].as_str().unwrap();
         assert!(!matches!(
@@ -564,17 +565,27 @@ fn manifests_exist_and_satisfy_standalone_purity() {
 
     let server_json_path = repo_root.join("server.json");
     let plugin_json_path = repo_root.join(".claude-plugin/plugin.json");
+    let agy_plugin_json_path = repo_root.join(".antigravity-plugin/plugin.json");
 
     let server_raw = fs::read_to_string(&server_json_path).expect("server.json must exist");
     let plugin_raw =
         fs::read_to_string(&plugin_json_path).expect(".claude-plugin/plugin.json must exist");
+    let agy_plugin_raw = fs::read_to_string(&agy_plugin_json_path)
+        .expect(".antigravity-plugin/plugin.json must exist");
 
     let server_val: Value = serde_json::from_str(&server_raw).expect("valid server.json");
     let plugin_val: Value = serde_json::from_str(&plugin_raw).expect("valid plugin.json");
+    let agy_plugin_val: Value =
+        serde_json::from_str(&agy_plugin_raw).expect("valid .antigravity-plugin/plugin.json");
 
     assert!(server_val.get("$schema").is_some());
     assert!(server_val.get("name").is_some());
     assert!(plugin_val.get("name").is_some());
+    assert!(agy_plugin_val.get("name").is_some());
+    assert_eq!(plugin_val["version"], server_val["version"]);
+    assert_eq!(agy_plugin_val["version"], server_val["version"]);
+    assert_eq!(plugin_val["capabilities"]["toolCount"], json!(11));
+    assert_eq!(agy_plugin_val["capabilities"]["toolCount"], json!(11));
 
     let expected_sha = pg_mcp::catalog::catalog_sha256();
     assert_eq!(
@@ -587,6 +598,11 @@ fn manifests_exist_and_satisfy_standalone_purity() {
         json!(expected_sha),
         "plugin.json toolCatalogSha256 must match compiled catalog"
     );
+    assert_eq!(
+        agy_plugin_val["capabilities"]["toolCatalogSha256"],
+        json!(expected_sha),
+        ".antigravity-plugin/plugin.json toolCatalogSha256 must match compiled catalog"
+    );
 
     let forbidden = [
         "Iwish-2.0",
@@ -597,7 +613,7 @@ fn manifests_exist_and_satisfy_standalone_purity() {
         "Console Tab",
         "/Users/",
     ];
-    for text in [&server_raw, &plugin_raw] {
+    for text in [&server_raw, &plugin_raw, &agy_plugin_raw] {
         for bad in forbidden {
             assert!(
                 !text.contains(bad),
@@ -931,5 +947,356 @@ fn framing_header_order_duplicate_length_and_cross_repo_compare_rejected() {
     assert!(
         filt_hits[0]["doc_id"].as_str().unwrap_or("").contains("les-only-cli"),
         "expected les-only-cli hit, got: {filt_hits:?}"
+    );
+}
+
+#[test]
+fn e10_source_slices_locate_instructions_and_scip_overlay() {
+    let _env_guard = ENV_LOCK.lock().unwrap();
+    let repo = TempDir::new().unwrap();
+    init_sample_repo(repo.path());
+    let cache_dir = TempDir::new().unwrap();
+    let vault_dir = TempDir::new().unwrap();
+    std::env::set_var("PG_CACHE_DIR", cache_dir.path());
+    std::env::set_var("PG_VAULT_DIR", vault_dir.path());
+
+    // 1. Unindexed initialize instructions stay <= 1500 chars and guide indexing.
+    let mut server = McpServer::new(McpServerConfig::new(repo.path().to_path_buf(), false));
+    let init_unindexed = send_ndjson(
+        &mut server,
+        &[json!({ "jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {} })],
+    );
+    let inst_unindexed = init_unindexed[0]["result"]["instructions"].as_str().unwrap();
+    assert!(inst_unindexed.chars().count() <= 1_500);
+    assert!(inst_unindexed.contains("pg_index"));
+
+    // 2. Index base, then verify indexed instructions & pg_context(include_source: true/false).
+    let idx = parse_tool_payload(&call_tool(&mut server, 2, "pg_index", json!({})));
+    assert_eq!(idx["mode"], json!("base"));
+
+    let init_indexed = send_ndjson(
+        &mut server,
+        &[json!({ "jsonrpc": "2.0", "id": 3, "method": "initialize", "params": {} })],
+    );
+    let inst_indexed = init_indexed[0]["result"]["instructions"].as_str().unwrap();
+    assert!(inst_indexed.chars().count() <= 1_500);
+    assert!(inst_indexed.contains("include_source"));
+    assert!(inst_indexed.contains("pg_locate"));
+    assert!(inst_indexed.contains("drifted"));
+
+    // Backward-compatible default (include_source: false) omits source_slices and fits <= 5000.
+    let ctx_default = parse_tool_payload(&call_tool(
+        &mut server,
+        4,
+        "pg_context",
+        json!({ "task": "handle_request" }),
+    ));
+    assert!(ctx_default.get("source_slices").is_none());
+    assert!(ctx_default["graph_hits"][0]["end_line"].is_number());
+
+    // With include_source: true returns verified verbatim line-numbered source_slices.
+    let ctx_src_resp = call_tool(
+        &mut server,
+        5,
+        "pg_context",
+        json!({ "task": "handle_request", "include_source": true }),
+    );
+    let ctx_src_text = ctx_src_resp["result"]["content"][0]["text"].as_str().unwrap();
+    assert!(ctx_src_text.chars().count() <= 13_000);
+    let ctx_src: Value = serde_json::from_str(ctx_src_text).unwrap();
+    let slices = ctx_src["source_slices"].as_array().unwrap();
+    assert!(!slices.is_empty());
+    assert_eq!(slices[0]["freshness"], json!("fresh"));
+    assert_eq!(slices[0]["ranges_trustworthy"], json!(true));
+    assert!(slices[0]["numbered_lines"].as_str().unwrap().contains("1\tpub fn handle_request()"));
+
+    // 3. pg_locate groups multiple hit lines cleanly & resolves innermost symbol.
+    let loc = parse_tool_payload(&call_tool(
+        &mut server,
+        6,
+        "pg_locate",
+        json!({ "targets": ["src/api.rs:1,2"], "include_neighbors": true }),
+    ));
+    assert_eq!(loc["count"], json!(1));
+    assert_eq!(loc["hits"][0]["hit_lines"], json!([1, 2]));
+    assert!(loc["hits"][0]["compact_ref"]
+        .as_str()
+        .unwrap()
+        .contains("handle_request <- 1,2"));
+    assert_eq!(loc["hits"][0]["ranges_trustworthy"], json!(true));
+
+    // 4. pg_ingest(kind: "scip") stores EXTRACTED scip_overlay edge and survives pg_index rebuild.
+    let scip_res = parse_tool_payload(&call_tool(
+        &mut server,
+        7,
+        "pg_ingest",
+        json!({
+            "kind": "scip",
+            "payload": {
+                "edges": [{
+                    "source_qn": "src.api.handle_request",
+                    "target_qn": "src.api.save_order",
+                    "edge_type": "CALLS"
+                }]
+            }
+        }),
+    ));
+    assert_eq!(scip_res["scip_edges_upserted"], json!(1));
+
+    let scip_dup = parse_tool_payload(&call_tool(
+        &mut server,
+        8,
+        "pg_ingest",
+        json!({
+            "kind": "scip",
+            "payload": {
+                "edges": [{
+                    "source_qn": "src.api.handle_request",
+                    "target_qn": "src.api.save_order",
+                    "edge_type": "CALLS"
+                }]
+            }
+        }),
+    ));
+    assert_eq!(scip_dup["deduplicated"], json!(true));
+    assert_eq!(scip_dup["scip_edges_upserted"], json!(0));
+
+    let _ = parse_tool_payload(&call_tool(&mut server, 9, "pg_index", json!({})));
+    let callers_after = parse_tool_payload(&call_tool(
+        &mut server,
+        10,
+        "pg_callers",
+        json!({ "qualified_name": "src.api.handle_request", "direction": "outbound" }),
+    ));
+    let out_edges = callers_after["outbound"].as_array().unwrap();
+    assert!(
+        out_edges
+            .iter()
+            .any(|e| e["target_qn"] == json!("src.api.save_order") && e["confidence"] == json!("EXTRACTED")),
+        "SCIP overlay edge must survive pg_index base rebuild: {out_edges:?}"
+    );
+
+    // 5. Read-only MCP allows pg_locate and rejects pg_ingest(kind: "scip") with -32003.
+    let mut ro_server = McpServer::new(McpServerConfig::new(repo.path().to_path_buf(), true));
+    let ro_loc = parse_tool_payload(&call_tool(
+        &mut ro_server,
+        11,
+        "pg_locate",
+        json!({ "targets": ["src/api.rs:2"], "compact": true }),
+    ));
+    assert_eq!(ro_loc["count"], json!(1));
+    let ro_scip = call_tool(
+        &mut ro_server,
+        12,
+        "pg_ingest",
+        json!({ "kind": "scip", "payload": { "edges": [] } }),
+    );
+    assert_eq!(ro_scip["error"]["code"], json!(-32003));
+
+    // 6. Editing src/api.rs on disk flags drifted / ranges_trustworthy: false in both pg_context and pg_locate.
+    fs::write(
+        repo.path().join("src/api.rs"),
+        "pub fn handle_request() {\n    // modified\n    process_order();\n}\n",
+    )
+    .unwrap();
+    let loc_drifted = parse_tool_payload(&call_tool(
+        &mut ro_server,
+        13,
+        "pg_locate",
+        json!({ "targets": ["src/api.rs:1"] }),
+    ));
+    assert_eq!(loc_drifted["hits"][0]["ranges_trustworthy"], json!(false));
+
+    let ctx_drifted_resp = call_tool(
+        &mut ro_server,
+        14,
+        "pg_context",
+        json!({ "task": "handle_request", "include_source": true }),
+    );
+    let ctx_drifted: Value =
+        serde_json::from_str(ctx_drifted_resp["result"]["content"][0]["text"].as_str().unwrap())
+            .unwrap();
+    assert_eq!(ctx_drifted["source_slices"][0]["freshness"], json!("drifted"));
+    assert_eq!(ctx_drifted["source_slices"][0]["ranges_trustworthy"], json!(false));
+    assert!(ctx_drifted["source_slices"][0]["numbered_lines"]
+        .as_str()
+        .unwrap()
+        .is_empty());
+
+    // 7. Regression tests for audit findings:
+    //    (a) Case-insensitive URI scheme rejected in SCIP overlay
+    //    (b) Object keys redacted in SCIP overlay & MCP sanitizer
+    //    (c) SCIP payload referencing a missing endpoint does NOT permanently seal batch idempotency key
+    //    (d) focus_files normalization deduplicates `./` and `//` variants
+    let bad_uri = call_tool(
+        &mut server,
+        15,
+        "pg_ingest",
+        json!({
+            "kind": "scip",
+            "payload": {
+                "documents": [{
+                    "relative_path": "FILE:///etc/passwd",
+                    "occurrences": []
+                }]
+            }
+        }),
+    );
+    assert_eq!(bad_uri["result"]["isError"], json!(true));
+
+    let secret_key = format!("/{}/alice/sk-secretvalue1234567890abcd", "Users");
+    let mut edge_obj = serde_json::Map::new();
+    edge_obj.insert("source_qn".to_string(), json!("src.api.process_order"));
+    edge_obj.insert("target_qn".to_string(), json!("src.api.save_order"));
+    edge_obj.insert(secret_key.clone(), json!("val"));
+    let _ = parse_tool_payload(&call_tool(
+        &mut server,
+        16,
+        "pg_ingest",
+        json!({
+            "kind": "scip",
+            "payload": { "edges": [serde_json::Value::Object(edge_obj)] }
+        }),
+    ));
+    let mut leaked_resp = json!({});
+    leaked_resp[secret_key.clone()] = json!("clean");
+    let capped = pg_mcp::safety::sanitize_and_cap_json(leaked_resp, 5_000).unwrap();
+    assert!(!capped.contains("alice"), "object key path leaked: {capped}");
+    assert!(!capped.contains("sk-secretvalue"), "object key token leaked: {capped}");
+
+    let missing_scip = json!({
+        "kind": "scip",
+        "payload": {
+            "edges": [{
+                "source_qn": "src.api.handle_request",
+                "target_qn": "src.future_mod.future_fn",
+                "edge_type": "CALLS"
+            }]
+        }
+    });
+    let first_try = parse_tool_payload(&call_tool(&mut server, 17, "pg_ingest", missing_scip.clone()));
+    assert_eq!(first_try["scip_edges_upserted"], json!(0));
+    fs::write(repo.path().join("src/future_mod.rs"), "pub fn future_fn() {}\n").unwrap();
+    let _ = parse_tool_payload(&call_tool(&mut server, 18, "pg_index", json!({})));
+    let second_try = parse_tool_payload(&call_tool(&mut server, 19, "pg_ingest", missing_scip));
+    assert_eq!(
+        second_try["scip_edges_upserted"],
+        json!(1),
+        "SCIP payload skipped for missing endpoint must be retryable after indexing"
+    );
+
+    let dedup_ctx = call_tool(
+        &mut server,
+        20,
+        "pg_context",
+        json!({
+            "task": "future_fn",
+            "include_source": true,
+            "files": ["src/future_mod.rs", "src/./future_mod.rs", "src//future_mod.rs"]
+        }),
+    );
+    let dedup_val: Value =
+        serde_json::from_str(dedup_ctx["result"]["content"][0]["text"].as_str().unwrap()).unwrap();
+    let future_slices: Vec<&Value> = dedup_val["source_slices"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|s| s["file_path"] == json!("src/future_mod.rs"))
+        .collect();
+    assert_eq!(future_slices.len(), 1, "duplicate focus_files variants must coalesce: {future_slices:?}");
+}
+
+#[test]
+fn e11_pg_context_vault_session_and_tags_filters_plus_freshness_and_portable_path() {
+    let _env_guard = ENV_LOCK.lock().unwrap();
+    let repo = TempDir::new().unwrap();
+    init_sample_repo(repo.path());
+    let cache_dir = TempDir::new().unwrap();
+    let vault_dir = TempDir::new().unwrap();
+    std::env::set_var("PG_CACHE_DIR", cache_dir.path());
+    std::env::set_var("PG_VAULT_DIR", vault_dir.path());
+
+    let mut server = McpServer::new(McpServerConfig::new(repo.path().to_path_buf(), false));
+    let _ = parse_tool_payload(&call_tool(&mut server, 1, "pg_index", json!({})));
+
+    // Publish two session capsules with distinct session_id and tags.
+    let _ = parse_tool_payload(&call_tool(
+        &mut server,
+        2,
+        "pg_checkpoint",
+        json!({
+            "pattern": "session",
+            "harness_id": "codex",
+            "session_id": "sess-alpha",
+            "goal": "Auth token design notes for handle_request",
+            "body": "Distilled notes covering handle_request retries",
+            "tags": ["auth", "retry"],
+            "touched_files": ["src/api.rs"]
+        }),
+    ));
+    let _ = parse_tool_payload(&call_tool(
+        &mut server,
+        3,
+        "pg_checkpoint",
+        json!({
+            "pattern": "session",
+            "harness_id": "codex",
+            "session_id": "sess-beta",
+            "goal": "Billing notes for handle_request",
+            "body": "Distilled billing notes",
+            "tags": ["billing"],
+            "touched_files": ["src/api.rs"]
+        }),
+    ));
+
+    // Sync vault SQLite index so FTS5 path runs.
+    let id = pg_core::resolve_repo_identity(repo.path()).unwrap();
+    let sha_key: String = id.head_sha.chars().take(12).collect();
+    let paths = pg_core::resolve_storage_paths(&id, &sha_key, None, None);
+    pg_vault::sync_vault_index(&paths.vault_root).unwrap();
+
+    // Filter by session_id + tags returns only matching capsule with freshness.
+    let filtered = parse_tool_payload(&call_tool(
+        &mut server,
+        4,
+        "pg_context",
+        json!({
+            "task": "handle_request",
+            "mode": "vault",
+            "session_id": "sess-alpha",
+            "tags": ["auth", "retry"]
+        }),
+    ));
+    let v_hits = filtered["vault_hits"].as_array().unwrap();
+    assert_eq!(v_hits.len(), 1, "expected only sess-alpha hit: {v_hits:?}");
+    assert_eq!(v_hits[0]["doc_id"], json!("session:codex:sess-alpha"));
+    assert_eq!(v_hits[0]["freshness"], json!("FRESH"));
+
+    // Pack sess-alpha and verify portable_path surfaces in pg_context.
+    pg_vault::pack_portable_capsules(
+        repo.path(),
+        &paths.vault_root,
+        &id.repo_id,
+        &["sess-alpha".to_string()],
+        None,
+    )
+    .unwrap();
+    let after_pack = parse_tool_payload(&call_tool(
+        &mut server,
+        5,
+        "pg_context",
+        json!({
+            "task": "handle_request",
+            "mode": "vault",
+            "session_id": "sess-alpha",
+            "tags": ["auth"]
+        }),
+    ));
+    assert!(
+        after_pack["vault_hits"][0]["portable_path"]
+            .as_str()
+            .unwrap_or("")
+            .starts_with(".project-graph/portable/"),
+        "expected portable_path on vault_hit: {after_pack}"
     );
 }

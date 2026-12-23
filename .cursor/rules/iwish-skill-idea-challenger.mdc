@@ -1,8 +1,0 @@
----
-description: "Audits product premises via Working Backwards PR/FAQ, unit economics, moat defense, and ERRC anti-goals into challenge artifacts. Use when stress-testing viability before PRD lock. For brainstorming use diverge-idea."
-alwaysApply: false
----
-
-# I-Wish 2.0 Skill: `idea-challenger`
-- Playbook: `../Iwish-2.0/skills/idea-challenger/SKILL.md`
-- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

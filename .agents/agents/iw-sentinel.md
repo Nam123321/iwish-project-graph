@@ -2,7 +2,7 @@
 name: iw-sentinel
 description: "Monitors out-of-band Dual-Zone capability jails, scope leases, and AST guardrails in Zone B logs. Use when enforcing stage, sync, or merge boundaries. Do not use for coding or specs; use iw-builder or iw-planner instead."
 tools: [read_file, run_command, search_web]
-model: pro
+model: inherit
 subagent: true
 mainAgent: false
 ---

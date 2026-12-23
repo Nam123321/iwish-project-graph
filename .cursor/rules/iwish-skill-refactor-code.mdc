@@ -1,8 +1,0 @@
----
-description: "Executes behavior-preserving code and story refactors via Feathers tests, Safeguard E4, and Zero-Clone Decommission into ledger artifacts. Use when cleaning structure. For bugs use fix-bug."
-alwaysApply: false
----
-
-# I-Wish 2.0 Skill: `refactor-code`
-- Playbook: `../Iwish-2.0/skills/refactor-code/SKILL.md`
-- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

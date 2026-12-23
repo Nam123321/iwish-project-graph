@@ -1,10 +1,12 @@
-//! Headless 2026 STDIO MCP JSON-RPC 2.0 Server with 10 Intent-Aggregated Tools,
-//! `--read-only` PEP (`-32003`), `<= 5,000`-char response caps, and parent-exit watchdog.
+//! Headless 2026 STDIO MCP JSON-RPC 2.0 Server with 11 Intent-Aggregated Tools,
+//! `--read-only` PEP (`-32003`), adaptive source budgets, and parent-exit watchdog.
 
 pub mod catalog;
 pub mod ingest;
+pub mod instructions;
 pub mod protocol;
 pub mod safety;
+pub mod scip_ingest;
 pub mod tools;
 pub mod watchdog;
 
@@ -144,6 +146,23 @@ impl McpServer {
         let response = match method {
             "initialize" => {
                 let proto = negotiate_protocol_version(params);
+                let indexed = pg_core::resolve_repo_identity(&self.config.project_root)
+                    .ok()
+                    .is_some_and(|identity| {
+                        let sha_key: String = identity.head_sha.chars().take(12).collect();
+                        let paths =
+                            pg_core::resolve_storage_paths(&identity, &sha_key, None, None);
+                        paths.base_db_path.is_file()
+                            || pg_worktree::read_manifest(&paths.cache_root)
+                                .ok()
+                                .flatten()
+                                .is_some_and(|m| {
+                                    let m_key: String = m.base_sha.chars().take(12).collect();
+                                    pg_core::resolve_storage_paths(&identity, &m_key, None, None)
+                                        .base_db_path
+                                        .is_file()
+                                })
+                    });
                 jsonrpc_ok(
                     id,
                     json!({
@@ -158,7 +177,7 @@ impl McpServer {
                             "version": env!("CARGO_PKG_VERSION"),
                             "toolCatalogSha256": catalog_sha256()
                         },
-                        "instructions": "Headless 2026 STDIO MCP server for polyglot code graphs, multi-worktree deltas, and federated vaults."
+                        "instructions": instructions::build_server_instructions(indexed)
                     }),
                 )
             }
@@ -234,7 +253,8 @@ impl McpServer {
 
         match tools::execute_tool(&self.config.project_root, tool_name, &arguments) {
             Ok(outcome) => {
-                let capped_text = sanitize_and_cap_json(outcome.payload, MAX_MCP_PAYLOAD_CHARS)?;
+                let capped_text =
+                    sanitize_and_cap_json(outcome.payload, outcome.max_payload_chars)?;
                 Ok(jsonrpc_ok(
                     id,
                     json!({

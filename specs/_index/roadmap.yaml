@@ -700,6 +700,240 @@ entries:
   references_anchors: []
   links_to: []
   linked_from: []
+- id: E10
+  title: Read-Equivalent Verbatim Evidence, locate, Corpus census, Segment FTS5 &
+    Plugin Parity
+  path: specs/epics/E10/epic.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: Read-Equivalent Verbatim Evidence, locate, Corpus census, Segment FTS5
+    & Plugin Parity (specs/epics/E10/epic.md)
+  applies_when: Working on roadmap or epic
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - epic
+  token_estimate: 1308
+  defines_anchors:
+  - '[@epic:E10]'
+  - '[@adr:ADR-09]'
+  - '[@entity:SourceSlice]'
+  - '[@entity:EnclosingSymbolHit]'
+  - '[@entity:CorpusCensusReport]'
+  references_anchors:
+  - '[@lib:dna-spannercg]'
+  links_to:
+  - '[@lib:dna-spannercg]'
+  linked_from:
+  - specs/epics/E10/stories/E10-S01/story.md
+  - specs/epics/E10/stories/E10-S02/story.md
+  - specs/epics/E10/stories/E10-S03/story.md
+  readme_status: USER_CONFIRMED
+- id: E10-S01
+  title: Read-Equivalent Verbatim Line-Numbered Source Provider & Adaptive Inline
+    Budget
+  path: specs/epics/E10/stories/E10-S01/story.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: Read-Equivalent Verbatim Line-Numbered Source Provider & Adaptive Inline
+    Budget (specs/epics/E10/stories/E10-S01/story.md)
+  applies_when: Working on roadmap or story
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - story
+  token_estimate: 641
+  defines_anchors: []
+  references_anchors:
+  - '[@entity:SourceSlice]'
+  - '[@adr:ADR-09]'
+  links_to:
+  - '[@entity:SourceSlice]'
+  - '[@adr:ADR-09]'
+  linked_from: []
+- id: E10-S02
+  title: Sub-5ms Reverse file:line Enclosing Symbol Locator (locate & pg_locate)
+  path: specs/epics/E10/stories/E10-S02/story.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: Sub-5ms Reverse file:line Enclosing Symbol Locator (locate & pg_locate)
+    (specs/epics/E10/stories/E10-S02/story.md)
+  applies_when: Working on roadmap or story
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - story
+  token_estimate: 581
+  defines_anchors: []
+  references_anchors:
+  - '[@entity:EnclosingSymbolHit]'
+  links_to:
+  - '[@entity:EnclosingSymbolHit]'
+  linked_from: []
+- id: E10-S03
+  title: Pre-Index Corpus census, Identifier-Segment FTS5 & Generated Down-Ranking
+  path: specs/epics/E10/stories/E10-S03/story.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: Pre-Index Corpus census, Identifier-Segment FTS5 & Generated Down-Ranking
+    (specs/epics/E10/stories/E10-S03/story.md)
+  applies_when: Working on roadmap or story
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - story
+  token_estimate: 700
+  defines_anchors: []
+  references_anchors:
+  - '[@entity:CorpusCensusReport]'
+  links_to:
+  - '[@entity:CorpusCensusReport]'
+  linked_from: []
+- id: E10-S04
+  title: Actionable MCP Instructions, Antigravity Plugin Parity & Optional SCIP Overlay
+  path: specs/epics/E10/stories/E10-S04/story.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: Actionable MCP Instructions, Antigravity Plugin Parity & Optional SCIP
+    Overlay (specs/epics/E10/stories/E10-S04/story.md)
+  applies_when: Working on roadmap or story
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - story
+  token_estimate: 559
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from: []
+- id: E11
+  title: 'Portable Vault MVP: Hardened Redactor, Tier-0 Routing Index, vault pack/read
+    & Tab Vault Picker'
+  path: specs/epics/E11/epic.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: 'Portable Vault MVP: Hardened Redactor, Tier-0 Routing Index, vault pack/read
+    & Tab Vault Picker (specs/epics/E11/epic.md)'
+  applies_when: Working on roadmap or epic
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - epic
+  token_estimate: 1233
+  defines_anchors:
+  - '[@epic:E11]'
+  - '[@adr:ADR-10]'
+  - '[@entity:PortableVaultCapsule]'
+  - '[@entity:VaultRoutingIndex]'
+  references_anchors: []
+  links_to: []
+  linked_from:
+  - specs/epics/E11/stories/E11-S02/story.md
+  readme_status: USER_CONFIRMED
+- id: E11-S01
+  title: Hardened Redaction Gate (5-Bypass Closure), Write-Time Cap & 0600 Export
+    Policy
+  path: specs/epics/E11/stories/E11-S01/story.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: Hardened Redaction Gate (5-Bypass Closure), Write-Time Cap & 0600 Export
+    Policy (specs/epics/E11/stories/E11-S01/story.md)
+  applies_when: Working on roadmap or story
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - story
+  token_estimate: 500
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from: []
+- id: E11-S02
+  title: Portable SessionCapsule (code_refs + Freshness + IDPI Fence) & Atomic Tier-0
+    vault-index.yaml
+  path: specs/epics/E11/stories/E11-S02/story.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: Portable SessionCapsule (code_refs + Freshness + IDPI Fence) & Atomic Tier-0
+    vault-index.yaml (specs/epics/E11/stories/E11-S02/story.md)
+  applies_when: Working on roadmap or story
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - story
+  token_estimate: 595
+  defines_anchors: []
+  references_anchors:
+  - '[@entity:PortableVaultCapsule]'
+  - '[@entity:VaultRoutingIndex]'
+  links_to:
+  - '[@entity:PortableVaultCapsule]'
+  - '[@entity:VaultRoutingIndex]'
+  linked_from: []
+- id: E11-S03
+  title: CLI vault pack / vault read (.project-graph/portable/) & Filtered pg_context(mode=vault)
+  path: specs/epics/E11/stories/E11-S03/story.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: CLI vault pack / vault read (.project-graph/portable/) & Filtered pg_context(mode=vault)
+    (specs/epics/E11/stories/E11-S03/story.md)
+  applies_when: Working on roadmap or story
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - story
+  token_estimate: 604
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from: []
+- id: E11-S04
+  title: Tab 3 Vault Context Picker UI (Multi-Select + Sticky Copy Bar & Live /api/vault/pack)
+  path: specs/epics/E11/stories/E11-S04/story.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: Tab 3 Vault Context Picker UI (Multi-Select + Sticky Copy Bar & Live /api/vault/pack)
+    (specs/epics/E11/stories/E11-S04/story.md)
+  applies_when: Working on roadmap or story
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - story
+  token_estimate: 802
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from: []
 - id: epic-dependency-dag
   title: epic-dependency-dag
   path: specs/roadmap/epic-dependency-dag.yaml
@@ -714,7 +948,7 @@ entries:
   tags:
   - roadmap
   - epic-dependency-dag
-  token_estimate: 679
+  token_estimate: 891
   defines_anchors: []
   references_anchors: []
   links_to: []

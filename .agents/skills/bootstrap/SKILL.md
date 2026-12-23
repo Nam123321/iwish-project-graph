@@ -3,6 +3,7 @@ name: bootstrap
 version: "2.9.0"
 category: discovery-and-onboarding
 binds_flow: bootstrap
+control_mode: causal_dag_artifact
 default_hitl_profile: milestone
 aliases: [bootstrap-existing-project, onboard-repo, brownfield-init]
 composes_skills: [absorb-repo, audit-codebase-drift, deep-research, curate-references, sync-prd-roadmap, saas-baseline, epic-sync, brand-asset-intake, architect, ai-architect, data-contract, design-portal-workbench, sync-hub, party-mode, radar]

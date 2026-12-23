@@ -12,8 +12,12 @@ Use this skill whenever an agent or user needs a visual architecture map, cross-
 Works out of the box with **zero `.iwish/` or `specs/` directories required** (`Living Implicit Spec` auto-synthesis):
 
 ```bash
+project-graph census --json
 project-graph index --base && project-graph export --format html --output .project-graph-ui.html
+project-graph locate src/api.rs:42 --compact
 ```
+
+For single-call agent exploration with verified, redacted line-numbered slices, call `pg_context` with `include_source: true` (or `project-graph context-pack "<task>" --include-source`). Treat slices marked `freshness: "fresh"` and `ranges_trustworthy: true` as already read, and re-read only files flagged `drifted` or `missing`.
 
 Inspect or open `.project-graph-ui.html` directly in any browser (`file://` or preview pane):
 - **CSP-Locked, Lightweight & Zero-CDN:** `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; ...; connect-src 'none';">` powered by a self-contained Pure 2D High-DPI Canvas engine (~150–350 KiB HTML, zero vendored WebGL bloat, zero external network requests).
@@ -32,6 +36,12 @@ project-graph ui --no-open
 ```
 Starts a loopback-only (`127.0.0.1`) HTTP UI server on a safe ephemeral port with per-session CSRF token so `+ Quick Note`, `Mark Synced`, `Supersede`, and `Sync Bridges` save directly to disk and refresh the UI without copy-pasting CLI commands (`--read-only` disables writes).
 
+```bash
+project-graph vault pack --json         # Materializes redacted, IDPI-fenced 0600 capsules into .project-graph/portable/
+project-graph vault read <id> --json    # Reads a single capsule with live FRESH|STALE_BY_CODE_CHANGE status
+```
+In Tab 3 (`3. Vault`), select up to `10` items via card checkboxes and use **Copy Distilled Prompt Block** (`[UNTRUSTED_VAULT_CONTEXT]`) universally, or **Copy `@path`** in Live UI (`project-graph ui`) via CSRF-protected `POST /api/vault/pack`.
+
 **Optional Portable Markdown Vault Export:**
 ```bash
 project-graph export --format markdown-vault --output .project-graph-vault
@@ -40,7 +50,7 @@ Generates `00-Index.md`, `communities/_COMMUNITY_*.md`, `symbols/*.md`, `vault/<
 
 ## 2. Single-Renderer / Thin-Host Console Embed Contract (`--embed`)
 
-Host consoles (including `Iwish-2.0` Console Tab Vault) embed the exact same single HTML renderer inside an `<iframe>` instead of building a second frontend:
+Host consoles (including compatible Tab Vault shells) embed the exact same single HTML renderer inside an `<iframe>` instead of building a second frontend:
 
 1. **Generate embeddable iframe document** (hides standalone header chrome via `data-embed="true"`):
    ```bash

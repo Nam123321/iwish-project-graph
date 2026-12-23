@@ -3,6 +3,7 @@ name: preview-fe
 version: "2.9.0"
 category: design-and-brand
 binds_flow: preview-fe
+control_mode: causal_dag_artifact
 default_hitl_profile: interactive
 output_artifact_role: derived_visual_artifact
 aliases:

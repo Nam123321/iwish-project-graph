@@ -22,6 +22,33 @@ entries:
   links_to:
   - '[@hub:ARCHITECTURE.md]'
   linked_from: []
+- id: lib:dna-spannercg
+  title: SpannerCG Clean-Room Code Graph Architecture Patterns
+  path: specs/library/absorbed/spannercg/repo-dna.md
+  hub: ARCHITECTURE.md
+  status: ACTIVE
+  task_status: completed
+  summary: SpannerCG Clean-Room Code Graph Architecture Patterns (specs/library/absorbed/spannercg/repo-dna.md)
+  applies_when: Designing retrieval-augmented code exploration, verbatim line-numbered
+    MCP responses, pre-index corpus scoping, identifier-segment FTS indexing, or multi-harness
+    plugin manifests
+  apply_to_globs:
+  - specs/library/**
+  tags:
+  - library
+  - absorbed
+  - code-graph
+  - mcp
+  - context-budget
+  - corpus-hygiene
+  token_estimate: 2523
+  defines_anchors:
+  - '[@lib:dna-spannercg]'
+  references_anchors: []
+  links_to:
+  - '[@hub:ARCHITECTURE.md]'
+  linked_from:
+  - specs/epics/E10/epic.md
 - id: lib:design-ref-initial
   title: iwish-project-graph Reference Artifact
   path: specs/library/design-refs/initial-design-ref.md

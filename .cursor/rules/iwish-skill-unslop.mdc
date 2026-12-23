@@ -1,8 +1,0 @@
----
-description: "Audits and reconciles AI-slop phrasing across spec, PR, and report artifacts using Diataxis and STE rules. Use when triggered by slop sensors or polishing specs. For code muzzles use no-comments."
-alwaysApply: false
----
-
-# I-Wish 2.0 Skill: `unslop`
-- Playbook: `../Iwish-2.0/skills/unslop/SKILL.md`
-- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

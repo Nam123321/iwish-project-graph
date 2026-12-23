@@ -1,8 +1,0 @@
----
-description: "Validates Epic scope, provide-consume DAG boundaries, and Data Domain ownership before locking USER_CONFIRMED Epic README contracts. Use when preparing sprint waves. For stories use spec-story; for roadmaps use sync-prd-roadmap."
-alwaysApply: false
----
-
-# I-Wish 2.0 Skill: `epic-sync`
-- Playbook: `../Iwish-2.0/skills/epic-sync/SKILL.md`
-- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

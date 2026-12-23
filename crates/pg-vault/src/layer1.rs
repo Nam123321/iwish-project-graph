@@ -1,3 +1,5 @@
+use crate::patterns::CodeRefSnapshot;
+use crate::portable::{cap_write_time_text, ensure_idpi_fence, WRITE_TIME_CAPSULE_MAX_CHARS};
 use crate::provenance::{scrub_and_cap_text, ProvenanceEnvelope, MAX_INLINE_TEXT_CHARS};
 use crate::VaultError;
 use pg_core::{redact_secrets_and_paths, sha256_hex, WorkspaceJail};
@@ -10,11 +12,29 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 static TMP_COUNTER: AtomicU64 = AtomicU64::new(1);
 
+fn default_capsule_schema_version() -> u32 {
+    2
+}
+
+fn default_true() -> bool {
+    true
+}
+
 /// YAML frontmatter + Markdown body for a Layer 1 session capsule (`sessions/<harness_id>/<session_id>.md`).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SessionCapsule {
+    #[serde(default = "default_capsule_schema_version")]
+    pub schema_version: u32,
     pub session_id: String,
     pub harness_id: String,
+    #[serde(default)]
+    pub repo_id: String,
+    #[serde(default)]
+    pub git_sha: String,
+    #[serde(default)]
+    pub valid_from_sha: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub superseded_by: Option<String>,
     #[serde(default)]
     pub branch: String,
     #[serde(default)]
@@ -22,11 +42,19 @@ pub struct SessionCapsule {
     #[serde(default)]
     pub story_id: String,
     #[serde(default)]
+    pub tags: Vec<String>,
+    #[serde(default)]
     pub touched_files: Vec<String>,
     #[serde(default)]
     pub touched_symbols: Vec<String>,
     #[serde(default)]
     pub annotations: Vec<String>,
+    #[serde(default)]
+    pub code_refs: Vec<CodeRefSnapshot>,
+    #[serde(default)]
+    pub truncated: bool,
+    #[serde(default = "default_true")]
+    pub untrusted_data: bool,
     pub updated_at: String,
     #[serde(default)]
     pub summary: String,
@@ -36,8 +64,18 @@ pub struct SessionCapsule {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 struct SessionFrontmatter {
+    #[serde(default = "default_capsule_schema_version")]
+    schema_version: u32,
     session_id: String,
     harness_id: String,
+    #[serde(default)]
+    repo_id: String,
+    #[serde(default)]
+    git_sha: String,
+    #[serde(default)]
+    valid_from_sha: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    superseded_by: Option<String>,
     #[serde(default)]
     branch: String,
     #[serde(default)]
@@ -45,11 +83,19 @@ struct SessionFrontmatter {
     #[serde(default)]
     story_id: String,
     #[serde(default)]
+    tags: Vec<String>,
+    #[serde(default)]
     touched_files: Vec<String>,
     #[serde(default)]
     touched_symbols: Vec<String>,
     #[serde(default)]
     annotations: Vec<String>,
+    #[serde(default)]
+    code_refs: Vec<CodeRefSnapshot>,
+    #[serde(default)]
+    truncated: bool,
+    #[serde(default = "default_true")]
+    untrusted_data: bool,
     updated_at: String,
     #[serde(default)]
     summary: String,
@@ -57,12 +103,33 @@ struct SessionFrontmatter {
 
 impl SessionCapsule {
     fn to_redacted(&self) -> Self {
+        let (summary_capped, sum_trunc) = cap_write_time_text(&self.summary, 1_000);
+        let (body_capped, body_trunc) =
+            cap_write_time_text(&self.body, WRITE_TIME_CAPSULE_MAX_CHARS);
+        let fenced_body = ensure_idpi_fence(&body_capped);
         Self {
+            schema_version: if self.schema_version == 0 {
+                default_capsule_schema_version()
+            } else {
+                self.schema_version
+            },
             session_id: self.session_id.clone(),
             harness_id: self.harness_id.clone(),
+            repo_id: redact_secrets_and_paths(&self.repo_id),
+            git_sha: redact_secrets_and_paths(&self.git_sha),
+            valid_from_sha: redact_secrets_and_paths(&self.valid_from_sha),
+            superseded_by: self
+                .superseded_by
+                .as_deref()
+                .map(redact_secrets_and_paths),
             branch: redact_secrets_and_paths(&self.branch),
             worktree_id: redact_secrets_and_paths(&self.worktree_id),
             story_id: redact_secrets_and_paths(&self.story_id),
+            tags: self
+                .tags
+                .iter()
+                .map(|s| redact_secrets_and_paths(s))
+                .collect(),
             touched_files: self
                 .touched_files
                 .iter()
@@ -78,9 +145,20 @@ impl SessionCapsule {
                 .iter()
                 .map(|s| redact_secrets_and_paths(s))
                 .collect(),
+            code_refs: self
+                .code_refs
+                .iter()
+                .map(|cr| CodeRefSnapshot {
+                    file_path: redact_secrets_and_paths(&cr.file_path),
+                    symbol_qn: cr.symbol_qn.as_deref().map(redact_secrets_and_paths),
+                    file_sha256: cr.file_sha256.clone(),
+                })
+                .collect(),
+            truncated: self.truncated || sum_trunc || body_trunc,
+            untrusted_data: true,
             updated_at: redact_secrets_and_paths(&self.updated_at),
-            summary: redact_secrets_and_paths(&self.summary),
-            body: redact_secrets_and_paths(&self.body),
+            summary: summary_capped,
+            body: fenced_body,
         }
     }
 }
@@ -227,6 +305,7 @@ pub(crate) struct ScannedVaultDoc {
     pub touched_files: Vec<String>,
     pub touched_symbols: Vec<String>,
     pub annotations: Vec<String>,
+    pub tags: Vec<String>,
 }
 
 /// Validates an identifier used inside Vault file paths (`harness_id`, `session_id`, `handoff_id`).
@@ -364,12 +443,20 @@ pub(crate) fn ensure_no_symlink_child(
 
 pub(crate) fn acquire_vault_lock(jail: &WorkspaceJail) -> Result<File, VaultError> {
     let lock_path = ensure_no_symlink_child(jail, Path::new(".vault.lock"))?;
-    let lock_file = OpenOptions::new()
-        .create(true)
-        .read(true)
-        .write(true)
-        .truncate(false)
-        .open(&lock_path)?;
+    let mut opts = OpenOptions::new();
+    opts.create(true).read(true).write(true).truncate(false);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        opts.mode(0o600)
+            .custom_flags(pg_core::portable_io::unix_o_nofollow_flag());
+    }
+    let lock_file = opts.open(&lock_path)?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        lock_file.set_permissions(fs::Permissions::from_mode(0o600))?;
+    }
     lock_file.lock()?;
     Ok(lock_file)
 }
@@ -393,11 +480,21 @@ pub(crate) fn atomic_write_bytes(target_path: &Path, bytes: &[u8]) -> Result<(),
     let tmp_path = parent.join(tmp_name);
 
     let write_res = (|| -> Result<(), VaultError> {
-        let mut f = OpenOptions::new()
-            .create_new(true)
-            .write(true)
-            .open(&tmp_path)?;
+        let mut opts = OpenOptions::new();
+        opts.create_new(true).write(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            opts.mode(0o600)
+                .custom_flags(pg_core::portable_io::unix_o_nofollow_flag());
+        }
+        let mut f = opts.open(&tmp_path)?;
         f.write_all(bytes)?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            f.set_permissions(fs::Permissions::from_mode(0o600))?;
+        }
         f.sync_all()?;
         Ok(())
     })();
@@ -405,6 +502,16 @@ pub(crate) fn atomic_write_bytes(target_path: &Path, bytes: &[u8]) -> Result<(),
     if let Err(err) = write_res {
         let _ = fs::remove_file(&tmp_path);
         return Err(err);
+    }
+
+    if let Ok(meta) = fs::symlink_metadata(target_path) {
+        if meta.file_type().is_symlink() || pg_core::is_hardlinked_regular_file(&meta) {
+            let _ = fs::remove_file(&tmp_path);
+            return Err(VaultError::PathEscape(format!(
+                "refusing to overwrite symlink or hardlink: {}",
+                target_path.display()
+            )));
+        }
     }
 
     if let Err(err) = fs::rename(&tmp_path, target_path) {
@@ -418,14 +525,23 @@ pub(crate) fn atomic_write_bytes(target_path: &Path, bytes: &[u8]) -> Result<(),
 pub fn format_session_capsule_md(capsule: &SessionCapsule) -> Result<String, VaultError> {
     let clean = capsule.to_redacted();
     let fm = SessionFrontmatter {
+        schema_version: clean.schema_version,
         session_id: clean.session_id,
         harness_id: clean.harness_id,
+        repo_id: clean.repo_id,
+        git_sha: clean.git_sha,
+        valid_from_sha: clean.valid_from_sha,
+        superseded_by: clean.superseded_by,
         branch: clean.branch,
         worktree_id: clean.worktree_id,
         story_id: clean.story_id,
+        tags: clean.tags,
         touched_files: clean.touched_files,
         touched_symbols: clean.touched_symbols,
         annotations: clean.annotations,
+        code_refs: clean.code_refs,
+        truncated: clean.truncated,
+        untrusted_data: true,
         updated_at: clean.updated_at,
         summary: clean.summary,
     };
@@ -454,14 +570,23 @@ pub fn parse_session_capsule_md(content: &str) -> Result<SessionCapsule, VaultEr
     let fm: SessionFrontmatter = serde_yaml::from_str(yaml_str)?;
     let body = body_raw.strip_prefix('\n').unwrap_or(body_raw).trim_end_matches('\n');
     Ok(SessionCapsule {
+        schema_version: fm.schema_version,
         session_id: fm.session_id,
         harness_id: fm.harness_id,
+        repo_id: fm.repo_id,
+        git_sha: fm.git_sha,
+        valid_from_sha: fm.valid_from_sha,
+        superseded_by: fm.superseded_by,
         branch: fm.branch,
         worktree_id: fm.worktree_id,
         story_id: fm.story_id,
+        tags: fm.tags,
         touched_files: fm.touched_files,
         touched_symbols: fm.touched_symbols,
         annotations: fm.annotations,
+        code_refs: fm.code_refs,
+        truncated: fm.truncated,
+        untrusted_data: true,
         updated_at: fm.updated_at,
         summary: fm.summary,
         body: body.to_string(),
@@ -953,13 +1078,14 @@ pub(crate) fn scan_layer1_docs(jail: &WorkspaceJail) -> Result<Vec<ScannedVaultD
             for entry in fs::read_dir(&hdir)? {
                 let entry = entry?;
                 let path = entry.path();
-                if fs::symlink_metadata(&path)?.file_type().is_symlink() {
+                let meta = fs::symlink_metadata(&path)?;
+                if meta.file_type().is_symlink() || pg_core::is_hardlinked_regular_file(&meta) {
                     return Err(VaultError::PathEscape(format!(
-                        "symlinked session file rejected: {}",
+                        "symlinked or hardlinked session file rejected: {}",
                         path.display()
                     )));
                 }
-                if path.is_file() && path.extension().and_then(|s| s.to_str()) == Some("md") {
+                if meta.is_file() && path.extension().and_then(|s| s.to_str()) == Some("md") {
                     md_files.push(path);
                 }
             }
@@ -1010,6 +1136,11 @@ pub(crate) fn scan_layer1_docs(jail: &WorkspaceJail) -> Result<Vec<ScannedVaultD
                         .into_iter()
                         .map(|s| redact_secrets_and_paths(&s))
                         .collect(),
+                    tags: capsule
+                        .tags
+                        .into_iter()
+                        .map(|s| redact_secrets_and_paths(&s))
+                        .collect(),
                 });
             }
         }
@@ -1053,6 +1184,7 @@ pub(crate) fn scan_layer1_docs(jail: &WorkspaceJail) -> Result<Vec<ScannedVaultD
             touched_files: h.touched_files,
             touched_symbols: h.touched_symbols,
             annotations: h.annotations,
+            tags: Vec::new(),
         });
     }
 
@@ -1060,4 +1192,77 @@ pub(crate) fn scan_layer1_docs(jail: &WorkspaceJail) -> Result<Vec<ScannedVaultD
     docs.extend(crate::bridge::scan_bridge_docs(jail)?);
 
     Ok(docs)
+}
+
+/// Lists all valid Layer 1 `SessionCapsule` files under `sessions/<harness>/<session>.md`.
+/// Strictly read-only: skips symlinks, hardlinks, and malformed legacy files safely.
+pub(crate) fn list_session_capsules_in_jail(
+    jail: &WorkspaceJail,
+) -> Result<Vec<SessionCapsule>, VaultError> {
+    let sessions_root = ensure_no_symlink_child(jail, Path::new("sessions"))?;
+    if !sessions_root.is_dir() {
+        return Ok(Vec::new());
+    }
+    let mut harness_dirs: Vec<PathBuf> = Vec::new();
+    for entry in fs::read_dir(&sessions_root)? {
+        let path = entry?.path();
+        let Ok(meta) = fs::symlink_metadata(&path) else {
+            continue;
+        };
+        if meta.file_type().is_symlink() {
+            continue;
+        }
+        if meta.is_dir() {
+            harness_dirs.push(path);
+        }
+    }
+    harness_dirs.sort();
+
+    let mut out = Vec::new();
+    for hdir in harness_dirs {
+        let mut md_files: Vec<PathBuf> = Vec::new();
+        for entry in fs::read_dir(&hdir)? {
+            let path = entry?.path();
+            let Ok(meta) = fs::symlink_metadata(&path) else {
+                continue;
+            };
+            if meta.file_type().is_symlink() || pg_core::is_hardlinked_regular_file(&meta) {
+                continue;
+            }
+            if meta.is_file() && path.extension().and_then(|s| s.to_str()) == Some("md") {
+                md_files.push(path);
+            }
+        }
+        md_files.sort();
+        for md_path in md_files {
+            let Ok(raw_bytes) = fs::read(&md_path) else {
+                continue;
+            };
+            let raw_text = String::from_utf8_lossy(&raw_bytes);
+            let Ok(capsule) = parse_session_capsule_md(&raw_text) else {
+                continue;
+            };
+            if validate_safe_id("harness_id", &capsule.harness_id).is_err()
+                || validate_safe_id("session_id", &capsule.session_id).is_err()
+            {
+                continue;
+            }
+            out.push(capsule);
+        }
+    }
+    out.sort_by(|a, b| {
+        b.updated_at
+            .cmp(&a.updated_at)
+            .then_with(|| a.harness_id.cmp(&b.harness_id))
+            .then_with(|| a.session_id.cmp(&b.session_id))
+    });
+    Ok(out)
+}
+
+/// Lists all Layer 1 `SessionCapsule`s strictly read-only, returning empty if `vault_root` does not exist.
+pub fn list_session_capsules(vault_root: &Path) -> Result<Vec<SessionCapsule>, VaultError> {
+    let Some(jail) = open_existing_vault_root(vault_root)? else {
+        return Ok(Vec::new());
+    };
+    list_session_capsules_in_jail(&jail)
 }

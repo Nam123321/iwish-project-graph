@@ -30,6 +30,16 @@ pub struct EdgeInput {
     pub props_json: String,
 }
 
+/// Input record for optional compiler-verified SCIP overlay edges.
+#[derive(Debug, Clone)]
+pub struct ScipEdgeInput {
+    pub source_qn: String,
+    pub target_qn: String,
+    pub edge_type: String,
+    pub local_name: String,
+    pub props_json: String,
+}
+
 /// Input record for `file_hashes`.
 #[derive(Debug, Clone)]
 pub struct FileHashInput {
@@ -117,6 +127,12 @@ impl GraphWriter {
 
     /// Upserts nodes (compressing `props` via Zstd if > 256 bytes) and updates `nodes_fts`.
     pub fn upsert_nodes(&mut self, nodes: &[NodeInput]) -> Result<usize, StoreError> {
+        let has_segments = self
+            .conn
+            .prepare("PRAGMA table_info(nodes_fts)")?
+            .query_map([], |r| r.get::<_, String>(1))?
+            .filter_map(Result::ok)
+            .any(|col| col == "segments");
         let tx = self.conn.transaction()?;
         {
             let mut stmt = tx.prepare_cached(
@@ -133,10 +149,14 @@ impl GraphWriter {
             )?;
             let mut del_fts =
                 tx.prepare_cached("DELETE FROM nodes_fts WHERE qualified_name = ?1")?;
-            let mut ins_fts = tx.prepare_cached(
+            let ins_fts_sql = if has_segments {
+                "INSERT INTO nodes_fts (name, qualified_name, label, file_path, doc_text, segments)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6)"
+            } else {
                 "INSERT INTO nodes_fts (name, qualified_name, label, file_path, doc_text)
-                 VALUES (?1, ?2, ?3, ?4, ?5)",
-            )?;
+                 VALUES (?1, ?2, ?3, ?4, ?5)"
+            };
+            let mut ins_fts = tx.prepare_cached(ins_fts_sql)?;
 
             for n in nodes {
                 let (props_zstd, props_inline): (Option<Vec<u8>>, &str) =
@@ -159,18 +179,125 @@ impl GraphWriter {
                     props_inline,
                 ])?;
                 del_fts.execute(params![n.qualified_name])?;
-                ins_fts.execute(params![
-                    n.name,
-                    n.qualified_name,
-                    n.label,
-                    n.file_path,
-                    n.doc_text,
-                ])?;
+                if has_segments {
+                    let segments = pg_core::build_node_segments(
+                        &n.name,
+                        &n.qualified_name,
+                        &n.file_path,
+                    );
+                    ins_fts.execute(params![
+                        n.name,
+                        n.qualified_name,
+                        n.label,
+                        n.file_path,
+                        n.doc_text,
+                        segments,
+                    ])?;
+                } else {
+                    ins_fts.execute(params![
+                        n.name,
+                        n.qualified_name,
+                        n.label,
+                        n.file_path,
+                        n.doc_text,
+                    ])?;
+                }
             }
         }
         Self::bump_mutation_gen(&tx)?;
         tx.commit()?;
         Ok(nodes.len())
+    }
+
+    /// Idempotently upserts compiler-verified SCIP overlay edges inside an existing transaction.
+    /// Returns `(changed_rows, skipped_missing_endpoints)`.
+    pub fn upsert_scip_edges_in_tx(
+        tx: &rusqlite::Transaction<'_>,
+        edges: &[ScipEdgeInput],
+    ) -> Result<(usize, usize), StoreError> {
+        if edges.is_empty() {
+            return Ok((0, 0));
+        }
+        let mut qn_cache: HashMap<&str, Option<i64>> = HashMap::new();
+        let mut changed = 0usize;
+        let mut skipped_missing = 0usize;
+        {
+            let mut lookup =
+                tx.prepare_cached("SELECT id FROM nodes WHERE qualified_name = ?1")?;
+            let mut find_existing = tx.prepare_cached(
+                "SELECT props_json FROM edges
+                 WHERE source_id = ?1 AND target_id = ?2 AND type = ?3 AND local_name_gen = ?4",
+            )?;
+            let mut ins = tx.prepare_cached(
+                "INSERT INTO edges (source_id, target_id, type, url_path, local_name_gen, props_json)
+                 VALUES (?1, ?2, ?3, NULL, ?4, ?5)
+                 ON CONFLICT(source_id, target_id, type, local_name_gen) DO UPDATE SET
+                   props_json = excluded.props_json",
+            )?;
+
+            for e in edges {
+                let src_id = if let Some(&cached) = qn_cache.get(e.source_qn.as_str()) {
+                    cached
+                } else {
+                    let found: Option<i64> = lookup
+                        .query_row(params![e.source_qn], |r| r.get(0))
+                        .ok();
+                    qn_cache.insert(e.source_qn.as_str(), found);
+                    found
+                };
+                let tgt_id = if let Some(&cached) = qn_cache.get(e.target_qn.as_str()) {
+                    cached
+                } else {
+                    let found: Option<i64> = lookup
+                        .query_row(params![e.target_qn], |r| r.get(0))
+                        .ok();
+                    qn_cache.insert(e.target_qn.as_str(), found);
+                    found
+                };
+                let (Some(src), Some(tgt)) = (src_id, tgt_id) else {
+                    skipped_missing += 1;
+                    continue;
+                };
+                let local_gen = if e.edge_type == "IMPORTS" {
+                    e.local_name.as_str()
+                } else {
+                    ""
+                };
+                let props = if e.props_json.trim().is_empty() {
+                    "{}"
+                } else {
+                    e.props_json.as_str()
+                };
+                let existing: Option<String> = find_existing
+                    .query_row(params![src, tgt, e.edge_type, local_gen], |r| r.get(0))
+                    .ok();
+                if let Some(ref prev_props) = existing {
+                    // Never overwrite existing AST/non-SCIP edge provenance on key collision;
+                    // only update rows already owned by `scip_overlay` when content changed.
+                    if prev_props == props || !prev_props.contains("\"provenance\":\"scip_overlay\"") {
+                        continue;
+                    }
+                }
+                ins.execute(params![src, tgt, e.edge_type, local_gen, props])?;
+                changed += 1;
+            }
+        }
+        Ok((changed, skipped_missing))
+    }
+
+    /// Idempotently upserts compiler-verified SCIP overlay edges when both endpoints exist.
+    /// Returns the number of newly inserted or updated rows.
+    pub fn upsert_scip_edges(&mut self, edges: &[ScipEdgeInput]) -> Result<usize, StoreError> {
+        if edges.is_empty() {
+            return Ok(0);
+        }
+        let tx = self.conn.transaction()?;
+        let (changed, _) = Self::upsert_scip_edges_in_tx(&tx, edges)?;
+        if changed > 0 {
+            Self::bump_mutation_gen(&tx)?;
+        }
+        tx.commit()?;
+        Ok(changed)
     }
 
     /// Upserts edges enforcing `local_name_gen` uniqueness (`#768`) for `IMPORTS` edges.
@@ -446,13 +573,50 @@ impl GraphWriter {
             .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
             .collect::<Result<Vec<_>, _>>()?;
 
+        let mut scip_stmt = prev_conn.prepare(
+            "SELECT s.qualified_name, t.qualified_name, e.type, e.local_name_gen, e.props_json
+             FROM edges e
+             JOIN nodes s ON s.id = e.source_id
+             JOIN nodes t ON t.id = e.target_id
+             WHERE e.props_json LIKE '%\"provenance\":\"scip_overlay\"%'",
+        )?;
+        let scip_rows: Vec<ScipEdgeInput> = scip_stmt
+            .query_map([], |r| {
+                Ok(ScipEdgeInput {
+                    source_qn: r.get(0)?,
+                    target_qn: r.get(1)?,
+                    edge_type: r.get(2)?,
+                    local_name: r.get(3)?,
+                    props_json: r.get(4)?,
+                })
+            })?
+            .collect::<Result<Vec<_>, _>>()?;
+
         drop(obs_stmt);
         drop(diag_stmt);
         drop(ann_stmt);
         drop(meta_stmt);
+        drop(scip_stmt);
         drop(prev);
 
-        if obs_rows.is_empty() && diag_rows.is_empty() && ann_rows.is_empty() && meta_rows.is_empty() {
+        if obs_rows.is_empty()
+            && diag_rows.is_empty()
+            && ann_rows.is_empty()
+            && meta_rows.is_empty()
+            && scip_rows.is_empty()
+        {
+            return Ok(());
+        }
+
+        if !scip_rows.is_empty() {
+            let _ = self.upsert_scip_edges(&scip_rows)?;
+        }
+
+        if obs_rows.is_empty()
+            && diag_rows.is_empty()
+            && ann_rows.is_empty()
+            && meta_rows.is_empty()
+        {
             return Ok(());
         }
 

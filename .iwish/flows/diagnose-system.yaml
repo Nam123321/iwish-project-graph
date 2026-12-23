@@ -1,0 +1,161 @@
+schema_version: "2.9"
+flow_id: "diagnose-system"
+title: "Flow: Empirical Read-Only System & Readiness Diagnosis (Poka-Yoke, Code Forensics & Via Negativa)"
+description: "Declarative GL-4 read-only diagnostic flow pairing subsystem topology lookup (how), parallel drift + risk discovery (audit-codebase-drift, unknowns), empirical readiness forensics (setup-verification), and human-gated roadmap approval before any edits."
+default_hitl_profile: "milestone"
+execution_profile: "causal_phase_gated"
+rubric_scope: "outcome_only"
+adaptive_wave_skip: true
+primitives_supported:
+  - "skill_node"
+  - "parallel_wave"
+  - "council_and_hitl_gate"
+leaf_artifacts:
+  - ".iwish/state/static-verification-report.json"
+composite_outcome_artifact: ".iwish/state/readiness-audit-report.json"
+
+nodes:
+  - node_id: "subsystem_mechanics_lookup"
+    primitive: "skill_node"
+    title: "Wave 0: Read-Only Subsystem Boundary & Call-Path Lookup (how)"
+    skill_id: "how"
+    role: "scout"
+    capability_route:
+      model_tier: "scout"
+      role: "scout"
+      cognitive_posture: "READ_ONLY_SCOUT"
+      effort: "auto"
+      independence_policy: "same_context"
+      target_write_allowed: false
+    depends_on: []
+    consumes:
+      required:
+        - "iwish.config.yaml"
+      optional:
+        - "specs/ARCHITECTURE.md"
+      fallback_policy: "AUTO_BOOTSTRAP_MINIMUM"
+    provides:
+      artifacts: []
+      anchors: []
+    acceptance_checks:
+      - "cleanroom_scope_valid"
+
+  - node_id: "parallel_drift_and_risk_audit"
+    primitive: "parallel_wave"
+    title: "Wave 1: Parallel Spec/Code Drift & FMEA Risk Blind-Spot Scan"
+    skill_id: "audit-codebase-drift"
+    role: "auditor"
+    topology: "parallel_scouts"
+    isolation: "shared_disjoint"
+    capability_route:
+      model_tier: "auditor"
+      role: "auditor"
+      cognitive_posture: "INDEPENDENT_VERIFIER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "fresh_subagent"
+      allow_weaker_fallback: false
+      target_write_allowed: false
+    parallel_members:
+      - member_id: "codebase_drift_probe"
+        skill_id: "audit-codebase-drift"
+        role: "auditor"
+        capability_route:
+          model_tier: "auditor"
+          role: "auditor"
+          cognitive_posture: "INDEPENDENT_VERIFIER"
+          effort: "auto"
+          min_effort: "high"
+          independence_policy: "fresh_subagent"
+          allow_weaker_fallback: false
+          target_write_allowed: false
+      - member_id: "unknowns_fmea_probe"
+        skill_id: "unknowns"
+        role: "auditor"
+        capability_route:
+          model_tier: "auditor"
+          role: "auditor"
+          cognitive_posture: "ADVERSARIAL_CHALLENGER"
+          effort: "auto"
+          min_effort: "high"
+          independence_policy: "fresh_subagent"
+          allow_weaker_fallback: false
+          target_write_allowed: false
+    depends_on:
+      - "subsystem_mechanics_lookup"
+    consumes:
+      required:
+        - "iwish.config.yaml"
+      optional:
+        - "specs/ARCHITECTURE.md"
+        - "specs/QUALITY_AND_RELEASE.md"
+      fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
+    provides:
+      artifacts:
+        - ".iwish/state/static-verification-report.json"
+      anchors: []
+    acceptance_checks:
+      - "verify_static_pass"
+      - "cleanroom_scope_valid"
+
+  - node_id: "empirical_readiness_forensics"
+    primitive: "skill_node"
+    title: "Wave 2: Read-Only 8-Area Readiness Forensics, Churn & Instruction Subtraction (`setup-verification`)"
+    skill_id: "setup-verification"
+    role: "auditor"
+    allowed_write_globs:
+      - ".iwish/state/readiness-audit-report.json"
+    capability_route:
+      model_tier: "auditor"
+      role: "auditor"
+      cognitive_posture: "INDEPENDENT_VERIFIER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "same_context"
+      allow_weaker_fallback: false
+      target_write_allowed: false
+    depends_on:
+      - "parallel_drift_and_risk_audit"
+    consumes:
+      required:
+        - ".iwish/state/static-verification-report.json"
+      optional:
+        - ".iwish/skill-packs/code-craftsmanship/empirical-systems-diagnosis.md"
+      fallback_policy: "ASSUMPTION_INFERRED_CONTINUE"
+    provides:
+      artifacts:
+        - ".iwish/state/readiness-audit-report.json"
+      anchors: []
+    acceptance_checks:
+      - "cleanroom_scope_valid"
+
+  - node_id: "roadmap_approval_gate"
+    primitive: "council_and_hitl_gate"
+    title: "Wave 3: Prioritized Roadmap Review & User Approval Gate Before Code Changes"
+    skill_id: "diagnose-system"
+    role: "auditor"
+    capability_route:
+      model_tier: "auditor"
+      role: "auditor"
+      cognitive_posture: "INDEPENDENT_VERIFIER"
+      effort: "auto"
+      min_effort: "high"
+      independence_policy: "same_context"
+      allow_weaker_fallback: false
+      target_write_allowed: false
+    depends_on:
+      - "empirical_readiness_forensics"
+    consumes:
+      required:
+        - ".iwish/state/readiness-audit-report.json"
+      optional: []
+      fallback_policy: "HARD_BLOCK"
+    provides:
+      artifacts: []
+      anchors: []
+    gate_config:
+      hitl_flag: "planning.approve_impl_plan"
+      milestone_pause: true
+      autonomous_behavior: "require_human_confirm"
+    acceptance_checks:
+      - "cleanroom_scope_valid"

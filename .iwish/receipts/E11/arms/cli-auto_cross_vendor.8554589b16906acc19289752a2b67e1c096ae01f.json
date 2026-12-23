@@ -1,0 +1,22 @@
+{
+  "arm_id": "cli-auto_cross_vendor",
+  "status": "OK",
+  "passed": true,
+  "exit_code": 0,
+  "duration_ms": 49048.87,
+  "transport": "cli",
+  "stdout_tail": "Found 2 P1 defects; no P0 defects.\n\n- P1 — Generated roadmap table is structurally invalid at [specs/ROADMAP.md:43](<~/Desktop/AI Project/iwish-project-graph/specs/ROADMAP.md:43>). `E07` contains an unescaped `|` in `EXTRACTED | INFERRED`, creating an extra table column and misaligning the row. Escape it as `EXTRACTED \\| INFERRED`.\n\n- P1 — The immediate-action table is likewise malformed at [specs/ROADMAP.md:61](<~/Desktop/AI Project/iwish-project-graph/specs/ROADMAP.md:61>). The `E07` title introduces an extra column, shifting readiness/dependency/horizon values. This can break Markdown consumers and generated roadmap parsing.\n\nValidation: changed JSON/YAML/front matter parses successfully, and `git diff --check` reports no whitespace errors.\n",
+  "stderr_tail": "es\n40: 7 pipes\n41: 7 pipes\n42: 7 pipes\n43: 8 pipes\n44: 7 pipes\n45: 7 pipes\n46: 7 pipes\n47: 7 pipes\n61: 7 pipes\n\n--- changed generated data semantic spot checks ---\n58:  value_stream: VS-01\n59:  horizon: '1'\n60:  track: product_capability\n61:  provides: []\n62:  consumes: []\n63:  db_write_set:\n91:  value_stream: VS-01\n92:  horizon: '2'\n93:  track: product_capability\n94:  provides: []\n95:  consumes: []\n96:  db_write_set:\n115:  value_stream: VS-01\n116:  horizon: '2'\n117:  track: product_capability\n118:  provides: []\n119:  consumes: []\n120:  db_write_set:\n135:  value_stream: VS-01\n136:  horizon: '2'\n137:  track: product_capability\n138:  provides: []\n139:  consumes: []\n140:  db_write_set:\n159:  value_stream: VS-01\n160:  horizon: '3'\n161:  track: product_capability\n162:  provides: []\n163:  consumes: []\n164:  db_write_set:\n177:  value_stream: VS-01\n178:  horizon: '3'\n179:  track: product_capability\n180:  provides: []\n181:  consumes: []\n182:  db_write_set: []\n196:  value_stream: VS-01\n197:  horizon: '4'\n198:  track: product_capability\n199:  provides: []\n200:  consumes: []\n201:  db_write_set:\n217:  value_stream: VS-01\n218:  horizon: '4'\n219:  track: product_capability\n220:  provides: []\n221:  consumes: []\n222:  db_write_set:\n236:  value_stream: VS-01\n237:  horizon: '5'\n238:  track: product_capability\n239:  provides: []\n240:  consumes: []\n241:  db_write_set: []\n262:  value_stream: VS-01\n263:  horizon: '6'\n264:  track: product_capability\n265:  provides: []\n266:  consumes: []\n267:  db_write_set:\n292:  value_stream: VS-01\n293:  horizon: '7'\n294:  track: product_capability\n295:  provides: []\n296:  consumes: []\n297:  db_write_set:\n\n--- binary behavior help ---\nusage: iwish hook [-h] --harness HARNESS [--payload PAYLOAD] [--target TARGET]\n                  {pre-invoke,post-edit,post-tool,pre-tool,post-turn,install}\n\npositional arguments:\n  {pre-invoke,post-edit,post-tool,pre-tool,post-turn,install}\n                        Hook event type\n\noptions:\n  -h, --help            show this help message and exit\n  --harness HARNESS     Active harness ID (antigravity, claude_code, codex,\n                        cursor, or auto)\n  --payload PAYLOAD     Optional inline JSON payload\n  --target, -t, --root, --repo-root TARGET\n                        Target project root directory\n\ncodex\nFound 2 P1 defects; no P0 defects.\n\n- P1 — Generated roadmap table is structurally invalid at [specs/ROADMAP.md:43](<~/Desktop/AI Project/iwish-project-graph/specs/ROADMAP.md:43>). `E07` contains an unescaped `|` in `EXTRACTED | INFERRED`, creating an extra table column and misaligning the row. Escape it as `EXTRACTED \\| INFERRED`.\n\n- P1 — The immediate-action table is likewise malformed at [specs/ROADMAP.md:61](<~/Desktop/AI Project/iwish-project-graph/specs/ROADMAP.md:61>). The `E07` title introduces an extra column, shifting readiness/dependency/horizon values. This can break Markdown consumers and generated roadmap parsing.\n\nValidation: changed JSON/YAML/front matter parses successfully, and `git diff --check` reports no whitespace errors.\ntokens used\n40,257\n",
+  "token_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cached_tokens": 0,
+    "total_tokens": 0
+  },
+  "cli_binary": "codex",
+  "git_tree_sha": "8554589b16906acc19289752a2b67e1c096ae01f",
+  "tree_hash": "8554589b16906acc",
+  "schema_version": "3.0",
+  "recorded_at": "2026-12-23T03:19:44.325587+00:00",
+  "hmac_sha256": "2092423442bcf6cc52772cc67111d77d603357118e15b5e5f1a8e135e35110d7"
+}

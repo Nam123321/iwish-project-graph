@@ -483,15 +483,16 @@ fn collect_md_files_in_dir(dir: &Path, out: &mut Vec<PathBuf>) -> Result<(), Vau
     }
     entries.sort();
     for path in entries {
-        if fs::symlink_metadata(&path)?.file_type().is_symlink() {
+        let meta = fs::symlink_metadata(&path)?;
+        if meta.file_type().is_symlink() || pg_core::is_hardlinked_regular_file(&meta) {
             return Err(VaultError::PathEscape(format!(
-                "symlinked pattern file rejected: {}",
+                "symlinked or hardlinked pattern file rejected: {}",
                 path.display()
             )));
         }
-        if path.is_dir() {
+        if meta.is_dir() {
             collect_md_files_in_dir(&path, out)?;
-        } else if path.is_file() && path.extension().and_then(|s| s.to_str()) == Some("md") {
+        } else if meta.is_file() && path.extension().and_then(|s| s.to_str()) == Some("md") {
             out.push(path);
         }
     }
@@ -611,6 +612,11 @@ pub(crate) fn scan_pattern_docs(jail: &WorkspaceJail) -> Result<Vec<ScannedVault
                     .map(|s| redact_secrets_and_paths(&s))
                     .collect(),
                 annotations: entry
+                    .tags
+                    .iter()
+                    .map(|s| redact_secrets_and_paths(s))
+                    .collect(),
+                tags: entry
                     .tags
                     .into_iter()
                     .map(|s| redact_secrets_and_paths(&s))

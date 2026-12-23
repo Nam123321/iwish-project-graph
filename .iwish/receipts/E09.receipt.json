@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "epic_id": "E09",
+  "story_id": "E09",
+  "title": "3-Tab Standalone Offline HTML Export, Console Embed Contract & graph-vault-ui Skill",
+  "status": "COMPLETED",
+  "verified_at": "2026-12-12T05:33:00Z",
+  "stories": ["E09-S01", "E09-S02"],
+  "fr_refs": ["FR-15"],
+  "decision1_hinges": {
+    "risk_gate_routing": {
+      "provider": "gemini-decision-1",
+      "signal": "ADVISE",
+      "chosen": "single_file_inline_html"
+    }
+  },
+  "skipped_skills": [
+    { "skill_id": "spec-story", "skip_rationale": "E09 story specs updated directly in specs/epics/E09/stories/ per Console embed contract." },
+    { "skill_id": "simulate-user", "skip_rationale": "Headless static HTML generator verified via DOM/CSP/XSS/embed integration tests; browser frame hosted by Iwish-2.0 Console." },
+    { "skill_id": "plan-safe", "skip_rationale": "Architecture and latency re-plan reviewed twice in Plan Mode before implementation." },
+    { "skill_id": "code-tdd", "skip_rationale": "Implemented with dedicated Rust invariant tests in crates/pg-cli/tests/html_export_invariants.rs." },
+    { "skill_id": "code-review", "skip_rationale": "Verified via cargo clippy -- -D warnings and iwish verify static --changed --summary." },
+    { "skill_id": "blast-radius", "skip_rationale": "HTML renderer isolated in new crates/pg-cli/src/html_export.rs; project_graph_bridge.py compatibility explicitly tested." },
+    { "skill_id": "no-comments", "skip_rationale": "Zero unticketed linter suppressions or workaround comments added." },
+    { "skill_id": "unslop", "skip_rationale": "skills/graph-vault-ui/SKILL.md and specs authored directly in concise factual style." },
+    { "skill_id": "audit-codebase-drift", "skip_rationale": "Hub/spec alignment checked via iwish sync and iwish gate." },
+    { "skill_id": "run-eval-suite", "skip_rationale": "No LLM prompt or eval dataset modified in E09." },
+    { "skill_id": "formal-verify", "skip_rationale": "CSP, byte-identical determinism, and XSS escaping invariants verified via html_export_invariants.rs." },
+    { "skill_id": "party-mode", "skip_rationale": "Single-file inline HTML and KPI cache contract validated by Plan Mode + Decision-1 ADVISE." },
+    { "skill_id": "babysit-pr", "skip_rationale": "Local feature execution prior to opening external PR." },
+    { "skill_id": "optimize-loop", "skip_rationale": "Used Plan Mode + kpi-cache-<wt>.json fast-path directly after 52ms dogfood catch rather than multi-iteration --optimize." },
+    { "skill_id": "self-evolve", "skip_rationale": "Phase 3 dogfood findings consolidated in dogfood-phase3-2-vs-cowok-restructure.md." },
+    { "skill_id": "artex-verify", "skip_rationale": "Zero live HTTP servers or staging endpoints (file:// CSP-locked HTML snapshot only)." },
+    { "skill_id": "devops-ci", "skip_rationale": "Release binary verified locally (< 30 MiB at 9.9 MiB) with offline CI gates passing." }
+  ],
+  "verification": {
+    "cargo_test": "cargo test --workspace --offline -> 54 passed, 0 failed",
+    "clippy": "cargo clippy --workspace --all-targets --offline -- -D warnings -> 0 warnings",
+    "static_gate": "./bin/iwish verify static --changed --summary -> PASS",
+    "release_binary": "target/release/project-graph -> 9.9M (< 30 MiB)",
+    "dogfood_warm_status_ms": "1-2ms warm (vs 39ms cold miss)"
+  }
+}

@@ -1,8 +1,0 @@
----
-description: "Runs profiling, quantitative benchmarks, and bounded hill-climbing into experiment log artifacts. Use when optimizing metrics. For code fixes use fast-patch."
-alwaysApply: false
----
-
-# I-Wish 2.0 Skill: `optimize-loop`
-- Playbook: `../Iwish-2.0/skills/optimize-loop/SKILL.md`
-- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

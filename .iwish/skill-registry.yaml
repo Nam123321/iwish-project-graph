@@ -1,6 +1,6 @@
 skill_api_version: '2.1'
 dry_run: false
-synced_at: '2026-12-12T10:23:31.882249+00:00'
+synced_at: '2026-12-23T03:10:51.219635+00:00'
 caller_harness: antigravity
 installed_harnesses:
 - antigravity
@@ -32,15 +32,11 @@ mounted_targets:
 - harness_id: antigravity
   kind: copy_dir
   target_dir: .agents/skills
-  mounted_skills_count: 82
+  mounted_skills_count: 83
 - harness_id: claude_code
   kind: copy_dir
   target_dir: .claude/skills
-  mounted_skills_count: 82
-- harness_id: grok_build
-  kind: mdc_compile
-  target_dir: .cursor/rules
-  mounted_skills_count: 82
+  mounted_skills_count: 83
 mounted_agent_targets:
 - harness_id: antigravity
   kind: antigravity_agent_md
@@ -54,7 +50,7 @@ mounted_agent_targets:
   kind: codex_agent_toml
   target_dir: .codex/agents
   mounted_agents_count: 5
-- harness_id: grok_build
+- harness_id: cursor
   kind: cursor_agent_md
   target_dir: .cursor/agents
   mounted_agents_count: 5
@@ -112,6 +108,7 @@ mounted_skill_ids:
 - pivot-scope
 - plan-safe
 - preview-fe
+- project-graph
 - prototype-spike
 - radar
 - rd-evaluate
@@ -170,7 +167,7 @@ skill_exposure:
   deep-research: jit_only
   design-portal-workbench: entrypoint
   devops-ci: jit_only
-  diagnose-system: entrypoint
+  diagnose-system: jit_only
   discover-and-research: entrypoint
   diverge-idea: jit_only
   epic-sync: jit_only
@@ -179,7 +176,7 @@ skill_exposure:
   fe-story-mounter: jit_only
   fix-bug: entrypoint
   formal-verify: jit_only
-  garden-repo: entrypoint
+  garden-repo: jit_only
   graph-vault-ui: entrypoint
   how: jit_only
   idea-challenger: jit_only
@@ -195,6 +192,7 @@ skill_exposure:
   pivot-scope: jit_only
   plan-safe: entrypoint
   preview-fe: jit_only
+  project-graph: jit_only
   prototype-spike: jit_only
   radar: jit_only
   rd-evaluate: jit_only
@@ -229,12 +227,12 @@ approved_companion_native_skills:
 namespace_collisions: []
 pruned_stale_mounts: []
 counts:
-  canonical_iwish: 81
+  canonical_iwish: 82
   canonical_iwish_agents: 5
-  entrypoint_skills: 20
-  jit_only_skills: 62
+  entrypoint_skills: 18
+  jit_only_skills: 65
   platform_native: 11
   project_local: 1
   user_global: 0
-  active_merged: 82
+  active_merged: 83
   namespace_collisions: 0

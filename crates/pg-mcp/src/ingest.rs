@@ -1,6 +1,7 @@
+use crate::scip_ingest::parse_scip_overlay_payload;
 use crate::McpError;
 use pg_core::{redact_secrets_and_paths, sha256_hex, to_posix_rel, RepoIdentity, StoragePaths, WorkspaceJail};
-use pg_store::{AnnotationInput, GraphWriter, ObservedCallInput};
+use pg_store::{AnnotationInput, GraphWriter, ObservedCallInput, ScipEdgeInput};
 use rusqlite::{params, Connection};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -69,6 +70,7 @@ pub struct IngestReport {
     pub observed_calls_upserted: usize,
     pub diagnostics_inserted: usize,
     pub annotations_upserted: usize,
+    pub scip_edges_upserted: usize,
 }
 
 fn normalize_ingest_rel_path(raw: &str, jail: &WorkspaceJail) -> Result<String, McpError> {
@@ -326,6 +328,26 @@ pub fn run_ingest(
         }
     }
 
+    let mut scip_inputs: Vec<ScipEdgeInput> = Vec::new();
+    let scip_payload_opt = if let Some(scip_val) = args.get("scip") {
+        Some(scip_val)
+    } else if args.get("kind").and_then(|v| v.as_str()) == Some("scip") {
+        Some(args.get("payload").unwrap_or(args))
+    } else {
+        None
+    };
+    if let Some(scip_payload) = scip_payload_opt {
+        for edge in parse_scip_overlay_payload(scip_payload, &jail)? {
+            scip_inputs.push(ScipEdgeInput {
+                source_qn: edge.source_qn,
+                target_qn: edge.target_qn,
+                edge_type: edge.edge_type,
+                local_name: edge.local_name,
+                props_json: edge.props_json,
+            });
+        }
+    }
+
     let batch_digest = match args.get("idempotency_key").and_then(|v| v.as_str()) {
         Some(custom) if !custom.trim().is_empty() => sha256_hex(custom.trim().as_bytes()),
         _ => {
@@ -333,6 +355,7 @@ pub fn run_ingest(
                 "observed_calls": &obs_inputs.iter().map(|o| (&o.caller_qn, &o.callee_qn, &o.label, o.hit_count, &o.last_seen)).collect::<Vec<_>>(),
                 "diagnostics": &diag_inputs,
                 "annotations": &ann_inputs.iter().map(|a| (&a.namespace, &a.key, &a.file_path, a.line, &a.target_qn)).collect::<Vec<_>>(),
+                "scip_edges": &scip_inputs.iter().map(|e| (&e.source_qn, &e.target_qn, &e.edge_type, &e.local_name, &e.props_json)).collect::<Vec<_>>(),
             }))?;
             sha256_hex(&canonical)
         }
@@ -352,6 +375,7 @@ pub fn run_ingest(
                     observed_calls_upserted: 0,
                     diagnostics_inserted: 0,
                     annotations_upserted: 0,
+                    scip_edges_upserted: 0,
                 });
             }
 
@@ -372,6 +396,7 @@ pub fn run_ingest(
             let annotations_upserted = ann_inputs.len();
             let observed_calls_upserted = new_obs_inputs.len();
             let mut diagnostics_inserted = 0usize;
+            let scip_edges_upserted;
 
             {
                 let tx = writer
@@ -456,14 +481,20 @@ pub fn run_ingest(
                         }
                     }
 
+                    let (scip_changed, scip_skipped) =
+                        GraphWriter::upsert_scip_edges_in_tx(&tx, &scip_inputs)?;
                     let mut meta_stmt = tx
                         .prepare_cached(
                             "INSERT OR IGNORE INTO store_meta (k, v) VALUES (?1, '1')",
                         )
                         .map_err(pg_store::StoreError::from)?;
-                    meta_stmt
-                        .execute(params![batch_meta_key])
-                        .map_err(pg_store::StoreError::from)?;
+                    // Only seal the batch idempotency key when no SCIP edges were skipped for
+                    // missing endpoints, so retrying after indexing newly added files succeeds.
+                    if scip_skipped == 0 {
+                        meta_stmt
+                            .execute(params![batch_meta_key])
+                            .map_err(pg_store::StoreError::from)?;
+                    }
                     let mut recorded_ns = BTreeSet::new();
                     for ann in &ann_inputs {
                         if recorded_ns.insert(ann.namespace.as_str()) {
@@ -478,17 +509,23 @@ pub fn run_ingest(
                             .map_err(pg_store::StoreError::from)?;
                     }
                     GraphWriter::bump_mutation_gen(&tx)?;
+                    scip_edges_upserted = scip_changed;
                 }
                 tx.commit().map_err(pg_store::StoreError::from)?;
             }
             writer.seal_to_delete_mode()?;
+            let deduplicated = observed_calls_upserted == 0
+                && diagnostics_inserted == 0
+                && annotations_upserted == 0
+                && scip_edges_upserted == 0;
 
             Ok(IngestReport {
                 db_path: db_path.to_string_lossy().replace('\\', "/"),
-                deduplicated: false,
+                deduplicated,
                 observed_calls_upserted,
                 diagnostics_inserted,
                 annotations_upserted,
+                scip_edges_upserted,
             })
         },
     )

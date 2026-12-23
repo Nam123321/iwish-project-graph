@@ -1,8 +1,0 @@
----
-description: "Extracts historical design rationale via git log, ADR anchors, and memory lessons into cited archaeology reports without mutating files. Use when asking why code or thresholds exist. For mechanics use how; for tutorials use teach."
-alwaysApply: false
----
-
-# I-Wish 2.0 Skill: `why`
-- Playbook: `../Iwish-2.0/skills/why/SKILL.md`
-- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

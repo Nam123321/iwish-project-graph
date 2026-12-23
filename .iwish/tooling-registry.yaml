@@ -409,7 +409,7 @@ mcp_servers:
     - --target
     - .
 design_platform:
-  active_provider: cowok-design
+  active_provider: stitch
   discovered_providers:
   - stitch
   - open-design
@@ -801,7 +801,7 @@ decision_engine:
   wire_protocol: gemini_decisions_v1
   auth_env_var: GEMINI_API_KEY
   endpoint: https://generativelanguage.googleapis.com/v1beta/decisions
-  model: gemini-decision-1
+  model: gemini-decision-2
   selection_required: false
   user_approved_local_fallback: false
   offline_fallback: offline-local-deterministic
@@ -854,6 +854,11 @@ decision_engine:
       credentials_present: true
       endpoint: in-process://sqlite-fts5-bm25
       wire_protocol: offline_in_process_v1
+  per_harness:
+    antigravity: gemini-decision-1
+    claude_code: gemini-decision-1
+    codex: gemini-decision-1
+    grok_build: gemini-decision-1
 ports:
   owned_ports: {}
   owned_containers: []

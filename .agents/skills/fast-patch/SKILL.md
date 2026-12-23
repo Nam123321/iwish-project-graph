@@ -3,6 +3,7 @@ name: fast-patch
 version: "2.10.0"
 category: implementation
 binds_flow: fast-patch
+control_mode: outer_wall_free_loop
 default_hitl_profile: milestone
 aliases:
   - quick-dev

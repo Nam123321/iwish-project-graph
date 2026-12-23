@@ -1,9 +1,0 @@
----
-description: "Runs branch-isolated structural evolution from telemetry and eval-skill audits into skill, gate, and tool deltas. Use when evolving I-Wish. For single lessons use reflect."
-globs: "specs/**"
-alwaysApply: false
----
-
-# I-Wish 2.0 Skill: `self-evolve`
-- Playbook: `../Iwish-2.0/skills/self-evolve/SKILL.md`
-- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

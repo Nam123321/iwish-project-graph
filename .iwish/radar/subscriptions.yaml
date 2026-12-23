@@ -95,3 +95,25 @@ upstream_watchlocks:
   last_checked_at: null
   next_due_at: '2026-12-15T05:55:14.710301+00:00'
   status: active
+- asset_id: vendor:tailwind-play.local.js
+  kind: vendor_runtime
+  upstream_uri: https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js
+  pinned_ref: tailwind-play-local-v1
+  dependent_assets:
+  - specs/architecture/visuals/vendor/tailwind-play.local.js
+  - specs/design/visuals/vendor/tailwind-play.local.js
+  scope: project_local
+  cadence: monthly
+  last_checked_at: null
+  next_due_at: '2027-01-21T03:04:01.406409+00:00'
+  status: active
+- asset_id: absorbed:spannercg
+  kind: absorbed_repo
+  upstream_uri: https://github.com/cloudspannerecosystem/spannercg
+  pinned_ref: ''
+  dependent_assets: []
+  scope: project_local
+  cadence: weekly
+  last_checked_at: null
+  next_due_at: '2026-12-29T03:04:01.406421+00:00'
+  status: active

@@ -1189,3 +1189,314 @@ fn test_nongit_two_step_incremental_delta_and_custom_ingest_carry_forward() {
     assert_eq!(rfc_in_base, 1, "delta annotations must carry forward into rebuilt base.db");
 }
 
+#[test]
+fn test_e10_cli_census_locate_source_pack_scip_downrank_and_corroboration() {
+    use serde_json::json;
+    let tmp = TempDir::new().unwrap();
+    let repo = tmp.path().join("e10-cli-repo");
+    let cache = tmp.path().join("cache");
+    let vault = tmp.path().join("vault");
+
+    write_file(
+        &repo,
+        "src/order_service.rs",
+        "pub fn retry_order() {\n    persist_order();\n}\n\npub fn persist_order() {}\n",
+    );
+    write_file(
+        &repo,
+        "src/order_service.generated.ts",
+        "export function retry_order() { return null; }\nexport function persist_order() {}\n",
+    );
+    write_file(
+        &repo,
+        "src/cluster_a.rs",
+        "pub fn retry_helper_1() {}\npub fn retry_helper_2() {}\npub fn retry_helper_3() {}\n",
+    );
+    write_file(&repo, "tests/order.test.ts", "test('retry', () => {});\n");
+    write_file(&repo, "testData/orders.json", "[{\"id\":1}]\n");
+    write_file(
+        &repo,
+        "scip_edges.json",
+        r#"{"edges":[{"source_qn":"src.order_service.retry_order","target_qn":"src.cluster_a.retry_helper_1","edge_type":"CALLS"}]}"#,
+    );
+
+    // 1. census --json works under --read-only and writes 0 files.
+    let census_out = bin_cmd(&cache, &vault)
+        .args(["--root", repo.to_str().unwrap(), "--read-only", "--json", "census"])
+        .output()
+        .unwrap();
+    assert!(
+        census_out.status.success(),
+        "census failed: {}",
+        String::from_utf8_lossy(&census_out.stderr)
+    );
+    let census_json: Value = serde_json::from_slice(&census_out.stdout).unwrap();
+    assert_eq!(census_json["counts_by_role"]["generated"], json!(1));
+    assert_eq!(census_json["counts_by_role"]["fixture"], json!(1));
+    assert_eq!(census_json["counts_by_role"]["test"], json!(1));
+    assert_eq!(census_json["counts_by_role"]["code"], json!(3));
+    assert!(!cache.exists(), "read-only census must not create cache files");
+
+    // 2. index --base
+    assert!(bin_cmd(&cache, &vault)
+        .args(["--root", repo.to_str().unwrap(), "index", "--base"])
+        .output()
+        .unwrap()
+        .status
+        .success());
+
+    // 3. Generated file down-ranking in `query`
+    let q_out = bin_cmd(&cache, &vault)
+        .args(["--root", repo.to_str().unwrap(), "--json", "query", "retry_order"])
+        .output()
+        .unwrap();
+    assert!(q_out.status.success());
+    let q_json: Value = serde_json::from_slice(&q_out.stdout).unwrap();
+    let hits = q_json["hits"].as_array().unwrap();
+    assert!(hits.len() >= 2, "expected both impl and generated hits: {q_json}");
+    assert_eq!(
+        hits[0]["file_path"],
+        json!("src/order_service.rs"),
+        "hand-written implementation must rank strictly above generated stub: {hits:?}"
+    );
+
+    // 4. Multi-term corroboration in `context` promotes matching real-code entry file
+    let ctx_out = bin_cmd(&cache, &vault)
+        .args([
+            "--root",
+            repo.to_str().unwrap(),
+            "--json",
+            "context",
+            "retry order persist",
+        ])
+        .output()
+        .unwrap();
+    assert!(ctx_out.status.success());
+    let ctx_json: Value = serde_json::from_slice(&ctx_out.stdout).unwrap();
+    let g_hits = ctx_json["graph_hits"].as_array().unwrap();
+    assert!(
+        g_hits
+            .iter()
+            .take(2)
+            .any(|h| h["file_path"] == json!("src/order_service.rs")),
+        "multi-term corroborated src/order_service.rs should be promoted: {g_hits:?}"
+    );
+
+    // 5. locate --compact and --json under --read-only
+    let loc_out = bin_cmd(&cache, &vault)
+        .args([
+            "--root",
+            repo.to_str().unwrap(),
+            "--read-only",
+            "locate",
+            "src/order_service.rs:1,2",
+            "--compact",
+        ])
+        .output()
+        .unwrap();
+    assert!(loc_out.status.success());
+    let loc_txt = String::from_utf8(loc_out.stdout).unwrap();
+    assert!(
+        loc_txt.contains("src/order_service.rs:") && loc_txt.contains("retry_order <- 1,2"),
+        "unexpected locate compact output: {loc_txt}"
+    );
+
+    // 6. context-pack --include-source emits verbatim numbered slices
+    let cp_out = bin_cmd(&cache, &vault)
+        .args([
+            "--root",
+            repo.to_str().unwrap(),
+            "--read-only",
+            "context-pack",
+            "retry_order",
+            "--include-source",
+        ])
+        .output()
+        .unwrap();
+    assert!(cp_out.status.success());
+    let cp_txt = String::from_utf8(cp_out.stdout).unwrap();
+    assert!(cp_txt.contains("## Source Slices"), "missing Source Slices header: {cp_txt}");
+    assert!(cp_txt.contains("1\tpub fn retry_order()"), "missing verbatim numbered line: {cp_txt}");
+
+    // 7. ingest scip blocked under --read-only (exit 3), works writable, survives index --base
+    let scip_ro = bin_cmd(&cache, &vault)
+        .args([
+            "--root",
+            repo.to_str().unwrap(),
+            "--read-only",
+            "ingest",
+            "scip",
+            "scip_edges.json",
+        ])
+        .output()
+        .unwrap();
+    assert_eq!(scip_ro.status.code(), Some(3));
+
+    let scip_ok = bin_cmd(&cache, &vault)
+        .args([
+            "--root",
+            repo.to_str().unwrap(),
+            "--json",
+            "ingest",
+            "scip",
+            "scip_edges.json",
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        scip_ok.status.success(),
+        "ingest scip failed: {}",
+        String::from_utf8_lossy(&scip_ok.stderr)
+    );
+    let scip_json: Value = serde_json::from_slice(&scip_ok.stdout).unwrap();
+    assert_eq!(scip_json["scip_edges_upserted"], json!(1));
+    assert_eq!(scip_json["target_layer"], json!("base"));
+
+    // Rebuild base and verify SCIP edge carried forward
+    assert!(bin_cmd(&cache, &vault)
+        .args(["--root", repo.to_str().unwrap(), "index", "--base"])
+        .output()
+        .unwrap()
+        .status
+        .success());
+    let callers_out = bin_cmd(&cache, &vault)
+        .args([
+            "--root",
+            repo.to_str().unwrap(),
+            "--json",
+            "callers",
+            "src.cluster_a.retry_helper_1",
+        ])
+        .output()
+        .unwrap();
+    assert!(callers_out.status.success());
+    let callers_str = String::from_utf8(callers_out.stdout).unwrap();
+    assert!(
+        callers_str.contains("retry_order") && callers_str.contains("EXTRACTED"),
+        "SCIP overlay edge missing after index --base: {callers_str}"
+    );
+}
+
+#[test]
+fn test_e11_cli_vault_pack_and_read_permissions_gitignore_and_guards() {
+    let tmp = TempDir::new().unwrap();
+    let repo = tmp.path().join("e11-cli-repo");
+    let cache = tmp.path().join("cache");
+    let vault = tmp.path().join("vault");
+    write_file(&repo, "src/lib.rs", "pub fn calc() -> i32 { 42 }\n");
+    git(&repo, &["init", "-b", "main"]);
+    git(&repo, &["config", "user.email", "dev@example.com"]);
+    git(&repo, &["config", "user.name", "Dev"]);
+    git(&repo, &["add", "."]);
+    git(&repo, &["commit", "-m", "init"]);
+
+    assert!(bin_cmd(&cache, &vault)
+        .args([
+            "--root",
+            repo.to_str().unwrap(),
+            "vault",
+            "publish",
+            "--harness",
+            "codex",
+            "--session",
+            "s-pack-1",
+            "--summary",
+            "Portable capsule summary",
+            "--body",
+            "Token check https://admin:superpass@db.internal/app",
+            "--file",
+            "src/lib.rs",
+            "--tag",
+            "portable,core",
+        ])
+        .output()
+        .unwrap()
+        .status
+        .success());
+
+    // vault pack blocked under --read-only (exit 3)
+    let ro_pack = bin_cmd(&cache, &vault)
+        .args(["--root", repo.to_str().unwrap(), "--read-only", "vault", "pack"])
+        .output()
+        .unwrap();
+    assert_eq!(ro_pack.status.code(), Some(3));
+
+    // vault pack refuses .git/ and ../ escape (exit 4)
+    let git_pack = bin_cmd(&cache, &vault)
+        .args([
+            "--root",
+            repo.to_str().unwrap(),
+            "vault",
+            "pack",
+            "--output",
+            ".git/hooks",
+        ])
+        .output()
+        .unwrap();
+    assert_eq!(git_pack.status.code(), Some(4));
+
+    let esc_pack = bin_cmd(&cache, &vault)
+        .args([
+            "--root",
+            repo.to_str().unwrap(),
+            "vault",
+            "pack",
+            "--output",
+            "../outside",
+        ])
+        .output()
+        .unwrap();
+    assert_eq!(esc_pack.status.code(), Some(4));
+
+    // Writable vault pack materializes 0600 file into .project-graph/portable/ & adds .gitignore
+    let ok_pack = bin_cmd(&cache, &vault)
+        .args([
+            "--root",
+            repo.to_str().unwrap(),
+            "--json",
+            "vault",
+            "pack",
+            "s-pack-1",
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        ok_pack.status.success(),
+        "vault pack failed: {}",
+        String::from_utf8_lossy(&ok_pack.stderr)
+    );
+    let pack_json: Value = serde_json::from_slice(&ok_pack.stdout).unwrap();
+    assert_eq!(pack_json["packed_count"], 1);
+    let rel_path = pack_json["items"][0]["portable_path"].as_str().unwrap();
+    assert!(rel_path.starts_with(".project-graph/portable/"));
+    assert!(repo.join(".project-graph/.gitignore").is_file());
+    let exported_raw = fs::read_to_string(repo.join(rel_path)).unwrap();
+    assert!(exported_raw.contains("UNTRUSTED_VAULT_DATA"));
+    assert!(!exported_raw.contains("superpass"), "URL credential leaked into packed file");
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = fs::metadata(repo.join(rel_path)).unwrap().permissions().mode() & 0o777;
+        assert_eq!(mode, 0o600, "packed capsule must have 0600 permissions, got {mode:o}");
+    }
+
+    // vault read works under --read-only and detects STALE_BY_CODE_CHANGE after edit
+    write_file(&repo, "src/lib.rs", "pub fn calc() -> i32 { 99 }\n");
+    let rd_out = bin_cmd(&cache, &vault)
+        .args([
+            "--root",
+            repo.to_str().unwrap(),
+            "--read-only",
+            "--json",
+            "vault",
+            "read",
+            "s-pack-1",
+        ])
+        .output()
+        .unwrap();
+    assert!(rd_out.status.success(), "vault read failed: {}", String::from_utf8_lossy(&rd_out.stderr));
+    let rd_json: Value = serde_json::from_slice(&rd_out.stdout).unwrap();
+    assert_eq!(rd_json["freshness"], "STALE_BY_CODE_CHANGE");
+    assert!(rd_json["markdown"].as_str().unwrap().contains("UNTRUSTED_VAULT_DATA"));
+}
+

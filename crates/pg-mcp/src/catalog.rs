@@ -25,12 +25,12 @@ pub fn is_mutating_tool(name: &str) -> bool {
     matches!(name, "pg_checkpoint" | "pg_index" | "pg_ingest")
 }
 
-/// Clean 10-tool MCP catalog (7 read-only + 3 mutating; zero legacy aliases).
+/// Clean 11-tool MCP catalog (8 read-only + 3 mutating; zero legacy aliases).
 pub fn full_tool_catalog() -> Vec<ToolDefinition> {
     vec![
         ToolDefinition {
             name: "pg_context",
-            description: "Primary read entry door: unified 4-layer context (Code Graph + Cross-App Native Artifacts & STALE_BY_CODE_CHANGE + Bi-Temporal Sessions/Decisions + Profile & Living Implicit Spec).",
+            description: "Primary read entry door: unified 4-layer context (Code Graph + Cross-App Native Artifacts & STALE_BY_CODE_CHANGE + Bi-Temporal Sessions/Decisions + Profile & Living Implicit Spec). Set include_source=true to attach verified, redacted line-numbered source slices.",
             input_schema: json!({
                 "type": "object",
                 "properties": {
@@ -54,10 +54,40 @@ pub fn full_tool_catalog() -> Vec<ToolDefinition> {
                     },
                     "branch": { "type": "string" },
                     "worktree_id": { "type": "string" },
+                    "session_id": { "type": "string", "description": "Optional session_id filter for vault hits." },
+                    "tags": { "type": "array", "items": { "type": "string" }, "description": "Optional tags filter (all requested tags must match)." },
                     "limit": { "type": "integer", "minimum": 1, "maximum": 20, "default": 6 },
-                    "max_chars": { "type": "integer", "minimum": 500, "maximum": 5000, "default": 4000 }
+                    "include_source": { "type": "boolean", "default": false, "description": "Attach SHA-256 verified, redacted, verbatim line-numbered source_slices." },
+                    "max_files": { "type": "integer", "minimum": 1, "maximum": 12, "description": "Optional cap on files included in source_slices when include_source=true." },
+                    "max_chars": { "type": "integer", "minimum": 500, "maximum": 24000, "default": 4000, "description": "Output char budget (500..=5000 when include_source=false; adaptive up to 13000/18000/24000 when include_source=true)." }
                 },
                 "required": ["task"],
+                "additionalProperties": false
+            }),
+            annotations: ToolAnnotations {
+                read_only_hint: true,
+                destructive_hint: false,
+                idempotent_hint: true,
+                open_world_hint: false,
+            },
+        },
+        ToolDefinition {
+            name: "pg_locate",
+            description: "Sub-5ms reverse file:line lookup resolving targets to their innermost enclosing symbol, bounds, compact ref, and disk-freshness trustworthiness.",
+            input_schema: json!({
+                "type": "object",
+                "properties": {
+                    "targets": {
+                        "type": "array",
+                        "items": { "type": "string" },
+                        "minItems": 1,
+                        "maxItems": 50,
+                        "description": "List of <repo_rel_path>:<line> or <repo_rel_path>:<line1>,<line2> targets."
+                    },
+                    "include_neighbors": { "type": "boolean", "default": false },
+                    "compact": { "type": "boolean", "default": false }
+                },
+                "required": ["targets"],
                 "additionalProperties": false
             }),
             annotations: ToolAnnotations {
@@ -256,10 +286,13 @@ pub fn full_tool_catalog() -> Vec<ToolDefinition> {
         },
         ToolDefinition {
             name: "pg_ingest",
-            description: "Idempotently ingest observed_calls, SARIF 2.1.0 diagnostics, and external annotations/links. Rejected under --read-only.",
+            description: "Idempotently ingest observed_calls, SARIF 2.1.0 diagnostics, external annotations/links, and optional SCIP edge overlays. Rejected under --read-only.",
             input_schema: json!({
                 "type": "object",
                 "properties": {
+                    "kind": { "type": "string", "enum": ["observed_calls", "diagnostics", "sarif", "annotations", "scip"] },
+                    "payload": { "type": "object" },
+                    "scip": { "type": "object" },
                     "observed_calls": { "type": "array", "items": { "type": "object" } },
                     "sarif": { "type": "object" },
                     "diagnostics": { "type": "array", "items": { "type": "object" } },

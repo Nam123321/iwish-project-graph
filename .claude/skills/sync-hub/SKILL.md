@@ -3,6 +3,7 @@ name: sync-hub
 version: "2.10.0"
 category: ssot-synchronization
 binds_flow: hub-and-workbench-synthesis
+control_mode: causal_dag_artifact
 default_hitl_profile: milestone
 composes_skills:
   - brand-asset-intake

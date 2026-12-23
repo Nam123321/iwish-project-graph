@@ -3,6 +3,7 @@ name: sync-prd-roadmap
 version: "2.9.0"
 category: product-and-roadmap
 binds_flow: sync-prd-roadmap
+control_mode: causal_dag_artifact
 default_hitl_profile: milestone
 aliases:
   - prd-roadmap

@@ -6,12 +6,12 @@ confirmed_by_user_at: null
 enforce_independent_auditor: true
 roles:
   planner:
-    model_id: gemini-4-carbon-high
+    model_id: gemini-4-carbon-medium
     harness_override: null
     effort: null
     fallback: inherit
   architect:
-    model_id: gemini-4-neon-high
+    model_id: gemini-4-carbon-medium
     harness_override: null
     effort: null
     fallback: inherit
@@ -26,7 +26,7 @@ roles:
     effort: null
     fallback: inherit
   builder:
-    model_id: gemini-4-hydrogen-high
+    model_id: gemini-helium-high
     harness_override: null
     effort: null
     fallback: inherit
@@ -41,7 +41,7 @@ roles:
     effort: null
     fallback: inherit
   security:
-    model_id: pro
+    model_id: gemini-4-carbon-medium
     harness_override: null
     effort: null
     fallback: inherit
@@ -51,7 +51,7 @@ roles:
     effort: null
     fallback: inherit
   scout:
-    model_id: gemini-4-hydrogen-high
+    model_id: gemini-helium-high
     harness_override: null
     effort: null
     fallback: inherit
@@ -68,13 +68,13 @@ roles:
 user_confirmed: false
 per_harness_roles:
   antigravity:
-    planner: gemini-4-carbon-high
-    architect: gemini-4-neon-high
-    builder: gemini-4-hydrogen-high
+    planner: gemini-4-carbon-medium
+    architect: gemini-4-carbon-medium
+    builder: gemini-helium-high
     auditor: gemini-4-neon-high
-    security: pro
+    security: gemini-4-carbon-medium
     sentinel: gemini-4-neon-high
-    scout: gemini-4-hydrogen-high
+    scout: gemini-helium-high
     decision: gemini-4-neon-high
   claude_code:
     planner: sonnet
@@ -86,14 +86,14 @@ per_harness_roles:
     scout: sonnet
     decision: sonnet
   codex:
-    planner: gpt-5.6-terra
-    architect: gpt-5.6-terra
-    builder: gpt-5.6-terra
-    auditor: gpt-5.6-terra
-    security: gpt-5.6-terra
-    sentinel: gpt-5.6-terra
-    scout: gpt-5.6-terra
-    decision: gpt-5.6-terra
+    planner: default
+    architect: default
+    builder: default
+    auditor: default
+    security: default
+    sentinel: default
+    scout: default
+    decision: default
   grok_build:
     planner: grok-4.6
     architect: grok-4.6

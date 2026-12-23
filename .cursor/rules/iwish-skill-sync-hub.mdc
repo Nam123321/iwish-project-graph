@@ -1,9 +1,0 @@
----
-description: "Synchronizes all 8 Root Hubs, `PROJECT_OVERVIEW.md`, anchor indexes, and visual workbenches across SSOT specs. Use when reconciling spokes into hubs. For epics use epic-sync."
-globs: "specs/**"
-alwaysApply: false
----
-
-# I-Wish 2.0 Skill: `sync-hub`
-- Playbook: `../Iwish-2.0/skills/sync-hub/SKILL.md`
-- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

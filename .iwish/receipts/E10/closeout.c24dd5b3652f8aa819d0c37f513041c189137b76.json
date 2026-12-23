@@ -1,0 +1,19 @@
+{
+  "epic_id": "E10",
+  "status": "completed",
+  "passed": true,
+  "newly_unblocked_epics": [],
+  "all_epics_completed": true,
+  "batch_closed_children": [
+    "E10-S01",
+    "E10-S02",
+    "E10-S03",
+    "E10-S04"
+  ],
+  "schema_version": "2.10",
+  "recorded_at": "2026-12-23T03:18:04.599630+00:00",
+  "gate": "closeout",
+  "git_tree_sha": "c24dd5b3652f8aa819d0c37f513041c189137b76",
+  "tree_hash": "c24dd5b3652f8aa8",
+  "hmac_sha256": "2349e189565337e958c7a8189f9389bc3255f190f5af74f36d6d04357455e22c"
+}

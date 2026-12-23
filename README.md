@@ -6,7 +6,7 @@
 ## 🧭 I-Wish 2.0 Live Architecture & SSOT Dashboard
 
 - **Mode:** `greenfield` | **Tech Stack:** Rust 1.82+, SQLite WAL + FTS5, Tree-sitter, MCP 2026 (STDIO) | **Portals:** `cli` (Self-Contained CLI (`project-graph index|query|trace|impact|vault|compare|export|mcp`)), `mcp` (2026 Headless MCP Server (`STDIO` Only Default))
-- **Context Discovery Index:** [specs/index.yaml](specs/index.yaml) (`84` specs, `127` semantic anchors)
+- **Context Discovery Index:** [specs/index.yaml](specs/index.yaml) (`95` specs, `143` semantic anchors)
 - **Interactive Workbenches:**
   - 🖥️ `specs/architecture/visuals/architecture-phasing-simulator.html` (`NOT_GENERATED`)
   - 🎨 `specs/design/visuals/design-system-and-portals.html` (`NOT_GENERATED`)

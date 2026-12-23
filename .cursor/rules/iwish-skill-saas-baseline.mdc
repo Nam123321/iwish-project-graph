@@ -1,8 +1,0 @@
----
-description: "Audits and specifies the 11-group SaaS industry baseline (legal, billing/contracts, portability, and telemetry control plane) into checklist specs. Use when planning SaaS products. For general PRDs use sync-prd-roadmap."
-alwaysApply: false
----
-
-# I-Wish 2.0 Skill: `saas-baseline`
-- Playbook: `../Iwish-2.0/skills/saas-baseline/SKILL.md`
-- Constitutional Post-Skill Rule: Run `iwish sync` and `iwish gate` after generating artifacts.

@@ -1,15 +1,27 @@
 {
   "version": 1,
   "hooks": {
+    "beforeSubmitPrompt": [
+      {
+        "command": "./bin/iwish hook pre-invoke --harness grok_build",
+        "failClosed": false
+      }
+    ],
     "beforeShellExecution": [
       {
-        "command": "./bin/iwish hook pre-tool --harness cursor",
+        "command": "./bin/iwish hook pre-tool --harness grok_build",
+        "failClosed": true
+      }
+    ],
+    "afterFileEdit": [
+      {
+        "command": "./bin/iwish hook post-edit --harness grok_build",
         "failClosed": false
       }
     ],
     "stop": [
       {
-        "command": "./bin/iwish hook post-turn --harness cursor",
+        "command": "./bin/iwish hook post-turn --harness grok_build",
         "failClosed": false
       }
     ]

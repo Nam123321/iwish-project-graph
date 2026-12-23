@@ -6,6 +6,7 @@ pub mod index;
 pub mod layer1;
 pub mod links;
 pub mod patterns;
+pub mod portable;
 pub mod provenance;
 
 pub use bridge::{
@@ -17,11 +18,12 @@ pub use bridge::{
 };
 pub use index::{search_vault, sync_vault_index, VaultSearchFilters, VaultSearchHit, VaultSyncStats};
 pub use layer1::{
-    claim_paths, enqueue_handoff, format_session_capsule_md, parse_session_capsule_md,
-    publish_session_capsule, read_handoff, read_handoff_queue, read_handoff_queue_enveloped,
-    read_session_capsule, read_timeline, read_timeline_enveloped, read_vault_sessions,
-    read_vault_sessions_enveloped, release_paths, transition_handoff, validate_safe_id,
-    HandoffRecord, HandoffStatus, PathClaim, SessionCapsule, TimelineEvent, VaultSessionsState,
+    claim_paths, enqueue_handoff, format_session_capsule_md, list_session_capsules,
+    parse_session_capsule_md, publish_session_capsule, read_handoff, read_handoff_queue,
+    read_handoff_queue_enveloped, read_session_capsule, read_timeline, read_timeline_enveloped,
+    read_vault_sessions, read_vault_sessions_enveloped, release_paths, transition_handoff,
+    validate_safe_id, HandoffRecord, HandoffStatus, PathClaim, SessionCapsule, TimelineEvent,
+    VaultSessionsState,
 };
 pub use links::{
     link_vault_to_graph, query_vault_links, query_vault_links_filtered, VaultLinkHit,
@@ -31,6 +33,13 @@ pub use patterns::{
     format_pattern_entry_md, list_pattern_entries, parse_pattern_entry_md, publish_pattern_entry,
     read_pattern_entry, snapshot_code_refs, supersede_pattern_entry, CodeRefSnapshot,
     VaultPatternEntry, VaultPatternKind,
+};
+pub use portable::{
+    cap_write_time_text, ensure_idpi_fence, pack_portable_capsules, read_portable_capsule,
+    read_vault_routing_index, rebuild_vault_routing_index, sanitize_portable_filename,
+    PortablePackItem, PortablePackReport, PortableReadResult, VaultRoutingEntry, VaultRoutingIndex,
+    DEFAULT_PORTABLE_DIR_REL, DEFAULT_ROUTING_INDEX_MAX_BYTES, IDPI_FENCE_HEADER,
+    WRITE_TIME_CAPSULE_MAX_CHARS,
 };
 pub use provenance::{
     scrub_and_cap_text, truncate_chars, ProvenanceEnvelope, MAX_INLINE_TEXT_CHARS,

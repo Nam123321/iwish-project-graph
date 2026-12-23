@@ -3,6 +3,7 @@ name: devops-ci
 version: "2.9.0"
 category: operations
 binds_flow: devops-ci
+control_mode: outer_wall_free_loop
 default_hitl_profile: milestone
 aliases: [ci-cd, canary-deploy]
 composes_skills:
@@ -29,7 +30,7 @@ Guarantee hardened, supply-chain-pinned CI/CD pipelines, deterministic pull-requ
    - Run `ToolchainAdapter v2` (`osv-scanner`, `gitleaks`, `ast-grep`, `actionlint`, `knip`) via `iwish ops audit-ci` + `audit-codebase-drift` (`CI-FAKE-GREEN-01`), rejecting `|| true`, `continue-on-error: true`, unpinned `@v*`/`@main` actions, and `pull_request_target` untrusted fork checkouts (`PwnRequest`).
 
 2. **Node 1 (`pr_gate_and_bounded_babysit_pr_loop` — `M4`):**
-   - Resolve `dev_execution_bindings.pr_github_gate` (`manual_only | per_story | per_epic_sprint | per_epic | per_roadmap_stream | per_roadmap_wave`) and delegate live PR monitoring to `babysit-pr` (`iwish ops watch-pr`: Tier-Major precedence, fork filter, `[skip ci]` ban, `<= 3` strike cap, `iwish trail append`).
+   - Resolve `dev_execution_bindings.pr_github_gate` (`manual_only | per_story | per_epic_sprint | per_epic | per_roadmap_stream | per_roadmap_wave`), embed the Squash-safe **PR-Body Provenance Footer** (`<!-- iwish-provenance -->` listing `Spec-Anchor:` + `1–3` line `Decision-Summary:` so rationale survives `.iwish/state/` gitignore and Squash & Merge), and delegate live PR monitoring to `babysit-pr` (`iwish ops watch-pr`: Tier-Major precedence, fork filter, `[skip ci]` ban, `<= 3` strike cap, `iwish trail append`).
 
 3. **Node 2 (`canary_slo_and_prod_hotl_gate` — `M5..M6`):**
    - Require `@sha256:` image digests (never `:latest`), block destructive DB resets (`prisma migrate reset` / `dropdb`), step Canary weights (`5% -> 25% -> 50% -> 100%`) against error/latency/FinOps budgets, require `Unified Inline Ask` (`(Recommended)` first + VI/EN pause-to-read + Manual Input) before `100%` Production promotion, and emit `SCHEMA_ROLLBACK_DETECTED` when forward `_prisma_migrations` / `.sql` migrations exist between tags.

@@ -52,12 +52,17 @@
     "httpListeners": 0,
     "readOnlyPepErrorCode": -32003,
     "maxInlinePayloadChars": 5000,
+    "maxInlineSourcePayloadChars": 24000,
     "parentWatchdogIntervalMs": 500,
-    "toolCatalogSha256": "b4b0c8a049e47fba4ad303a9f1664d5debcb5c3129b491f218cc03e85dfe6281"
+    "toolCatalogSha256": "a1a0e0e9d7109d5e3de858f810235eaf98cdeb6fbf1d2c1113052f7d238cccac"
   },
   "tools": [
     {
       "name": "pg_context",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false }
+    },
+    {
+      "name": "pg_locate",
       "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false }
     },
     {

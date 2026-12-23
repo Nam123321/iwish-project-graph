@@ -1,0 +1,22 @@
+{
+  "arm_id": "cli-security_review-auto_cross_vendor",
+  "status": "OK",
+  "passed": true,
+  "exit_code": 0,
+  "duration_ms": 49597.91,
+  "transport": "cli",
+  "stdout_tail": "Audit result: no P0/P1 security vulnerabilities or high-confidence secret leaks found in the current diff.\n\nChecks performed:\n\n- Reviewed all 10 modified tracked files and untracked workspace files.\n- Secret-pattern scan: no private keys, API tokens, passwords, bearer tokens, or credential assignments detected.\n- JSON parsing passed for all changed hook/receipt files.\n- `git diff --check` passed.\n- Changed files are configuration, metadata, specs, hooks, and receipts; no application/dependency code changed.\n- Receipt provenance matches `HEAD` (`890e3f8...`).\n\nResidual note: this is a static diff audit only; it does not prove runtime hook behavior or external secret history safety.\n\n\n",
+  "stderr_tail": "eterministic Rust invariant suites + Chrome visual checks instead.\" },\n~\n-    { \"skill\": \"formal-verify\", \"skip_rationale\": \"No billing or stateful auth token protocol in Rust CLI/MCP scope; storage/jail invariants covered via integration test suites.\" }\n~\n-  ],\n~\n-  \"artifacts_written\": [\n~\n-    \"crates/pg-cli/src/markdown_vault_export.rs\",\n~\n-    \"crates/pg-cli/assets/workbench.html\",\n\nexec\n/bin/zsh -lc 'git diff --check; git diff --cached --stat; git diff --cached --unified=0' in ~/Desktop/AI Project/iwish-project-graph\n succeeded in 0ms:\nexec\n/bin/zsh -lc \"git ls-files -m -o --exclude-standard -z | xargs -0 rg -n -i --hidden --glob '\"'!target/**'\"' --glob '\"'!*.lock'\"' '(-----BEGIN [A-Z ]*PRIVATE KEY-----|AIza[0-9A-Za-z_-]{20,}|sk-[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9_]{20,}|xox[baprs]-[A-Za-z0-9-]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN|password\\\\s*[:=]|api[_-]?key\\\\s*[:=]|secret\\\\s*[:=]|token\\\\s*[:=])'\" in ~/Desktop/AI Project/iwish-project-graph\n exited 1 in 0ms:\ncodex\nThe changed surface is configuration/spec/receipt metadata only; no application or dependency code changed. Secret scanning across modified and untracked paths found no high-confidence credentials. I’m doing a final integrity pass on JSON/config parsing and the receipt’s provenance before concluding.\nexec\n/bin/zsh -lc \"node -e \\\"for (const f of ['.agents/hooks.json','.claude/settings.json','.codex/hooks.json','.iwish/receipts/latest.audit-360.receipt.json']) { JSON.parse(require('fs').readFileSync(f)); console.log('OK', f) }\\\" && git diff --check && printf '\\\\nHEAD: ' && git rev-parse HEAD && printf '\\\\nReceipt SHA: ' && node -pe \\\"JSON.parse(require('fs').readFileSync('.iwish/receipts/latest.audit-360.receipt.json')).git_sha\\\" && printf '\\\\nChanged tracked paths:\\\\n' && git diff --name-only\" in ~/Desktop/AI Project/iwish-project-graph\n succeeded in 0ms:\nOK .agents/hooks.json\nOK .claude/settings.json\nOK .codex/hooks.json\nOK .iwish/receipts/latest.audit-360.receipt.json\n\nHEAD: 890e3f8b70bec6bb4c938f59dfc0b15ccda9788d\n\nReceipt SHA: 890e3f8b70bec6bb4c938f59dfc0b15ccda9788d\n\nChanged tracked paths:\n.agents/hooks.json\n.claude/settings.json\n.codex/hooks.json\n.iwish/events/sentinel-stream.jsonl\n.iwish/memory/lessons-ledger.jsonl\n.iwish/receipts/latest.audit-360.receipt.json\n.iwish/skill-registry.yaml\nAGENTS.md\nspecs/_index/memory.yaml\nspecs/index.yaml\n\ncodex\nAudit result: no P0/P1 security vulnerabilities or high-confidence secret leaks found in the current diff.\n\nChecks performed:\n\n- Reviewed all 10 modified tracked files and untracked workspace files.\n- Secret-pattern scan: no private keys, API tokens, passwords, bearer tokens, or credential assignments detected.\n- JSON parsing passed for all changed hook/receipt files.\n- `git diff --check` passed.\n- Changed files are configuration, metadata, specs, hooks, and receipts; no application/dependency code changed.\n- Receipt provenance matches `HEAD` (`890e3f8...`).\n\nResidual note: this is a static diff audit only; it does not prove runtime hook behavior or external secret history safety.\n\n\ntokens used\n38,722\n",
+  "token_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cached_tokens": 0,
+    "total_tokens": 0
+  },
+  "cli_binary": "codex",
+  "git_tree_sha": "c24dd5b3652f8aa819d0c37f513041c189137b76",
+  "tree_hash": "c24dd5b3652f8aa8",
+  "schema_version": "3.0",
+  "recorded_at": "2026-12-23T03:13:06.988598+00:00",
+  "hmac_sha256": "68803b350820e180905dc9378262eadda1021fbb1554f91f829f6f0e012927d7"
+}
