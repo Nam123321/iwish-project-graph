@@ -19,3 +19,75 @@ entries:
   defines_anchors: []
   links_to: []
   linked_from: []
+- id: LES-TEST-DEFAULT-PROPOSAL-HITL-GATE
+  short_title: Default proposal at HITL gate `roadmap.freeze_legacy_baseline` required
+    u...
+  title: '[ADP-HITL-CORRECTION] Default proposal at HITL gate `roadmap.freeze_legacy_baseline`
+    required user cor'
+  domain: TEST
+  canonical_scope: L3_project_local
+  path: .iwish/memory/lessons-ledger.jsonl
+  hub: QUALITY_AND_RELEASE.md
+  status: ACTIVE
+  summary: '[ADP-HITL-CORRECTION] Falsified Premise: Default proposal at HITL gate
+    `roadmap.freeze_legacy_baseline` required user correction | Rule: Follow explicit
+    HITL user preference (Approve & Proceed): (Recommended) Approve & Proceed'
+  applies_when: src/**, specs/**
+  tags: []
+  token_estimate: 275
+  defines_anchors: []
+  links_to: []
+  linked_from: []
+  legacy_id: LES-50a72b23d8
+- id: LES-DB-UNQUOTED-FTS5-PREFIX-TOKENS
+  short_title: Unquoted FTS5 prefix tokens broke on reserved keywords (AND/OR/NOT/NEAR)...
+  title: '[SEARCH-INDEX-AND-LATENCY] Unquoted FTS5 prefix tokens broke on reserved
+    keywords (AND/OR/NOT/NEAR) and imp'
+  domain: DB
+  canonical_scope: L3_project_local
+  path: .iwish/memory/lessons-ledger.jsonl
+  hub: QUALITY_AND_RELEASE.md
+  status: ACTIVE
+  summary: '[SEARCH-INDEX-AND-LATENCY] Falsified Premise: Unquoted FTS5 prefix tokens
+    broke on reserved keywords (AND/OR/NOT/NEAR) and implicit OR subword fallback
+    matched absent symbols while per-query PRAGMA table_info pushed 16-agent cold-open
+    p95 to 158ms | Rule: Always double-quote sanitized FTS5 prefix tokens, run exact
+    prefix search before AND-only subword fallback, and cache schema capability flags
+    once on reader open'
+  applies_when: crates/pg-store/src/reader.rs
+  tags:
+  - rust
+  - sqlite
+  - fts5
+  - performance
+  token_estimate: 372
+  defines_anchors: []
+  links_to: []
+  linked_from: []
+  legacy_id: LES-e42ea91a85
+- id: LES-UI-WRITING-PORTABLE-MARKDOWN-CAPSULES
+  short_title: Writing portable markdown capsules without O_NOFOLLOW/pre-rename rechecks...
+  title: '[SECURITY-IO-AND-UI-LAYOUT] Writing portable markdown capsules without O_NOFOLLOW/pre-rename
+    rechecks expose'
+  domain: UI
+  canonical_scope: L3_project_local
+  path: .iwish/memory/lessons-ledger.jsonl
+  hub: QUALITY_AND_RELEASE.md
+  status: ACTIVE
+  summary: '[SECURITY-IO-AND-UI-LAYOUT] Falsified Premise: Writing portable markdown
+    capsules without O_NOFOLLOW/pre-rename rechecks exposed symlink/hardlink TOCTOU
+    windows, and implicit CSS Grid tracks blew out horizontally on nowrap chip labels
+    | Rule: Use write_file_0600_atomic_nofollow with hardlink rejection on all portable
+    vault writes/scans, and declare grid-template-columns: minmax(0, 1fr) plus > *
+    { min-width: 0 } on single-column grid containers holding truncating chips'
+  applies_when: crates/pg-core/src/portable_io.rs
+  tags:
+  - rust
+  - security
+  - filesystem
+  - css
+  token_estimate: 403
+  defines_anchors: []
+  links_to: []
+  linked_from: []
+  legacy_id: LES-d3b510c161

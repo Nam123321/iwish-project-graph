@@ -1,0 +1,21 @@
+{
+  "arm_id": "cli-auto_cross_vendor",
+  "status": "FAIL",
+  "passed": false,
+  "exit_code": 1,
+  "duration_ms": 69624.7,
+  "transport": "cli",
+  "stdout_tail": "",
+  "stderr_tail": "Aborted: output exceeded 524288B cap.",
+  "token_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cached_tokens": 0,
+    "total_tokens": 0
+  },
+  "git_tree_sha": "2a4594759b360086e45b2ff60d9c921d0af5e3f9",
+  "tree_hash": "2a4594759b360086",
+  "schema_version": "3.0",
+  "recorded_at": "2026-12-22T15:42:35.756673+00:00",
+  "hmac_sha256": "e369ef9b718a4894a5a1c48be430bf30a0136ecd91010267ea5c662620fb1912"
+}

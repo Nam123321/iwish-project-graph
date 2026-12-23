@@ -1,0 +1,105 @@
+{
+  "schema_version": "2.0",
+  "qa_schema_version": "2.9",
+  "receipt_id": "rcpt-qa-E11-S01",
+  "run_id": "qa-E11-S01-20261223T031608Z",
+  "flow_id": "ship-verify",
+  "node_id": "qa_decision_pr_gate_and_ssot_closeout",
+  "target_id": "E11-S01",
+  "portal_id": "none",
+  "story_file": "specs/epics/E11/stories/E11-S01/story.md",
+  "story_portal_id": "",
+  "ui_verification_bypassed": false,
+  "mode": "non_ui_headless_bypass",
+  "live_e2e_mode": "NON_UI_HEADLESS",
+  "backend_provenance_status": "VERIFIED",
+  "generated_at": "2026-12-23T03:16:08Z",
+  "status": "PASSED",
+  "passed": true,
+  "gates": {
+    "G-QA-01-LIVE-ORIGIN": "SKIPPED_NON_UI",
+    "G-QA-02-AC-NOUN-GROUNDING": "VERIFIED",
+    "G-QA-03-DOM-STATE-DELTA": "SKIPPED_NON_UI",
+    "G-QA-04-ZERO-CONSOLE-5XX": "VERIFIED",
+    "G-QA-05-SHELL-AND-TOKEN-FIDELITY": "SKIPPED_NON_UI"
+  },
+  "failures": [],
+  "artifacts_count": 0,
+  "media_manifest": ".iwish/state/qa-evidence/E11-S01/media-manifest.json",
+  "media_manifest_sha256": "3d9fa68547dc16796b0e5341faacfa3e1005241fda6b2913417fd74e3b444e77",
+  "scope_and_cleanroom": {
+    "allowed_write_globs": [
+      ".iwish/state/qa-evidence/**",
+      ".iwish/receipts/**"
+    ],
+    "touched_files": [],
+    "out_of_scope_violations": [],
+    "cleanroom_verified": true,
+    "sentinel_boundaries_checked": [
+      "stage_transition"
+    ],
+    "current_git_head_sha": "890e3f8b70bec6bb4c938f59dfc0b15ccda9788d"
+  },
+  "git_sha": "890e3f8b70bec6bb4c938f59dfc0b15ccda9788d",
+  "deterministic_checks": {
+    "executed_checks": [
+      {
+        "check_id": "G-QA-01-LIVE-ORIGIN",
+        "status": "SKIPPED_NON_UI",
+        "passed": null,
+        "skipped": true
+      },
+      {
+        "check_id": "G-QA-02-AC-NOUN-GROUNDING",
+        "status": "VERIFIED",
+        "passed": true,
+        "skipped": false
+      },
+      {
+        "check_id": "G-QA-03-DOM-STATE-DELTA",
+        "status": "SKIPPED_NON_UI",
+        "passed": null,
+        "skipped": true
+      },
+      {
+        "check_id": "G-QA-04-ZERO-CONSOLE-5XX",
+        "status": "VERIFIED",
+        "passed": true,
+        "skipped": false
+      },
+      {
+        "check_id": "G-QA-05-SHELL-AND-TOKEN-FIDELITY",
+        "status": "SKIPPED_NON_UI",
+        "passed": null,
+        "skipped": true
+      }
+    ],
+    "all_passed": true,
+    "gate_verdict": "PASS",
+    "static_verify_status": "PASS",
+    "test_status": "PASS"
+  },
+  "independent_verification": {
+    "author_cli": "qa_runner",
+    "author_model": "deterministic",
+    "verifier_cli": "qa_evidence_verifier",
+    "verifier_model": "deterministic",
+    "independence_grade": "CLEAN_ROOM_SAME_MODEL",
+    "counter_evidence_count": 1,
+    "open_blockers": 0
+  },
+  "residual_risks_and_assumptions": {
+    "unresolved_agent_inferred_count": 0,
+    "user_aware_assumptions": [],
+    "deferred_hypotheses": [],
+    "fmea_high_rpn_open": 0
+  },
+  "verdict": {
+    "status": "ACCEPTED",
+    "passed": true,
+    "reason": "NON_UI_HEADLESS verified (UI live gates skipped).",
+    "hitl_trace": "stage_5b_qa_acceptance_bundle",
+    "receipt_sha256": "6e5c78247d2c4b5a3ec5141ed50fd80f29068ca37f3194626a2187d4b43a0bd3"
+  },
+  "hmac_sha256": "e0193b3851e4ebb196246fdb45b202d877669e679d17d5180dd8abbce20e01ad"
+}

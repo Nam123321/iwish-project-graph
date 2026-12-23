@@ -1,116 +1,308 @@
-schema_version: "2.0"
-updated_at: "2026-12-22"
+schema_version: '2.0'
+updated_at: '2026-12-22'
 waves:
-  - wave: 1
-    epics: ["E01"]
-    parallel_tracks: 1
-  - wave: 2
-    epics: ["E02", "E03", "E04"]
-    parallel_tracks: 3
-  - wave: 3
-    epics: ["E05", "E06"]
-    parallel_tracks: 2
-  - wave: 4
-    epics: ["E07", "E08"]
-    parallel_tracks: 2
-  - wave: 5
-    epics: ["E09"]
-    parallel_tracks: 1
-  - wave: 6
-    epics: ["E10"]
-    parallel_tracks: 1
-  - wave: 7
-    epics: ["E11"]
-    parallel_tracks: 1
+- wave: 1
+  epics:
+  - E01
+  parallel_tracks: 1
+- wave: 2
+  epics:
+  - E02
+  - E03
+  - E04
+  parallel_tracks: 3
+- wave: 3
+  epics:
+  - E05
+  - E06
+  parallel_tracks: 2
+- wave: 4
+  epics:
+  - E07
+  - E08
+  parallel_tracks: 2
+- wave: 5
+  epics:
+  - E09
+  parallel_tracks: 1
+- wave: 6
+  epics:
+  - E10
+  parallel_tracks: 1
+- wave: 7
+  epics:
+  - E11
+  parallel_tracks: 1
 epics:
-  - id: E01
-    title: "Core Foundation, Store & Zstd lsp_surface Engine"
-    depends_on: []
-    owns_entities: ["RepoIdentity", "IndexConfig", "GraphNode", "GraphEdge", "LspSurface", "FileHash", "IndexCoverage", "Annotation", "ObservedCall", "Diagnostic"]
-    fr_refs: ["FR-01", "FR-04", "FR-05"]
-    wcs: 8
-    stories_count: 3
-    status: completed
-  - id: E02
-    title: "Polyglot Tiered AST Extractors & Two-Pass Graph Resolver"
-    depends_on: ["E01"]
-    owns_entities: []
-    mutates_entities: ["GraphNode", "GraphEdge", "LspSurface", "IndexCoverage", "Annotation"]
-    fr_refs: ["FR-02", "FR-03"]
-    wcs: 7
-    stories_count: 4
-    status: completed
-  - id: E03
-    title: "Multi-Worktree Base + Git-Delta Overlay & Diff Engine"
-    depends_on: ["E01"]
-    owns_entities: ["WorktreeManifest", "DeltaTombstone"]
-    fr_refs: ["FR-06", "FR-11"]
-    wcs: 7
-    stories_count: 3
-    status: completed
-  - id: E04
-    title: "Dual-Layer Federated Vault (Files + FTS5 + VaultLinks)"
-    depends_on: ["E01"]
-    owns_entities: ["VaultDocument", "VaultLink"]
-    fr_refs: ["FR-07"]
-    wcs: 6
-    stories_count: 3
-    status: completed
-  - id: E05
-    title: "2026 Headless STDIO MCP Server, PEP, CLI & IR Export"
-    depends_on: ["E02", "E03", "E04"]
-    owns_entities: ["CanonicalGraphIR", "McpToolSurface"]
-    fr_refs: ["FR-08", "FR-09", "FR-10"]
-    wcs: 8
-    stories_count: 3
-    status: completed
-  - id: E06
-    title: "Optional Lazy Semantic Vectors, Benchmarks & Release"
-    depends_on: ["E05"]
-    owns_entities: []
-    fr_refs: ["FR-12"]
-    wcs: 5
-    stories_count: 2
-    status: completed
-  - id: E07
-    title: "Leiden Community Detection, God Nodes & EXTRACTED | INFERRED Confidence"
-    depends_on: ["E06"]
-    owns_entities: ["EdgeConfidence", "LeidenCommunity", "GodNode"]
-    fr_refs: ["FR-13"]
-    wcs: 7
-    stories_count: 3
-    status: completed
-  - id: E08
-    title: "6 Vault Patterns & 4-Layer Cross-App Artifact Bridge (pg_context / pg_checkpoint)"
-    depends_on: ["E06"]
-    owns_entities: ["VaultPattern", "ArtifactBridgePointer"]
-    fr_refs: ["FR-14"]
-    wcs: 8
-    stories_count: 3
-    status: completed
-  - id: E09
-    title: "3-Tab Standalone Offline HTML Export & graph-vault-ui Skill"
-    depends_on: ["E07", "E08"]
-    owns_entities: []
-    fr_refs: ["FR-15"]
-    wcs: 6
-    stories_count: 2
-    status: completed
-  - id: E10
-    title: "Read-Equivalent Verbatim Evidence, locate, Corpus census, Segment FTS5 & Plugin Parity"
-    depends_on: ["E09"]
-    owns_entities: ["SourceSlice", "EnclosingSymbolHit", "CorpusCensusReport"]
-    mutates_entities: ["GraphNode", "GraphEdge", "McpToolSurface"]
-    fr_refs: ["FR-16", "FR-17", "FR-18"]
-    wcs: 14
-    stories_count: 4
-    status: completed
-  - id: E11
-    title: "Portable Vault MVP: Hardened Redactor, Tier-0 Routing Index, vault pack/read & Tab Vault Picker"
-    depends_on: ["E10"]
-    owns_entities: ["PortableVaultCapsule", "VaultRoutingIndex"]
-    mutates_entities: ["VaultDocument", "McpToolSurface"]
-    fr_refs: ["FR-19", "FR-20", "FR-21"]
-    wcs: 13
-    stories_count: 4
-    status: completed
+- id: E01
+  title: Core Foundation, Store & Zstd lsp_surface Engine
+  depends_on: []
+  owns_entities:
+  - RepoIdentity
+  - IndexConfig
+  - GraphNode
+  - GraphEdge
+  - LspSurface
+  - FileHash
+  - IndexCoverage
+  - Annotation
+  - ObservedCall
+  - Diagnostic
+  fr_refs:
+  - FR-01
+  - FR-04
+  - FR-05
+  wcs: 8
+  stories_count: 3
+  status: completed
+  value_stream: VS-01
+  horizon: '1'
+  track: product_capability
+  provides: []
+  consumes: []
+  db_write_set:
+  - '[@entity:Annotation]'
+  - '[@entity:Diagnostic]'
+  - '[@entity:FileHash]'
+  - '[@entity:GraphEdge]'
+  - '[@entity:GraphNode]'
+  - '[@entity:IndexConfig]'
+  - '[@entity:IndexCoverage]'
+  - '[@entity:LspSurface]'
+  - '[@entity:ObservedCall]'
+  - '[@entity:RepoIdentity]'
+- id: E02
+  title: Polyglot Tiered AST Extractors & Two-Pass Graph Resolver
+  depends_on:
+  - E01
+  owns_entities: []
+  mutates_entities:
+  - GraphNode
+  - GraphEdge
+  - LspSurface
+  - IndexCoverage
+  - Annotation
+  fr_refs:
+  - FR-02
+  - FR-03
+  wcs: 7
+  stories_count: 4
+  status: completed
+  value_stream: VS-01
+  horizon: '2'
+  track: product_capability
+  provides: []
+  consumes: []
+  db_write_set:
+  - '[@entity:Annotation]'
+  - '[@entity:GraphEdge]'
+  - '[@entity:GraphNode]'
+  - '[@entity:IndexCoverage]'
+  - '[@entity:LspSurface]'
+- id: E03
+  title: Multi-Worktree Base + Git-Delta Overlay & Diff Engine
+  depends_on:
+  - E01
+  owns_entities:
+  - WorktreeManifest
+  - DeltaTombstone
+  fr_refs:
+  - FR-06
+  - FR-11
+  wcs: 7
+  stories_count: 3
+  status: completed
+  value_stream: VS-01
+  horizon: '2'
+  track: product_capability
+  provides: []
+  consumes: []
+  db_write_set:
+  - '[@entity:DeltaTombstone]'
+  - '[@entity:WorktreeManifest]'
+- id: E04
+  title: Dual-Layer Federated Vault (Files + FTS5 + VaultLinks)
+  depends_on:
+  - E01
+  owns_entities:
+  - VaultDocument
+  - VaultLink
+  fr_refs:
+  - FR-07
+  wcs: 6
+  stories_count: 3
+  status: completed
+  value_stream: VS-01
+  horizon: '2'
+  track: product_capability
+  provides: []
+  consumes: []
+  db_write_set:
+  - '[@entity:VaultDocument]'
+  - '[@entity:VaultLink]'
+- id: E05
+  title: 2026 Headless STDIO MCP Server, PEP, CLI & IR Export
+  depends_on:
+  - E02
+  - E03
+  - E04
+  owns_entities:
+  - CanonicalGraphIR
+  - McpToolSurface
+  fr_refs:
+  - FR-08
+  - FR-09
+  - FR-10
+  wcs: 8
+  stories_count: 3
+  status: completed
+  value_stream: VS-01
+  horizon: '3'
+  track: product_capability
+  provides: []
+  consumes: []
+  db_write_set:
+  - '[@entity:CanonicalGraphIR]'
+  - '[@entity:McpToolSurface]'
+- id: E06
+  title: Optional Lazy Semantic Vectors, Benchmarks & Release
+  depends_on:
+  - E05
+  owns_entities: []
+  fr_refs:
+  - FR-12
+  wcs: 5
+  stories_count: 2
+  status: completed
+  value_stream: VS-01
+  horizon: '3'
+  track: product_capability
+  provides: []
+  consumes: []
+  db_write_set: []
+- id: E07
+  title: Leiden Community Detection, God Nodes & EXTRACTED | INFERRED Confidence
+  depends_on:
+  - E06
+  owns_entities:
+  - EdgeConfidence
+  - LeidenCommunity
+  - GodNode
+  fr_refs:
+  - FR-13
+  wcs: 7
+  stories_count: 3
+  status: completed
+  value_stream: VS-01
+  horizon: '4'
+  track: product_capability
+  provides: []
+  consumes: []
+  db_write_set:
+  - '[@entity:EdgeConfidence]'
+  - '[@entity:GodNode]'
+  - '[@entity:LeidenCommunity]'
+- id: E08
+  title: 6 Vault Patterns & 4-Layer Cross-App Artifact Bridge (pg_context / pg_checkpoint)
+  depends_on:
+  - E06
+  owns_entities:
+  - VaultPattern
+  - ArtifactBridgePointer
+  fr_refs:
+  - FR-14
+  wcs: 8
+  stories_count: 3
+  status: completed
+  value_stream: VS-01
+  horizon: '4'
+  track: product_capability
+  provides: []
+  consumes: []
+  db_write_set:
+  - '[@entity:ArtifactBridgePointer]'
+  - '[@entity:VaultPattern]'
+- id: E09
+  title: 3-Tab Standalone Offline HTML Export & graph-vault-ui Skill
+  depends_on:
+  - E07
+  - E08
+  owns_entities: []
+  fr_refs:
+  - FR-15
+  wcs: 6
+  stories_count: 2
+  status: completed
+  value_stream: VS-01
+  horizon: '5'
+  track: product_capability
+  provides: []
+  consumes: []
+  db_write_set: []
+- id: E10
+  title: Read-Equivalent Verbatim Evidence, locate, Corpus census, Segment FTS5 &
+    Plugin Parity
+  depends_on:
+  - E09
+  owns_entities:
+  - SourceSlice
+  - EnclosingSymbolHit
+  - CorpusCensusReport
+  mutates_entities:
+  - GraphNode
+  - GraphEdge
+  - McpToolSurface
+  fr_refs:
+  - FR-16
+  - FR-17
+  - FR-18
+  wcs: 14
+  stories_count: 4
+  status: completed
+  value_stream: VS-01
+  horizon: '6'
+  track: product_capability
+  provides: []
+  consumes: []
+  db_write_set:
+  - '[@entity:CorpusCensusReport]'
+  - '[@entity:EnclosingSymbolHit]'
+  - '[@entity:GraphEdge]'
+  - '[@entity:GraphNode]'
+  - '[@entity:McpToolSurface]'
+  - '[@entity:SourceSlice]'
+- id: E11
+  title: 'Portable Vault MVP: Hardened Redactor, Tier-0 Routing Index, vault pack/read
+    & Tab Vault Picker'
+  depends_on:
+  - E10
+  owns_entities:
+  - PortableVaultCapsule
+  - VaultRoutingIndex
+  mutates_entities:
+  - VaultDocument
+  - McpToolSurface
+  fr_refs:
+  - FR-19
+  - FR-20
+  - FR-21
+  wcs: 13
+  stories_count: 4
+  status: completed
+  value_stream: VS-01
+  horizon: '7'
+  track: product_capability
+  provides: []
+  consumes: []
+  db_write_set:
+  - '[@entity:McpToolSurface]'
+  - '[@entity:PortableVaultCapsule]'
+  - '[@entity:VaultDocument]'
+  - '[@entity:VaultRoutingIndex]'
+schedule_summary:
+  schedule_sha256: bcb3adbdeca2a2c1f3590f5b28c174295c15885a807d6ac4fceeecd6df42ac6a
+  updated_at: '2026-12-23T03:20:42.260737+00:00'
+  wave_count: 0
+  ready_now_epics: []
+  tracks:
+    Track 1: []

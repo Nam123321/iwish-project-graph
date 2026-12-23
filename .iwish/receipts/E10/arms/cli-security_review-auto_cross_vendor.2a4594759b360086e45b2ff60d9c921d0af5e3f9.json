@@ -1,0 +1,21 @@
+{
+  "arm_id": "cli-security_review-auto_cross_vendor",
+  "status": "TIMEOUT",
+  "passed": false,
+  "exit_code": 124,
+  "duration_ms": 91018.9,
+  "transport": "cli",
+  "stdout_tail": "",
+  "stderr_tail": "Timed out after 90.0s (process group killed).",
+  "token_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cached_tokens": 0,
+    "total_tokens": 0
+  },
+  "git_tree_sha": "2a4594759b360086e45b2ff60d9c921d0af5e3f9",
+  "tree_hash": "2a4594759b360086",
+  "schema_version": "3.0",
+  "recorded_at": "2026-12-22T15:42:35.758340+00:00",
+  "hmac_sha256": "7583ee2b6d6abba306a6f9ebf241566ab1f348dd60a15ea769dfd3dbbe083cc6"
+}

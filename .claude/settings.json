@@ -30,6 +30,17 @@
           }
         ]
       }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash|Grep",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./bin/iwish hook post-tool --harness claude_code"
+          }
+        ]
+      }
     ]
   },
   "permissions": {
@@ -39,7 +50,6 @@
       "Edit(~/.iwish/keys/**)",
       "Write(~/.iwish/keys/**)",
       "MultiEdit(~/.iwish/keys/**)",
-      "NotebookEdit(~/.iwish/keys/**)",
       "Read(**/.iwish/state/.*.key)",
       "Grep(**/.iwish/state/.*.key)",
       "Edit(**/.iwish/state/.*.key)",
@@ -51,7 +61,6 @@
       "Edit(tests/eval/sealed/**)",
       "Write(tests/eval/sealed/**)",
       "MultiEdit(tests/eval/sealed/**)",
-      "NotebookEdit(tests/eval/sealed/**)",
       "Edit(.iwish/receipts/**)",
       "Write(.iwish/receipts/**)",
       "MultiEdit(.iwish/receipts/**)",

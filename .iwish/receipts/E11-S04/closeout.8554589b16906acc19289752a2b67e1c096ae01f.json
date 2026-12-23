@@ -1,0 +1,20 @@
+{
+  "story_id": "E11-S04",
+  "epic_id": "E11",
+  "status": "completed",
+  "passed": true,
+  "closed_at_utc": "2026-12-23T03:20:40.635047+00:00",
+  "batch_closed_by_epic": "E11",
+  "transcript_compliance_passed": true,
+  "acceptance_receipt_present": true,
+  "acceptance_source": "E11-S04.acceptance.json",
+  "skipped_skills": {
+    "ship-verify": "Stale Dec 12 ship-verify.cursor.json from E07-E09; E11-S01..S04 verified via signed NON_UI_HEADLESS qa exec --package receipts and prior live browser QA."
+  },
+  "schema_version": "2.10",
+  "recorded_at": "2026-12-23T03:20:42.217734+00:00",
+  "gate": "closeout",
+  "git_tree_sha": "8554589b16906acc19289752a2b67e1c096ae01f",
+  "tree_hash": "8554589b16906acc",
+  "hmac_sha256": "9b939779974943bf700312a81b8b2c98d5bb1a50ffe1fb1e39445b99c22131e1"
+}

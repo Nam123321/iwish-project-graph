@@ -1,15 +1,29 @@
 ---
 id: E11
-title: "Portable Vault MVP: Hardened Redactor, Tier-0 Routing Index, vault pack/read & Tab Vault Picker"
+title: 'Portable Vault MVP: Hardened Redactor, Tier-0 Routing Index, vault pack/read
+  & Tab Vault Picker'
 status: completed
 readme:
   status: USER_CONFIRMED
-  role_summary: "Manual distilled portable context MVP grounded in Codex adversarial review: close 5 redact.rs bypasses, add code_refs SHA-256 freshness + on-disk IDPI fence to SessionCapsule, emit atomic Tier-0 vault-index.yaml (<= 2 KB), add CLI vault pack/read (.project-graph/portable/), extend pg_context(mode='vault') filters, and redesign Tab 3 Vault into a 3-zone multi-select context picker."
+  role_summary: 'Manual distilled portable context MVP grounded in Codex adversarial
+    review: close 5 redact.rs bypasses, add code_refs SHA-256 freshness + on-disk
+    IDPI fence to SessionCapsule, emit atomic Tier-0 vault-index.yaml (<= 2 KB), add
+    CLI vault pack/read (.project-graph/portable/), extend pg_context(mode=''vault'')
+    filters, and redesign Tab 3 Vault into a 3-zone multi-select context picker.'
 wave: 7
-depends_on: ["E10"]
-fr_refs: ["FR-19", "FR-20", "FR-21"]
+depends_on:
+- E10
+fr_refs:
+- FR-19
+- FR-20
+- FR-21
 wcs: 13
-crates: ["pg-core", "pg-vault", "pg-mcp", "pg-cli"]
+crates:
+- pg-core
+- pg-vault
+- pg-mcp
+- pg-cli
+task_status: completed
 ---
 # `[@epic:E11]` — Portable Vault MVP: Hardened Redactor, Tier-0 Routing Index, `vault pack`/`read` & Tab Vault Picker
 

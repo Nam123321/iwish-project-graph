@@ -1,5 +1,5 @@
 schema_version: '2.0'
-generated_at: '2026-12-22T08:52:31Z'
+generated_at: '2026-12-23T03:10:49Z'
 hubs:
   PRODUCT.md:
     id: HUB-PRODUCT
@@ -281,8 +281,8 @@ shards:
   memory:
     domain: memory
     path: specs/_index/memory.yaml
-    entries_count: 1
-    token_estimate: 56
+    entries_count: 4
+    token_estimate: 1106
 visual_workbenches:
   architecture_phasing_simulator:
     path: specs/architecture/visuals/architecture-phasing-simulator.html

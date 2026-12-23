@@ -20,6 +20,18 @@
         ]
       }
     ],
+    "PostToolUse": [
+      {
+        "matcher": "run_command|grep_search",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "../bin/iwish hook post-tool --harness antigravity -t ..",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
     "Stop": [
       {
         "type": "command",

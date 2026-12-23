@@ -1,0 +1,15 @@
+{
+  "story_id": null,
+  "epic_id": "E11",
+  "status": "PASS",
+  "passed": true,
+  "coherence_status": "CLEAN",
+  "tests_status": "PASS",
+  "schema_diff_status": "NO_SCHEMA_CHANGES",
+  "schema_version": "2.10",
+  "recorded_at": "2026-12-23T03:14:54.249867+00:00",
+  "gate": "verify",
+  "git_tree_sha": "c24dd5b3652f8aa819d0c37f513041c189137b76",
+  "tree_hash": "c24dd5b3652f8aa8",
+  "hmac_sha256": "ca91ad75578317361bb6905fd15f52067237ccd75a030d55c491559e70efd3be"
+}

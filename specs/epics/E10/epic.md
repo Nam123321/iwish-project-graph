@@ -1,15 +1,31 @@
 ---
 id: E10
-title: "Read-Equivalent Verbatim Evidence, locate, Corpus census, Segment FTS5 & Plugin Parity"
+title: Read-Equivalent Verbatim Evidence, locate, Corpus census, Segment FTS5 & Plugin
+  Parity
 status: completed
 readme:
   status: USER_CONFIRMED
-  role_summary: "Eliminate redundant windowed read_file turns and text-grep bloat by adding read-equivalent verbatim line-numbered source slicing (gated by SHA-256 ranges_trustworthy), sub-5ms reverse file:line locate, pre-index corpus census, identifier-segment FTS5 v3, adaptive inline budgets, actionable MCP instructions, .antigravity-plugin/plugin.json parity, and optional SCIP overlay ingest."
+  role_summary: Eliminate redundant windowed read_file turns and text-grep bloat by
+    adding read-equivalent verbatim line-numbered source slicing (gated by SHA-256
+    ranges_trustworthy), sub-5ms reverse file:line locate, pre-index corpus census,
+    identifier-segment FTS5 v3, adaptive inline budgets, actionable MCP instructions,
+    .antigravity-plugin/plugin.json parity, and optional SCIP overlay ingest.
 wave: 6
-depends_on: ["E09"]
-fr_refs: ["FR-16", "FR-17", "FR-18"]
+depends_on:
+- E09
+fr_refs:
+- FR-16
+- FR-17
+- FR-18
 wcs: 14
-crates: ["pg-core", "pg-store", "pg-extract", "pg-worktree", "pg-mcp", "pg-cli"]
+crates:
+- pg-core
+- pg-store
+- pg-extract
+- pg-worktree
+- pg-mcp
+- pg-cli
+task_status: completed
 ---
 # `[@epic:E10]` — Read-Equivalent Verbatim Evidence, `locate`, Corpus `census`, Segment FTS5 & Plugin Parity
 

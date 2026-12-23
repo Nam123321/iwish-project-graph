@@ -22,6 +22,17 @@
         ]
       }
     ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash|Grep|exec_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./bin/iwish hook post-tool --harness codex"
+          }
+        ]
+      }
+    ],
     "Stop": [
       {
         "hooks": [
