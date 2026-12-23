@@ -1,0 +1,29 @@
+{
+  "schema_version": "2.0",
+  "evaluated_at": "2026-12-23T12:54:48.238041+00:00",
+  "metric_id": "unit_test_pass_rate",
+  "tier": "stage_gate",
+  "timeout_seconds": 30.0,
+  "argv": [
+    "cargo",
+    "test",
+    "--workspace"
+  ],
+  "scoping_status": "FULL_SUITE",
+  "scoped_files": [],
+  "story_id": null,
+  "status": "PASS",
+  "passed": true,
+  "metric_score": 1.0,
+  "target_score": 1.0,
+  "structured_eval": {
+    "parsed_format": "cargo_test",
+    "total_cases": 0,
+    "passed_count": 0,
+    "failed_count": 0,
+    "skipped_count": 0,
+    "pass_rate": 0.0
+  },
+  "stdout_tail": "commit_and_manifest_atomic_roundtrip ... ok\ntest test_detect_git_delta_and_materialize_overlay_tombstones ... ok\n\ntest result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n",
+  "stderr_tail": "g unittests src/lib.rs (target/debug/deps/pg_store-99ce454233987a82)\n     Running tests/store_invariants.rs (target/debug/deps/store_invariants-bb9670ecf66c2281)\n     Running unittests src/lib.rs (target/debug/deps/pg_vault-53ba315e2bd70625)\n     Running tests/coordination_invariants.rs (target/debug/deps/coordination_invariants-247a7c4c4147abcd)\n     Running tests/patterns_and_bridge_invariants.rs (target/debug/deps/patterns_and_bridge_invariants-e82a021b4fbfe878)\n     Running tests/vault_invariants.rs (target/debug/deps/vault_invariants-349919aaafd26b14)\n     Running unittests src/lib.rs (target/debug/deps/pg_worktree-0a342a2eccfd5e23)\n     Running tests/analytics_invariants.rs (target/debug/deps/analytics_invariants-17f4746aeb7420bd)\n     Running tests/worktree_invariants.rs (target/debug/deps/worktree_invariants-5b60d28c49e6009c)\n   Doc-tests pg_cli\n   Doc-tests pg_core\n   Doc-tests pg_extract\n   Doc-tests pg_mcp\n   Doc-tests pg_store\n   Doc-tests pg_vault\n   Doc-tests pg_worktree\n"
+}

@@ -528,7 +528,12 @@ fn is_allowed_external_bridge_path(raw_p: &Path) -> Result<PathBuf, VaultError> 
     }
 
     let mut allowed_roots: Vec<PathBuf> = Vec::new();
-    for env_key in ["PG_ANTIGRAVITY_BRAIN_DIR", "PG_CLAUDE_MEMORY_DIR", "PG_OMP_DIR"] {
+    for env_key in [
+        "PG_ANTIGRAVITY_BRAIN_DIR",
+        "PG_CLAUDE_MEMORY_DIR",
+        "PG_CODEX_DIR",
+        "PG_OMP_DIR",
+    ] {
         if let Some(dir) = env::var_os(env_key).filter(|v| !v.is_empty()) {
             if let Ok(c) = PathBuf::from(dir).canonicalize() {
                 allowed_roots.push(c);
@@ -539,13 +544,25 @@ fn is_allowed_external_bridge_path(raw_p: &Path) -> Result<PathBuf, VaultError> 
         return Ok(canon);
     }
 
-    let is_known_harness_subpath = canon_posix.contains("/.gemini/antigravity/brain/")
-        || canon_posix.contains("/.claude/")
-        || canon_posix.contains("/.codex/")
-        || canon_posix.contains("/.omp/");
-    if is_known_harness_subpath {
-        return Ok(canon);
+    if let Some(home) = env::var_os("HOME")
+        .or_else(|| env::var_os("USERPROFILE"))
+        .filter(|v| !v.is_empty())
+    {
+        let home_p = PathBuf::from(home);
+        for rel in [
+            ".gemini/antigravity/brain",
+            ".claude",
+            ".codex",
+            ".omp",
+        ] {
+            if let Ok(c) = home_p.join(rel).canonicalize() {
+                if canon.starts_with(&c) {
+                    return Ok(canon);
+                }
+            }
+        }
     }
+    let _ = canon_posix;
 
     Err(VaultError::PathEscape(format!(
         "external native_artifact_path outside repo_jail and harness dirs rejected: {}",

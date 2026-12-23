@@ -16,7 +16,7 @@ pub use analytics::{
 
 pub use compare::{compare_overlays, GraphDiff, ModifiedNode};
 pub use delta::{
-    compute_nongit_delta, detect_git_delta, materialize_delta_overlay_with,
+    compute_nongit_delta, detect_git_delta, materialize_delta_overlay_with, open_coordinator_lock,
     with_coordinator_lock, DeltaMaterializeReport, GitDelta, DELTA_BUDGET_BYTES,
 };
 pub use manifest::{

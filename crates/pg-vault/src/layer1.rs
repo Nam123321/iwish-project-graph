@@ -2,11 +2,11 @@ use crate::patterns::CodeRefSnapshot;
 use crate::portable::{cap_write_time_text, ensure_idpi_fence, WRITE_TIME_CAPSULE_MAX_CHARS};
 use crate::provenance::{scrub_and_cap_text, ProvenanceEnvelope, MAX_INLINE_TEXT_CHARS};
 use crate::VaultError;
-use pg_core::{redact_secrets_and_paths, sha256_hex, WorkspaceJail};
+use pg_core::{is_hardlinked_regular_file, redact_secrets_and_paths, sha256_hex, WorkspaceJail};
 use serde::{Deserialize, Serialize};
-use std::collections::HashSet;
+use std::collections::{BTreeSet, HashSet};
 use std::fs::{self, File, OpenOptions};
-use std::io::{ErrorKind, Write};
+use std::io::{ErrorKind, Read, Write};
 use std::path::{Component, Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -163,15 +163,167 @@ impl SessionCapsule {
     }
 }
 
-/// Active path lease recorded in `vault-sessions.json`.
+fn default_lease_ttl_secs() -> u64 {
+    crate::events::DEFAULT_LEASE_TTL_SECS
+}
+
+/// Active path/symbol TTL lease recorded in `vault-sessions.json` (`[@entity:SymbolLease]`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PathClaim {
     pub harness_id: String,
     pub session_id: String,
     #[serde(default)]
     pub worktree_id: String,
+    #[serde(default)]
     pub paths: Vec<String>,
+    #[serde(default)]
+    pub symbols: Vec<String>,
+    #[serde(default = "default_lease_ttl_secs")]
+    pub ttl_secs: u64,
+    #[serde(default)]
+    pub expires_at: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub owner_pid: Option<u32>,
     pub claimed_at: String,
+}
+
+/// Cross-session 1-hop blast-radius overlap warning computed against active symbol leases.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BlastRadiusWarning {
+    pub other_harness: String,
+    pub other_session: String,
+    pub other_worktree: String,
+    pub overlap_kind: String,
+    pub source_symbol: String,
+    pub target_symbol: String,
+    pub edge_type: String,
+    pub summary: String,
+}
+
+fn is_claim_expired(claim: &PathClaim, now_epoch: u64) -> bool {
+    if claim.expires_at.trim().is_empty() {
+        // Legacy pre-E12 claims without expires_at are bounded by claimed_at + MAX_LEASE_TTL_SECS.
+        return match crate::events::parse_rfc3339_epoch_secs(&claim.claimed_at) {
+            Some(claimed_epoch) => {
+                claimed_epoch.saturating_add(crate::events::MAX_LEASE_TTL_SECS) <= now_epoch
+            }
+            None => true,
+        };
+    }
+    match crate::events::parse_rfc3339_epoch_secs(&claim.expires_at) {
+        Some(exp) => exp <= now_epoch,
+        None => true,
+    }
+}
+
+fn resolve_claim_expires_at(
+    now_epoch: u64,
+    ttl_secs: u64,
+    explicit_expires: &str,
+) -> Result<String, VaultError> {
+    let max_exp = now_epoch.saturating_add(crate::events::MAX_LEASE_TTL_SECS);
+    if !explicit_expires.trim().is_empty() {
+        let parsed = crate::events::parse_rfc3339_epoch_secs(explicit_expires).ok_or_else(|| {
+            VaultError::InvalidFormat(format!("invalid RFC3339 expires_at: {explicit_expires}"))
+        })?;
+        let clamped = parsed.clamp(now_epoch, max_exp);
+        return Ok(crate::events::format_epoch_secs_rfc3339(clamped));
+    }
+    Ok(crate::events::format_epoch_secs_rfc3339(
+        now_epoch.saturating_add(ttl_secs).min(max_exp),
+    ))
+}
+
+/// Pure, acyclic overlap detector comparing `touched_symbols` and their graph neighbors
+/// (`(source_qn, neighbor_qn, edge_type)`) against another session's active leases.
+pub fn detect_lease_blast_radius_overlaps(
+    active_claims: &[PathClaim],
+    actor_harness: &str,
+    actor_session: &str,
+    touched_symbols: &[String],
+    neighbor_map: &[(String, String, String)],
+) -> Vec<BlastRadiusWarning> {
+    let now = crate::events::now_epoch_secs();
+    let actor_syms: HashSet<&str> = touched_symbols
+        .iter()
+        .map(|s| s.trim())
+        .filter(|s| !s.is_empty())
+        .collect();
+    let mut warnings = Vec::new();
+    let mut seen: HashSet<(String, String, String, String)> = HashSet::new();
+
+    for claim in active_claims {
+        if is_claim_expired(claim, now) {
+            continue;
+        }
+        if claim.harness_id == actor_harness && claim.session_id == actor_session {
+            continue;
+        }
+        let held_syms: HashSet<&str> = claim
+            .symbols
+            .iter()
+            .map(|s| s.trim())
+            .filter(|s| !s.is_empty())
+            .collect();
+        if held_syms.is_empty() {
+            continue;
+        }
+
+        for sym in &actor_syms {
+            if held_syms.contains(sym) {
+                let key = (
+                    claim.harness_id.clone(),
+                    claim.session_id.clone(),
+                    (*sym).to_string(),
+                    (*sym).to_string(),
+                );
+                if seen.insert(key) {
+                    warnings.push(BlastRadiusWarning {
+                        other_harness: claim.harness_id.clone(),
+                        other_session: claim.session_id.clone(),
+                        other_worktree: claim.worktree_id.clone(),
+                        overlap_kind: "shared_symbol".to_string(),
+                        source_symbol: (*sym).to_string(),
+                        target_symbol: (*sym).to_string(),
+                        edge_type: "EXACT".to_string(),
+                        summary: format!(
+                            "symbol `{sym}` overlaps active lease held by {}/{}",
+                            claim.harness_id, claim.session_id
+                        ),
+                    });
+                }
+            }
+        }
+
+        for (src, nbr, edge_type) in neighbor_map {
+            let s_trim = src.trim();
+            let n_trim = nbr.trim();
+            if actor_syms.contains(s_trim) && held_syms.contains(n_trim) {
+                let key = (
+                    claim.harness_id.clone(),
+                    claim.session_id.clone(),
+                    s_trim.to_string(),
+                    n_trim.to_string(),
+                );
+                if seen.insert(key) {
+                    warnings.push(BlastRadiusWarning {
+                        other_harness: claim.harness_id.clone(),
+                        other_session: claim.session_id.clone(),
+                        other_worktree: claim.worktree_id.clone(),
+                        overlap_kind: "1hop_neighbor".to_string(),
+                        source_symbol: s_trim.to_string(),
+                        target_symbol: n_trim.to_string(),
+                        edge_type: edge_type.clone(),
+                        summary: format!(
+                            "`{s_trim}` --{edge_type}--> `{n_trim}` overlaps active lease held by {}/{}",
+                            claim.harness_id, claim.session_id
+                        ),
+                    });
+                }
+            }
+        }
+    }
+    warnings
 }
 
 /// Root document stored in `vault-sessions.json`.
@@ -220,6 +372,16 @@ pub struct HandoffRecord {
     pub from_session: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub to_harness: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub to_session: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub correlation_id: Option<String>,
+    #[serde(default)]
+    pub hop_count: u8,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub idempotency_key: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub result_capsule_id: Option<String>,
     #[serde(default)]
     pub branch: String,
     #[serde(default)]
@@ -245,7 +407,46 @@ impl HandoffRecord {
             handoff_id: self.handoff_id.clone(),
             from_harness: self.from_harness.clone(),
             from_session: self.from_session.clone(),
-            to_harness: self.to_harness.clone(),
+            to_harness: self
+                .to_harness
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(ToString::to_string),
+            to_session: self
+                .to_session
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(ToString::to_string),
+            correlation_id: self
+                .correlation_id
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(redact_secrets_and_paths),
+            hop_count: self.hop_count,
+            idempotency_key: self
+                .idempotency_key
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(|k| {
+                    let is_digest = k
+                        .strip_prefix("sha256:")
+                        .is_some_and(|hex| hex.len() == 64 && hex.bytes().all(|b| b.is_ascii_hexdigit()));
+                    if is_digest {
+                        k.to_string()
+                    } else {
+                        format!("sha256:{}", sha256_hex(k.as_bytes()))
+                    }
+                }),
+            result_capsule_id: self
+                .result_capsule_id
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(redact_secrets_and_paths),
             branch: redact_secrets_and_paths(&self.branch),
             worktree_id: redact_secrets_and_paths(&self.worktree_id),
             story_id: redact_secrets_and_paths(&self.story_id),
@@ -331,7 +532,11 @@ fn validate_claim_path(raw: &str) -> Result<String, VaultError> {
     }
     let normalized = raw.replace('\\', "/");
     let p = Path::new(&normalized);
-    if p.is_absolute() {
+    if p.is_absolute()
+        || (normalized.len() >= 2
+            && normalized.as_bytes()[0].is_ascii_alphabetic()
+            && normalized.as_bytes()[1] == b':')
+    {
         return Err(VaultError::PathEscape(raw.to_string()));
     }
     let mut parts: Vec<String> = Vec::new();
@@ -452,6 +657,13 @@ pub(crate) fn acquire_vault_lock(jail: &WorkspaceJail) -> Result<File, VaultErro
             .custom_flags(pg_core::portable_io::unix_o_nofollow_flag());
     }
     let lock_file = opts.open(&lock_path)?;
+    let lock_meta = lock_file.metadata()?;
+    if !lock_meta.is_file() || is_hardlinked_regular_file(&lock_meta) {
+        return Err(VaultError::PathEscape(format!(
+            "refusing to lock non-regular or hardlinked file: {}",
+            lock_path.display()
+        )));
+    }
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
@@ -459,6 +671,27 @@ pub(crate) fn acquire_vault_lock(jail: &WorkspaceJail) -> Result<File, VaultErro
     }
     lock_file.lock()?;
     Ok(lock_file)
+}
+
+fn read_regular_nofollow_text(path: &Path) -> Result<String, VaultError> {
+    let mut opts = OpenOptions::new();
+    opts.read(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        opts.custom_flags(pg_core::portable_io::unix_o_nofollow_flag());
+    }
+    let mut file = opts.open(path)?;
+    let fmeta = file.metadata()?;
+    if !fmeta.is_file() || is_hardlinked_regular_file(&fmeta) {
+        return Err(VaultError::PathEscape(format!(
+            "refusing to read non-regular or hardlinked file: {}",
+            path.display()
+        )));
+    }
+    let mut text = String::new();
+    file.read_to_string(&mut text)?;
+    Ok(text)
 }
 
 pub(crate) fn atomic_write_bytes(target_path: &Path, bytes: &[u8]) -> Result<(), VaultError> {
@@ -517,6 +750,12 @@ pub(crate) fn atomic_write_bytes(target_path: &Path, bytes: &[u8]) -> Result<(),
     if let Err(err) = fs::rename(&tmp_path, target_path) {
         let _ = fs::remove_file(&tmp_path);
         return Err(VaultError::Io(err));
+    }
+    #[cfg(unix)]
+    {
+        if let Ok(dir) = File::open(parent) {
+            let _ = dir.sync_all();
+        }
     }
     Ok(())
 }
@@ -635,7 +874,7 @@ pub fn read_session_capsule(
             "session {harness_id}/{session_id}"
         )));
     }
-    let raw = fs::read_to_string(&target)?;
+    let raw = read_regular_nofollow_text(&target)?;
     let mut capsule = parse_session_capsule_md(&raw)?;
     capsule.summary = scrub_and_cap_text(&capsule.summary, MAX_INLINE_TEXT_CHARS);
     capsule.body = scrub_and_cap_text(&capsule.body, MAX_INLINE_TEXT_CHARS);
@@ -656,27 +895,46 @@ fn read_sessions_state_locked(jail: &WorkspaceJail) -> Result<VaultSessionsState
     if !path.exists() {
         return Ok(VaultSessionsState::default());
     }
-    let text = fs::read_to_string(&path)?;
+    let text = read_regular_nofollow_text(&path)?;
     if text.trim().is_empty() {
         return Ok(VaultSessionsState::default());
     }
     Ok(serde_json::from_str(&text)?)
 }
 
-/// Reads current active path claims from `vault-sessions.json`.
+/// Reads current active (non-expired) path/symbol claims from `vault-sessions.json`.
 pub fn read_vault_sessions(vault_root: &Path) -> Result<VaultSessionsState, VaultError> {
     let Some(jail) = open_existing_vault_root(vault_root)? else {
         return Ok(VaultSessionsState::default());
     };
-    read_sessions_state_locked(&jail)
+    let mut state = read_sessions_state_locked(&jail)?;
+    let now = crate::events::now_epoch_secs();
+    state.claims.retain(|c| !is_claim_expired(c, now));
+    Ok(state)
 }
 
-/// Claims repo-relative paths in `vault-sessions.json` under exclusive `File::lock()`,
-/// failing with `VaultError::Conflict` if another session holds an overlapping path.
+/// Claims repo-relative paths and/or qualified symbols in `vault-sessions.json` under exclusive
+/// `File::lock()`, lazily pruning expired ghost leases and rejecting exact overlaps with
+/// `VaultError::Conflict`.
 pub fn claim_paths(
     vault_root: &Path,
     claim: &PathClaim,
 ) -> Result<VaultSessionsState, VaultError> {
+    let (state, _) = claim_paths_and_detect_overlaps(vault_root, claim, &[], "", "", "")?;
+    Ok(state)
+}
+
+/// Atomically claims paths/symbols, computes 1-hop blast-radius overlap warnings against prior
+/// active leases, persists `vault-sessions.json`, and emits `LeaseClaimed` + optional
+/// `BlastRadiusHit` events all inside a single exclusive `.vault.lock`.
+pub fn claim_paths_and_detect_overlaps(
+    vault_root: &Path,
+    claim: &PathClaim,
+    neighbor_map: &[(String, String, String)],
+    repo_id: &str,
+    branch: &str,
+    git_sha: &str,
+) -> Result<(VaultSessionsState, Vec<BlastRadiusWarning>), VaultError> {
     validate_safe_id("harness_id", &claim.harness_id)?;
     validate_safe_id("session_id", &claim.session_id)?;
 
@@ -684,12 +942,34 @@ pub fn claim_paths(
     for p in &claim.paths {
         clean_paths.push(validate_claim_path(p)?);
     }
+    let clean_symbols: Vec<String> = claim
+        .symbols
+        .iter()
+        .map(|s| redact_secrets_and_paths(s.trim()))
+        .filter(|s| !s.is_empty())
+        .collect();
+    if clean_paths.is_empty() && clean_symbols.is_empty() {
+        return Err(VaultError::InvalidFormat(
+            "claim requires at least one path or symbol".into(),
+        ));
+    }
+    let eff_ttl = crate::events::clamp_lease_ttl(claim.ttl_secs);
+    let now = crate::events::now_epoch_secs();
+    let clean_claimed_at = if claim.claimed_at.trim().is_empty() {
+        crate::events::format_epoch_secs_rfc3339(now)
+    } else {
+        redact_secrets_and_paths(&claim.claimed_at)
+    };
+    let eff_expires_at = resolve_claim_expires_at(now, eff_ttl, &claim.expires_at)?;
 
     let jail = ensure_vault_root(vault_root)?;
     let _lock = acquire_vault_lock(&jail)?;
 
     let mut state = read_sessions_state_locked(&jail)?;
-    let requested: HashSet<&str> = clean_paths.iter().map(String::as_str).collect();
+    state.claims.retain(|c| !is_claim_expired(c, now));
+
+    let requested_paths: HashSet<&str> = clean_paths.iter().map(String::as_str).collect();
+    let requested_syms: HashSet<&str> = clean_symbols.iter().map(String::as_str).collect();
 
     for existing in &state.claims {
         let same_owner =
@@ -698,49 +978,151 @@ pub fn claim_paths(
             continue;
         }
         for held in &existing.paths {
-            if requested.contains(held.as_str()) {
+            if requested_paths.contains(held.as_str()) {
                 return Err(VaultError::Conflict(format!(
                     "path {held} already claimed by {}/{}",
                     existing.harness_id, existing.session_id
                 )));
             }
         }
+        for held_sym in &existing.symbols {
+            if requested_syms.contains(held_sym.as_str()) {
+                return Err(VaultError::Conflict(format!(
+                    "symbol {held_sym} already claimed by {}/{}",
+                    existing.harness_id, existing.session_id
+                )));
+            }
+        }
     }
+
+    let warnings = if !clean_symbols.is_empty() && !neighbor_map.is_empty() {
+        detect_lease_blast_radius_overlaps(
+            &state.claims,
+            &claim.harness_id,
+            &claim.session_id,
+            &clean_symbols,
+            neighbor_map,
+        )
+    } else {
+        Vec::new()
+    };
 
     if let Some(entry) = state
         .claims
         .iter_mut()
         .find(|c| c.harness_id == claim.harness_id && c.session_id == claim.session_id)
     {
-        for p in clean_paths {
-            if !entry.paths.contains(&p) {
-                entry.paths.push(p);
+        for p in &clean_paths {
+            if !entry.paths.contains(p) {
+                entry.paths.push(p.clone());
+            }
+        }
+        for sym in &clean_symbols {
+            if !entry.symbols.contains(sym) {
+                entry.symbols.push(sym.clone());
             }
         }
         entry.worktree_id = redact_secrets_and_paths(&claim.worktree_id);
-        entry.claimed_at = redact_secrets_and_paths(&claim.claimed_at);
+        entry.ttl_secs = eff_ttl;
+        entry.expires_at = eff_expires_at.clone();
+        entry.owner_pid = claim.owner_pid.or(entry.owner_pid);
+        entry.claimed_at = clean_claimed_at.clone();
     } else {
         state.claims.push(PathClaim {
             harness_id: claim.harness_id.clone(),
             session_id: claim.session_id.clone(),
             worktree_id: redact_secrets_and_paths(&claim.worktree_id),
-            paths: clean_paths,
-            claimed_at: redact_secrets_and_paths(&claim.claimed_at),
+            paths: clean_paths.clone(),
+            symbols: clean_symbols.clone(),
+            ttl_secs: eff_ttl,
+            expires_at: eff_expires_at.clone(),
+            owner_pid: claim.owner_pid,
+            claimed_at: clean_claimed_at.clone(),
         });
     }
 
     let target = ensure_no_symlink_child(&jail, Path::new("vault-sessions.json"))?;
     let json = serde_json::to_string_pretty(&state)?;
     atomic_write_bytes(&target, format!("{json}\n").as_bytes())?;
-    Ok(state)
+
+    let _ = crate::events::append_coordination_event_locked(
+        &jail,
+        &crate::events::NewGraphEvent {
+            kind: crate::events::GraphEventKind::LeaseClaimed,
+            repo_id: repo_id.to_string(),
+            harness_id: claim.harness_id.clone(),
+            session_id: claim.session_id.clone(),
+            worktree_id: claim.worktree_id.clone(),
+            branch: branch.to_string(),
+            git_sha: git_sha.to_string(),
+            correlation_id: format!("lease:{}:{}", claim.harness_id, claim.session_id),
+            hop_count: 0,
+            idempotency_key: None,
+            summary: format!(
+                "claimed {} path(s), {} symbol(s) (ttl={}s, expires={})",
+                clean_paths.len(),
+                clean_symbols.len(),
+                eff_ttl,
+                eff_expires_at
+            ),
+            touched_files: clean_paths.clone(),
+            touched_symbols: clean_symbols.clone(),
+            impacted_sessions: Vec::new(),
+            related_id: None,
+            created_at: clean_claimed_at.clone(),
+        },
+    )?;
+
+    if !warnings.is_empty() {
+        let impacted: Vec<String> = warnings
+            .iter()
+            .map(|w| format!("{}/{}", w.other_harness, w.other_session))
+            .collect::<BTreeSet<_>>()
+            .into_iter()
+            .collect();
+        let _ = crate::events::append_coordination_event_locked(
+            &jail,
+            &crate::events::NewGraphEvent {
+                kind: crate::events::GraphEventKind::BlastRadiusHit,
+                repo_id: repo_id.to_string(),
+                harness_id: claim.harness_id.clone(),
+                session_id: claim.session_id.clone(),
+                worktree_id: claim.worktree_id.clone(),
+                branch: branch.to_string(),
+                git_sha: git_sha.to_string(),
+                correlation_id: format!("lease:{}:{}", claim.harness_id, claim.session_id),
+                hop_count: 1,
+                idempotency_key: None,
+                summary: warnings[0].summary.clone(),
+                touched_files: clean_paths,
+                touched_symbols: clean_symbols,
+                impacted_sessions: impacted,
+                related_id: None,
+                created_at: clean_claimed_at,
+            },
+        )?;
+    }
+
+    Ok((state, warnings))
 }
 
-/// Releases either specific `paths` or all paths (`paths = None`) held by `(harness_id, session_id)`.
+/// Releases either specific `paths` or all claims (`paths = None`) held by `(harness_id, session_id)`.
 pub fn release_paths(
     vault_root: &Path,
     harness_id: &str,
     session_id: &str,
     paths: Option<&[String]>,
+) -> Result<VaultSessionsState, VaultError> {
+    release_lease(vault_root, harness_id, session_id, paths, None)
+}
+
+/// Releases specific `paths` and/or `symbols`, or all leases when both filters are `None`.
+pub fn release_lease(
+    vault_root: &Path,
+    harness_id: &str,
+    session_id: &str,
+    paths: Option<&[String]>,
+    symbols: Option<&[String]>,
 ) -> Result<VaultSessionsState, VaultError> {
     validate_safe_id("harness_id", harness_id)?;
     validate_safe_id("session_id", session_id)?;
@@ -749,29 +1131,99 @@ pub fn release_paths(
     let _lock = acquire_vault_lock(&jail)?;
 
     let mut state = read_sessions_state_locked(&jail)?;
-    match paths {
-        None => {
-            state
-                .claims
-                .retain(|c| !(c.harness_id == harness_id && c.session_id == session_id));
-        }
-        Some(to_remove) => {
-            let mut normalized_remove = HashSet::new();
+    let now = crate::events::now_epoch_secs();
+    state.claims.retain(|c| !is_claim_expired(c, now));
+
+    let mut released_paths = Vec::new();
+    let mut released_symbols = Vec::new();
+    let mut removed_any = false;
+    if paths.is_none() && symbols.is_none() {
+        let before = state.claims.len();
+        state
+            .claims
+            .retain(|c| !(c.harness_id == harness_id && c.session_id == session_id));
+        removed_any = state.claims.len() != before;
+    } else {
+        let mut normalized_paths = HashSet::new();
+        if let Some(to_remove) = paths {
             for p in to_remove {
-                normalized_remove.insert(validate_claim_path(p)?);
+                let norm = validate_claim_path(p)?;
+                released_paths.push(norm.clone());
+                normalized_paths.insert(norm);
             }
-            for entry in &mut state.claims {
-                if entry.harness_id == harness_id && entry.session_id == session_id {
-                    entry.paths.retain(|p| !normalized_remove.contains(p));
+        }
+        let mut normalized_syms = HashSet::new();
+        if let Some(to_remove_syms) = symbols {
+            for s in to_remove_syms {
+                let norm = redact_secrets_and_paths(s.trim());
+                if !norm.is_empty() {
+                    released_symbols.push(norm.clone());
+                    normalized_syms.insert(norm);
                 }
             }
-            state.claims.retain(|c| !c.paths.is_empty());
         }
+        for entry in &mut state.claims {
+            if entry.harness_id == harness_id && entry.session_id == session_id {
+                if !normalized_paths.is_empty() {
+                    let b = entry.paths.len();
+                    entry.paths.retain(|p| !normalized_paths.contains(p));
+                    if entry.paths.len() != b {
+                        removed_any = true;
+                    }
+                }
+                if !normalized_syms.is_empty() {
+                    let b = entry.symbols.len();
+                    entry.symbols.retain(|s| !normalized_syms.contains(s));
+                    if entry.symbols.len() != b {
+                        removed_any = true;
+                    }
+                }
+            }
+        }
+        state
+            .claims
+            .retain(|c| !c.paths.is_empty() || !c.symbols.is_empty());
+    }
+
+    if !removed_any {
+        return Ok(state);
     }
 
     let target = ensure_no_symlink_child(&jail, Path::new("vault-sessions.json"))?;
     let json = serde_json::to_string_pretty(&state)?;
     atomic_write_bytes(&target, format!("{json}\n").as_bytes())?;
+
+    let summary = if paths.is_none() && symbols.is_none() {
+        format!("released all leases for {harness_id}/{session_id}")
+    } else {
+        format!(
+            "released {} path(s), {} symbol(s)",
+            released_paths.len(),
+            released_symbols.len()
+        )
+    };
+    let _ = crate::events::append_coordination_event_locked(
+        &jail,
+        &crate::events::NewGraphEvent {
+            kind: crate::events::GraphEventKind::LeaseReleased,
+            repo_id: String::new(),
+            harness_id: harness_id.to_string(),
+            session_id: session_id.to_string(),
+            worktree_id: String::new(),
+            branch: String::new(),
+            git_sha: String::new(),
+            correlation_id: format!("lease:{harness_id}:{session_id}"),
+            hop_count: 0,
+            idempotency_key: None,
+            summary,
+            touched_files: released_paths,
+            touched_symbols: released_symbols,
+            impacted_sessions: Vec::new(),
+            related_id: None,
+            created_at: crate::events::format_epoch_secs_rfc3339(now),
+        },
+    )?;
+
     Ok(state)
 }
 
@@ -783,7 +1235,7 @@ pub(crate) fn read_jsonl<T: for<'de> Deserialize<'de>>(
     if !path.exists() {
         return Ok(Vec::new());
     }
-    let content = fs::read_to_string(&path)?;
+    let content = read_regular_nofollow_text(&path)?;
     let mut items = Vec::new();
     for line in content.lines() {
         let trimmed = line.trim();
@@ -923,8 +1375,9 @@ pub fn read_vault_sessions_enveloped(
     ))
 }
 
-/// Enqueues a new `Open` handoff into `handoff-queue.jsonl` and appends a redacted
-/// audit event to `timeline.jsonl` under exclusive `File::lock()`.
+/// Enqueues a new `Open` handoff into `handoff-queue.jsonl` (enforcing `hop_count <= 2` and
+/// optional `idempotency_key` deduplication), appends to `timeline.jsonl`, and emits a typed
+/// `GraphEventKind::HandoffOpen` event into `events.jsonl` under exclusive `File::lock()`.
 pub fn enqueue_handoff(
     vault_root: &Path,
     handoff: &HandoffRecord,
@@ -932,6 +1385,13 @@ pub fn enqueue_handoff(
     validate_safe_id("handoff_id", &handoff.handoff_id)?;
     validate_safe_id("from_harness", &handoff.from_harness)?;
     validate_safe_id("from_session", &handoff.from_session)?;
+    if let Some(th) = handoff.to_harness.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+        validate_safe_id("to_harness", th)?;
+    }
+    if let Some(ts) = handoff.to_session.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+        validate_safe_id("to_session", ts)?;
+    }
+    crate::events::enforce_hop_limit(handoff.hop_count)?;
     if handoff.status != HandoffStatus::Open {
         return Err(VaultError::InvalidTransition {
             from: "none".to_string(),
@@ -943,6 +1403,29 @@ pub fn enqueue_handoff(
     let _lock = acquire_vault_lock(&jail)?;
 
     let mut queue: Vec<HandoffRecord> = read_jsonl(&jail, "handoff-queue.jsonl")?;
+    let mut clean = handoff.to_redacted();
+
+    if let Some(ref idem_key) = clean.idempotency_key {
+        if let Some(existing) = queue.iter().find(|h| {
+            h.from_harness == clean.from_harness
+                && h.from_session == clean.from_session
+                && h.idempotency_key.as_deref() == Some(idem_key.as_str())
+        }) {
+            return Ok(existing.clone());
+        }
+    }
+    if let Some(ref corr) = clean.correlation_id {
+        if let Some(max_prior_hop) = queue
+            .iter()
+            .filter(|h| h.correlation_id.as_deref() == Some(corr.as_str()))
+            .map(|h| h.hop_count)
+            .max()
+        {
+            let derived = max_prior_hop.saturating_add(1);
+            clean.hop_count = clean.hop_count.max(derived);
+            crate::events::enforce_hop_limit(clean.hop_count)?;
+        }
+    }
     if queue.iter().any(|h| h.handoff_id == handoff.handoff_id) {
         return Err(VaultError::Conflict(format!(
             "duplicate handoff_id: {}",
@@ -950,7 +1433,6 @@ pub fn enqueue_handoff(
         )));
     }
 
-    let clean = handoff.to_redacted();
     queue.push(clean.clone());
     write_jsonl(&jail, "handoff-queue.jsonl", &queue)?;
 
@@ -967,11 +1449,46 @@ pub fn enqueue_handoff(
         },
     )?;
 
+    let _ = crate::events::append_coordination_event_locked(
+        &jail,
+        &crate::events::NewGraphEvent {
+            kind: crate::events::GraphEventKind::HandoffOpen,
+            repo_id: String::new(),
+            harness_id: clean.from_harness.clone(),
+            session_id: clean.from_session.clone(),
+            worktree_id: clean.worktree_id.clone(),
+            branch: clean.branch.clone(),
+            git_sha: String::new(),
+            correlation_id: clean
+                .correlation_id
+                .clone()
+                .unwrap_or_else(|| format!("handoff:{}", clean.handoff_id)),
+            hop_count: clean.hop_count,
+            idempotency_key: clean
+                .idempotency_key
+                .as_ref()
+                .map(|k| format!("handoff-open:{k}")),
+            summary: format!("{}: {}", clean.title, clean.summary),
+            touched_files: clean.touched_files.clone(),
+            touched_symbols: clean.touched_symbols.clone(),
+            impacted_sessions: clean
+                .to_harness
+                .as_deref()
+                .map(|th| match clean.to_session.as_deref() {
+                    Some(ts) => vec![format!("{th}/{ts}")],
+                    None => vec![th.to_string()],
+                })
+                .unwrap_or_default(),
+            related_id: Some(clean.handoff_id.clone()),
+            created_at: clean.created_at.clone(),
+        },
+    )?;
+
     Ok(clean)
 }
 
 /// Transitions a handoff along `open -> accepted -> completed | archived` (or `completed -> archived`)
-/// in `handoff-queue.jsonl` and appends a redacted event to `timeline.jsonl`.
+/// in `handoff-queue.jsonl` and appends redacted events to `timeline.jsonl` and `events.jsonl`.
 pub fn transition_handoff(
     vault_root: &Path,
     handoff_id: &str,
@@ -979,6 +1496,27 @@ pub fn transition_handoff(
     actor_harness: &str,
     actor_session: &str,
     updated_at: &str,
+) -> Result<HandoffRecord, VaultError> {
+    transition_handoff_with_result(
+        vault_root,
+        handoff_id,
+        next_status,
+        actor_harness,
+        actor_session,
+        updated_at,
+        None,
+    )
+}
+
+/// Same as `transition_handoff`, additionally linking an optional `result_capsule_id`.
+pub fn transition_handoff_with_result(
+    vault_root: &Path,
+    handoff_id: &str,
+    next_status: HandoffStatus,
+    actor_harness: &str,
+    actor_session: &str,
+    updated_at: &str,
+    result_capsule_id: Option<&str>,
 ) -> Result<HandoffRecord, VaultError> {
     validate_safe_id("handoff_id", handoff_id)?;
     validate_safe_id("actor_harness", actor_harness)?;
@@ -1000,9 +1538,38 @@ pub fn transition_handoff(
             to: next_status.as_str().to_string(),
         });
     }
+    crate::events::enforce_hop_limit(queue[idx].hop_count)?;
+
+    if queue[idx].to_harness.is_some() || queue[idx].to_session.is_some() {
+        let is_sender = queue[idx].from_harness == actor_harness
+            && queue[idx].from_session == actor_session;
+        let matches_target_harness = queue[idx]
+            .to_harness
+            .as_deref()
+            .is_none_or(|th| th == actor_harness);
+        let matches_target_session = queue[idx]
+            .to_session
+            .as_deref()
+            .is_none_or(|ts| ts == actor_session);
+        let allowed = match next_status {
+            HandoffStatus::Archived => is_sender || (matches_target_harness && matches_target_session),
+            _ => matches_target_harness && matches_target_session,
+        };
+        if !allowed {
+            return Err(VaultError::Conflict(format!(
+                "handoff {handoff_id} is targeted to {}/{} and cannot be transitioned to {} by {actor_harness}/{actor_session}",
+                queue[idx].to_harness.as_deref().unwrap_or("*"),
+                queue[idx].to_session.as_deref().unwrap_or("*"),
+                next_status.as_str()
+            )));
+        }
+    }
 
     queue[idx].status = next_status;
     queue[idx].updated_at = redact_secrets_and_paths(updated_at);
+    if let Some(rcid) = result_capsule_id.map(str::trim).filter(|s| !s.is_empty()) {
+        queue[idx].result_capsule_id = Some(redact_secrets_and_paths(rcid));
+    }
     let updated = queue[idx].clone();
     write_jsonl(&jail, "handoff-queue.jsonl", &queue)?;
 
@@ -1021,6 +1588,45 @@ pub fn transition_handoff(
                 updated.title
             ),
             timestamp: updated.updated_at.clone(),
+        },
+    )?;
+
+    let ev_kind = match next_status {
+        HandoffStatus::Open => crate::events::GraphEventKind::HandoffOpen,
+        HandoffStatus::Accepted => crate::events::GraphEventKind::HandoffAccepted,
+        HandoffStatus::Completed => crate::events::GraphEventKind::HandoffCompleted,
+        HandoffStatus::Archived => crate::events::GraphEventKind::HandoffArchived,
+    };
+    let _ = crate::events::append_coordination_event_locked(
+        &jail,
+        &crate::events::NewGraphEvent {
+            kind: ev_kind,
+            repo_id: String::new(),
+            harness_id: actor_harness.to_string(),
+            session_id: actor_session.to_string(),
+            worktree_id: updated.worktree_id.clone(),
+            branch: updated.branch.clone(),
+            git_sha: String::new(),
+            correlation_id: updated
+                .correlation_id
+                .clone()
+                .unwrap_or_else(|| format!("handoff:{}", updated.handoff_id)),
+            hop_count: updated.hop_count,
+            idempotency_key: Some(format!("handoff-trans:{}:{}", updated.handoff_id, next_status.as_str())),
+            summary: format!(
+                "{} -> {} ({})",
+                current.as_str(),
+                next_status.as_str(),
+                updated.title
+            ),
+            touched_files: updated.touched_files.clone(),
+            touched_symbols: updated.touched_symbols.clone(),
+            impacted_sessions: vec![format!("{}/{}", updated.from_harness, updated.from_session)],
+            related_id: updated
+                .result_capsule_id
+                .clone()
+                .or_else(|| Some(updated.handoff_id.clone())),
+            created_at: updated.updated_at.clone(),
         },
     )?;
 

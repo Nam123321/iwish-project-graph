@@ -94,7 +94,7 @@ impl GraphReader {
                 Connection::open_with_flags(uri, flags)?
             }
         };
-        conn.execute_batch("PRAGMA query_only = ON;")?;
+        conn.execute_batch("PRAGMA busy_timeout = 5000; PRAGMA query_only = ON;")?;
         let has_fts_segments = conn
             .prepare("PRAGMA table_info(nodes_fts)")
             .and_then(|mut stmt| {

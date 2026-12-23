@@ -1,19 +1,19 @@
 {
   "schema_version": "2.0",
   "qa_schema_version": "2.9",
-  "receipt_id": "rcpt-qa-E11-S04",
-  "run_id": "qa-E11-S04-20261223T031635Z",
+  "receipt_id": "rcpt-qa-E12-S04",
+  "run_id": "qa-E12-S04-20261223T131406Z",
   "flow_id": "ship-verify",
   "node_id": "qa_decision_pr_gate_and_ssot_closeout",
-  "target_id": "E11-S04",
+  "target_id": "E12-S04",
   "portal_id": "none",
-  "story_file": "specs/epics/E11/stories/E11-S04/story.md",
+  "story_file": "specs/epics/E12/stories/E12-S04/story.md",
   "story_portal_id": "",
   "ui_verification_bypassed": false,
   "mode": "non_ui_headless_bypass",
   "live_e2e_mode": "NON_UI_HEADLESS",
   "backend_provenance_status": "VERIFIED",
-  "generated_at": "2026-12-23T03:16:35Z",
+  "generated_at": "2026-12-23T13:14:06Z",
   "status": "PASSED",
   "passed": true,
   "gates": {
@@ -25,8 +25,8 @@
   },
   "failures": [],
   "artifacts_count": 0,
-  "media_manifest": ".iwish/state/qa-evidence/E11-S04/media-manifest.json",
-  "media_manifest_sha256": "af99928910f554dad74deec4b5a180401b6244da64e6b3a2388fa11b2e31c34a",
+  "media_manifest": ".iwish/state/qa-evidence/E12-S04/media-manifest.json",
+  "media_manifest_sha256": "0ebc6eb167110fde97d45feca97de4bcc3232d6793ac9cdcf3b46efe34c100a7",
   "scope_and_cleanroom": {
     "allowed_write_globs": [
       ".iwish/state/qa-evidence/**",
@@ -38,9 +38,9 @@
     "sentinel_boundaries_checked": [
       "stage_transition"
     ],
-    "current_git_head_sha": "890e3f8b70bec6bb4c938f59dfc0b15ccda9788d"
+    "current_git_head_sha": "f767c18a2d4b82cf878facc595cb27e6a46cb540"
   },
-  "git_sha": "890e3f8b70bec6bb4c938f59dfc0b15ccda9788d",
+  "git_sha": "f767c18a2d4b82cf878facc595cb27e6a46cb540",
   "deterministic_checks": {
     "executed_checks": [
       {
@@ -99,7 +99,7 @@
     "passed": true,
     "reason": "NON_UI_HEADLESS verified (UI live gates skipped).",
     "hitl_trace": "stage_5b_qa_acceptance_bundle",
-    "receipt_sha256": "2b5fe51cb3d46b39982a44f89da6d5e88ac25f809908c1d66e158c548435d951"
+    "receipt_sha256": "21ef22abccb50d8cf2b7b2527d55808e9cf2277d61c537f10e57c4837247fb79"
   },
-  "hmac_sha256": "bbbc16e9551be75b42117bc00bc7c57ddd325b699eb3ed9557b3975e2062f7e5"
+  "hmac_sha256": "3652355ec0ad4912f04a2376f67bb008784ea851a115f1add3174260b3da24c1"
 }

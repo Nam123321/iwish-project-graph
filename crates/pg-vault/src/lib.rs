@@ -2,6 +2,7 @@
 //! (`PG_VAULT_DIR`) with SQLite FTS5 indexing, `vault_links`, and IDPI provenance tagging.
 
 pub mod bridge;
+pub mod events;
 pub mod index;
 pub mod layer1;
 pub mod links;
@@ -16,14 +17,23 @@ pub use bridge::{
     ArtifactBridgeRecord, BridgeRefreshInput, BridgeSyncReport, CheckpointInput, CheckpointOutcome,
     FreshnessItem, FreshnessReport, FreshnessStatus, NativeArtifactPointer,
 };
+pub use events::{
+    append_coordination_event, clamp_lease_ttl, enforce_hop_limit, format_epoch_secs_rfc3339,
+    now_epoch_secs, parse_rfc3339_epoch_secs, read_events_since, read_recent_events,
+    sep3415_event_catalog, EventPollResult, GraphCoordinationEvent, GraphEventKind, NewGraphEvent,
+    DEFAULT_LEASE_TTL_SECS, EVENTS_LOG_FILENAME, MAX_COORDINATION_HOPS, MAX_EVENT_ITEM_CHARS,
+    MAX_EVENT_LIST_ITEMS, MAX_EVENT_LOG_ENTRIES, MAX_EVENT_SUMMARY_CHARS, MAX_LEASE_TTL_SECS,
+    MIN_LEASE_TTL_SECS,
+};
 pub use index::{search_vault, sync_vault_index, VaultSearchFilters, VaultSearchHit, VaultSyncStats};
 pub use layer1::{
-    claim_paths, enqueue_handoff, format_session_capsule_md, list_session_capsules,
-    parse_session_capsule_md, publish_session_capsule, read_handoff, read_handoff_queue,
-    read_handoff_queue_enveloped, read_session_capsule, read_timeline, read_timeline_enveloped,
-    read_vault_sessions, read_vault_sessions_enveloped, release_paths, transition_handoff,
-    validate_safe_id, HandoffRecord, HandoffStatus, PathClaim, SessionCapsule, TimelineEvent,
-    VaultSessionsState,
+    claim_paths, claim_paths_and_detect_overlaps, detect_lease_blast_radius_overlaps,
+    enqueue_handoff, format_session_capsule_md, list_session_capsules, parse_session_capsule_md,
+    publish_session_capsule, read_handoff, read_handoff_queue, read_handoff_queue_enveloped,
+    read_session_capsule, read_timeline, read_timeline_enveloped, read_vault_sessions,
+    read_vault_sessions_enveloped, release_lease, release_paths, transition_handoff,
+    transition_handoff_with_result, validate_safe_id, BlastRadiusWarning, HandoffRecord,
+    HandoffStatus, PathClaim, SessionCapsule, TimelineEvent, VaultSessionsState,
 };
 pub use links::{
     link_vault_to_graph, query_vault_links, query_vault_links_filtered, VaultLinkHit,
@@ -83,4 +93,7 @@ pub enum VaultError {
 
     #[error("vault conflict: {0}")]
     Conflict(String),
+
+    #[error("coordination loop breaker exceeded: {0}")]
+    LoopBreakerExceeded(String),
 }

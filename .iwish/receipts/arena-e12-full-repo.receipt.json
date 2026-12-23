@@ -1,0 +1,133 @@
+{
+  "schema_version": "2.10",
+  "scope": "e12-full-repo",
+  "status": "COMPLETED",
+  "passed": false,
+  "veto_reasons": [
+    "WINNER_ARM_FAILED:Arm A(arm-qodo):verdict=PASS_WITH_FINDINGS,blocking_findings=0"
+  ],
+  "winner": "arm-qodo",
+  "winner_blind_label": "Arm A",
+  "mode": "gem_graft_synthesis",
+  "grafts": [
+    {
+      "source_blind_arm": "Arm B",
+      "source_arm": "arm-codex",
+      "what_grafted": "fsync containing directory after atomic rename in layer1::atomic_write_bytes for crash durability",
+      "why_better": "Superior focused improvement from competing arm",
+      "target_file": ""
+    },
+    {
+      "source_blind_arm": "Arm B",
+      "source_arm": "arm-codex",
+      "what_grafted": "Advance cursor past oversized event or return explicit truncated stub on events/poll",
+      "why_better": "Superior focused improvement from competing arm",
+      "target_file": ""
+    }
+  ],
+  "arms": [
+    {
+      "blind_label": "Arm A",
+      "arm_id": "arm-qodo",
+      "composite_score": 100.0,
+      "verification_pass_rate": 1.0,
+      "cleanliness_score": 100.0,
+      "blocking_findings": 0,
+      "total_findings": 0,
+      "effective_verdict": "PASS_WITH_FINDINGS"
+    },
+    {
+      "blind_label": "Arm B",
+      "arm_id": "arm-codex",
+      "composite_score": 100.0,
+      "verification_pass_rate": 1.0,
+      "cleanliness_score": 100.0,
+      "blocking_findings": 0,
+      "total_findings": 0,
+      "effective_verdict": "PASS_WITH_FINDINGS"
+    },
+    {
+      "blind_label": "Arm C",
+      "arm_id": "arm-native-7pillar",
+      "composite_score": 100.0,
+      "verification_pass_rate": 1.0,
+      "cleanliness_score": 100.0,
+      "blocking_findings": 0,
+      "total_findings": 0,
+      "effective_verdict": "PASS_WITH_FINDINGS"
+    },
+    {
+      "blind_label": "Arm D",
+      "arm_id": "arm-formal",
+      "composite_score": 100.0,
+      "verification_pass_rate": 1.0,
+      "cleanliness_score": 100.0,
+      "blocking_findings": 0,
+      "total_findings": 0,
+      "effective_verdict": "FAIL"
+    }
+  ],
+  "anonymized_map": {
+    "Arm A": "arm-qodo",
+    "Arm B": "arm-codex",
+    "Arm C": "arm-native-7pillar",
+    "Arm D": "arm-formal"
+  },
+  "adjudication": {
+    "mode": "HYBRID_COMPARE_AND_ADJUDICATE",
+    "final_verdict": "REJECT_REQUIRES_ADJUDICATION",
+    "security_override_triggered": false,
+    "has_negative_verdict": true,
+    "requires_adjudication": true,
+    "security_blockers": [],
+    "requires_escalation": false,
+    "verdicts_by_source": {
+      "Arm A": "PASS_WITH_FINDINGS",
+      "Arm B": "PASS_WITH_FINDINGS",
+      "Arm C": "PASS_WITH_FINDINGS",
+      "Arm D": "FAIL"
+    },
+    "consensus": [],
+    "complementary": [],
+    "contradictions": [],
+    "out_of_scope_deferred": [],
+    "reviewed_files": [],
+    "accounted_entries": [],
+    "patch_execution_plan": {
+      "mode": "NONE",
+      "parallel_eligible": false,
+      "max_concurrent_writers": 0,
+      "reason": "NO_ACTIONABLE_TARGETS",
+      "batches": [],
+      "coupling_edges": []
+    },
+    "adp_14_attestation": {
+      "passed": false,
+      "status": "MISSING",
+      "covered_count": 0,
+      "total_required": 14,
+      "missing_ids": [
+        "ADP-01",
+        "ADP-02",
+        "ADP-03",
+        "ADP-04",
+        "ADP-05",
+        "ADP-06",
+        "ADP-07",
+        "ADP-08",
+        "ADP-09",
+        "ADP-10",
+        "ADP-11",
+        "ADP-12",
+        "ADP-13",
+        "ADP-14"
+      ],
+      "invalid_entries": []
+    },
+    "party_mode_present": false,
+    "governance_findings": []
+  },
+  "completed_at": "2026-12-23T13:00:46.756208+00:00",
+  "verdict_path": ".iwish/state/scratch/arena-verdict.md",
+  "receipt_path": ".iwish/receipts/arena-e12-full-repo.receipt.json"
+}

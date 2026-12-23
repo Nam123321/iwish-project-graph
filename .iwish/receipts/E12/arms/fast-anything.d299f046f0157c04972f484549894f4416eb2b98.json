@@ -1,0 +1,21 @@
+{
+  "arm_id": "fast-anything",
+  "status": "OK",
+  "passed": true,
+  "exit_code": 0,
+  "duration_ms": 390.47,
+  "transport": "cli",
+  "stdout_tail": "{\n  \"bench\": null,\n  \"command\": [],\n  \"lang\": null,\n  \"ports\": {},\n  \"unprofiled_seconds\": null,\n  \"wall_seconds\": 0.0\n}\n",
+  "stderr_tail": "",
+  "token_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cached_tokens": 0,
+    "total_tokens": 0
+  },
+  "git_tree_sha": "d299f046f0157c04972f484549894f4416eb2b98",
+  "tree_hash": "d299f046f0157c04",
+  "schema_version": "3.0",
+  "recorded_at": "2026-12-23T12:33:27.278113+00:00",
+  "hmac_sha256": "26be3d80d4b9877dea7e2be6e82ca4b6b9845a5868d22a00d861fd40f93f01ac"
+}

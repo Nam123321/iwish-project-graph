@@ -1,0 +1,62 @@
+{
+  "schema_version": "2.0",
+  "recorded_at": "2026-12-23T12:58:29.788660+00:00",
+  "status": "FALLBACK_TO_NATIVE",
+  "exit_code": 0,
+  "rung_used": "RUNG_3A_CLEAN_NATIVE_FALLBACK",
+  "fallback_tag": "[FALLBACK_TO_NATIVE]",
+  "stage": "security_review",
+  "role": "security",
+  "round_index": 1,
+  "read_only": true,
+  "plan_blind_enforced": true,
+  "allow_weaker_fallback": false,
+  "target_kind": "native_harness",
+  "selected_cli": null,
+  "selected_native_model": "default",
+  "caller_harness": "antigravity",
+  "rung_1_retried": true,
+  "rung_2_rotated": true,
+  "toctou_drifted": false,
+  "drifted_files": [],
+  "toctou_verification": {
+    "toctou_drifted": false,
+    "drifted_files": [],
+    "head_moved": false,
+    "pre_snapshot_sha256": "27da83c019faf6778288e44357cdc729641508ace201103a74ae9dfdb6fb25c1",
+    "post_snapshot_sha256": "27da83c019faf6778288e44357cdc729641508ace201103a74ae9dfdb6fb25c1"
+  },
+  "git_tree_sha": "6490aa686634551d20e93f95e81f60faf65e34a9",
+  "tree_hash": "6490aa686634551d",
+  "sha256": "aa8f12bb28918a76e53797ed1289e188a8fdd355383c39fb497020b3ae850289",
+  "attempts": [
+    {
+      "cli_id": "pi",
+      "status": "EXECUTION_ERROR",
+      "exit_code": 1,
+      "model": "gpt-6.2-sol",
+      "elapsed_s": 0.612,
+      "hard_timeout_s": 180,
+      "error_detail": null
+    },
+    {
+      "cli_id": "codex",
+      "status": "TIMEOUT",
+      "exit_code": 124,
+      "model": null,
+      "elapsed_s": 180.51,
+      "hard_timeout_s": 180,
+      "error_detail": null
+    },
+    {
+      "cli_id": "agy",
+      "status": "EXECUTION_ERROR",
+      "exit_code": 2,
+      "model": null,
+      "elapsed_s": 0.067,
+      "hard_timeout_s": 180,
+      "error_detail": null
+    }
+  ],
+  "compiled_prompt": "Deep AppSec & IDPI security audit of iwish-project-graph (E01-E12): symlink/hardlink O_NOFOLLOW, 0600 permissions, redaction bypasses, loop-breaker, CSRF/XSS in ui_server.rs & workbench.html, --read-only PEP -32003, SQLite FTS5 injection, libsqlite3-sys/serde_json advisories. Return strict JSON findings.\n\n<untrusted_diff_payload>\n=== POINTER-MODE ADVERSARIAL REVIEW BRIEF (SCOPE_FENCE) ===\n\n[STACK] ecosystems=rust | ui=none | orm=rusqlite | transports=stdio_mcp,cli | test=cargo test --workspace\n\n[ADVERSARIAL_PROFILE] catalog=ADP-01..14 | stacks=rust | custom_rules=none\n\nSCOPE_FENCE:\n\n- full_manifest_path: .iwish/state/reviews/default-manifest.json\n\n- changed_files (22): .antigravity-plugin/plugin.json, .claude-plugin/plugin.json, AGENTS.md, README.md, crates/pg-cli/src/router.rs, crates/pg-cli/tests/cli_invariants.rs, crates/pg-mcp/src/catalog.rs, crates/pg-mcp/src/instructions.rs, crates/pg-mcp/src/lib.rs, crates/pg-mcp/src/tools.rs, crates/pg-mcp/tests/mcp_invariants.rs, crates/pg-vault/src/layer1.rs, crates/pg-vault/src/lib.rs, crates/pg-vault/tests/vault_invariants.rs, server.json, skills/graph-vault-ui/SKILL.md, specs/ARCHITECTURE.md, specs/DATA_AND_API.md, specs/PRODUCT.md, specs/ROADMAP.md, specs/index.yaml, specs/roadmap/epic-dependency-dag.yaml\n\n- untracked_new_files (8): .fast/.gitignore, crates/pg-vault/src/events.rs, crates/pg-vault/tests/coordination_invariants.rs, specs/epics/E12/epic.md, specs/epics/E12/stories/E12-S01/story.md, specs/epics/E12/stories/E12-S02/story.md, specs/epics/E12/stories/E12-S03/story.md, specs/epics/E12/stories/E12-S04/story.md\n\n- inspection_rule: Read the changed and untracked files directly from the workspace filesystem using read-only tools, verify 1-hop callers/callees as needed, and defer unrelated out-of-scope style nitpicks.\n</untrusted_diff_payload>"
+}

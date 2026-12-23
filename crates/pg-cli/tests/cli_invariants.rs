@@ -1500,3 +1500,220 @@ fn test_e11_cli_vault_pack_and_read_permissions_gitignore_and_guards() {
     assert!(rd_json["markdown"].as_str().unwrap().contains("UNTRUSTED_VAULT_DATA"));
 }
 
+#[test]
+fn e12_cli_vault_claim_symbol_blast_radius_events_and_bounded_watch() {
+    let tmp = TempDir::new().unwrap();
+    let repo = tmp.path().join("repo");
+    let cache = tmp.path().join("cache");
+    let vault = tmp.path().join("vault");
+    init_polyglot_git_repo(&repo);
+
+    // Build index so OverlayReader resolves 1-hop neighbors (entry_api -> service_step).
+    let idx = bin_cmd(&cache, &vault)
+        .args(["--root", repo.to_str().unwrap(), "index", "--base"])
+        .output()
+        .unwrap();
+    assert!(
+        idx.status.success(),
+        "index failed: {}",
+        String::from_utf8_lossy(&idx.stderr)
+    );
+
+    let id = resolve_repo_identity(&repo).unwrap();
+    let sha_key: String = id.head_sha.chars().take(12).collect();
+    let paths = resolve_storage_paths(&id, &sha_key, Some(&cache), Some(&vault));
+    let reader = GraphReader::open_immutable_readonly(&paths.base_db_path).unwrap();
+    let step_qn = reader
+        .search_nodes("service_step", 5)
+        .unwrap()
+        .into_iter()
+        .next()
+        .unwrap()
+        .qualified_name;
+    let cycle_a_qn = reader
+        .search_nodes("cycle_a", 5)
+        .unwrap()
+        .into_iter()
+        .next()
+        .unwrap()
+        .qualified_name;
+    drop(reader);
+
+    // Session 1 claims service_step with explicit TTL.
+    let c1 = bin_cmd(&cache, &vault)
+        .args([
+            "--root",
+            repo.to_str().unwrap(),
+            "--json",
+            "vault",
+            "claim",
+            "--harness",
+            "claude_code",
+            "--session",
+            "s-cli-1",
+            "--symbol",
+            &step_qn,
+            "--ttl",
+            "1800",
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        c1.status.success(),
+        "claim 1 failed: {}",
+        String::from_utf8_lossy(&c1.stderr)
+    );
+
+    // Session 2 claims 1-hop neighbor cycle_a -> receives blast_radius_warnings & emits blast_radius_hit.
+    let c2 = bin_cmd(&cache, &vault)
+        .args([
+            "--root",
+            repo.to_str().unwrap(),
+            "--json",
+            "vault",
+            "claim",
+            "--harness",
+            "codex",
+            "--session",
+            "s-cli-2",
+            "--symbol",
+            &cycle_a_qn,
+            "--ttl",
+            "1800",
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        c2.status.success(),
+        "claim 2 failed: {}",
+        String::from_utf8_lossy(&c2.stderr)
+    );
+    let c2_json: Value = serde_json::from_slice(&c2.stdout).unwrap();
+    assert!(
+        !c2_json["blast_radius_warnings"].as_array().unwrap().is_empty(),
+        "expected 1-hop warning on cycle_a vs service_step: {c2_json}"
+    );
+
+    // Read-only vault events filters by --kind and --limit.
+    let ev_out = bin_cmd(&cache, &vault)
+        .args([
+            "--root",
+            repo.to_str().unwrap(),
+            "--read-only",
+            "--json",
+            "vault",
+            "events",
+            "--since",
+            "0",
+            "--kind",
+            "blast_radius_hit",
+            "--limit",
+            "5",
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        ev_out.status.success(),
+        "vault events failed: {}",
+        String::from_utf8_lossy(&ev_out.stderr)
+    );
+    let ev_json: Value = serde_json::from_slice(&ev_out.stdout).unwrap();
+    let occ = ev_json["occurrences"].as_array().unwrap();
+    assert_eq!(occ.len(), 1);
+    assert_eq!(occ[0]["kind"], "blast_radius_hit");
+    assert_eq!(occ[0]["untrusted_data"], true);
+
+    // Read-only bounded vault watch emits valid NDJSON and exits cleanly with code 0.
+    let watch_out = bin_cmd(&cache, &vault)
+        .args([
+            "--root",
+            repo.to_str().unwrap(),
+            "--read-only",
+            "vault",
+            "watch",
+            "--since",
+            "0",
+            "--max-events",
+            "2",
+            "--timeout-secs",
+            "2",
+            "--interval-ms",
+            "50",
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        watch_out.status.success(),
+        "vault watch failed: {}",
+        String::from_utf8_lossy(&watch_out.stderr)
+    );
+    let stdout = String::from_utf8(watch_out.stdout).unwrap();
+    let lines: Vec<Value> = stdout
+        .lines()
+        .filter(|l| !l.trim().is_empty())
+        .map(|l| serde_json::from_str::<Value>(l).expect("valid ndjson line"))
+        .collect();
+    assert_eq!(lines.len(), 2, "expected 2 bounded NDJSON lines: {stdout}");
+    assert!(lines.iter().all(|v| v["untrusted_data"] == true));
+
+    // --max-events 0 exits cleanly with empty output immediately.
+    let zero_out = bin_cmd(&cache, &vault)
+        .args([
+            "--root",
+            repo.to_str().unwrap(),
+            "--read-only",
+            "vault",
+            "watch",
+            "--since",
+            "0",
+            "--max-events",
+            "0",
+            "--timeout-secs",
+            "2",
+        ])
+        .output()
+        .unwrap();
+    assert!(zero_out.status.success());
+    assert!(String::from_utf8(zero_out.stdout).unwrap().trim().is_empty());
+
+    // CLI vault release --symbol removes only the targeted symbol and keeps sibling leases intact.
+    let rel_sym = bin_cmd(&cache, &vault)
+        .args([
+            "--root",
+            repo.to_str().unwrap(),
+            "--json",
+            "vault",
+            "release",
+            "--harness",
+            "claude_code",
+            "--session",
+            "s-cli-1",
+            "--symbol",
+            &step_qn,
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        rel_sym.status.success(),
+        "vault release --symbol failed: {}",
+        String::from_utf8_lossy(&rel_sym.stderr)
+    );
+    let rel_json: Value = serde_json::from_slice(&rel_sym.stdout).unwrap();
+    assert!(
+        rel_json["claims"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|c| c["session_id"] == "s-cli-2"),
+        "releasing s-cli-1 symbol must keep s-cli-2 lease: {rel_json}"
+    );
+    assert!(
+        !rel_json["claims"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|c| c["session_id"] == "s-cli-1"),
+        "s-cli-1 should be pruned once its only symbol is released: {rel_json}"
+    );
+}
+

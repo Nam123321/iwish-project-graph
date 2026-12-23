@@ -889,3 +889,109 @@ fn test_fk_stub_never_leaks_and_delta_guards_and_swarm_env_default_layout() {
         "FK stub must not leak via list_all_nodes"
     );
 }
+
+#[test]
+fn test_overlay_indexed_file_count_and_tombstone_search_no_starvation() {
+    let tmp = TempDir::new().unwrap();
+    let repo = tmp.path().join("repo");
+    let cache = tmp.path().join("cache");
+    fs::create_dir_all(repo.join("src")).unwrap();
+    git(&repo, &["init", "-b", "main"]);
+    git(&repo, &["config", "user.email", "test@example.com"]);
+    git(&repo, &["config", "user.name", "Test"]);
+    fs::write(repo.join("src/dense_del.rs"), "pub fn parse_root() {}\n").unwrap();
+    fs::write(repo.join("src/live_keep.rs"), "pub fn parse_live() {}\n").unwrap();
+    git(&repo, &["add", "."]);
+    git(&repo, &["commit", "-m", "init"]);
+
+    let base_sha = resolve_base_commit(&repo).unwrap();
+    let id = resolve_repo_identity(&repo).unwrap();
+    let paths = resolve_storage_paths(&id, &base_sha[..12], Some(&cache), None);
+    fs::create_dir_all(paths.base_db_path.parent().unwrap()).unwrap();
+
+    // Seed base.db with 1 dense deleted file (60 symbols matching "parse") + 1 live file (2 symbols).
+    let mut writer = GraphWriter::open(&paths.base_db_path).unwrap();
+    let mut nodes: Vec<NodeInput> = (0..60)
+        .map(|i| NodeInput {
+            label: "Function".into(),
+            name: format!("parse_dead_{i}"),
+            qualified_name: format!("src.dense_del.parse_dead_{i}"),
+            file_path: "src/dense_del.rs".into(),
+            start_line: i + 1,
+            end_line: i + 1,
+            props_json: "{}".into(),
+            doc_text: String::new(),
+        })
+        .collect();
+    nodes.push(NodeInput {
+        label: "Function".into(),
+        name: "parse_live_ok".into(),
+        qualified_name: "src.live_keep.parse_live_ok".into(),
+        file_path: "src/live_keep.rs".into(),
+        start_line: 1,
+        end_line: 1,
+        props_json: "{}".into(),
+        doc_text: String::new(),
+    });
+    writer.upsert_nodes(&nodes).unwrap();
+    writer
+        .upsert_file_hashes(&[
+            pg_store::FileHashInput {
+                rel_path: "src/dense_del.rs".into(),
+                sha256: "aaa".into(),
+                mtime_ns: 0,
+                size_bytes: 10,
+                lang: "rust".into(),
+            },
+            pg_store::FileHashInput {
+                rel_path: "src/live_keep.rs".into(),
+                sha256: "bbb".into(),
+                mtime_ns: 0,
+                size_bytes: 10,
+                lang: "rust".into(),
+            },
+        ])
+        .unwrap();
+    writer.set_meta("repo_id", &id.repo_id).unwrap();
+    writer.set_meta("base_sha", &base_sha).unwrap();
+    writer.set_meta("base_build_id", "b-1").unwrap();
+    drop(writer);
+
+    // Delete dense_del.rs and add brand-new src/added.rs.
+    fs::remove_file(repo.join("src/dense_del.rs")).unwrap();
+    fs::write(repo.join("src/added.rs"), "pub fn parse_added() {}\n").unwrap();
+    let delta = detect_git_delta(&repo, &base_sha).unwrap();
+    materialize_delta_overlay_with(&paths, &repo, &delta, |_, _, w| {
+        w.upsert_nodes(&[NodeInput {
+            label: "Function".into(),
+            name: "parse_added".into(),
+            qualified_name: "src.added.parse_added".into(),
+            file_path: "src/added.rs".into(),
+            start_line: 1,
+            end_line: 1,
+            props_json: "{}".into(),
+            doc_text: String::new(),
+        }])?;
+        w.upsert_file_hashes(&[pg_store::FileHashInput {
+            rel_path: "src/added.rs".into(),
+            sha256: "ccc".into(),
+            mtime_ns: 0,
+            size_bytes: 10,
+            lang: "rust".into(),
+        }])?;
+        Ok(1)
+    })
+    .unwrap();
+
+    let overlay = OverlayReader::open(&paths).unwrap();
+    // 2 base files - 1 deleted base file + 1 added delta file = 2 live files (not 1!).
+    assert_eq!(overlay.indexed_file_count().unwrap(), 2);
+
+    // Search must still find src.live_keep.parse_live_ok even though 60 tombstoned hits exist.
+    let hits = overlay.search_nodes("parse", 10).unwrap();
+    assert!(
+        hits.iter().any(|h| h.qualified_name == "src.live_keep.parse_live_ok"),
+        "tombstoned dense file must not starve live base hits: {hits:?}"
+    );
+    assert!(hits.iter().all(|h| h.file_path != "src/dense_del.rs"));
+}

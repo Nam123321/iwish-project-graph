@@ -6,14 +6,15 @@
   "round_number": 1,
   "act_on_count": 0,
   "waiver_reason": null,
-  "git_sha": "890e3f8b70bec6bb4c938f59dfc0b15ccda9788d",
-  "git_tree_sha": "8554589b16906acc19289752a2b67e1c096ae01f",
-  "tree_hash": "8554589b16906acc",
+  "git_sha": "f767c18a2d4b82cf878facc595cb27e6a46cb540",
+  "git_tree_sha": "dba77a288d70b2db79f25c48bb102a7371c40367",
+  "tree_hash": "dba77a288d70b2db",
   "auditor_conversation_id": "",
-  "epic_id": "E11",
-  "review_id": "E11",
-  "recorded_at": "2026-12-23T03:19:56.281638+00:00",
+  "auditor_transcript_verified": false,
+  "epic_id": "E12",
+  "review_id": "E12",
+  "recorded_at": "2026-12-23T13:13:05.211239+00:00",
   "generated_by": "iwish-plane-b:review-converge",
-  "provenance_hmac": "0aa4a3a5524313c5c9d2cb8227feacf5cb69fc08697998c0efafa23054dedf30",
-  "hmac_sha256": "76d6ba22ca8636019e5907425c5dedb94737d94079aeeb26b33350f2d2be7da8"
+  "provenance_hmac": "7fab58d8d33207cade4184ce724a1e41745f686eb90b48cbc6cf7c65e6442574",
+  "hmac_sha256": "ee3cb6d1e49b15d41ed3677db7d5448c7c080946e5327763f005382f8439e6d6"
 }

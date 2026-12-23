@@ -463,24 +463,32 @@ impl OverlayReader {
 
         let remaining = pool_cap.saturating_sub(results.len());
         if remaining > 0 {
-            let fetch_cap = if self.tombstones.is_empty() {
+            let mut fetch_cap = if self.tombstones.is_empty() {
                 remaining
             } else {
                 remaining
-                    .saturating_add(self.tombstones.len().saturating_mul(4))
+                    .saturating_add(self.tombstones.len().saturating_mul(8))
                     .clamp(50, 500)
             };
-            let base_hits = self.base.search_nodes_raw_limit(query, fetch_cap)?;
-            for hit in base_hits {
-                if self.tombstones.contains(&hit.file_path) {
-                    continue;
-                }
-                if seen_qns.insert(hit.qualified_name.clone()) {
-                    results.push(hit);
-                    if results.len() >= pool_cap {
-                        break;
+            loop {
+                let base_hits = self.base.search_nodes_raw_limit(query, fetch_cap)?;
+                let exhausted = base_hits.len() < fetch_cap;
+                results.truncate(results.len().min(pool_cap));
+                for hit in base_hits {
+                    if self.tombstones.contains(&hit.file_path) {
+                        continue;
+                    }
+                    if seen_qns.insert(hit.qualified_name.clone()) {
+                        results.push(hit);
+                        if results.len() >= pool_cap {
+                            break;
+                        }
                     }
                 }
+                if results.len() >= pool_cap || exhausted || fetch_cap >= 500 {
+                    break;
+                }
+                fetch_cap = fetch_cap.saturating_mul(2).min(500);
             }
         }
 
@@ -582,15 +590,21 @@ impl OverlayReader {
         Ok(self.base.get_file_hash(&norm)?)
     }
 
-    /// Returns approximate count of tracked files across base (minus tombstones) and delta.
+    /// Returns exact count of tracked files across base (minus tombstoned base files) and delta.
     pub fn indexed_file_count(&self) -> Result<usize, WorktreeError> {
         let base_count = self.base.file_hashes_count()?;
+        let mut base_tombstoned = 0usize;
+        for path in &self.tombstones {
+            if self.base.get_file_hash(path)?.is_some() {
+                base_tombstoned = base_tombstoned.saturating_add(1);
+            }
+        }
         let delta_count = match self.delta {
             Some(ref d) => d.file_hashes_count()?,
             None => 0,
         };
         Ok(base_count
-            .saturating_sub(self.tombstones.len())
+            .saturating_sub(base_tombstoned)
             .saturating_add(delta_count))
     }
 

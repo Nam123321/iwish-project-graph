@@ -33,6 +33,10 @@ waves:
   epics:
   - E11
   parallel_tracks: 1
+- wave: 8
+  epics:
+  - E12
+  parallel_tracks: 1
 epics:
 - id: E01
   title: Core Foundation, Store & Zstd lsp_surface Engine
@@ -299,9 +303,37 @@ epics:
   - '[@entity:PortableVaultCapsule]'
   - '[@entity:VaultDocument]'
   - '[@entity:VaultRoutingIndex]'
+- id: E12
+  title: 'Graph-Grounded Coordination: Symbol TTL Leases, Typed Event Feed, SEP-3415
+    events/poll & CLI vault events/watch'
+  depends_on:
+  - E11
+  owns_entities:
+  - SymbolLease
+  - GraphCoordinationEvent
+  - Sep3415EventCursor
+  mutates_entities:
+  - McpToolSurface
+  fr_refs:
+  - FR-22
+  - FR-23
+  - FR-24
+  wcs: 12
+  stories_count: 4
+  status: completed
+  value_stream: VS-01
+  horizon: '8'
+  track: product_capability
+  provides: []
+  consumes: []
+  db_write_set:
+  - '[@entity:GraphCoordinationEvent]'
+  - '[@entity:McpToolSurface]'
+  - '[@entity:Sep3415EventCursor]'
+  - '[@entity:SymbolLease]'
 schedule_summary:
-  schedule_sha256: bcb3adbdeca2a2c1f3590f5b28c174295c15885a807d6ac4fceeecd6df42ac6a
-  updated_at: '2026-12-23T03:20:42.260737+00:00'
+  schedule_sha256: 8c4769f1205ad6e276dd62b7d03652a435456001789d2511575d52889ccd5629
+  updated_at: '2026-12-23T13:15:07.105399+00:00'
   wave_count: 0
   ready_now_epics: []
   tracks:

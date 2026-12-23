@@ -1,5 +1,5 @@
 schema_version: '2.0'
-generated_at: '2026-12-23T03:10:49Z'
+generated_at: '2026-12-23T13:10:58Z'
 hubs:
   PRODUCT.md:
     id: HUB-PRODUCT
@@ -12,8 +12,8 @@ hubs:
     apply_to_globs:
     - src/features/**
     - specs/product/**
-    token_estimate: 3213
-    anchors_count: 26
+    token_estimate: 3773
+    anchors_count: 29
     defines_anchors:
     - '[@hub:PRODUCT]'
     - '[@persona:SOLO-DEV]'
@@ -39,6 +39,9 @@ hubs:
     - '[@fr:FR-19]'
     - '[@fr:FR-20]'
     - '[@fr:FR-21]'
+    - '[@fr:FR-22]'
+    - '[@fr:FR-23]'
+    - '[@fr:FR-24]'
     references_anchors:
     - '[@research:RE-BASELINE-01]'
     - '[@fr:FR-01]'
@@ -56,8 +59,8 @@ hubs:
     - crates/**
     - src/features/**
     - specs/architecture/**
-    token_estimate: 2906
-    anchors_count: 15
+    token_estimate: 3245
+    anchors_count: 16
     defines_anchors:
     - '[@hub:ARCHITECTURE]'
     - '[@adr:ADR-01]'
@@ -75,6 +78,7 @@ hubs:
     - '[@adr:ADR-09]'
     - '[@lib:dna-spannercg]'
     - '[@adr:ADR-10]'
+    - '[@adr:ADR-11]'
     shard: specs/_index/architecture.yaml
   DESIGN.md:
     id: HUB-DESIGN
@@ -112,10 +116,13 @@ hubs:
     - crates/**
     - src/api/**
     - specs/data/**
-    token_estimate: 4476
-    anchors_count: 27
+    token_estimate: 5458
+    anchors_count: 30
     defines_anchors:
     - '[@hub:DATA_AND_API]'
+    - '[@api:CanonicalGraphIR]'
+    - '[@api:McpToolSurface]'
+    references_anchors:
     - '[@entity:RepoIdentity]'
     - '[@entity:IndexConfig]'
     - '[@entity:GraphNode]'
@@ -135,14 +142,14 @@ hubs:
     - '[@entity:VaultLink]'
     - '[@entity:VaultPattern]'
     - '[@entity:ArtifactBridgePointer]'
-    - '[@api:CanonicalGraphIR]'
-    - '[@api:McpToolSurface]'
-    references_anchors:
     - '[@entity:SourceSlice]'
     - '[@entity:EnclosingSymbolHit]'
     - '[@entity:CorpusCensusReport]'
     - '[@entity:PortableVaultCapsule]'
     - '[@entity:VaultRoutingIndex]'
+    - '[@entity:SymbolLease]'
+    - '[@entity:GraphCoordinationEvent]'
+    - '[@entity:Sep3415EventCursor]'
     shard: specs/_index/data.yaml
   AI_AND_AGENTS.md:
     id: HUB-AI_AND_AGENTS
@@ -201,20 +208,20 @@ hubs:
     id: HUB-ROADMAP
     path: specs/ROADMAP.md
     status: ACTIVE
-    summary: 11-Epic Phased Delivery DAG (`7` Waves) Covering `21/21` Atomic FRs (`0`
+    summary: 12-Epic Phased Delivery DAG (`8` Waves) Covering `24/24` Atomic FRs (`0`
       Orphans)
     applies_when: Planning Epics/Stories ([@epic:*]), checking Wave execution order,
       or starting Wave 1
     apply_to_globs:
     - specs/epics/**
     - specs/roadmap/**
-    token_estimate: 715
-    anchors_count: 14
+    token_estimate: 2048
+    anchors_count: 15
     defines_anchors:
     - '[@hub:ROADMAP]'
     references_anchors:
     - '[@fr:FR-01]'
-    - '[@fr:FR-21]'
+    - '[@fr:FR-24]'
     - '[@epic:E01]'
     - '[@epic:E02]'
     - '[@epic:E03]'
@@ -226,6 +233,7 @@ hubs:
     - '[@epic:E09]'
     - '[@epic:E10]'
     - '[@epic:E11]'
+    - '[@epic:E12]'
     shard: specs/_index/roadmap.yaml
 shards:
   product:
@@ -271,8 +279,8 @@ shards:
   roadmap:
     domain: roadmap
     path: specs/_index/roadmap.yaml
-    entries_count: 46
-    token_estimate: 24915
+    entries_count: 51
+    token_estimate: 28954
   library:
     domain: library
     path: specs/_index/library.yaml
@@ -281,8 +289,8 @@ shards:
   memory:
     domain: memory
     path: specs/_index/memory.yaml
-    entries_count: 4
-    token_estimate: 1106
+    entries_count: 9
+    token_estimate: 2685
 visual_workbenches:
   architecture_phasing_simulator:
     path: specs/architecture/visuals/architecture-phasing-simulator.html
@@ -292,5 +300,5 @@ visual_workbenches:
     status: NOT_GENERATED
 stats:
   active_hubs: 8/8
-  total_entries: 95
-  total_anchors: 143
+  total_entries: 100
+  total_anchors: 153

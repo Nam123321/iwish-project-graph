@@ -2,16 +2,16 @@
 id: "HUB-ROADMAP"
 type: "core-hub"
 status: "ACTIVE"
-summary: "11-Epic Phased Delivery DAG (`7` Waves) Covering `21/21` Atomic FRs (`0` Orphans)"
+summary: "12-Epic Phased Delivery DAG (`8` Waves) Covering `24/24` Atomic FRs (`0` Orphans)"
 applies_when: "Planning Epics/Stories ([@epic:*]), checking Wave execution order, or starting Wave 1"
 tags: ["roadmap", "epics", "dag", "waves", "delivery"]
-total_epics: 11
-total_stories: 34
+total_epics: 12
+total_stories: 38
 ---
 # ROADMAP.md — Phased Delivery & Epic Dependency DAG
 
 > **Index Shard:** `specs/_index/roadmap.yaml` | **Updated:** `2026-12-22`
-> **FR Coverage:** `21/21` FRs (`[@fr:FR-01]`..`[@fr:FR-21]`) mapped with `0` orphan FRs.
+> **FR Coverage:** `24/24` FRs (`[@fr:FR-01]`..`[@fr:FR-24]`) mapped with `0` orphan FRs.
 
 ---
 
@@ -30,6 +30,7 @@ total_stories: 34
 | `[@epic:E09]` | **3-Tab Standalone Offline HTML Export & `graph-vault-ui` Skill** | `FR-15` | `pg-cli`, `skills/graph-vault-ui` | `E07`, `E08` | **Wave 5** | `COMPLETED` |
 | `[@epic:E10]` | **Read-Equivalent Verbatim Evidence, `locate`, Corpus `census`, Segment FTS5 & Plugin Parity** | `FR-16`, `FR-17`, `FR-18` | `pg-core`, `pg-store`, `pg-extract`, `pg-worktree`, `pg-mcp`, `pg-cli` | `E09` | **Wave 6** | `COMPLETED` |
 | `[@epic:E11]` | **Portable Vault MVP: Hardened Redactor, `SessionCapsule` Freshness, Tier-0 `vault-index.yaml`, `vault pack/read` & Tab Vault Picker** | `FR-19`, `FR-20`, `FR-21` | `pg-core`, `pg-vault`, `pg-mcp`, `pg-cli` | `E10` | **Wave 7** | `COMPLETED` |
+| `[@epic:E12]` | **Graph-Grounded Coordination: Symbol TTL Leases, Typed Event Feed, `SEP-3415` `events/poll` & CLI `vault events`/`watch`** | `FR-22`, `FR-23`, `FR-24` | `pg-vault`, `pg-mcp`, `pg-cli` | `E11` | **Wave 8** | `COMPLETED` |
 
 <!-- BEGIN AUTO-UPSERT:EPIC-DAG -->
 | Epic ID | Value Stream | Status | Wave / Track | Provides | Consumes / Depends On |
@@ -45,6 +46,7 @@ total_stories: 34
 | `[@epic:E09]` 3-Tab Standalone Offline HTML Export & graph-vault-ui Skill | `VS-01` | `completed` | `Baseline` | — | `[@epic:E07]`, `[@epic:E08]` |
 | `[@epic:E10]` Read-Equivalent Verbatim Evidence, locate, Corpus census, Segment FTS5 & Plugin Parity | `VS-01` | `completed` | `Baseline` | — | `[@epic:E09]` |
 | `[@epic:E11]` Portable Vault MVP: Hardened Redactor, Tier-0 Routing Index, vault pack/read & Tab Vault Picker | `VS-01` | `completed` | `Baseline` | — | `[@epic:E10]` |
+| `[@epic:E12]` Graph-Grounded Coordination: Symbol TTL Leases, Typed Event Feed, SEP-3415 events/poll & CLI vault events/watch | `VS-01` | `completed` | `Baseline` | — | `[@epic:E11]` |
 <!-- END AUTO-UPSERT:EPIC-DAG -->
 
 ## 2.5. Portfolio Wave x Track Schedule (`RoadmapSchedulerEngine`)
@@ -63,6 +65,7 @@ total_stories: 34
 | `[@epic:E09]` 3-Tab Standalone Offline HTML Export & graph-vault-ui Skill | `completed` | — | `5` | Baseline Sealed |
 | `[@epic:E10]` Read-Equivalent Verbatim Evidence, locate, Corpus census, Segment FTS5 & Plugin Parity | `completed` | — | `6` | Baseline Sealed |
 | `[@epic:E11]` Portable Vault MVP: Hardened Redactor, Tier-0 Routing Index, vault pack/read & Tab Vault Picker | `completed` | — | `7` | Baseline Sealed |
+| `[@epic:E12]` Graph-Grounded Coordination: Symbol TTL Leases, Typed Event Feed, SEP-3415 events/poll & CLI vault events/watch | `completed` | — | `8` | Baseline Sealed |
 
 ### 2.4. Cross-Epic Topological Dependency Graph
 ```mermaid
@@ -78,5 +81,6 @@ flowchart LR
     E09["E09: 3-Tab Standalone Offline HTML Export & graph-vault-ui Skill (completed)"]
     E10["E10: Read-Equivalent Verbatim Evidence, locate, Corpus census, Segment FTS5 & Plugin Parity (completed)"]
     E11["E11: Portable Vault MVP: Hardened Redactor, Tier-0 Routing Index, vault pack/read & Tab Vault Picker (completed)"]
+    E12["E12: Graph-Grounded Coordination: Symbol TTL Leases, Typed Event Feed, SEP-3415 events/poll & CLI vault events/watch (completed)"]
 ```
 <!-- END AUTO-UPSERT:ROADMAP-SCHEDULE -->
