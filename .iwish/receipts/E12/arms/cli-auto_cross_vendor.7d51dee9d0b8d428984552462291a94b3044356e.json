@@ -1,0 +1,22 @@
+{
+  "arm_id": "cli-auto_cross_vendor",
+  "status": "OK",
+  "passed": true,
+  "exit_code": 0,
+  "duration_ms": 85471.9,
+  "transport": "cli",
+  "stdout_tail": "Audited all 17 changed files. I found no confirmed P0/P1 defects.\n\nNotable verification limits:\n\n- `cargo test --workspace` could not run because the read-only sandbox prevented Cargo from creating its build lock/target directory.\n- `git diff --check` passed.\n- Static inspection found no broken dependency references, overlay tombstone leak, or obvious SQLite correctness issue.\n- Untracked `.fast/` and `.iwish/memory/*` artifacts are present and should be excluded unless intentional.\n\nRecommendation: run the full workspace tests in a writable environment before merging, with particular attention to YAML round-trips and overlay neighbor/tombstone tests.\n\n\n",
+  "stderr_tail": "rgo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-saphyr-3.1.0/src/ser/error.rs:5:/// This type is re-exported as `serde_saphyr::SerializeError` and\n~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-saphyr-3.1.0/src/ser/api.rs:21:pub fn to_string<T: serde_core::Serialize>(\n~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-saphyr-3.1.0/src/ser/api.rs:48:pub fn to_string_with_options<T: serde_core::Serialize>(\n~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-saphyr-3.1.0/src/ser/api.rs:148:pub fn to_string_multiple<T: serde_core::Serialize>(\n~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-saphyr-3.1.0/src/ser/api.rs:182:pub fn to_string_multiple_with_options<T: serde_core::Serialize>(\n~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-saphyr-3.1.0/src/de/lib_validate.rs:97:pub fn from_str_valid<T>(input: &str) -> Result<T, Error>\n~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-saphyr-3.1.0/src/de/lib_validate.rs:109:pub fn from_str_with_options_valid<T>(input: &str, options: Options) -> Result<T, Error>\n~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-saphyr-3.1.0/src/de/lib_validate.rs:124:pub fn from_str_with_options_context_valid<T>(\n~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-saphyr-3.1.0/src/de/lib_validate.rs:500:pub fn from_str_validate<T>(input: &str) -> Result<T, Error>\n~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-saphyr-3.1.0/src/de/lib_validate.rs:511:pub fn from_str_with_options_validate<T>(input: &str, options: Options) -> Result<T, Error>\n~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-saphyr-3.1.0/src/de/api.rs:90:pub fn from_str<'de, T>(input: &'de str) -> Result<T, Error>\n~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-saphyr-3.1.0/src/de/api.rs:142:pub fn from_str_with_options<'de, T>(input: &'de str, options: Options) -> Result<T, Error>\n~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-saphyr-3.1.0/src/de/api.rs:448:pub fn from_str_multiple<'de, T, C>(input: &'de str) -> Result<C, Error>\n~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-saphyr-3.1.0/src/de/api.rs:476:pub fn from_str_multiple_with_options<'de, T, C>(\n~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-saphyr-3.1.0/src/de/input_source.rs:270:    pub fn from_string(s: String) -> Self {\n\ncodex\nAudited all 17 changed files. I found no confirmed P0/P1 defects.\n\nNotable verification limits:\n\n- `cargo test --workspace` could not run because the read-only sandbox prevented Cargo from creating its build lock/target directory.\n- `git diff --check` passed.\n- Static inspection found no broken dependency references, overlay tombstone leak, or obvious SQLite correctness issue.\n- Untracked `.fast/` and `.iwish/memory/*` artifacts are present and should be excluded unless intentional.\n\nRecommendation: run the full workspace tests in a writable environment before merging, with particular attention to YAML round-trips and overlay neighbor/tombstone tests.\n\n\ntokens used\n53,142\n",
+  "token_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cached_tokens": 0,
+    "total_tokens": 0
+  },
+  "cli_binary": "codex",
+  "git_tree_sha": "7d51dee9d0b8d428984552462291a94b3044356e",
+  "tree_hash": "7d51dee9d0b8d428",
+  "schema_version": "3.0",
+  "recorded_at": "2026-12-23T14:12:25.560645+00:00",
+  "hmac_sha256": "c36d28c58192e41770ce4562851906d1810c0a4807eb117498ac3e53b37422b0"
+}

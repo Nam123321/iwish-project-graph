@@ -700,21 +700,40 @@ impl OverlayReader {
 
     /// Resolves a single node by repo-relative `qualified_name`, honoring tombstones and delta shadowing.
     pub fn get_node_by_qn(&self, qualified_name: &str) -> Result<Option<OverlayNode>, WorktreeError> {
+        if let Some(ref delta) = self.delta {
+            if let Some(delta_node) = fetch_single_node(delta, qualified_name, true)? {
+                if !delta_node.file_path.is_empty() {
+                    return Ok(Some(delta_node));
+                }
+            }
+        }
+
         let base_live = match fetch_single_node(&self.base, qualified_name, false)? {
             Some(node) if !self.tombstones.contains(&node.file_path) => Some(node),
             _ => None,
         };
+        Ok(base_live)
+    }
 
+    fn delta_shadows_qn(&self, qualified_name: &str) -> Result<bool, WorktreeError> {
         if let Some(ref delta) = self.delta {
-            if let Some(delta_node) = fetch_single_node(delta, qualified_name, true)? {
-                if delta_node.file_path.is_empty() {
-                    return Ok(base_live);
+            if let Some(delta_fp) = fetch_node_file_path(delta, qualified_name)? {
+                if !delta_fp.is_empty() {
+                    return Ok(true);
                 }
-                return Ok(Some(delta_node));
             }
         }
+        Ok(false)
+    }
 
-        Ok(base_live)
+    fn node_exists_by_qn(&self, qualified_name: &str) -> Result<bool, WorktreeError> {
+        if self.delta_shadows_qn(qualified_name)? {
+            return Ok(true);
+        }
+        match fetch_node_file_path(&self.base, qualified_name)? {
+            Some(base_fp) => Ok(!self.tombstones.contains(&base_fp)),
+            None => Ok(false),
+        }
     }
 
     /// Lists merged outbound (`outbound = true`) or inbound (`outbound = false`) edges for `qualified_name`,
@@ -725,7 +744,7 @@ impl OverlayReader {
         edge_type: Option<&str>,
         outbound: bool,
     ) -> Result<Vec<NeighborHit>, WorktreeError> {
-        if self.get_node_by_qn(qualified_name)?.is_none() {
+        if !self.node_exists_by_qn(qualified_name)? {
             return Ok(Vec::new());
         }
 
@@ -738,7 +757,7 @@ impl OverlayReader {
                 } else {
                     &hit.source_qn
                 };
-                if self.get_node_by_qn(other_qn)?.is_some() {
+                if self.node_exists_by_qn(other_qn)? {
                     let key = (
                         hit.source_qn.clone(),
                         hit.target_qn.clone(),
@@ -751,9 +770,13 @@ impl OverlayReader {
         }
 
         let base_source_allowed = if outbound {
-            match fetch_node_file_path(&self.base, qualified_name)? {
-                Some(fp) => !self.tombstones.contains(&fp),
-                None => false,
+            if self.delta_shadows_qn(qualified_name)? {
+                false
+            } else {
+                match fetch_node_file_path(&self.base, qualified_name)? {
+                    Some(fp) => !self.tombstones.contains(&fp),
+                    None => false,
+                }
             }
         } else {
             true
@@ -762,6 +785,9 @@ impl OverlayReader {
         if base_source_allowed {
             for hit in self.base.get_neighbors(qualified_name, edge_type, outbound)? {
                 if !outbound {
+                    if self.delta_shadows_qn(&hit.source_qn)? {
+                        continue;
+                    }
                     match fetch_node_file_path(&self.base, &hit.source_qn)? {
                         Some(src_fp) if !self.tombstones.contains(&src_fp) => {}
                         _ => continue,
@@ -772,7 +798,7 @@ impl OverlayReader {
                 } else {
                     &hit.source_qn
                 };
-                if self.get_node_by_qn(other_qn)?.is_none() {
+                if !self.node_exists_by_qn(other_qn)? {
                     continue;
                 }
                 let key = (

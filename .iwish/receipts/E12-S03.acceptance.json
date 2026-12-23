@@ -2,7 +2,7 @@
   "schema_version": "2.0",
   "qa_schema_version": "2.9",
   "receipt_id": "rcpt-qa-E12-S03",
-  "run_id": "qa-E12-S03-20261223T131354Z",
+  "run_id": "qa-E12-S03-20261223T142520Z",
   "flow_id": "ship-verify",
   "node_id": "qa_decision_pr_gate_and_ssot_closeout",
   "target_id": "E12-S03",
@@ -13,7 +13,7 @@
   "mode": "non_ui_headless_bypass",
   "live_e2e_mode": "NON_UI_HEADLESS",
   "backend_provenance_status": "VERIFIED",
-  "generated_at": "2026-12-23T13:13:54Z",
+  "generated_at": "2026-12-23T14:25:20Z",
   "status": "PASSED",
   "passed": true,
   "gates": {
@@ -26,7 +26,7 @@
   "failures": [],
   "artifacts_count": 0,
   "media_manifest": ".iwish/state/qa-evidence/E12-S03/media-manifest.json",
-  "media_manifest_sha256": "6e5f6b6bac47cc7173b52b6d69fa01a0bcb209154ee1956836b1be10edebda79",
+  "media_manifest_sha256": "454dd0020d57670ffcf7c435767b3356716dcde08696c95d06baf927db6191ab",
   "scope_and_cleanroom": {
     "allowed_write_globs": [
       ".iwish/state/qa-evidence/**",
@@ -38,9 +38,9 @@
     "sentinel_boundaries_checked": [
       "stage_transition"
     ],
-    "current_git_head_sha": "f767c18a2d4b82cf878facc595cb27e6a46cb540"
+    "current_git_head_sha": "6c2dd1e282402e92e32b5e89a009bc3ce4a42a60"
   },
-  "git_sha": "f767c18a2d4b82cf878facc595cb27e6a46cb540",
+  "git_sha": "6c2dd1e282402e92e32b5e89a009bc3ce4a42a60",
   "deterministic_checks": {
     "executed_checks": [
       {
@@ -99,7 +99,7 @@
     "passed": true,
     "reason": "NON_UI_HEADLESS verified (UI live gates skipped).",
     "hitl_trace": "stage_5b_qa_acceptance_bundle",
-    "receipt_sha256": "6818485120d4dce5d36c1b467a0b966b63b8310a704f141078318132b493afeb"
+    "receipt_sha256": "d80ec220ee7292c189366815aec03a3f371dfdaa3ba70368f1f931ddc7330893"
   },
-  "hmac_sha256": "4c9e531f592ba0624ea09db6ae8876d3f4f4a0980a568aa66c5b344f356791ff"
+  "hmac_sha256": "b00fc78d769aef6f0465e9e799ee67a26a16b63ec459d09f40dd7957afda7e4e"
 }

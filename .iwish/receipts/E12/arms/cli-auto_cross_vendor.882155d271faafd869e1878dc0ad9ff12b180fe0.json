@@ -1,0 +1,22 @@
+{
+  "arm_id": "cli-auto_cross_vendor",
+  "status": "OK",
+  "passed": true,
+  "exit_code": 0,
+  "duration_ms": 55756.47,
+  "transport": "cli",
+  "stdout_tail": "No confirmed P0/P1 defects found in the current diff.\n\nReviewed:\n\n- SQLite initialization and immutable-reader changes\n- YAML migration to `serde-saphyr`\n- Overlay node/neighbor resolution and tombstone handling\n- Cargo dependency changes\n- Test updates\n\nValidation:\n\n- `git diff --check` passed.\n- Full `cargo test --workspace` was blocked because the read-only environment prevents Cargo from creating `target/debug/.cargo-build-lock`.\n- No runtime/test evidence is available to elevate any suspected risk to P1.\n\nRemaining unverified risk: the SQLite global configuration and YAML compatibility changes should receive a successful clean build/test run before merge.\n\n\n",
+  "stderr_tail": "        }\n \n         let base_source_allowed = if outbound {\n             match fetch_node_file_path(&self.base, qualified_name)? {\n                 Some(fp) => !self.tombstones.contains(&fp),\n                 None => false,\n             }\n         } else {\n             true\n         };\n \n         if base_source_allowed {\n             for hit in self.base.get_neighbors(qualified_name, edge_type, outbound)? {\n                 if !outbound {\n                     match fetch_node_file_path(&self.base, &hit.source_qn)? {\n                         Some(src_fp) if !self.tombstones.contains(&src_fp) => {}\n                         _ => continue,\n                     }\n                 }\n                 let other_qn = if outbound {\n                     &hit.target_qn\n                 } else {\n                     &hit.source_qn\n                 };\n-                if self.get_node_by_qn(other_qn)?.is_none() {\n+                if !self.node_exists_by_qn(other_qn)? {\n                     continue;\n                 }\n                 let key = (\n                     hit.source_qn.clone(),\n                     hit.target_qn.clone(),\n                     hit.edge_type.clone(),\n                     hit.local_name.clone(),\n                 );\n                 dedup.entry(key).or_insert(hit);\n             }\n         }\n \n         Ok(dedup.into_values().collect())\n     }\n \n     /// Lists merged annotations (optionally filtered by `namespace`), suppressing tombstoned files.\n     pub fn list_annotations(\n         &self,\n         namespace: Option<&str>,\n     ) -> Result<Vec<OverlayAnnotation>, WorktreeError> {\n         let mut merged: BTreeMap<(String, String, String, i64), OverlayAnnotation> =\n             BTreeMap::new();\n \n         for ann in load_annotations_from(&self.base, namespace, false)? {\n             if self.tombstones.contains(&ann.file_path) {\n                 continue;\n             }\n             let key = (\n                 ann.namespace.clone(),\n                 ann.key.clone(),\n                 ann.file_path.clone(),\n                 ann.line,\n             );\n             merged.insert(key, ann);\n         }\n \n         if let Some(ref delta) = self.delta {\n             for ann in load_annotations_from(delta, namespace, true)? {\n                 let key = (\n                     ann.namespace.clone(),\n                     ann.key.clone(),\n\ncodex\nNo confirmed P0/P1 defects found in the current diff.\n\nReviewed:\n\n- SQLite initialization and immutable-reader changes\n- YAML migration to `serde-saphyr`\n- Overlay node/neighbor resolution and tombstone handling\n- Cargo dependency changes\n- Test updates\n\nValidation:\n\n- `git diff --check` passed.\n- Full `cargo test --workspace` was blocked because the read-only environment prevents Cargo from creating `target/debug/.cargo-build-lock`.\n- No runtime/test evidence is available to elevate any suspected risk to P1.\n\nRemaining unverified risk: the SQLite global configuration and YAML compatibility changes should receive a successful clean build/test run before merge.\n\n\ntokens used\n34,042\n",
+  "token_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cached_tokens": 0,
+    "total_tokens": 0
+  },
+  "cli_binary": "codex",
+  "git_tree_sha": "882155d271faafd869e1878dc0ad9ff12b180fe0",
+  "tree_hash": "882155d271faafd8",
+  "schema_version": "3.0",
+  "recorded_at": "2026-12-23T14:14:58.132573+00:00",
+  "hmac_sha256": "47ccdba0a02acfd8b3977974e24b58fe54fd67a68294103d1cfd24807ccf333c"
+}

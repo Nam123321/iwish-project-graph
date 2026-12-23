@@ -784,7 +784,7 @@ pub fn format_session_capsule_md(capsule: &SessionCapsule) -> Result<String, Vau
         updated_at: clean.updated_at,
         summary: clean.summary,
     };
-    let yaml = serde_yaml::to_string(&fm)?;
+    let yaml = serde_saphyr::to_string(&fm)?;
     let yaml_body = yaml.strip_prefix("---\n").unwrap_or(&yaml);
     let yaml_trimmed = yaml_body.trim_end_matches('\n');
     Ok(format!("---\n{yaml_trimmed}\n---\n\n{}\n", clean.body.trim_end_matches('\n')))
@@ -806,7 +806,7 @@ pub fn parse_session_capsule_md(content: &str) -> Result<SessionCapsule, VaultEr
         ));
     };
 
-    let fm: SessionFrontmatter = serde_yaml::from_str(yaml_str)?;
+    let fm: SessionFrontmatter = serde_saphyr::from_str(yaml_str)?;
     let body = body_raw.strip_prefix('\n').unwrap_or(body_raw).trim_end_matches('\n');
     Ok(SessionCapsule {
         schema_version: fm.schema_version,

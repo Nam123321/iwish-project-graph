@@ -1,0 +1,21 @@
+{
+  "arm_id": "iwish-bughunter",
+  "status": "OK",
+  "passed": true,
+  "exit_code": 0,
+  "duration_ms": 409.39,
+  "transport": "cli",
+  "stdout_tail": "{\n  \"schema_version\": \"1.0\",\n  \"mode\": \"full_source\",\n  \"profile\": \"defensive\",\n  \"surfaces_count\": 0,\n  \"surfaces\": [],\n  \"recommended_skills\": []\n}\n",
+  "stderr_tail": "",
+  "token_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cached_tokens": 0,
+    "total_tokens": 0
+  },
+  "git_tree_sha": "7d51dee9d0b8d428984552462291a94b3044356e",
+  "tree_hash": "7d51dee9d0b8d428",
+  "schema_version": "3.0",
+  "recorded_at": "2026-12-23T14:12:25.566169+00:00",
+  "hmac_sha256": "c40bad9920f317bb383d4881597f59d5fea13e5abb6b960f229c4dfb3bad63d5"
+}

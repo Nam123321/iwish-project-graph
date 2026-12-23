@@ -1,0 +1,22 @@
+{
+  "arm_id": "cli-auto_cross_vendor",
+  "status": "OK",
+  "passed": true,
+  "exit_code": 0,
+  "duration_ms": 49315.22,
+  "transport": "cli",
+  "stdout_tail": "No P0/P1 defects found in the reviewed diff.\n\nKey checks:\n\n- Overlay QN shadowing correctly suppresses stale base outbound/inbound edges.\n- Tombstone filtering remains intact.\n- SQLite memstatus initialization is idempotent and handles `SQLITE_MISUSE`.\n- YAML migration paths were updated consistently.\n- Added tests cover the central overlay-shadowing regression.\n- `git diff --check` passed.\n\nVerification limitation: `cargo test --workspace` could not start because the restricted environment denied creation of `target/debug/.cargo-build-lock`; runtime/test status is therefore unverified.\n",
+  "stderr_tail": "count,\n                    r.last_seen,\n                ])?;\n            }\n        }\n        Self::bump_mutation_gen(&tx)?;\n        tx.commit()?;\n        Ok(())\n    }\n\n    pub fn upsert_tombstones(&mut self, rel_paths: &[(&str, &str)]) -> Result<(), StoreError> {\n        let tx = self.conn.transaction()?;\n        {\n            let mut stmt = tx.prepare_cached(\n                \"INSERT INTO tombstones (rel_path, reason)\n                 VALUES (?1, ?2)\n                 ON CONFLICT(rel_path) DO UPDATE SET reason=excluded.reason\",\n            )?;\n            for (rel_path, reason) in rel_paths {\n                stmt.execute(params![rel_path, reason])?;\n            }\n        }\n        Self::bump_mutation_gen(&tx)?;\n        tx.commit()?;\n        Ok(())\n    }\n\n    /// Truncates the WAL checkpoint under `synchronous = FULL`, switches `journal_mode`\n    /// cleanly to `DELETE`, verifies the resulting mode, and removes orphaned WAL sidecars.\n    pub fn seal_to_delete_mode(&self) -> Result<(), StoreError> {\n        self.conn.execute_batch(\"PRAGMA synchronous = FULL;\")?;\n        self.conn.execute_batch(\"PRAGMA wal_checkpoint(TRUNCATE);\")?;\n        let mode: String = self\n            .conn\n            .query_row(\"PRAGMA journal_mode = DELETE;\", [], |r| r.get(0))?;\n        if !mode.eq_ignore_ascii_case(\"delete\") {\n            return Err(StoreError::SealFailed(mode));\n        }\n        self.conn.execute_batch(\"PRAGMA optimize;\")?;\n        Ok(())\n    }\n\n    pub fn connection(&self) -> &Connection {\n        &self.conn\n    }\n\n    /// Carries forward persisted runtime ingestion state (`observed_calls`, `diagnostics`,\n    /// external non-AST annotations such as `ingest` / SARIF, and `ingest_*` idempotency keys)\n    /// from an existing database snapshot into this writer inside a single transaction.\n33\t0\t.iwish/events/sentinel-stream.jsonl\n1\t1\t.iwish/skill-registry.yaml\n3\t3\tCargo.toml\n1\t1\tcrates/pg-cli/Cargo.toml\n5\t0\tcrates/pg-cli/src/main.rs\n6\t7\tcrates/pg-cli/tests/benchmark_invariants.rs\n1\t1\tcrates/pg-core/Cargo.toml\n1\t1\tcrates/pg-core/src/config.rs\n39\t0\tcrates/pg-store/src/lib.rs\n1\t0\tcrates/pg-store/src/reader.rs\n1\t0\tcrates/pg-store/src/writer.rs\n1\t1\tcrates/pg-vault/Cargo.toml\n2\t2\tcrates/pg-vault/src/layer1.rs\n13\t1\tcrates/pg-vault/src/lib.rs\n2\t2\tcrates/pg-vault/src/patterns.rs\n5\t5\tcrates/pg-vault/src/portable.rs\n37\t11\tcrates/pg-worktree/src/overlay.rs\n121\t0\tcrates/pg-worktree/tests/worktree_invariants.rs\n1\t1\tspecs/index.yaml\n\ncodex\nNo P0/P1 defects found in the reviewed diff.\n\nKey checks:\n\n- Overlay QN shadowing correctly suppresses stale base outbound/inbound edges.\n- Tombstone filtering remains intact.\n- SQLite memstatus initialization is idempotent and handles `SQLITE_MISUSE`.\n- YAML migration paths were updated consistently.\n- Added tests cover the central overlay-shadowing regression.\n- `git diff --check` passed.\n\nVerification limitation: `cargo test --workspace` could not start because the restricted environment denied creation of `target/debug/.cargo-build-lock`; runtime/test status is therefore unverified.\ntokens used\n45,092\n",
+  "token_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cached_tokens": 0,
+    "total_tokens": 0
+  },
+  "cli_binary": "codex",
+  "git_tree_sha": "2380871b7505ea48f0d8002a4fb33d9b47175c09",
+  "tree_hash": "2380871b7505ea48",
+  "schema_version": "3.0",
+  "recorded_at": "2026-12-23T14:23:37.311548+00:00",
+  "hmac_sha256": "4c4f7dea87978c7e0415ddf8f56f6842f4192a3bce239aa96a9c01bb613544b4"
+}

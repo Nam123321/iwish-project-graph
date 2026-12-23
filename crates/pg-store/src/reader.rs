@@ -71,6 +71,7 @@ impl GraphReader {
     /// When no sibling `-wal` file is present and the sealed snapshot uses `DELETE` journal mode,
     /// opens with `?immutable=1` so zero lock files or WAL read-locks are ever taken across concurrent readers.
     pub fn open_immutable_readonly(db_path: &Path) -> Result<Self, StoreError> {
+        crate::disable_sqlite_memstatus()?;
         let canon = db_path.canonicalize()?;
         let wal_exists = Path::new(&format!("{}-wal", canon.display())).exists();
         let encoded_path = encode_sqlite_uri_path(&canon);

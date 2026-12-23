@@ -88,6 +88,7 @@ pub struct GraphWriter {
 impl GraphWriter {
     /// Acquires an exclusive advisory lock, creates parent dirs, and opens RW WAL SQLite store.
     pub fn open(db_path: &Path) -> Result<Self, StoreError> {
+        crate::disable_sqlite_memstatus()?;
         if let Some(parent) = db_path.parent() {
             fs::create_dir_all(parent)?;
         }

@@ -1,0 +1,22 @@
+{
+  "arm_id": "cli-auto_cross_vendor",
+  "status": "OK",
+  "passed": true,
+  "exit_code": 0,
+  "duration_ms": 56824.74,
+  "transport": "cli",
+  "stdout_tail": "No P0/P1 defects found in the tracked diff.\n\nReviewed:\n\n- SQLite initialization and reader/writer paths\n- `serde_yaml` → `serde-saphyr` migration\n- Base/delta overlay shadowing and inbound/outbound edge filtering\n- New overlay regression coverage\n- Cargo dependency lock consistency\n- `git diff --check`\n\nThe new overlay logic correctly suppresses stale base edges when a delta node shadows the same qualified name.\n\nVerification limitation: targeted tests could not start because the environment denied access to Cargo’s build lock:\n\n`target/debug/.cargo-build-lock: Operation not permitted`\n\nUntracked generated `.iwish`/`.fast` artifacts were not treated as part of the git diff.\n",
+  "stderr_tail": "      let other_qn = if outbound {\n   756\t                    &hit.target_qn\n   757\t                } else {\n   758\t                    &hit.source_qn\n   759\t                };\n   760\t                if self.node_exists_by_qn(other_qn)? {\n   761\t                    let key = (\n   762\t                        hit.source_qn.clone(),\n   763\t                        hit.target_qn.clone(),\n   764\t                        hit.edge_type.clone(),\n   765\t                        hit.local_name.clone(),\n   766\t                    );\n   767\t                    dedup.insert(key, hit);\n   768\t                }\n   769\t            }\n   770\t        }\n   771\t\n   772\t        let base_source_allowed = if outbound {\n   773\t            if self.delta_shadows_qn(qualified_name)? {\n   774\t                false\n   775\t            } else {\n   776\t                match fetch_node_file_path(&self.base, qualified_name)? {\n   777\t                    Some(fp) => !self.tombstones.contains(&fp),\n   778\t                    None => false,\n   779\t                }\n   780\t            }\n   781\t        } else {\n   782\t            true\n   783\t        };\n   784\t\n   785\t        if base_source_allowed {\n   786\t            for hit in self.base.get_neighbors(qualified_name, edge_type, outbound)? {\n   787\t                if !outbound {\n   788\t                    if self.delta_shadows_qn(&hit.source_qn)? {\n   789\t                        continue;\n   790\t                    }\n   791\t                    match fetch_node_file_path(&self.base, &hit.source_qn)? {\n   792\t                        Some(src_fp) if !self.tombstones.contains(&src_fp) => {}\n   793\t                        _ => continue,\n   794\t                    }\n   795\t                }\n   796\t                let other_qn = if outbound {\n   797\t                    &hit.target_qn\n   798\t                } else {\n   799\t                    &hit.source_qn\n   800\t                };\n   801\t                if !self.node_exists_by_qn(other_qn)? {\n   802\t                    continue;\n   803\t                }\n   804\t                let key = (\n   805\t                    hit.source_qn.clone(),\n   806\t                    hit.target_qn.clone(),\n   807\t                    hit.edge_type.clone(),\n   808\t                    hit.local_name.clone(),\n   809\t                );\n   810\t                dedup.entry(key).or_insert(hit);\n\ncodex\nNo P0/P1 defects found in the tracked diff.\n\nReviewed:\n\n- SQLite initialization and reader/writer paths\n- `serde_yaml` → `serde-saphyr` migration\n- Base/delta overlay shadowing and inbound/outbound edge filtering\n- New overlay regression coverage\n- Cargo dependency lock consistency\n- `git diff --check`\n\nThe new overlay logic correctly suppresses stale base edges when a delta node shadows the same qualified name.\n\nVerification limitation: targeted tests could not start because the environment denied access to Cargo’s build lock:\n\n`target/debug/.cargo-build-lock: Operation not permitted`\n\nUntracked generated `.iwish`/`.fast` artifacts were not treated as part of the git diff.\ntokens used\n43,513\n",
+  "token_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cached_tokens": 0,
+    "total_tokens": 0
+  },
+  "cli_binary": "codex",
+  "git_tree_sha": "a7da21a2ac9ee6020741d018a9b9ba1f0563106d",
+  "tree_hash": "a7da21a2ac9ee602",
+  "schema_version": "3.0",
+  "recorded_at": "2026-12-23T14:20:02.513243+00:00",
+  "hmac_sha256": "3ff4e8335c6b5d5f5fc25c0c9fea0cc08c49babe3665dc43c2a5904311c8e3ad"
+}

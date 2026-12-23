@@ -3,7 +3,7 @@
   "epic_id": "E12",
   "status": "completed",
   "passed": true,
-  "closed_at_utc": "2026-12-23T13:15:04.246875+00:00",
+  "closed_at_utc": "2026-12-23T14:25:32.797572+00:00",
   "batch_closed_by_epic": "E12",
   "transcript_compliance_passed": true,
   "acceptance_receipt_present": true,
@@ -11,8 +11,8 @@
   "schema_version": "2.10",
   "recorded_at": "2026-12-23T12:35:04.199810+00:00",
   "gate": "closeout",
-  "git_tree_sha": "dba77a288d70b2db79f25c48bb102a7371c40367",
-  "tree_hash": "dba77a288d70b2db",
-  "immutable_receipt_path": ".iwish/receipts/E12-S04/closeout.dba77a288d70b2db79f25c48bb102a7371c40367.json",
-  "hmac_sha256": "f687b89713d7d86df9fb2b4af8faafbfdddc653c7b7386652f5f3e4c54b7edce"
+  "git_tree_sha": "2380871b7505ea48f0d8002a4fb33d9b47175c09",
+  "tree_hash": "2380871b7505ea48",
+  "immutable_receipt_path": ".iwish/receipts/E12-S04/closeout.2380871b7505ea48f0d8002a4fb33d9b47175c09.json",
+  "hmac_sha256": "8ac4e8188fa7975d7073541ffe479687e9ac1648ffa0edb88751f42fe43842b4"
 }

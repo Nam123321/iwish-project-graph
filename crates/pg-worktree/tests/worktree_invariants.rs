@@ -995,3 +995,124 @@ fn test_overlay_indexed_file_count_and_tombstone_search_no_starvation() {
     );
     assert!(hits.iter().all(|h| h.file_path != "src/dense_del.rs"));
 }
+
+#[test]
+fn test_delta_node_replacement_shadows_stale_base_outbound_and_inbound_edges() {
+    let tmp = TempDir::new().unwrap();
+    let base_db = tmp.path().join("base.db");
+    let delta_db = tmp.path().join("wt-shadow.delta.db");
+
+    let mut base_writer = GraphWriter::open(&base_db).unwrap();
+    base_writer
+        .upsert_nodes(&[
+            NodeInput {
+                label: "Function".into(),
+                name: "caller".into(),
+                qualified_name: "src.a.caller".into(),
+                file_path: "src/a.rs".into(),
+                start_line: 1,
+                end_line: 5,
+                props_json: "{}".into(),
+                doc_text: String::new(),
+            },
+            NodeInput {
+                label: "Function".into(),
+                name: "old_target".into(),
+                qualified_name: "src.b.old_target".into(),
+                file_path: "src/b.rs".into(),
+                start_line: 1,
+                end_line: 3,
+                props_json: "{}".into(),
+                doc_text: String::new(),
+            },
+            NodeInput {
+                label: "Function".into(),
+                name: "kept_target".into(),
+                qualified_name: "src.b.kept_target".into(),
+                file_path: "src/b.rs".into(),
+                start_line: 5,
+                end_line: 8,
+                props_json: "{}".into(),
+                doc_text: String::new(),
+            },
+        ])
+        .unwrap();
+    base_writer
+        .upsert_edges(&[
+            EdgeInput {
+                source_qn: "src.a.caller".into(),
+                target_qn: "src.b.old_target".into(),
+                edge_type: "CALLS".into(),
+                url_path: None,
+                local_name: None,
+                props_json: "{}".into(),
+            },
+            EdgeInput {
+                source_qn: "src.a.caller".into(),
+                target_qn: "src.b.kept_target".into(),
+                edge_type: "CALLS".into(),
+                url_path: None,
+                local_name: None,
+                props_json: "{}".into(),
+            },
+        ])
+        .unwrap();
+    base_writer.set_meta("base_sha", "abc123").unwrap();
+    base_writer.set_meta("base_build_id", "b-1").unwrap();
+    base_writer.seal_to_delete_mode().unwrap();
+    drop(base_writer);
+
+    // Shadow `src.a.caller` in delta DB with zero tombstones and a new outbound target.
+    let mut delta_writer = GraphWriter::open(&delta_db).unwrap();
+    delta_writer
+        .upsert_nodes(&[
+            NodeInput {
+                label: "Function".into(),
+                name: "caller".into(),
+                qualified_name: "src.a.caller".into(),
+                file_path: "src/a.rs".into(),
+                start_line: 1,
+                end_line: 6,
+                props_json: "{}".into(),
+                doc_text: String::new(),
+            },
+            NodeInput {
+                label: "Function".into(),
+                name: "new_target".into(),
+                qualified_name: "src.c.new_target".into(),
+                file_path: "src/c.rs".into(),
+                start_line: 1,
+                end_line: 3,
+                props_json: "{}".into(),
+                doc_text: String::new(),
+            },
+        ])
+        .unwrap();
+    delta_writer
+        .upsert_edges(&[EdgeInput {
+            source_qn: "src.a.caller".into(),
+            target_qn: "src.c.new_target".into(),
+            edge_type: "CALLS".into(),
+            url_path: None,
+            local_name: None,
+            props_json: "{}".into(),
+        }])
+        .unwrap();
+    delta_writer.set_meta("base_sha", "abc123").unwrap();
+    delta_writer.set_meta("base_build_id", "b-1").unwrap();
+    delta_writer.seal_to_delete_mode().unwrap();
+    drop(delta_writer);
+
+    let overlay = OverlayReader::open_dbs(&base_db, Some(&delta_db)).unwrap();
+    let outbound = overlay.get_neighbors("src.a.caller", None, true).unwrap();
+    assert_eq!(outbound.len(), 1);
+    assert_eq!(outbound[0].target_qn, "src.c.new_target");
+
+    let stale_inbound = overlay
+        .get_neighbors("src.b.old_target", None, false)
+        .unwrap();
+    assert!(
+        stale_inbound.is_empty(),
+        "shadowed base caller must not leak stale inbound edges: {stale_inbound:?}"
+    );
+}

@@ -74,7 +74,7 @@ pub enum VaultError {
     Json(#[from] serde_json::Error),
 
     #[error("yaml error: {0}")]
-    Yaml(#[from] serde_yaml::Error),
+    Yaml(String),
 
     #[error("vault path escape or symlink rejected: {0}")]
     PathEscape(String),
@@ -96,4 +96,16 @@ pub enum VaultError {
 
     #[error("coordination loop breaker exceeded: {0}")]
     LoopBreakerExceeded(String),
+}
+
+impl From<serde_saphyr::Error> for VaultError {
+    fn from(err: serde_saphyr::Error) -> Self {
+        Self::Yaml(err.to_string())
+    }
+}
+
+impl From<serde_saphyr::SerializeError> for VaultError {
+    fn from(err: serde_saphyr::SerializeError) -> Self {
+        Self::Yaml(err.to_string())
+    }
 }

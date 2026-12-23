@@ -11,10 +11,10 @@
     "E12-S04"
   ],
   "schema_version": "2.10",
-  "recorded_at": "2026-12-23T13:15:07.110347+00:00",
+  "recorded_at": "2026-12-23T14:25:36.315181+00:00",
   "gate": "closeout",
-  "git_tree_sha": "dba77a288d70b2db79f25c48bb102a7371c40367",
-  "tree_hash": "dba77a288d70b2db",
-  "immutable_receipt_path": ".iwish/receipts/E12/closeout.dba77a288d70b2db79f25c48bb102a7371c40367.json",
-  "hmac_sha256": "47cd89fb30f43934882f5099af21ccd3bb618602a8a480b04065f2e80b358e98"
+  "git_tree_sha": "2380871b7505ea48f0d8002a4fb33d9b47175c09",
+  "tree_hash": "2380871b7505ea48",
+  "immutable_receipt_path": ".iwish/receipts/E12/closeout.2380871b7505ea48f0d8002a4fb33d9b47175c09.json",
+  "hmac_sha256": "7dc4ed6c854146fbb1f24857730a13b28fe597a0d0bcd852bcf2bd7fb37fcc08"
 }
