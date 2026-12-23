@@ -103,8 +103,14 @@ jobs:
 
   osv-supply-chain-scan:
     name: OSV-Scanner Supply Chain
-    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@b063649de1d90608953d3544d68935524358a428 # v2.8.1
-    with:
-      scan-args: "--lockfile=Cargo.lock"
-      upload-sarif: false
-      fail-on-vuln: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Scan Cargo.lock with OSV-Scanner
+        uses: google/osv-scanner-action/osv-scanner-action@b7e784d42d6abb3382061ad6219ec31318d506ec # v2.8.1
+        with:
+          scan-args: "--lockfile=Cargo.lock"
