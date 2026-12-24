@@ -10,22 +10,26 @@ use pg_core::{
 use pg_extract::{index_files_with_reader, index_workspace};
 use pg_store::{classify_edge_props, extract_provenance_from_props, GraphReader};
 use pg_vault::{
-    create_checkpoint_with_options, evaluate_freshness, link_vault_to_graph, list_pattern_entries,
-    publish_session_capsule, read_artifact_bridge, read_handoff_queue, read_vault_routing_index,
-    rebuild_vault_routing_index, scan_native_artifacts, search_vault, snapshot_code_refs,
-    truncate_chars, CheckpointInput, FreshnessStatus, SessionCapsule, VaultPatternKind,
-    VaultSearchFilters, DEFAULT_ROUTING_INDEX_MAX_BYTES,
+    append_coordination_event, claim_paths_and_detect_overlaps, create_checkpoint_with_options,
+    detect_lease_blast_radius_overlaps, enqueue_handoff, evaluate_freshness, link_vault_to_graph,
+    list_pattern_entries, publish_session_capsule, read_artifact_bridge, read_events_since,
+    read_handoff_queue, read_recent_events, read_vault_routing_index, read_vault_sessions,
+    rebuild_vault_routing_index, release_lease, scan_native_artifacts, search_vault,
+    snapshot_code_refs, transition_handoff_with_result, truncate_chars, BlastRadiusWarning,
+    CheckpointInput, FreshnessStatus, GraphEventKind, HandoffRecord, HandoffStatus, NewGraphEvent,
+    PathClaim, SessionCapsule, VaultPatternKind, VaultSearchFilters, DEFAULT_LEASE_TTL_SECS,
+    DEFAULT_ROUTING_INDEX_MAX_BYTES, MAX_COORDINATION_HOPS,
 };
 use pg_worktree::{
     analyze_overlay_with_repo, classify_layer_hint, compare_overlays, detect_git_delta,
-    materialize_delta_overlay_with, read_manifest, resolve_base_commit, with_coordinator_lock,
+    materialize_delta_overlay_with, open_coordinator_lock, read_manifest, resolve_base_commit, with_coordinator_lock,
     write_manifest, GitDelta, LeidenConfig, OverlayEdge, OverlayNode, OverlayReader,
     WorktreeManifest, WorktreeOverlayEntry,
 };
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::env;
-use std::fs::{self, OpenOptions};
+use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -78,18 +82,27 @@ fn base_sha_key12(sha: &str) -> &str {
 }
 
 fn validate_db_override_repo(db_path: &Path, expected_repo_id: &str) -> Result<(), McpError> {
-    if !db_path.is_file() {
-        return Ok(());
+    let meta = match fs::symlink_metadata(db_path) {
+        Ok(m) => m,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+        Err(e) => return Err(McpError::Io(e)),
+    };
+    if !meta.file_type().is_file() || is_hardlinked_regular_file(&meta) {
+        return Err(McpError::Core(pg_core::CoreError::PathEscape(format!(
+            "DB override must be a regular non-symlink, non-hardlinked file: {}",
+            db_path.display()
+        ))));
     }
     let reader = GraphReader::open_immutable_readonly(db_path)?;
-    if let Some(stored) = reader.get_meta("repo_id")? {
-        if !stored.is_empty() && stored != expected_repo_id {
-            return Err(McpError::Core(pg_core::CoreError::PathEscape(format!(
-                "DB override repo_id {stored} does not match active repo {expected_repo_id}"
-            ))));
-        }
+    match reader.get_meta("repo_id")? {
+        Some(stored) if !stored.is_empty() && stored == expected_repo_id => Ok(()),
+        Some(stored) if !stored.is_empty() => Err(McpError::Core(pg_core::CoreError::PathEscape(
+            format!("DB override repo_id {stored} does not match active repo {expected_repo_id}"),
+        ))),
+        _ => Err(McpError::Core(pg_core::CoreError::PathEscape(format!(
+            "DB override missing valid repo_id metadata for active repo {expected_repo_id}"
+        )))),
     }
-    Ok(())
 }
 
 fn resolve_context_inner(project_root: &Path, allow_env_db_overrides: bool) -> Result<RepoContext, McpError> {
@@ -1063,16 +1076,7 @@ fn handle_pg_index(project_root: &Path, args: &Value) -> Result<ToolExecutionOut
         fs::create_dir_all(parent)?;
     }
 
-    let _coord_lock = {
-        let f = OpenOptions::new()
-            .create(true)
-            .read(true)
-            .write(true)
-            .truncate(false)
-            .open(&ctx.paths.coordinator_lock_path)?;
-        f.lock()?;
-        f
-    };
+    let _coord_lock = open_coordinator_lock(&ctx.paths.coordinator_lock_path)?;
 
     let seq = BASE_TMP_SEQ.fetch_add(1, Ordering::Relaxed);
     let base_build_id = format!(
@@ -1177,6 +1181,116 @@ fn string_vec_arg(args: &Value, key: &str) -> Vec<String> {
         .unwrap_or_default()
 }
 
+fn collect_symbol_neighbor_triples(
+    paths: &StoragePaths,
+    symbols: &[String],
+) -> Vec<(String, String, String)> {
+    if symbols.is_empty() || !paths.base_db_path.is_file() {
+        return Vec::new();
+    }
+    let Ok(overlay) = OverlayReader::open(paths) else {
+        return Vec::new();
+    };
+    let mut triples = Vec::new();
+    for sym in symbols {
+        let trimmed = sym.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        if let Ok(outbound) = overlay.get_neighbors(trimmed, None, true) {
+            for hit in outbound {
+                triples.push((trimmed.to_string(), hit.target_qn, hit.edge_type));
+            }
+        }
+        if let Ok(inbound) = overlay.get_neighbors(trimmed, None, false) {
+            for hit in inbound {
+                triples.push((trimmed.to_string(), hit.source_qn, hit.edge_type));
+            }
+        }
+    }
+    triples
+}
+
+struct SymbolMutationEvent<'a> {
+    harness_id: &'a str,
+    session_id: &'a str,
+    touched_files: &'a [String],
+    touched_symbols: &'a [String],
+    summary: &'a str,
+    related_id: Option<String>,
+    now_ts: &'a str,
+}
+
+fn emit_symbol_mutation_and_check_overlaps(
+    ctx: &RepoContext,
+    req: &SymbolMutationEvent<'_>,
+) -> Result<Vec<BlastRadiusWarning>, McpError> {
+    if req.touched_symbols.is_empty() {
+        return Ok(Vec::new());
+    }
+    let neighbor_map = collect_symbol_neighbor_triples(&ctx.paths, req.touched_symbols);
+    let active_claims = read_vault_sessions(&ctx.paths.vault_root)?.claims;
+    let warnings = detect_lease_blast_radius_overlaps(
+        &active_claims,
+        req.harness_id,
+        req.session_id,
+        req.touched_symbols,
+        &neighbor_map,
+    );
+    let impacted_sessions: Vec<String> = warnings
+        .iter()
+        .map(|w| format!("{}/{}", w.other_harness, w.other_session))
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .collect();
+    let corr = format!("sym:{}:{}", req.harness_id, req.session_id);
+    append_coordination_event(
+        &ctx.paths.vault_root,
+        &NewGraphEvent {
+            kind: GraphEventKind::SymbolMutated,
+            repo_id: ctx.identity.repo_id.clone(),
+            harness_id: req.harness_id.to_string(),
+            session_id: req.session_id.to_string(),
+            worktree_id: ctx.identity.worktree_id.clone(),
+            branch: ctx.identity.branch.clone(),
+            git_sha: ctx.identity.head_sha.clone(),
+            correlation_id: corr.clone(),
+            hop_count: 0,
+            idempotency_key: None,
+            summary: req.summary.to_string(),
+            touched_files: req.touched_files.to_vec(),
+            touched_symbols: req.touched_symbols.to_vec(),
+            impacted_sessions: impacted_sessions.clone(),
+            related_id: req.related_id.clone(),
+            created_at: req.now_ts.to_string(),
+        },
+    )?;
+    if !warnings.is_empty() {
+        append_coordination_event(
+            &ctx.paths.vault_root,
+            &NewGraphEvent {
+                kind: GraphEventKind::BlastRadiusHit,
+                repo_id: ctx.identity.repo_id.clone(),
+                harness_id: req.harness_id.to_string(),
+                session_id: req.session_id.to_string(),
+                worktree_id: ctx.identity.worktree_id.clone(),
+                branch: ctx.identity.branch.clone(),
+                git_sha: ctx.identity.head_sha.clone(),
+                correlation_id: corr,
+                hop_count: 1,
+                idempotency_key: None,
+                summary: warnings[0].summary.clone(),
+                touched_files: req.touched_files.to_vec(),
+                touched_symbols: req.touched_symbols.to_vec(),
+                impacted_sessions,
+                related_id: req.related_id.clone(),
+                created_at: req.now_ts.to_string(),
+            },
+        )?;
+    }
+    Ok(warnings)
+}
+
 fn handle_pg_checkpoint(project_root: &Path, args: &Value) -> Result<ToolExecutionOutcome, McpError> {
     let harness_id = match args.get("harness_id").and_then(|v| v.as_str()) {
         Some(s) if !s.trim().is_empty() => s.trim().to_string(),
@@ -1186,6 +1300,268 @@ fn handle_pg_checkpoint(project_root: &Path, args: &Value) -> Result<ToolExecuti
         Some(s) if !s.trim().is_empty() => s.trim().to_string(),
         _ => return Ok(ToolExecutionOutcome::err("missing required string 'session_id'")),
     };
+    let now_ts = utc_now_rfc3339();
+    let pattern_arg = args
+        .get("pattern")
+        .and_then(|v| v.as_str())
+        .map(str::trim)
+        .unwrap_or("checkpoint");
+
+    if pattern_arg.eq_ignore_ascii_case("lease") {
+        let ctx = resolve_context(project_root)?;
+        let lease_action = args
+            .get("lease_action")
+            .and_then(|v| v.as_str())
+            .map(str::trim)
+            .unwrap_or("claim");
+        let touched_files = string_vec_arg(args, "touched_files");
+        let touched_symbols = string_vec_arg(args, "touched_symbols");
+        if lease_action.eq_ignore_ascii_case("release") {
+            let explicit_filter_keys =
+                args.get("touched_files").is_some() || args.get("touched_symbols").is_some();
+            if explicit_filter_keys && touched_files.is_empty() && touched_symbols.is_empty() {
+                return Ok(ToolExecutionOutcome::err(
+                    "lease release with explicit empty filters refused; omit both touched_files and touched_symbols to release all leases",
+                ));
+            }
+            let paths_filter = if touched_files.is_empty() {
+                None
+            } else {
+                Some(touched_files.as_slice())
+            };
+            let symbols_filter = if touched_symbols.is_empty() {
+                None
+            } else {
+                Some(touched_symbols.as_slice())
+            };
+            let state = release_lease(
+                &ctx.paths.vault_root,
+                &harness_id,
+                &session_id,
+                paths_filter,
+                symbols_filter,
+            )?;
+            return Ok(ToolExecutionOutcome::ok(json!({
+                "ok": true,
+                "pattern": "lease",
+                "action": "release",
+                "remaining_claims_count": state.claims.len(),
+                "untrusted_data": true,
+            })));
+        }
+        if !lease_action.eq_ignore_ascii_case("claim") {
+            return Ok(ToolExecutionOutcome::err(format!(
+                "invalid lease_action '{lease_action}'; expected 'claim' or 'release'"
+            )));
+        }
+        if touched_files.is_empty() && touched_symbols.is_empty() {
+            return Ok(ToolExecutionOutcome::err(
+                "lease claim requires non-empty 'touched_files' or 'touched_symbols'",
+            ));
+        }
+        let ttl_secs = args
+            .get("ttl_secs")
+            .and_then(|v| v.as_u64())
+            .unwrap_or(DEFAULT_LEASE_TTL_SECS);
+        let neighbor_map = collect_symbol_neighbor_triples(&ctx.paths, &touched_symbols);
+        let (state, warnings) = claim_paths_and_detect_overlaps(
+            &ctx.paths.vault_root,
+            &PathClaim {
+                harness_id: harness_id.clone(),
+                session_id: session_id.clone(),
+                worktree_id: args
+                    .get("worktree_id")
+                    .and_then(|v| v.as_str())
+                    .map(ToString::to_string)
+                    .unwrap_or_else(|| ctx.identity.worktree_id.clone()),
+                paths: touched_files,
+                symbols: touched_symbols,
+                ttl_secs,
+                expires_at: String::new(),
+                owner_pid: None,
+                claimed_at: now_ts,
+            },
+            &neighbor_map,
+            &ctx.identity.repo_id,
+            &ctx.identity.branch,
+            &ctx.identity.head_sha,
+        )?;
+        return Ok(ToolExecutionOutcome::ok(json!({
+            "ok": true,
+            "pattern": "lease",
+            "action": "claim",
+            "active_claims_count": state.claims.len(),
+            "blast_radius_warnings": warnings,
+            "untrusted_data": true,
+        })));
+    }
+
+    if pattern_arg.eq_ignore_ascii_case("handoff") {
+        let ctx = resolve_context(project_root)?;
+        let action = args
+            .get("handoff_action")
+            .and_then(|v| v.as_str())
+            .map(str::trim)
+            .unwrap_or("enqueue");
+        let hop_count: u8 = match args.get("hop_count") {
+            None => 0,
+            Some(v) => match v.as_u64() {
+                Some(n) if n <= u64::from(MAX_COORDINATION_HOPS) => n as u8,
+                Some(n) => {
+                    return Ok(ToolExecutionOutcome::err(format!(
+                        "LOOP_BREAKER_EXCEEDED: hop_count {n} exceeds MAX_COORDINATION_HOPS ({MAX_COORDINATION_HOPS})"
+                    )));
+                }
+                None => {
+                    return Ok(ToolExecutionOutcome::err(format!(
+                        "LOOP_BREAKER_EXCEEDED: hop_count must be an integer in 0..={MAX_COORDINATION_HOPS}"
+                    )));
+                }
+            },
+        };
+        if action.eq_ignore_ascii_case("enqueue") {
+            let title = args
+                .get("title")
+                .or_else(|| args.get("goal"))
+                .and_then(|v| v.as_str())
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .unwrap_or("Cross-session handoff")
+                .to_string();
+            let summary = args
+                .get("summary")
+                .or_else(|| args.get("body"))
+                .or_else(|| args.get("goal"))
+                .and_then(|v| v.as_str())
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .unwrap_or(&title)
+                .to_string();
+            let hid = args
+                .get("handoff_id")
+                .or_else(|| args.get("id"))
+                .and_then(|v| v.as_str())
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(ToString::to_string)
+                .unwrap_or_else(|| {
+                    let ts_ms = std::time::SystemTime::now()
+                        .duration_since(std::time::UNIX_EPOCH)
+                        .map(|d| d.as_millis())
+                        .unwrap_or(0);
+                    let seq = BASE_TMP_SEQ.fetch_add(1, Ordering::Relaxed);
+                    format!("HO-{ts_ms}-{}-{seq}", std::process::id())
+                });
+            let rec = enqueue_handoff(
+                &ctx.paths.vault_root,
+                &HandoffRecord {
+                    handoff_id: hid,
+                    from_harness: harness_id,
+                    from_session: session_id,
+                    to_harness: args
+                        .get("to_harness")
+                        .and_then(|v| v.as_str())
+                        .map(str::trim)
+                        .filter(|s| !s.is_empty())
+                        .map(ToString::to_string),
+                    to_session: args
+                        .get("to_session")
+                        .and_then(|v| v.as_str())
+                        .map(str::trim)
+                        .filter(|s| !s.is_empty())
+                        .map(ToString::to_string),
+                    correlation_id: args
+                        .get("correlation_id")
+                        .and_then(|v| v.as_str())
+                        .map(str::trim)
+                        .filter(|s| !s.is_empty())
+                        .map(ToString::to_string),
+                    hop_count,
+                    idempotency_key: args
+                        .get("idempotency_key")
+                        .and_then(|v| v.as_str())
+                        .map(str::trim)
+                        .filter(|s| !s.is_empty())
+                        .map(ToString::to_string),
+                    result_capsule_id: None,
+                    branch: args
+                        .get("branch")
+                        .and_then(|v| v.as_str())
+                        .map(ToString::to_string)
+                        .unwrap_or_else(|| ctx.identity.branch.clone()),
+                    worktree_id: args
+                        .get("worktree_id")
+                        .and_then(|v| v.as_str())
+                        .map(ToString::to_string)
+                        .unwrap_or_else(|| ctx.identity.worktree_id.clone()),
+                    story_id: args
+                        .get("story_id")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("")
+                        .to_string(),
+                    title,
+                    summary,
+                    status: HandoffStatus::Open,
+                    touched_files: string_vec_arg(args, "touched_files"),
+                    touched_symbols: string_vec_arg(args, "touched_symbols"),
+                    annotations: string_vec_arg(args, "annotations"),
+                    created_at: now_ts.clone(),
+                    updated_at: now_ts,
+                },
+            )?;
+            return Ok(ToolExecutionOutcome::ok(json!({
+                "ok": true,
+                "pattern": "handoff",
+                "action": "enqueue",
+                "handoff": rec,
+                "untrusted_data": true,
+            })));
+        }
+
+        let next_status = match action.to_ascii_lowercase().as_str() {
+            "accept" | "accepted" => HandoffStatus::Accepted,
+            "complete" | "completed" => HandoffStatus::Completed,
+            "archive" | "archived" => HandoffStatus::Archived,
+            other => {
+                return Ok(ToolExecutionOutcome::err(format!(
+                    "unsupported handoff_action: {other}"
+                )));
+            }
+        };
+        let Some(hid) = args
+            .get("handoff_id")
+            .or_else(|| args.get("id"))
+            .and_then(|v| v.as_str())
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+        else {
+            return Ok(ToolExecutionOutcome::err(
+                "handoff transition requires 'handoff_id' (or 'id')",
+            ));
+        };
+        let rcid = args
+            .get("result_capsule_id")
+            .and_then(|v| v.as_str())
+            .map(str::trim)
+            .filter(|s| !s.is_empty());
+        let updated = transition_handoff_with_result(
+            &ctx.paths.vault_root,
+            hid,
+            next_status,
+            &harness_id,
+            &session_id,
+            &now_ts,
+            rcid,
+        )?;
+        return Ok(ToolExecutionOutcome::ok(json!({
+            "ok": true,
+            "pattern": "handoff",
+            "action": action,
+            "handoff": updated,
+            "untrusted_data": true,
+        })));
+    }
+
     let goal = args
         .get("goal")
         .or_else(|| args.get("summary"))
@@ -1205,13 +1581,6 @@ fn handle_pg_checkpoint(project_root: &Path, args: &Value) -> Result<ToolExecuti
         .map(str::trim)
         .filter(|s| !s.is_empty())
         .map(ToString::to_string);
-    let now_ts = utc_now_rfc3339();
-
-    let pattern_arg = args
-        .get("pattern")
-        .and_then(|v| v.as_str())
-        .map(str::trim)
-        .unwrap_or("checkpoint");
 
     let ctx = resolve_context(project_root)?;
     let graph_reader = if ctx.paths.delta_db_path.is_file() {
@@ -1292,7 +1661,19 @@ fn handle_pg_checkpoint(project_root: &Path, args: &Value) -> Result<ToolExecuti
         } else {
             None
         };
-        return Ok(ToolExecutionOutcome::ok(json!({
+        let blast_radius_warnings = emit_symbol_mutation_and_check_overlaps(
+            &ctx,
+            &SymbolMutationEvent {
+                harness_id: &capsule.harness_id,
+                session_id: &capsule.session_id,
+                touched_files: &capsule.touched_files,
+                touched_symbols: &capsule.touched_symbols,
+                summary: &capsule.summary,
+                related_id: Some(format!("session:{}:{}", capsule.harness_id, capsule.session_id)),
+                now_ts: &capsule.updated_at,
+            },
+        )?;
+        let mut resp = json!({
             "published": true,
             "kind": "session_capsule",
             "harness_id": harness_id,
@@ -1301,7 +1682,14 @@ fn handle_pg_checkpoint(project_root: &Path, args: &Value) -> Result<ToolExecuti
             "git_sha": ctx.identity.head_sha,
             "capsule_path": capsule_path.to_string_lossy().replace('\\', "/"),
             "link_stats": link_stats,
-        })));
+        });
+        if let Some(obj) = resp.as_object_mut() {
+            if !blast_radius_warnings.is_empty() {
+                obj.insert("blast_radius_warnings".to_string(), json!(blast_radius_warnings));
+                obj.insert("untrusted_data".to_string(), json!(true));
+            }
+        }
+        return Ok(ToolExecutionOutcome::ok(resp));
     }
 
     let mut completed_steps = string_vec_arg(args, "completed_steps");
@@ -1381,7 +1769,26 @@ fn handle_pg_checkpoint(project_root: &Path, args: &Value) -> Result<ToolExecuti
         &ctx.identity.repo_id,
         DEFAULT_ROUTING_INDEX_MAX_BYTES,
     );
-    Ok(ToolExecutionOutcome::ok(json!(outcome)))
+    let blast_radius_warnings = emit_symbol_mutation_and_check_overlaps(
+        &ctx,
+        &SymbolMutationEvent {
+            harness_id: &input.harness_id,
+            session_id: &input.session_id,
+            touched_files: &input.touched_files,
+            touched_symbols: &input.touched_symbols,
+            summary: &input.goal,
+            related_id: Some(outcome.checkpoint_id.clone()),
+            now_ts: &input.updated_at,
+        },
+    )?;
+    let mut payload = json!(outcome);
+    if let Some(obj) = payload.as_object_mut() {
+        if !blast_radius_warnings.is_empty() {
+            obj.insert("blast_radius_warnings".to_string(), json!(blast_radius_warnings));
+            obj.insert("untrusted_data".to_string(), json!(true));
+        }
+    }
+    Ok(ToolExecutionOutcome::ok(payload))
 }
 
 fn build_living_implicit_spec(
@@ -1432,6 +1839,12 @@ fn handle_pg_context(project_root: &Path, args: &Value) -> Result<ToolExecutionO
     let worktree_filter = args.get("worktree_id").and_then(|v| v.as_str());
     let session_filter = args.get("session_id").and_then(|v| v.as_str());
     let tags_filter = string_vec_arg(args, "tags");
+    let since_seq_opt = args.get("since_seq").and_then(|v| v.as_u64());
+    let include_coordination = args
+        .get("include_coordination")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false)
+        || since_seq_opt.is_some();
     let focus_files = string_vec_arg(args, "files");
 
     let ctx = resolve_context(project_root)?;
@@ -1825,16 +2238,63 @@ fn handle_pg_context(project_root: &Path, args: &Value) -> Result<ToolExecutionO
     let open_handoffs: Vec<Value> = read_handoff_queue(&ctx.paths.vault_root)?
         .into_iter()
         .filter(|h| matches!(h.status, pg_vault::HandoffStatus::Open | pg_vault::HandoffStatus::Accepted))
-        .take(3)
+        .take(if include_coordination { 5 } else { 3 })
         .map(|h| {
-            json!({
+            let mut item = json!({
                 "handoff_id": h.handoff_id,
                 "status": h.status.as_str(),
                 "title": truncate_chars(&h.title, 120),
                 "untrusted_data": true,
-            })
+            });
+            if include_coordination {
+                if let Some(obj) = item.as_object_mut() {
+                    obj.insert("from_harness".to_string(), json!(h.from_harness));
+                    obj.insert("from_session".to_string(), json!(h.from_session));
+                    obj.insert("to_harness".to_string(), json!(h.to_harness));
+                    obj.insert("to_session".to_string(), json!(h.to_session));
+                    obj.insert("touched_files".to_string(), json!(h.touched_files));
+                    obj.insert("touched_symbols".to_string(), json!(h.touched_symbols));
+                    obj.insert("correlation_id".to_string(), json!(h.correlation_id));
+                    obj.insert("hop_count".to_string(), json!(h.hop_count));
+                    obj.insert("summary".to_string(), json!(truncate_chars(&h.summary, 160)));
+                }
+            }
+            item
         })
         .collect();
+
+    let (active_leases, coordination_events, events_next_seq): (Option<Vec<Value>>, Option<Vec<Value>>, Option<u64>) =
+        if include_coordination {
+            let leases: Vec<Value> = read_vault_sessions(&ctx.paths.vault_root)?
+                .claims
+                .into_iter()
+                .take(10)
+                .map(|c| {
+                    json!({
+                        "harness_id": c.harness_id,
+                        "session_id": c.session_id,
+                        "worktree_id": c.worktree_id,
+                        "paths": c.paths,
+                        "symbols": c.symbols,
+                        "ttl_secs": c.ttl_secs,
+                        "expires_at": c.expires_at,
+                        "untrusted_data": true,
+                    })
+                })
+                .collect();
+            let polled = match since_seq_opt {
+                Some(seq) => read_events_since(&ctx.paths.vault_root, seq, None, 10)?,
+                None => read_recent_events(&ctx.paths.vault_root, 10)?,
+            };
+            let ev_vals: Vec<Value> = polled
+                .occurrences
+                .into_iter()
+                .map(|ev| json!(ev))
+                .collect();
+            (Some(leases), Some(ev_vals), Some(polled.next_seq))
+        } else {
+            (None, None, None)
+        };
 
     // Layer 4: Project & User Profile + Living Implicit Spec (for non-Iwish repos)
     let profiles: Vec<Value> = list_pattern_entries(&ctx.paths.vault_root, Some(VaultPatternKind::Profile))?
@@ -1883,6 +2343,17 @@ fn handle_pg_context(project_root: &Path, args: &Value) -> Result<ToolExecutionO
             }
         }
     }
+    if let Some(obj) = payload.as_object_mut() {
+        if let Some(leases) = active_leases {
+            obj.insert("active_leases".to_string(), json!(leases));
+        }
+        if let Some(events) = coordination_events {
+            obj.insert("coordination_events".to_string(), json!(events));
+        }
+        if let Some(next_seq) = events_next_seq {
+            obj.insert("events_next_seq".to_string(), json!(next_seq));
+        }
+    }
 
     let payload_cap = if include_source {
         effective_max_chars.min(MAX_MCP_SOURCE_PAYLOAD_CHARS)
@@ -1909,6 +2380,8 @@ fn handle_pg_context(project_root: &Path, args: &Value) -> Result<ToolExecutionO
                 "graph_hits",
                 "vault_hits",
                 "open_handoffs",
+                "active_leases",
+                "coordination_events",
                 "native_artifacts",
                 "stale_alerts",
                 "source_slices",
@@ -1924,6 +2397,16 @@ fn handle_pg_context(project_root: &Path, args: &Value) -> Result<ToolExecutionO
                         .is_some();
                     if !popped {
                         break;
+                    }
+                    if arr_key == "coordination_events" {
+                        let retained_cursor = obj
+                            .get("coordination_events")
+                            .and_then(|v| v.as_array())
+                            .and_then(|a| a.last())
+                            .and_then(|ev| ev.get("seq"))
+                            .and_then(|s| s.as_u64())
+                            .unwrap_or_else(|| since_seq_opt.unwrap_or(0));
+                        obj.insert("events_next_seq".to_string(), json!(retained_cursor));
                     }
                     if fits_budget(&Value::Object(obj.clone()))? {
                         return Ok(ToolExecutionOutcome::ok_with_budget(

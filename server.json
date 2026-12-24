@@ -54,7 +54,7 @@
     "maxInlinePayloadChars": 5000,
     "maxInlineSourcePayloadChars": 24000,
     "parentWatchdogIntervalMs": 500,
-    "toolCatalogSha256": "a1a0e0e9d7109d5e3de858f810235eaf98cdeb6fbf1d2c1113052f7d238cccac"
+    "toolCatalogSha256": "16fb5e3ea6c8217f4fb0361e807134381dddbe909951fabe6fd7e63d28dc2793"
   },
   "tools": [
     {

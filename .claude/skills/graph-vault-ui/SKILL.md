@@ -93,3 +93,24 @@ When `status --json` or Tab 2 (`Timeline & Artifacts`) flags `stale_artifacts_co
 If SQLite FTS5 indexing or the MCP server is unavailable or `--read-only` PEP blocks disk writes:
 - Run read-only stdout export (`project-graph --read-only export --format html > /tmp/graph.html`); `--output <path>` inside `--read-only` is intentionally rejected fail-closed (exit code `3`).
 - Inspect plain Markdown/JSONL files directly under `PG_VAULT_DIR` (`decisions/`, `lessons/`, `runbooks/`, `checkpoints/`, `profiles/`, `garden/`, `artifact-bridge.jsonl`, `timeline.jsonl`).
+
+## 5. Graph-Grounded Coordination & Phase-2 Bridge Seam (`ADR-11`)
+
+`iwish-project-graph` exposes a passive, zero-daemon, zero-port coordination layer anchored on `repo_id + symbol_qn + git_sha`:
+
+- **Symbol-scoped TTL leases & 1-hop blast-radius warnings:**
+  ```bash
+  project-graph vault claim --harness claude_code --session s-1 --symbol crate::api::handle --ttl 1800 --json
+  ```
+  Prunes expired ghost leases lazily, rejects exact path/symbol conflicts across distinct owners, and emits `blast_radius_warnings` when another session holds an active lease on a 1-hop caller/callee neighbor.
+- **Monotonic, IDPI-fenced event feed (`events.jsonl`) & bounded watch:**
+  ```bash
+  project-graph vault events --since 0 --kind handoff_open --json
+  project-graph vault watch --since 0 --max-events 10 --timeout-secs 15
+  ```
+  Every event carries `untrusted_data: true`, redacted summaries (`<= 1,000` chars), `0600` atomic `O_NOFOLLOW` writes, monotonic `seq`, SHA-256 `idempotency_key` deduplication, and loop-breaker enforcement (`MAX_COORDINATION_HOPS = 2`, derived server-side per `correlation_id` — start a new `correlation_id` for a fresh chain). `vault watch` always streams live NDJSON lines immediately. Recipient matching on targeted handoffs relies on caller-reported `(harness_id, session_id)` identity (advisory coordination, not cryptographic auth).
+- **Pull-only MCP coordination (`11` tools exact) & `SEP-3415` polling:**
+  - `pg_context`: pass `include_coordination: true` and `since_seq` to pull active leases, open handoffs, and recent coordination events inline within the budget cap.
+  - `pg_checkpoint`: use `pattern: "lease"` (`lease_action: "claim" | "release"`) or `pattern: "handoff"` (`handoff_action: "enqueue" | "accept" | "complete" | "archive"` with `correlation_id`, `hop_count`, `idempotency_key`, `result_capsule_id`).
+  - JSON-RPC read-only methods: `events/list` (catalog) and `events/poll` (params: `name`/`kind`, `cursor`/`since_seq`, `limit`; returns `occurrences`, `nextCursor`, `hasMore`).
+- **Phase-2 External Bridge Boundary:** Active cross-harness triggers (`codex queue`, Claude `SEP-3415` push, Antigravity `CreateConversation`, `inboundPolicy: accept|hold|refuse`, and HITL cross-repo gates) live exclusively outside `iwish-project-graph` in external Phase-2 orchestrators/sidecars.

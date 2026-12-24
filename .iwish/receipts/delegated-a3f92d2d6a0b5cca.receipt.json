@@ -1,0 +1,158 @@
+{
+  "status": "OK",
+  "exit_code": 0,
+  "entry_id": "codex",
+  "group": "external_agent_clis",
+  "role": "auditor",
+  "model": "",
+  "reasoning_effort": "low",
+  "elapsed_s": 34.338,
+  "hard_timeout_s": 120,
+  "budget_ratio": 0.286,
+  "kv_cache_hit_pct": 76.09,
+  "usage": {
+    "schema_family": "openai",
+    "usage_telemetry_status": "ok",
+    "input_tokens": 107419,
+    "uncached_input_tokens": 25684,
+    "cache_read_tokens": 81735,
+    "cache_write_tokens": 0,
+    "output_tokens": 1098,
+    "kv_cache_hit_pct": 76.09
+  },
+  "prompt_metrics": {
+    "prompt_chars": 3527,
+    "file_list_chars": 0,
+    "prepacked_slice_chars": 0
+  },
+  "task_key": "a3f92d2d6a0b5cca",
+  "git_tree_sha": "a7da21a2ac9ee6020741d018a9b9ba1f0563106d",
+  "tree_hash": "a7da21a2ac9ee602",
+  "sha256": "3392f55f58252518739679189b77f8f87131f1494f45122d6e71a41d3c3d39c1",
+  "idempotent_cache_hit": false,
+  "argv": [
+    "/usr/local/bin/codex",
+    "exec",
+    "--ephemeral",
+    "--json",
+    "--sandbox",
+    "read-only",
+    "--cd",
+    "~/Desktop/AI Project/iwish-project-graph"
+  ],
+  "stdout": "{\n  \"status\": \"FAIL\",\n  \"findings\": [\n    {\n      \"id\": \"AUDIT-001\",\n      \"severity\": \"high\",\n      \"classification\": \"valid_actionable\",\n      \"title\": \"SQLite configuration does not enable multithread mode\",\n      \"evidence\": \"ensure_sqlite_multithread_config calls SQLITE_CONFIG_MEMSTATUS with 0, which disables memory-status tracking but does not configure SQLITE_CONFIG_MULTITHREAD. The function name and concurrency rationale therefore do not match the implemented SQLite setting.\",\n      \"recommendation\": \"Use the intended SQLite threading configuration explicitly, or rename and document the function as MEMSTATUS configuration if that is the actual requirement; add a regression test for the expected configuration behavior.\"\n    }\n  ],\n  \"verified\": {\n    \"sqlite_return_code_validation\": true,\n    \"sqlite_config_cached\": true,\n    \"main_pre_init_boundary_call\": true,\n    \"pragma_temp_store_memory_reverted\": true,\n    \"delta_outbound_shadowing\": true,\n    \"delta_inbound_shadowing\": true,\n    \"regression_test_present\": true,\n    \"reported_clippy\": \"0 warnings\",\n    \"reported_tests\": \"134/134 passed\",\n    \"reported_osv_scan\": \"0 vulnerabilities\"\n  },\n  \"counter_evidence_count\": 1,\n  \"decision\": \"FAIL\"\n}",
+  "stderr": "warning: Untrusted project-local configuration is disabled. Run `codex exec --trust` to allow project configuration and MCP servers for this and future chats in the project, including MCP commands outside the sandbox. Explicitly untrusted projects must have their trust setting updated first.\nReading additional input from stdin. Close stdin to start the turn.\n2026-12-23T14:20:17.036769Z  WARN codex_mcp_startup: MCP server unavailable server_name=\"stitch\" reason=\"startup still pending; omitted from this turn\"\n2026-12-23T14:20:17.514660Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-23T14:20:17.530186Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-23T14:20:17.718400Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-23T14:20:18.101305Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-23T14:20:18.895733Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-23T14:20:20.489644Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-23T14:20:23.867773Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n",
+  "parsed_json": {
+    "type": "turn.completed",
+    "usage": {
+      "input_tokens": 107419,
+      "cached_input_tokens": 81735,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1098,
+      "reasoning_output_tokens": 288
+    }
+  },
+  "scoped_skill_bundle": {
+    "status": "RESOLVED",
+    "role": "auditor",
+    "selected_skills": [
+      {
+        "id": "ship-verify",
+        "scope": "L1_canonical_iwish",
+        "description": "Runs live localhost QA, qa-doctor, button-crawl proofs, and Hub sync into receipts. Use when verifying Stage 5 QA. For PR babysitting use babysit-pr.",
+        "source_path": "<framework>/skills/ship-verify/SKILL.md",
+        "role": "builder",
+        "cognitive_posture": "GENERATOR"
+      },
+      {
+        "id": "eval-skill",
+        "scope": "L1_canonical_iwish",
+        "description": "Evaluates framework skills independently via unslop checks, 4-bucket VI/EN routing benchmarks, VerdictShield, and blinded paired lift into eval reports. Use when grading skills. For app evals use run-eval-suite.",
+        "source_path": "<framework>/skills/eval-skill/SKILL.md",
+        "role": "builder",
+        "cognitive_posture": "GENERATOR"
+      },
+      {
+        "id": "audit-codebase-drift",
+        "scope": "L1_canonical_iwish",
+        "description": "Executes multi-stack codebase drift analysis, AST rule checks, and Spec-to-Code alignment audits. Use when verifying Axis-2 code alignment. For unknown unknowns use unknowns; for evals use run-eval-suite.",
+        "source_path": "<framework>/skills/audit-codebase-drift/SKILL.md",
+        "role": "builder",
+        "cognitive_posture": "GENERATOR"
+      }
+    ],
+    "companion_native_skills": [],
+    "selected_packs": [
+      {
+        "id": "code-craftsmanship",
+        "scope": "L1_canonical_iwish",
+        "description": "Ousterhout Module Depth (Functionality / Interface), Information Hiding, Pass-Through & Temporal Decomposition smells, and Defining Errors Out of Existence.",
+        "matched_skills": [
+          "audit-codebase-drift"
+        ],
+        "fts5_available": true,
+        "lenses": [
+          {
+            "id": "software-design-philosophy",
+            "path": ".iwish/skill-packs/code-craftsmanship/software-design-philosophy.md",
+            "summary": "Ousterhout Module Depth (Functionality / Interface), Information Hiding, Pass-Through & Temporal Decomposition smells, and Defining Errors Out of Existence."
+          },
+          {
+            "id": "working-with-legacy-code",
+            "path": ".iwish/skill-packs/code-craftsmanship/working-with-legacy-code.md",
+            "summary": "Feathers Legacy Code Change Algorithm—Seam types, Effect Sketches, Pinch-Point Characterization Tests, Sprout Method/Class, and Wrap Method/Class."
+          },
+          {
+            "id": "refactoring-and-clean-arch",
+            "path": ".iwish/skill-packs/code-craftsmanship/refactoring-and-clean-arch.md",
+            "summary": "Martin inward Dependency Rule + Fowler catalog of behavior-preserving micro-refactorings under a Two-Hats discipline (never mix refactoring with feature commits)."
+          },
+          {
+            "id": "engineering-principles",
+            "path": ".iwish/skill-packs/code-craftsmanship/engineering-principles.md",
+            "summary": "Concise 24 decision-changing engineering principles, 7-question empirical benchmark checklist, 5-rung blast-radius proof, executable-proof review filter, and 4-rung structural correction ladder."
+          },
+          {
+            "id": "empirical-systems-diagnosis",
+            "path": ".iwish/skill-packs/code-craftsmanship/empirical-systems-diagnosis.md",
+            "summary": "Empirical Poka-Yoke Systems Engineering — 6 foundational frameworks, 5-step empirical diagnosis loop, Inverse Trust Pyramid triage with NOT_WARRANTED valve, and instruction subtraction from prose into boundaries/checks."
+          }
+        ],
+        "oracle_topics": []
+      },
+      {
+        "id": "guided-journeys",
+        "scope": "L1_canonical_iwish",
+        "description": "Empirical latency/throughput/cost optimization journey with mandatory awaiting-evidence profiler gate, DDIA/Release-It/Ousterhout pass, and Before/After Ledger synced to specs/ARCHITECTURE.md.",
+        "matched_skills": [
+          "audit-codebase-drift"
+        ],
+        "fts5_available": true,
+        "lenses": [
+          {
+            "id": "architecture-optimization-journey",
+            "path": ".iwish/skill-packs/guided-journeys/architecture-optimization-journey.md",
+            "summary": "Empirical latency/throughput/cost optimization journey with mandatory awaiting-evidence profiler gate, DDIA/Release-It/Ousterhout pass, and Before/After Ledger synced to specs/ARCHITECTURE.md."
+          },
+          {
+            "id": "legacy-debt-remediation-journey",
+            "path": ".iwish/skill-packs/guided-journeys/legacy-debt-remediation-journey.md",
+            "summary": "Safe brownfield debt remediation journey—Seam & Pinch-Point identification, Characterization Tests GATE, Sprout/Wrap/Strangler user choice via ask_question, and consolidated Debt Paydown Receipt."
+          }
+        ],
+        "oracle_topics": []
+      }
+    ],
+    "scoped_tool_hints": [
+      "read_file",
+      "iwish_sync",
+      "iwish_verify_static",
+      "iwish_verify_gates"
+    ],
+    "ambiguity_escalated": true,
+    "routing_tier": "Tier 3: Local Deterministic MCDA",
+    "latency_ms": 195
+  },
+  "completed_at": "2026-12-23T14:20:50.059285+00:00",
+  "hmac_sha256": "539c47ba6aca313d2c13e013c444383ceef278fdcdc85f624c7747a8ef5595a3"
+}

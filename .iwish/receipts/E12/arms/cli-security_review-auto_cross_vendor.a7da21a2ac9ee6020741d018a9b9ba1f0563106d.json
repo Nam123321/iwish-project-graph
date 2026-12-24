@@ -1,0 +1,22 @@
+{
+  "arm_id": "cli-security_review-auto_cross_vendor",
+  "status": "OK",
+  "passed": true,
+  "exit_code": 0,
+  "duration_ms": 41674.76,
+  "transport": "cli",
+  "stdout_tail": "Audit result: no confirmed P0/P1 security vulnerabilities or secret leaks in the current Git diff.\n\nEvidence:\n\n- `gitleaks stdin` over `git diff`: no leaks found.\n- `git diff --check`: passed.\n- No changed files expose credentials, private keys, tokens, passwords, or authorization material.\n- Runtime changes are limited to SQLite configuration, YAML parser migration, and graph overlay behavior; no new trust-boundary bypass was identified.\n\nScope note: untracked files were not part of `git diff`; this conclusion covers the tracked diff only.\n\n\n",
+  "stderr_tail": "o(),\n334:+            },\n335:+        ])\n336:+        .unwrap();\n337:+    base_writer.set_meta(\"base_sha\", \"abc123\").unwrap();\n338:+    base_writer.set_meta(\"base_build_id\", \"b-1\").unwrap();\n339:+    base_writer.seal_to_delete_mode().unwrap();\n340:+    drop(base_writer);\n342:+    // Shadow `src.a.caller` in delta DB with zero tombstones and a new outbound target.\n343:+    let mut delta_writer = GraphWriter::open(&delta_db).unwrap();\n344:+    delta_writer\n345:+        .upsert_nodes(&[\n346:+            NodeInput {\n347:+                label: \"Function\".into(),\n348:+                name: \"caller\".into(),\n349:+                qualified_name: \"src.a.caller\".into(),\n350:+                file_path: \"src/a.rs\".into(),\n351:+                start_line: 1,\n352:+                end_line: 6,\n353:+                props_json: \"{}\".into(),\n354:+                doc_text: String::new(),\n355:+            },\n356:+            NodeInput {\n357:+                label: \"Function\".into(),\n358:+                name: \"new_target\".into(),\n359:+                qualified_name: \"src.c.new_target\".into(),\n360:+                file_path: \"src/c.rs\".into(),\n361:+                start_line: 1,\n362:+                end_line: 3,\n363:+                props_json: \"{}\".into(),\n364:+                doc_text: String::new(),\n365:+            },\n366:+        ])\n367:+        .unwrap();\n368:+    delta_writer\n369:+        .upsert_edges(&[EdgeInput {\n370:+            source_qn: \"src.a.caller\".into(),\n371:+            target_qn: \"src.c.new_target\".into(),\n372:+            edge_type: \"CALLS\".into(),\n373:+            url_path: None,\n374:+            local_name: None,\n375:+            props_json: \"{}\".into(),\n376:+        }])\n377:+        .unwrap();\n378:+    delta_writer.set_meta(\"base_sha\", \"abc123\").unwrap();\n379:+    delta_writer.set_meta(\"base_build_id\", \"b-1\").unwrap();\n380:+    delta_writer.seal_to_delete_mode().unwrap();\n381:+    drop(delta_writer);\n383:+    let overlay = OverlayReader::open_dbs(&base_db, Some(&delta_db)).unwrap();\n384:+    let outbound = overlay.get_neighbors(\"src.a.caller\", None, true).unwrap();\n385:+    assert_eq!(outbound.len(), 1);\n386:+    assert_eq!(outbound[0].target_qn, \"src.c.new_target\");\n388:+    let stale_inbound = overlay\n389:+        .get_neighbors(\"src.b.old_target\", None, false)\n390:+        .unwrap();\n391:+    assert!(\n392:+        stale_inbound.is_empty(),\n393:+        \"shadowed base caller must not leak stale inbound edges: {stale_inbound:?}\"\n394:+    );\n395:+}\n\ncodex\nAudit result: no confirmed P0/P1 security vulnerabilities or secret leaks in the current Git diff.\n\nEvidence:\n\n- `gitleaks stdin` over `git diff`: no leaks found.\n- `git diff --check`: passed.\n- No changed files expose credentials, private keys, tokens, passwords, or authorization material.\n- Runtime changes are limited to SQLite configuration, YAML parser migration, and graph overlay behavior; no new trust-boundary bypass was identified.\n\nScope note: untracked files were not part of `git diff`; this conclusion covers the tracked diff only.\n\n\ntokens used\n37,415\n",
+  "token_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cached_tokens": 0,
+    "total_tokens": 0
+  },
+  "cli_binary": "codex",
+  "git_tree_sha": "a7da21a2ac9ee6020741d018a9b9ba1f0563106d",
+  "tree_hash": "a7da21a2ac9ee602",
+  "schema_version": "3.0",
+  "recorded_at": "2026-12-23T14:20:02.514897+00:00",
+  "hmac_sha256": "07251ed2ed27bbadd1809f889575b2e085525fe40ea004a1e6ca9fa0f315b99e"
+}

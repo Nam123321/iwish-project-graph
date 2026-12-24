@@ -1,0 +1,22 @@
+{
+  "arm_id": "cli-auto_cross_vendor",
+  "status": "OK",
+  "passed": true,
+  "exit_code": 0,
+  "duration_ms": 56116.01,
+  "transport": "cli",
+  "stdout_tail": "No P0/P1 defects found in the current diff.\n\nReviewed:\n\n- `crates/pg-worktree/src/overlay.rs`: source-node validation and delta/base shadowing logic are consistent with existing tombstone behavior.\n- `.github/workflows/ci.yml`: benchmark isolation is explicit and the benchmark is rerun serially.\n- `.gitleaks.toml`: allowlist consolidation is valid for current Gitleaks compatibility.\n- Generated metadata and untracked sentinel/memory artifacts: no production-impacting defect.\n\nVerification limitation: local Cargo tests could not start because the read-only environment blocked creation of `target/debug/.cargo-build-lock`.\n",
+  "stderr_tail": ": ${MAX_BYTES} bytes)\"\n          test \"$SIZE_BYTES\" -le \"$MAX_BYTES\"\n\n  unit-and-integration-tests:\n    name: Workspace Tests\n    runs-on: ubuntu-latest\n    timeout-minutes: 20\n\n    steps:\n      - name: Checkout repository\n        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2\n\n      - name: Configure Rust toolchain\n        run: |\n          rustup toolchain install stable --profile minimal\n          rustup default stable\n          rustc --version\n          cargo --version\n\n      - name: Cache Cargo registry and build artifacts\n        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3\n\n      - name: Fetch locked dependencies\n        run: cargo fetch --locked\n\n      - name: Run workspace test suite (offline & locked)\n        run: |\n          cargo test --workspace --locked --offline -- --skip benchmark_16_agent_concurrent_lock_free_reads\n          cargo test -p pg-cli --test benchmark_invariants --locked --offline -- --test-threads=1 benchmark_16_agent_concurrent_lock_free_reads\n\n  secret-scan:\n    name: Gitleaks Secret Scan\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    permissions:\n      contents: read\n      pull-requests: read\n\n    steps:\n      - name: Checkout repository\n        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2\n        with:\n          fetch-depth: 0\n\n      - name: Run Gitleaks secret scan\n        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0\n        env:\n          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n\n  osv-supply-chain-scan:\n    name: OSV-Scanner Supply Chain\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n\n    steps:\n      - name: Checkout repository\n        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2\n\n      - name: Scan Cargo.lock with OSV-Scanner\n        uses: google/osv-scanner-action/osv-scanner-action@b7e784d42d6abb3382061ad6219ec31318d506ec # v2.8.1\n        with:\n          scan-args: \"--lockfile=Cargo.lock\"\n.iwish/memory/experiences.jsonl\n.iwish/memory/heuristics.jsonl\n.iwish/memory/lessons-ledger.jsonl\n3\t1\t.github/workflows/ci.yml\n2\t7\t.gitleaks.toml\n37\t0\t.iwish/events/sentinel-stream.jsonl\n1\t1\t.iwish/skill-registry.yaml\n11\t13\tcrates/pg-worktree/src/overlay.rs\n1\t1\tspecs/index.yaml\n\nweb search: \nweb search: site:github.com/gitleaks/gitleaks README allowlists configuration [[allowlists]] [allowlist]\ncodex\nNo P0/P1 defects found in the current diff.\n\nReviewed:\n\n- `crates/pg-worktree/src/overlay.rs`: source-node validation and delta/base shadowing logic are consistent with existing tombstone behavior.\n- `.github/workflows/ci.yml`: benchmark isolation is explicit and the benchmark is rerun serially.\n- `.gitleaks.toml`: allowlist consolidation is valid for current Gitleaks compatibility.\n- Generated metadata and untracked sentinel/memory artifacts: no production-impacting defect.\n\nVerification limitation: local Cargo tests could not start because the read-only environment blocked creation of `target/debug/.cargo-build-lock`.\ntokens used\n27,085\n",
+  "token_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cached_tokens": 0,
+    "total_tokens": 0
+  },
+  "cli_binary": "codex",
+  "git_tree_sha": "3d8c5de90927b119484ee782c1a2a9323863d7db",
+  "tree_hash": "3d8c5de90927b119",
+  "schema_version": "3.0",
+  "recorded_at": "2026-12-23T15:02:51.159035+00:00",
+  "hmac_sha256": "66e0349bba43c975a1d49d900d516f2b40fbeab82f20dc23aaae857bffc6a131"
+}

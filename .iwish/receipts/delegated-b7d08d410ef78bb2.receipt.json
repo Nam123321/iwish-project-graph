@@ -1,0 +1,158 @@
+{
+  "status": "OK",
+  "exit_code": 0,
+  "entry_id": "codex",
+  "group": "external_agent_clis",
+  "role": "auditor",
+  "model": "",
+  "reasoning_effort": "low",
+  "elapsed_s": 28.127,
+  "hard_timeout_s": 120,
+  "budget_ratio": 0.234,
+  "kv_cache_hit_pct": 69.49,
+  "usage": {
+    "schema_family": "openai",
+    "usage_telemetry_status": "ok",
+    "input_tokens": 119139,
+    "uncached_input_tokens": 36347,
+    "cache_read_tokens": 82792,
+    "cache_write_tokens": 0,
+    "output_tokens": 746,
+    "kv_cache_hit_pct": 69.49
+  },
+  "prompt_metrics": {
+    "prompt_chars": 2953,
+    "file_list_chars": 0,
+    "prepacked_slice_chars": 0
+  },
+  "task_key": "b7d08d410ef78bb2",
+  "git_tree_sha": "d299f046f0157c04972f484549894f4416eb2b98",
+  "tree_hash": "d299f046f0157c04",
+  "sha256": "a4b51543041c39927811080a188b9dd88e95777c5ab634d085d9140d68711df6",
+  "idempotent_cache_hit": false,
+  "argv": [
+    "/usr/local/bin/codex",
+    "exec",
+    "--ephemeral",
+    "--json",
+    "--sandbox",
+    "read-only",
+    "--cd",
+    "~/Desktop/AI Project/iwish-project-graph"
+  ],
+  "stdout": "{\"verdict\":\"PASS\",\n\"p0_count\":0,\n\"p1_count\":0,\n\"summary\":\"Cross-vendor audit passed: E12 receipts are converged PASS; lease/event persistence, strict hop limits, monotonic cursors, payload trimming, and pull-only boundaries are covered by implementation/tests. No remaining P0/P1 findings.\"}",
+  "stderr": "warning: Untrusted project-local configuration is disabled. Run `codex exec --trust` to allow project configuration and MCP servers for this and future chats in the project, including MCP commands outside the sandbox. Explicitly untrusted projects must have their trust setting updated first.\nReading additional input from stdin. Close stdin to start the turn.\n2026-12-23T12:33:42.666253Z  WARN codex_mcp_startup: MCP server unavailable server_name=\"stitch\" reason=\"startup still pending; omitted from this turn\"\n2026-12-23T12:33:43.047727Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-23T12:33:43.063263Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-23T12:33:43.268851Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-23T12:33:43.667351Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-23T12:33:44.405124Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-23T12:33:46.025399Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-23T12:33:49.327395Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n",
+  "parsed_json": {
+    "type": "turn.completed",
+    "usage": {
+      "input_tokens": 119139,
+      "cached_input_tokens": 82792,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 746,
+      "reasoning_output_tokens": 150
+    }
+  },
+  "scoped_skill_bundle": {
+    "status": "RESOLVED",
+    "role": "auditor",
+    "selected_skills": [
+      {
+        "id": "ship-verify",
+        "scope": "L1_canonical_iwish",
+        "description": "Runs live localhost QA, qa-doctor, button-crawl proofs, and Hub sync into receipts. Use when verifying Stage 5 QA. For PR babysitting use babysit-pr.",
+        "source_path": "<framework>/skills/ship-verify/SKILL.md",
+        "role": "builder",
+        "cognitive_posture": "GENERATOR"
+      },
+      {
+        "id": "run-eval-suite",
+        "scope": "L1_canonical_iwish",
+        "description": "Runs sandboxed eval suites, golden datasets, and mutation probes into eval-report.json. Use when grading regressions. For bake-offs use arena.",
+        "source_path": "<framework>/skills/run-eval-suite/SKILL.md",
+        "role": "builder",
+        "cognitive_posture": "GENERATOR"
+      },
+      {
+        "id": "audit-codebase-drift",
+        "scope": "L1_canonical_iwish",
+        "description": "Executes multi-stack codebase drift analysis, AST rule checks, and Spec-to-Code alignment audits. Use when verifying Axis-2 code alignment. For unknown unknowns use unknowns; for evals use run-eval-suite.",
+        "source_path": "<framework>/skills/audit-codebase-drift/SKILL.md",
+        "role": "builder",
+        "cognitive_posture": "GENERATOR"
+      }
+    ],
+    "companion_native_skills": [],
+    "selected_packs": [
+      {
+        "id": "code-craftsmanship",
+        "scope": "L1_canonical_iwish",
+        "description": "Ousterhout Module Depth (Functionality / Interface), Information Hiding, Pass-Through & Temporal Decomposition smells, and Defining Errors Out of Existence.",
+        "matched_skills": [
+          "audit-codebase-drift"
+        ],
+        "fts5_available": true,
+        "lenses": [
+          {
+            "id": "software-design-philosophy",
+            "path": ".iwish/skill-packs/code-craftsmanship/software-design-philosophy.md",
+            "summary": "Ousterhout Module Depth (Functionality / Interface), Information Hiding, Pass-Through & Temporal Decomposition smells, and Defining Errors Out of Existence."
+          },
+          {
+            "id": "working-with-legacy-code",
+            "path": ".iwish/skill-packs/code-craftsmanship/working-with-legacy-code.md",
+            "summary": "Feathers Legacy Code Change Algorithm—Seam types, Effect Sketches, Pinch-Point Characterization Tests, Sprout Method/Class, and Wrap Method/Class."
+          },
+          {
+            "id": "refactoring-and-clean-arch",
+            "path": ".iwish/skill-packs/code-craftsmanship/refactoring-and-clean-arch.md",
+            "summary": "Martin inward Dependency Rule + Fowler catalog of behavior-preserving micro-refactorings under a Two-Hats discipline (never mix refactoring with feature commits)."
+          },
+          {
+            "id": "engineering-principles",
+            "path": ".iwish/skill-packs/code-craftsmanship/engineering-principles.md",
+            "summary": "Concise 24 decision-changing engineering principles, 7-question empirical benchmark checklist, 5-rung blast-radius proof, executable-proof review filter, and 4-rung structural correction ladder."
+          },
+          {
+            "id": "empirical-systems-diagnosis",
+            "path": ".iwish/skill-packs/code-craftsmanship/empirical-systems-diagnosis.md",
+            "summary": "Empirical Poka-Yoke Systems Engineering — 6 foundational frameworks, 5-step empirical diagnosis loop, Inverse Trust Pyramid triage with NOT_WARRANTED valve, and instruction subtraction from prose into boundaries/checks."
+          }
+        ],
+        "oracle_topics": []
+      },
+      {
+        "id": "guided-journeys",
+        "scope": "L1_canonical_iwish",
+        "description": "Empirical latency/throughput/cost optimization journey with mandatory awaiting-evidence profiler gate, DDIA/Release-It/Ousterhout pass, and Before/After Ledger synced to specs/ARCHITECTURE.md.",
+        "matched_skills": [
+          "audit-codebase-drift"
+        ],
+        "fts5_available": true,
+        "lenses": [
+          {
+            "id": "architecture-optimization-journey",
+            "path": ".iwish/skill-packs/guided-journeys/architecture-optimization-journey.md",
+            "summary": "Empirical latency/throughput/cost optimization journey with mandatory awaiting-evidence profiler gate, DDIA/Release-It/Ousterhout pass, and Before/After Ledger synced to specs/ARCHITECTURE.md."
+          },
+          {
+            "id": "legacy-debt-remediation-journey",
+            "path": ".iwish/skill-packs/guided-journeys/legacy-debt-remediation-journey.md",
+            "summary": "Safe brownfield debt remediation journey—Seam & Pinch-Point identification, Characterization Tests GATE, Sprout/Wrap/Strangler user choice via ask_question, and consolidated Debt Paydown Receipt."
+          }
+        ],
+        "oracle_topics": []
+      }
+    ],
+    "scoped_tool_hints": [
+      "read_file",
+      "iwish_sync",
+      "iwish_verify_static",
+      "iwish_verify_gates"
+    ],
+    "ambiguity_escalated": false,
+    "routing_tier": "Tier 3: Local Deterministic",
+    "latency_ms": 164
+  },
+  "completed_at": "2026-12-23T12:34:09.451988+00:00",
+  "hmac_sha256": "04d1e35643a403f8d74ee1ace0e01451a194ea9dba809ec09c194ab022d0a273"
+}

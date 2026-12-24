@@ -463,24 +463,32 @@ impl OverlayReader {
 
         let remaining = pool_cap.saturating_sub(results.len());
         if remaining > 0 {
-            let fetch_cap = if self.tombstones.is_empty() {
+            let mut fetch_cap = if self.tombstones.is_empty() {
                 remaining
             } else {
                 remaining
-                    .saturating_add(self.tombstones.len().saturating_mul(4))
+                    .saturating_add(self.tombstones.len().saturating_mul(8))
                     .clamp(50, 500)
             };
-            let base_hits = self.base.search_nodes_raw_limit(query, fetch_cap)?;
-            for hit in base_hits {
-                if self.tombstones.contains(&hit.file_path) {
-                    continue;
-                }
-                if seen_qns.insert(hit.qualified_name.clone()) {
-                    results.push(hit);
-                    if results.len() >= pool_cap {
-                        break;
+            loop {
+                let base_hits = self.base.search_nodes_raw_limit(query, fetch_cap)?;
+                let exhausted = base_hits.len() < fetch_cap;
+                results.truncate(results.len().min(pool_cap));
+                for hit in base_hits {
+                    if self.tombstones.contains(&hit.file_path) {
+                        continue;
+                    }
+                    if seen_qns.insert(hit.qualified_name.clone()) {
+                        results.push(hit);
+                        if results.len() >= pool_cap {
+                            break;
+                        }
                     }
                 }
+                if results.len() >= pool_cap || exhausted || fetch_cap >= 500 {
+                    break;
+                }
+                fetch_cap = fetch_cap.saturating_mul(2).min(500);
             }
         }
 
@@ -582,15 +590,21 @@ impl OverlayReader {
         Ok(self.base.get_file_hash(&norm)?)
     }
 
-    /// Returns approximate count of tracked files across base (minus tombstones) and delta.
+    /// Returns exact count of tracked files across base (minus tombstoned base files) and delta.
     pub fn indexed_file_count(&self) -> Result<usize, WorktreeError> {
         let base_count = self.base.file_hashes_count()?;
+        let mut base_tombstoned = 0usize;
+        for path in &self.tombstones {
+            if self.base.get_file_hash(path)?.is_some() {
+                base_tombstoned = base_tombstoned.saturating_add(1);
+            }
+        }
         let delta_count = match self.delta {
             Some(ref d) => d.file_hashes_count()?,
             None => 0,
         };
         Ok(base_count
-            .saturating_sub(self.tombstones.len())
+            .saturating_sub(base_tombstoned)
             .saturating_add(delta_count))
     }
 
@@ -686,21 +700,40 @@ impl OverlayReader {
 
     /// Resolves a single node by repo-relative `qualified_name`, honoring tombstones and delta shadowing.
     pub fn get_node_by_qn(&self, qualified_name: &str) -> Result<Option<OverlayNode>, WorktreeError> {
+        if let Some(ref delta) = self.delta {
+            if let Some(delta_node) = fetch_single_node(delta, qualified_name, true)? {
+                if !delta_node.file_path.is_empty() {
+                    return Ok(Some(delta_node));
+                }
+            }
+        }
+
         let base_live = match fetch_single_node(&self.base, qualified_name, false)? {
             Some(node) if !self.tombstones.contains(&node.file_path) => Some(node),
             _ => None,
         };
+        Ok(base_live)
+    }
 
+    fn delta_shadows_qn(&self, qualified_name: &str) -> Result<bool, WorktreeError> {
         if let Some(ref delta) = self.delta {
-            if let Some(delta_node) = fetch_single_node(delta, qualified_name, true)? {
-                if delta_node.file_path.is_empty() {
-                    return Ok(base_live);
+            if let Some(delta_fp) = fetch_node_file_path(delta, qualified_name)? {
+                if !delta_fp.is_empty() {
+                    return Ok(true);
                 }
-                return Ok(Some(delta_node));
             }
         }
+        Ok(false)
+    }
 
-        Ok(base_live)
+    fn node_exists_by_qn(&self, qualified_name: &str) -> Result<bool, WorktreeError> {
+        if self.delta_shadows_qn(qualified_name)? {
+            return Ok(true);
+        }
+        match fetch_node_file_path(&self.base, qualified_name)? {
+            Some(base_fp) => Ok(!self.tombstones.contains(&base_fp)),
+            None => Ok(false),
+        }
     }
 
     /// Lists merged outbound (`outbound = true`) or inbound (`outbound = false`) edges for `qualified_name`,
@@ -711,7 +744,16 @@ impl OverlayReader {
         edge_type: Option<&str>,
         outbound: bool,
     ) -> Result<Vec<NeighborHit>, WorktreeError> {
-        if self.get_node_by_qn(qualified_name)?.is_none() {
+        let source_in_delta = self.delta_shadows_qn(qualified_name)?;
+        let source_in_base = if source_in_delta {
+            false
+        } else {
+            match fetch_node_file_path(&self.base, qualified_name)? {
+                Some(fp) => !self.tombstones.contains(&fp),
+                None => false,
+            }
+        };
+        if !source_in_delta && !source_in_base {
             return Ok(Vec::new());
         }
 
@@ -724,7 +766,7 @@ impl OverlayReader {
                 } else {
                     &hit.source_qn
                 };
-                if self.get_node_by_qn(other_qn)?.is_some() {
+                if self.node_exists_by_qn(other_qn)? {
                     let key = (
                         hit.source_qn.clone(),
                         hit.target_qn.clone(),
@@ -736,18 +778,14 @@ impl OverlayReader {
             }
         }
 
-        let base_source_allowed = if outbound {
-            match fetch_node_file_path(&self.base, qualified_name)? {
-                Some(fp) => !self.tombstones.contains(&fp),
-                None => false,
-            }
-        } else {
-            true
-        };
+        let base_source_allowed = if outbound { source_in_base } else { true };
 
         if base_source_allowed {
             for hit in self.base.get_neighbors(qualified_name, edge_type, outbound)? {
                 if !outbound {
+                    if self.delta_shadows_qn(&hit.source_qn)? {
+                        continue;
+                    }
                     match fetch_node_file_path(&self.base, &hit.source_qn)? {
                         Some(src_fp) if !self.tombstones.contains(&src_fp) => {}
                         _ => continue,
@@ -758,7 +796,7 @@ impl OverlayReader {
                 } else {
                     &hit.source_qn
                 };
-                if self.get_node_by_qn(other_qn)?.is_none() {
+                if !self.node_exists_by_qn(other_qn)? {
                     continue;
                 }
                 let key = (
@@ -840,10 +878,18 @@ impl OverlayReader {
     /// Returns all live edges in canonical deterministic order after applying tombstones & delta overrides.
     pub fn list_all_edges(&self) -> Result<Vec<OverlayEdge>, WorktreeError> {
         let live_nodes = self.merged_nodes_map()?;
+        let delta_shadowed_qns: HashSet<String> = live_nodes
+            .iter()
+            .filter(|(_, node)| node.in_delta)
+            .map(|(qn, _)| qn.clone())
+            .collect();
         let mut merged: BTreeMap<(String, String, String, String), OverlayEdge> = BTreeMap::new();
 
         for (src_file, edge) in load_all_edges_from(&self.base, false)? {
             if self.tombstones.contains(&src_file) {
+                continue;
+            }
+            if delta_shadowed_qns.contains(&edge.source_qn) {
                 continue;
             }
             if !live_nodes.contains_key(&edge.source_qn)

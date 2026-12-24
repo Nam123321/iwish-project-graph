@@ -1,0 +1,126 @@
+{
+  "status": "OK",
+  "exit_code": 0,
+  "entry_id": "codex",
+  "group": "external_agent_clis",
+  "role": "auditor",
+  "model": "",
+  "reasoning_effort": "low",
+  "elapsed_s": 54.687,
+  "hard_timeout_s": 120,
+  "budget_ratio": 0.456,
+  "kv_cache_hit_pct": 85.06,
+  "usage": {
+    "schema_family": "openai",
+    "usage_telemetry_status": "ok",
+    "input_tokens": 246123,
+    "uncached_input_tokens": 36772,
+    "cache_read_tokens": 209351,
+    "cache_write_tokens": 0,
+    "output_tokens": 2067,
+    "kv_cache_hit_pct": 85.06
+  },
+  "prompt_metrics": {
+    "prompt_chars": 3111,
+    "file_list_chars": 0,
+    "prepacked_slice_chars": 0
+  },
+  "task_key": "aa4ca7da4738136d",
+  "git_tree_sha": "882155d271faafd869e1878dc0ad9ff12b180fe0",
+  "tree_hash": "882155d271faafd8",
+  "sha256": "e2645e0c86cc0660c61b2ed7eb62ced345ff38c8100a0c7dfc2d20710fedb79e",
+  "idempotent_cache_hit": false,
+  "argv": [
+    "/usr/local/bin/codex",
+    "exec",
+    "--ephemeral",
+    "--json",
+    "--sandbox",
+    "read-only",
+    "--cd",
+    "~/Desktop/AI Project/iwish-project-graph"
+  ],
+  "stdout": "{\n  \"status\": \"FAIL\",\n  \"branch\": \"feat/e12-graph-grounded-coordination\",\n  \"scope\": [\n    \"Cargo.toml/Cargo.lock dependency upgrades\",\n    \"serde_yaml -> serde-saphyr 3.1.0\",\n    \"rusqlite 0.44.0\",\n    \"serde_json 1.0.157\",\n    \"SQLite MEMSTATUS/temp_store changes\",\n    \"overlay.rs node_exists_by_qn\"\n  ],\n  \"findings\": [\n    {\n      \"severity\": \"high\",\n      \"class\": \"Valid + actionable\",\n      \"area\": \"FFI safety/correctness\",\n      \"file\": \"crates/pg-store/src/lib.rs\",\n      \"issue\": \"sqlite3_config(SQLITE_CONFIG_MEMSTATUS, 0) is process-global and only valid before SQLite initialization. The return code is discarded, so calls made after another rusqlite/SQLite use silently become SQLITE_MISUSE and the claimed concurrency improvement is not guaranteed.\",\n      \"recommendation\": \"Initialize SQLite configuration at a guaranteed pre-initialization boundary, or remove this FFI call. Propagate or explicitly validate the return code.\"\n    },\n    {\n      \"severity\": \"medium\",\n      \"class\": \"Valid + actionable\",\n      \"area\": \"Resource exhaustion\",\n      \"file\": \"crates/pg-store/src/reader.rs\",\n      \"issue\": \"PRAGMA temp_store = MEMORY forces all temporary SQLite structures into process memory for readers. Large FTS/sort workloads can increase memory pressure and cause denial of service.\",\n      \"recommendation\": \"Use this only with bounded query sizes and memory tests, or retain SQLite's default temporary-store policy.\"\n    },\n    {\n      \"severity\": \"medium\",\n      \"class\": \"Valid + actionable\",\n      \"area\": \"Overlay correctness\",\n      \"file\": \"crates/pg-worktree/src/overlay.rs\",\n      \"issue\": \"node_exists_by_qn checks delta existence independently, but base outbound edges are still admitted based only on base source presence. A delta replacement can therefore retain stale base edges unless edge shadowing is explicitly intended.\",\n      \"recommendation\": \"Add an invariant test for a delta node replacing a base node with changed outbound edges, and define whether replacement means merge or full shadow.\"\n    }\n  ],\n  \"dependency_review\": {\n    \"serde_saphyr\": \"No direct unresolved migration defect found; YAML 1.2 scalar semantics require regression coverage.\",\n    \"rusqlite\": \"Cargo.lock contains the requested 0.44.0 version.\",\n    \"serde_json\": \"Cargo.lock contains the requested 1.0.157 version.\"\n  },\n  \"verification\": {\n    \"cargo_check\": \"blocked\",\n    \"reason\": \"The read-only environment could not create target/debug/.cargo-build-lock.\"\n  },\n  \"counter_evidence_count\": 3,\n  \"open_blockers\": 1\n}",
+  "stderr": "warning: Untrusted project-local configuration is disabled. Run `codex exec --trust` to allow project configuration and MCP servers for this and future chats in the project, including MCP commands outside the sandbox. Explicitly untrusted projects must have their trust setting updated first.\nReading additional input from stdin. Close stdin to start the turn.\n2026-12-23T14:15:15.840964Z  WARN codex_mcp_startup: MCP server unavailable server_name=\"stitch\" reason=\"startup still pending; omitted from this turn\"\n2026-12-23T14:15:16.171445Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-23T14:15:16.187063Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-23T14:15:16.396110Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-23T14:15:16.782096Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-23T14:15:17.562938Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-23T14:15:19.317034Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-23T14:15:22.804837Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n",
+  "parsed_json": {
+    "type": "turn.completed",
+    "usage": {
+      "input_tokens": 246123,
+      "cached_input_tokens": 209351,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 2067,
+      "reasoning_output_tokens": 534
+    }
+  },
+  "scoped_skill_bundle": {
+    "status": "RESOLVED",
+    "role": "auditor",
+    "selected_skills": [
+      {
+        "id": "audit-360",
+        "scope": "L1_canonical_iwish",
+        "description": "Orchestrates 4-wave contract, code-review, party-mode, interrogate, and RCP v1 auto-fix audits into reports. Use when auditing a story or diff. For quick review use code-review.",
+        "source_path": "<framework>/skills/audit-360/SKILL.md",
+        "role": "builder",
+        "cognitive_posture": "GENERATOR"
+      },
+      {
+        "id": "ship-verify",
+        "scope": "L1_canonical_iwish",
+        "description": "Runs live localhost QA, qa-doctor, button-crawl proofs, and Hub sync into receipts. Use when verifying Stage 5 QA. For PR babysitting use babysit-pr.",
+        "source_path": "<framework>/skills/ship-verify/SKILL.md",
+        "role": "builder",
+        "cognitive_posture": "GENERATOR"
+      },
+      {
+        "id": "eval-skill",
+        "scope": "L1_canonical_iwish",
+        "description": "Evaluates framework skills independently via unslop checks, 4-bucket VI/EN routing benchmarks, VerdictShield, and blinded paired lift into eval reports. Use when grading skills. For app evals use run-eval-suite.",
+        "source_path": "<framework>/skills/eval-skill/SKILL.md",
+        "role": "builder",
+        "cognitive_posture": "GENERATOR"
+      }
+    ],
+    "companion_native_skills": [],
+    "selected_packs": [
+      {
+        "id": "saas-foundation",
+        "scope": "L1_canonical_iwish",
+        "description": "Portal topology isolation, 5 authorization models (Flat/Hierarchical RBAC, Hybrid RBAC+PBAC, OPA/Cedar, ReBAC), Filter-before-Fetch YAML SSOT, Threat Matrix, and PostgreSQL ENABLE + FORCE RLS.",
+        "matched_skills": [
+          "audit-360"
+        ],
+        "fts5_available": true,
+        "lenses": [
+          {
+            "id": "access-control-and-pbac",
+            "path": ".iwish/skill-packs/saas-foundation/access-control-and-pbac.md",
+            "summary": "Portal topology isolation, 5 authorization models (Flat/Hierarchical RBAC, Hybrid RBAC+PBAC, OPA/Cedar, ReBAC), Filter-before-Fetch YAML SSOT, Threat Matrix, and PostgreSQL ENABLE + FORCE RLS."
+          },
+          {
+            "id": "settings-hierarchy-and-localization",
+            "path": ".iwish/skill-packs/saas-foundation/settings-hierarchy-and-localization.md",
+            "summary": "Per-portal Global -> Middle -> Personal settings cascade with policy locks and 3-tier localization (UTC-in-DB/local-in-UI, multi-currency rounding, separators, Metric/Imperial)."
+          },
+          {
+            "id": "saas-standard-and-infra-patterns",
+            "path": ".iwish/skill-packs/saas-foundation/saas-standard-and-infra-patterns.md",
+            "summary": "8 B2B SaaS pillars with SAAS:* taxonomy, Zero-IT CTS scoring, DB token_version revocation, HTTP 429 burst validation, immutable Stripe Price/Plan IDs, StorageProvider signed URLs, and 90d cold-storage archiving."
+          }
+        ],
+        "oracle_topics": []
+      }
+    ],
+    "scoped_tool_hints": [
+      "read_file",
+      "iwish_sync",
+      "iwish_verify_static",
+      "iwish_verify_gates"
+    ],
+    "ambiguity_escalated": true,
+    "routing_tier": "Tier 3: Local Deterministic MCDA",
+    "latency_ms": 197
+  },
+  "completed_at": "2026-12-23T14:16:09.187143+00:00",
+  "hmac_sha256": "b545c697873be172ccfd4ad8335bbc200aa30370bca7bf07afcffd8b6fd23326"
+}

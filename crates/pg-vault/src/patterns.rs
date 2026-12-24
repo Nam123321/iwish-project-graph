@@ -288,7 +288,7 @@ pub fn format_pattern_entry_md(entry: &VaultPatternEntry) -> Result<String, Vaul
         updated_at: clean.updated_at,
         summary: clean.summary,
     };
-    let yaml = serde_yaml::to_string(&fm)?;
+    let yaml = serde_saphyr::to_string(&fm)?;
     let yaml_body = yaml.strip_prefix("---\n").unwrap_or(&yaml);
     let yaml_trimmed = yaml_body.trim_end_matches('\n');
     Ok(format!(
@@ -312,7 +312,7 @@ pub fn parse_pattern_entry_md(content: &str) -> Result<VaultPatternEntry, VaultE
         ));
     };
 
-    let fm: PatternFrontmatter = serde_yaml::from_str(yaml_str)?;
+    let fm: PatternFrontmatter = serde_saphyr::from_str(yaml_str)?;
     let body = body_raw
         .strip_prefix('\n')
         .unwrap_or(body_raw)

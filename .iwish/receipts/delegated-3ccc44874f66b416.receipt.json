@@ -1,0 +1,183 @@
+{
+  "status": "OK",
+  "exit_code": 0,
+  "entry_id": "codex",
+  "group": "external_agent_clis",
+  "role": "auditor",
+  "model": "",
+  "reasoning_effort": "low",
+  "elapsed_s": 37.48,
+  "hard_timeout_s": 120,
+  "budget_ratio": 0.312,
+  "kv_cache_hit_pct": 80.68,
+  "usage": {
+    "schema_family": "openai",
+    "usage_telemetry_status": "ok",
+    "input_tokens": 128209,
+    "uncached_input_tokens": 24764,
+    "cache_read_tokens": 103445,
+    "cache_write_tokens": 0,
+    "output_tokens": 1002,
+    "kv_cache_hit_pct": 80.68
+  },
+  "prompt_metrics": {
+    "prompt_chars": 2993,
+    "file_list_chars": 33,
+    "prepacked_slice_chars": 0
+  },
+  "task_key": "3ccc44874f66b416",
+  "git_tree_sha": "3d8c5de90927b119484ee782c1a2a9323863d7db",
+  "tree_hash": "3d8c5de90927b119",
+  "sha256": "e53abe51a2897f898608e643a9cbc7b79afbae225a88f361806e0e04a411d814",
+  "idempotent_cache_hit": false,
+  "argv": [
+    "/usr/local/bin/codex",
+    "exec",
+    "--ephemeral",
+    "--json",
+    "--sandbox",
+    "read-only",
+    "--cd",
+    "~/Desktop/AI Project/iwish-project-graph"
+  ],
+  "stdout": "{\"status\":\"PASS\",\"findings\":[]}",
+  "stderr": "warning: Untrusted project-local configuration is disabled. Run `codex exec --trust` to allow project configuration and MCP servers for this and future chats in the project, including MCP commands outside the sandbox. Explicitly untrusted projects must have their trust setting updated first.\nReading additional input from stdin. Close stdin to start the turn.\n2026-12-23T15:02:58.089469Z  WARN codex_mcp_startup: MCP server unavailable server_name=\"stitch\" reason=\"startup still pending; omitted from this turn\"\n2026-12-23T15:02:58.327039Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-23T15:02:58.343203Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-23T15:02:58.534366Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-23T15:02:58.946241Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-23T15:02:59.732347Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-23T15:03:01.349848Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n2026-12-23T15:03:04.579776Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown\n",
+  "parsed_json": {
+    "type": "turn.completed",
+    "usage": {
+      "input_tokens": 128209,
+      "cached_input_tokens": 103445,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1002,
+      "reasoning_output_tokens": 277
+    }
+  },
+  "scoped_skill_bundle": {
+    "status": "RESOLVED",
+    "role": "auditor",
+    "selected_skills": [
+      {
+        "id": "sentinel",
+        "scope": "L1_canonical_iwish",
+        "description": "Monitors out-of-band Dual-Zone capability jails, scope leases, loop bounds, and non-disruptive AST guardrails in sentinel event logs. Use when enforcing continuous runtime boundaries. For full PR audits use audit-360.",
+        "source_path": "<framework>/skills/sentinel/SKILL.md",
+        "role": "builder",
+        "cognitive_posture": "GENERATOR"
+      },
+      {
+        "id": "audit-360",
+        "scope": "L1_canonical_iwish",
+        "description": "Orchestrates 4-wave contract, code-review, party-mode, interrogate, and RCP v1 auto-fix audits into reports. Use when auditing a story or diff. For quick review use code-review.",
+        "source_path": "<framework>/skills/audit-360/SKILL.md",
+        "role": "builder",
+        "cognitive_posture": "GENERATOR"
+      },
+      {
+        "id": "eval-skill",
+        "scope": "L1_canonical_iwish",
+        "description": "Evaluates framework skills independently via unslop checks, 4-bucket VI/EN routing benchmarks, VerdictShield, and blinded paired lift into eval reports. Use when grading skills. For app evals use run-eval-suite.",
+        "source_path": "<framework>/skills/eval-skill/SKILL.md",
+        "role": "builder",
+        "cognitive_posture": "GENERATOR"
+      }
+    ],
+    "companion_native_skills": [],
+    "selected_packs": [
+      {
+        "id": "ai-and-agent-ops",
+        "scope": "L1_canonical_iwish",
+        "description": "6-Layer AI architecture—Prompt/Context, Orchestration & Agents, Model Routing & Fallback, Knowledge/RAG Retrieval, Evaluation & Guardrails, and Observability/FinOps.",
+        "matched_skills": [
+          "sentinel"
+        ],
+        "fts5_available": true,
+        "lenses": [
+          {
+            "id": "ai-native-6layer-architecture",
+            "path": ".iwish/skill-packs/ai-and-agent-ops/ai-native-6layer-architecture.md",
+            "summary": "6-Layer AI architecture—Prompt/Context, Orchestration & Agents, Model Routing & Fallback, Knowledge/RAG Retrieval, Evaluation & Guardrails, and Observability/FinOps.",
+            "oracle_topic": "book-6-llmops-ai-engineering"
+          },
+          {
+            "id": "llmops-and-serving",
+            "path": ".iwish/skill-packs/ai-and-agent-ops/llmops-and-serving.md",
+            "summary": "Production LLM serving—vLLM, TensorRT-LLM, continuous batching, PagedAttention, speculative decoding, and KV-cache offloading.",
+            "oracle_topic": "book-6-llmops-ai-engineering"
+          },
+          {
+            "id": "mlsd-and-rag-evaluation",
+            "path": ".iwish/skill-packs/ai-and-agent-ops/mlsd-and-rag-evaluation.md",
+            "summary": "Machine Learning System Design and RAG evaluation—triad metrics (context relevance, groundedness, answer relevance), synthetic eval datasets, and offline-to-online eval gates.",
+            "oracle_topic": "book-5-mlsd-data-science"
+          },
+          {
+            "id": "llm-finops-and-routing",
+            "path": ".iwish/skill-packs/ai-and-agent-ops/llm-finops-and-routing.md",
+            "summary": "Model cost optimization—tier cascades (small/medium/flagship), semantic caching, prompt compression, budget breakers, and token accounting.",
+            "oracle_topic": "book-6-llmops-ai-engineering"
+          },
+          {
+            "id": "mcp-and-plugin-surface-governance",
+            "path": ".iwish/skill-packs/ai-and-agent-ops/mcp-and-plugin-surface-governance.md",
+            "summary": "Model Context Protocol and tool surface governance—schema validation, capability scoping, least-privilege tool isolation, and sandbox boundaries.",
+            "oracle_topic": "book-6-llmops-ai-engineering"
+          },
+          {
+            "id": "prompt-defense-and-evals",
+            "path": ".iwish/skill-packs/ai-and-agent-ops/prompt-defense-and-evals.md",
+            "summary": "Defense against prompt injection, jailbreaks, data exfiltration, indirect injection, and hallucination detection rubrics.",
+            "oracle_topic": "book-6-llmops-ai-engineering"
+          },
+          {
+            "id": "nl2sql-semantic-layer-and-eval",
+            "path": ".iwish/skill-packs/ai-and-agent-ops/nl2sql-semantic-layer-and-eval.md",
+            "summary": "3-Layer NL2SQL CLDM—Schema Linking & FK Graph Pruning (M-Schema), SemQL/IR SELECT-only AST whitelist, Execution-Guided Self-Correction/Majority Voting, and EX/EM/VES metrics.",
+            "oracle_topic": "book-5-mlsd-data-science"
+          }
+        ],
+        "oracle_topics": [
+          "book-6-llmops-ai-engineering",
+          "book-5-mlsd-data-science"
+        ]
+      },
+      {
+        "id": "saas-foundation",
+        "scope": "L1_canonical_iwish",
+        "description": "Portal topology isolation, 5 authorization models (Flat/Hierarchical RBAC, Hybrid RBAC+PBAC, OPA/Cedar, ReBAC), Filter-before-Fetch YAML SSOT, Threat Matrix, and PostgreSQL ENABLE + FORCE RLS.",
+        "matched_skills": [
+          "audit-360"
+        ],
+        "fts5_available": true,
+        "lenses": [
+          {
+            "id": "access-control-and-pbac",
+            "path": ".iwish/skill-packs/saas-foundation/access-control-and-pbac.md",
+            "summary": "Portal topology isolation, 5 authorization models (Flat/Hierarchical RBAC, Hybrid RBAC+PBAC, OPA/Cedar, ReBAC), Filter-before-Fetch YAML SSOT, Threat Matrix, and PostgreSQL ENABLE + FORCE RLS."
+          },
+          {
+            "id": "settings-hierarchy-and-localization",
+            "path": ".iwish/skill-packs/saas-foundation/settings-hierarchy-and-localization.md",
+            "summary": "Per-portal Global -> Middle -> Personal settings cascade with policy locks and 3-tier localization (UTC-in-DB/local-in-UI, multi-currency rounding, separators, Metric/Imperial)."
+          },
+          {
+            "id": "saas-standard-and-infra-patterns",
+            "path": ".iwish/skill-packs/saas-foundation/saas-standard-and-infra-patterns.md",
+            "summary": "8 B2B SaaS pillars with SAAS:* taxonomy, Zero-IT CTS scoring, DB token_version revocation, HTTP 429 burst validation, immutable Stripe Price/Plan IDs, StorageProvider signed URLs, and 90d cold-storage archiving."
+          }
+        ],
+        "oracle_topics": []
+      }
+    ],
+    "scoped_tool_hints": [
+      "read_file",
+      "iwish_sync",
+      "iwish_verify_static",
+      "iwish_verify_gates"
+    ],
+    "ambiguity_escalated": false,
+    "routing_tier": "Tier 3: Local Deterministic",
+    "latency_ms": 168
+  },
+  "completed_at": "2026-12-23T15:03:34.248226+00:00",
+  "hmac_sha256": "cb5eaf5b717aba7bce81b3c09e4d5124b8546f287892531e0022332f81b73b23"
+}

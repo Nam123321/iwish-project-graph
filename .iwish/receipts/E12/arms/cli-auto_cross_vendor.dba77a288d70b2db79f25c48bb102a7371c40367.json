@@ -1,0 +1,22 @@
+{
+  "arm_id": "cli-auto_cross_vendor",
+  "status": "OK",
+  "passed": true,
+  "exit_code": 0,
+  "duration_ms": 71367.78,
+  "transport": "cli",
+  "stdout_tail": "Audit complete: I found no confirmed P0/P1 defects in the diff.\n\nChecks performed:\n\n- Reviewed all 38 tracked changed files plus new Rust/spec artifacts.\n- Focused on MCP writes, vault leases/events/handoffs, CLI routing, and worktree overlays.\n- `git diff --check` passed.\n- Static review found no clear data-loss, authorization, path-traversal, lock, or loop-breaker defect.\n- Workspace tests remain unverified: Cargo could not create `target/debug/.cargo-build-lock`, and the elevated retry was rejected.\n\nConfidence: moderate, limited by inability to execute `cargo test --workspace`.\n\n\n",
+  "stderr_tail": " Cowok-ai architecture report synchronization to master worktree\n    38\t\n    39\tscope: Bounded artifact synchronization between Cowok worktrees, including scope control and hash-based copy verification.\n    40\tapplies_to: cwd=~/.codex/worktrees/231b/Cowok-ai and ~/.gemini/antigravity/worktrees/Cowok-ai/initialize_new_worktree_instance; reuse_rule=paths, branch state, and hashes are historical; reuse only the scoped-copy and verification pattern.\n    41\t\n    42\t## Task 1: Sync Omni-Agent evaluation report to master, success\n    43\t\n    44\t### rollout_summary_files\n    45\t\n    46\t- rollout_summaries/2026-08-31T09-35-02-FO3f-omni_agent_architecture_review_and_master_sync.md (cwd=~/.codex/worktrees/231b/Cowok-ai, rollout_path=~/.codex/sessions/2026/08/31/rollout-2026-08-31T16-35-02-01a0572c-1925-7003-820c-bae98595dab9.jsonl, updated_at=2026-08-31T11:36:43+00:00, thread_id=01a0572c-1925-7003-820c-bae98595dab9, report copied only; no pull, merge, commit, or push)\n    47\t\n    48\t### keywords\n    49\t\n    50\t- sync báo cáo này về master, master worktree, detached HEAD, origin/master, SHA-256, 39f7c018629af8ca7fc9e03272e318994e1fb736f6798dcb9b8a64cee54949c4, fsmonitor IPC, party-mode/omni-agent-architecture-evaluation-2026-08-31.md\n    51\t\n    52\t## User preferences\n    53\t\n    54\t- when the user asks to “sync báo cáo này về master” -> preserve scope: copy the requested artifact and avoid unrelated pulls, merges, or commits unless explicitly requested. [Task 1]\n    55\t\n    56\t## Reusable knowledge\n    57\t\n    58\t- In this rollout the active Codex worktree was detached, while `master` was checked out in `~/.gemini/antigravity/worktrees/Cowok-ai/initialize_new_worktree_instance`; inspect where the target branch is actually checked out before syncing. [Task 1]\n    59\t- The destination worktree was clean but `37` commits behind `origin/master`. The report was copied without pulling or merging, and matching source/destination SHA-256 `39f7c018629af8ca7fc9e03272e318994e1fb736f6798dcb9b8a64cee54949c4` proved copy integrity. [Task 1]\n    60\t\n    61\t## Failures and how to do differently\n    62\t\n    63\t- A copied report being present in a master worktree does not mean it is committed or pushed to `master`; state that boundary explicitly. [Task 1]\n    64\t- When fsmonitor emits IPC errors during status checks, file/hash verification is more reliable evidence for a scoped copy than status output alone. [Task 1]\n      38\n\ncodex\nAudit complete: I found no confirmed P0/P1 defects in the diff.\n\nChecks performed:\n\n- Reviewed all 38 tracked changed files plus new Rust/spec artifacts.\n- Focused on MCP writes, vault leases/events/handoffs, CLI routing, and worktree overlays.\n- `git diff --check` passed.\n- Static review found no clear data-loss, authorization, path-traversal, lock, or loop-breaker defect.\n- Workspace tests remain unverified: Cargo could not create `target/debug/.cargo-build-lock`, and the elevated retry was rejected.\n\nConfidence: moderate, limited by inability to execute `cargo test --workspace`.\n\n\ntokens used\n59,406\n",
+  "token_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cached_tokens": 0,
+    "total_tokens": 0
+  },
+  "cli_binary": "codex",
+  "git_tree_sha": "dba77a288d70b2db79f25c48bb102a7371c40367",
+  "tree_hash": "dba77a288d70b2db",
+  "schema_version": "3.0",
+  "recorded_at": "2026-12-23T13:13:03.415626+00:00",
+  "hmac_sha256": "7eb89ce562a74087de511499f1eafba006da12711dd0fb7372c932dd0eb0890f"
+}

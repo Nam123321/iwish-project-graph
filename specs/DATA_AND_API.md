@@ -243,3 +243,27 @@ Deterministic, byte-identical output for host visual renderers and coding agents
   - **Live UI `POST /api/vault/pack`:** Loopback CSRF-protected endpoint materializing selected capsule IDs into `.project-graph/portable/` for instant `Copy @path` (rejected with `403` under `--read-only`).
   - **Derived `vault-index.sqlite` & `pg_context(mode="vault")`:** Extends `vault_docs` with `title` / `session_id` / `tags` metadata and `VaultSearchFilters` with `session_id` and `tags` filters to serve **Tier 0** (`vault-index.yaml` once per session) -> **Tier 1** (`pg_context(mode="vault")`) -> **Tier 2** (`vault read` + `E10` `pg_locate` / `pg_context(include_source=true)`).
   - **Deferred to V2 (Non-Goals in E11 MVP):** MCP Resources (`pg-vault://`), `Copy MCP URI` button, raw transcript archives, `$HOME` crawling, locked IDE SQLite scraping (`state.vscdb`/`threads.db`), per-harness auto-hooks, and `vault_fts` segment migration.
+
+---
+
+## 7. E12 Extensions (`SymbolLease`, `GraphCoordinationEvent`, `SEP-3415` `events/poll` & Phase-2 Bridge Contract)
+
+- **`[@entity:SymbolLease]` (`pg-vault::layer1`):** Backward-compatible extension of `PathClaim` persisted in `vault-sessions.json` (`0600` atomic `O_NOFOLLOW`, under `.vault.lock`).
+  - Added fields: `symbols: Vec<String>` (repo-relative qualified names), `ttl_secs: u64` (default `1800`, clamped `60..=86400`), `expires_at: String` (RFC3339 UTC), `owner_pid: Option<u32>`.
+  - **Ghost-Lease Pruning:** Expired leases (`expires_at < now_utc`) are pruned lazily in memory on `read_vault_sessions` and persisted on `claim_paths` / `release_paths`.
+  - **Conflict & Blast-Radius Overlap:** Exact `path` or `symbol` collisions reject with `VaultError::Conflict`; 1-hop graph neighbor overlaps against live leases (supplied by caller from `OverlayReader` to preserve acyclic crate deps) emit `BlastRadiusWarning` (`other_harness`, `other_session`, `other_worktree`, `overlap_kind`, `source_symbol`, `target_symbol`, `edge_type`, `summary`) and append a `graph.blast_radius_hit` event.
+- **`[@entity:GraphCoordinationEvent]` (`pg-vault::events`):** Append-and-compact typed event record persisted in `events.jsonl` (`0600` atomic `O_NOFOLLOW`, bounded ring `<= 5,000` entries preserving monotonic `seq`).
+  - Event kinds (`snake_case` / dotted `SEP-3415` name): `symbol_mutated` (`graph.symbol_mutated`), `blast_radius_hit` (`graph.blast_radius_hit`), `handoff_open` (`vault.handoff_ready`), `handoff_accepted` (`vault.handoff_accepted`), `handoff_completed` (`vault.handoff_completed`), `handoff_archived` (`vault.handoff_archived`), `capsule_stale` (`vault.capsule_stale`), `lease_claimed` (`vault.lease_claimed`), `lease_released` (`vault.lease_released`).
+  - Fields: `seq: u64`, `event_id`, `kind`, `repo_id`, `harness_id`, `session_id`, `worktree_id`, `branch`, `git_sha`, `correlation_id`, `hop_count: u8` (hard cap `<= 2`, rejecting `> 2` with `VaultError::LoopBreakerExceeded`), `idempotency_key: Option<String>`, `summary` (redacted, inline-capped), `touched_files`, `touched_symbols`, `impacted_sessions`, `related_id`, `created_at`, `untrusted_data: true`.
+- **`[@entity:Sep3415EventCursor]` (`pg-mcp`):** Read-only `SEP-3415` (`io.modelcontextprotocol/events`, `modes: ["poll"]`) JSON-RPC surface (`0` ports, `0` daemons, allowed under `--read-only`):
+  - `events/list` → `{ events: [{ name, description, deliveryModes: ["poll"], inputSchema, payloadSchema }] }`.
+  - `events/poll` `{ name?, kind?, cursor?, limit?: 1..=100 }` → `{ occurrences: [{ eventId, name, timestamp, cursor, data }], nextCursor: "<u64>", hasMore: bool }`.
+- **Additive MCP Tool Parameters (exact `11` tools retained: `8` RO + `3` RW):**
+  - `pg_context`: optional `since_seq: integer`, `include_coordination: bool` (surfaces pruned `active_leases`, enriched `open_handoffs`, `coordination_events`, `events_next_seq`; all `untrusted_data: true`).
+  - `pg_checkpoint`: extends `pattern` enum with `"handoff"` and `"lease"`, adding optional `handoff_action` (`enqueue|accept|complete|archive`), `handoff_id`, `to_harness`, `to_session`, `lease_action` (`claim|release`), `ttl_secs`, `correlation_id`, `hop_count`, `idempotency_key`, `result_capsule_id`.
+- **CLI Consumer Seam (Phase-2 External Bridge Input):**
+  - `project-graph vault claim --harness <h> --session <s> [--path <p>...] [--symbol <qn>...] [--ttl <secs>] [--pid <u32>] [--json]`
+  - `project-graph vault handoff-enqueue ... [--to-session <s>] [--correlation-id <id>] [--hop-count <0..2>] [--idempotency-key <k>]`
+  - `project-graph vault handoff-transition ... [--result-capsule <id>]`
+  - `project-graph vault events [--since <seq>] [--kind <k>] [--limit <n>] [--json]` (read-only)
+  - `project-graph vault watch [--since <seq>] [--kind <k>] [--interval-ms <ms>] [--max-events <n>] [--timeout-secs <n>]` (read-only NDJSON stdout stream; bounded; zero daemon)

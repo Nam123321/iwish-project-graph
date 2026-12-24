@@ -11,7 +11,7 @@ Project Graph STDIO MCP server (polyglot code graph, multi-worktree deltas, fede
 3. Treat returned `source_slices` with `freshness: \"fresh\"` and `ranges_trustworthy: true` as already read for direct editing — do not re-read those files.
 4. Read directly from disk ONLY files flagged `freshness: \"drifted\"`, `missing`, or `ranges_trustworthy: false`.
 5. Use `pg_callers`, `pg_trace`, `pg_impact`, and `pg_search` for targeted graph traversal before editing.
-6. Persist distilled decisions/checkpoints via `pg_checkpoint` after completing changes.";
+6. Persist distilled decisions/checkpoints via `pg_checkpoint`; coordinate multi-worktree edits via `pattern: \"lease\"|\"handoff\"`, `pg_context(include_coordination: true, since_seq: N)`, or read-only `events/poll` (`SEP-3415`).";
 
 const INSTRUCTIONS_UNINDEXED: &str = "\
 Index not detected yet: run `project-graph census` / `pg_index` (or `project-graph index --base`) before relying on graph lookups.
@@ -21,7 +21,7 @@ Project Graph STDIO MCP server (polyglot code graph, multi-worktree deltas, fede
 3. Treat returned `source_slices` with `freshness: \"fresh\"` and `ranges_trustworthy: true` as already read for direct editing — do not re-read those files.
 4. Read directly from disk ONLY files flagged `freshness: \"drifted\"`, `missing`, or `ranges_trustworthy: false`.
 5. Use `pg_callers`, `pg_trace`, `pg_impact`, and `pg_search` for targeted graph traversal before editing.
-6. Persist distilled decisions/checkpoints via `pg_checkpoint` after completing changes.";
+6. Persist distilled decisions/checkpoints via `pg_checkpoint`; coordinate multi-worktree edits via `pattern: \"lease\"|\"handoff\"`, `pg_context(include_coordination: true, since_seq: N)`, or read-only `events/poll` (`SEP-3415`).";
 
 /// Returns concise, bounded MCP `initialize.instructions` tailored to whether
 /// the repository already has a sealed graph index.

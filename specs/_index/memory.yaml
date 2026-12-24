@@ -1,6 +1,59 @@
 schema_version: '2.0'
 domain: memory
 entries:
+- id: HEUR-CLI-INLINE-BYPASS
+  short_title: Encapsulate repeated ad-hoc inline CLI scripts or raw file mutations
+    into...
+  title: Encapsulate repeated ad-hoc inline CLI scripts or raw file mutations into...
+  domain: CLI
+  canonical_scope: L3_project_local
+  path: .iwish/memory/heuristics.jsonl
+  hub: QUALITY_AND_RELEASE.md
+  status: ACTIVE
+  summary: '[REACT_PATHOLOGY] Rule: Encapsulate repeated ad-hoc inline CLI scripts
+    or raw file mutations into first-class CLI commands.'
+  applies_when: src/iwish/cli.py
+  tags: []
+  token_estimate: 256
+  defines_anchors: []
+  links_to: []
+  linked_from: []
+  legacy_id: HEUR-75020c870c0b
+- id: HEUR-TEST-VERIFIER-PEEK
+  short_title: Enforce black-box verifier isolation (SENT-06-VERIFIER-SOURCE-PEEK);
+    work...
+  title: Enforce black-box verifier isolation (SENT-06-VERIFIER-SOURCE-PEEK); work...
+  domain: TEST
+  canonical_scope: L3_project_local
+  path: .iwish/memory/heuristics.jsonl
+  hub: QUALITY_AND_RELEASE.md
+  status: ACTIVE
+  summary: '[REACT_PATHOLOGY] Rule: Enforce black-box verifier isolation (SENT-06-VERIFIER-SOURCE-PEEK);
+    worker must not inspect internal test verifiers.'
+  applies_when: .iwish/sentinel-rules.yaml
+  tags: []
+  token_estimate: 269
+  defines_anchors: []
+  links_to: []
+  linked_from: []
+  legacy_id: HEUR-527e0d3216e6
+- id: HEUR-CLI-UX-REFINE-ARGUMENT-PARSERS
+  short_title: Refine CLI argument parsers, flatten skill directory layout, and provide...
+  title: Refine CLI argument parsers, flatten skill directory layout, and provide...
+  domain: CLI
+  canonical_scope: L3_project_local
+  path: .iwish/memory/heuristics.jsonl
+  hub: QUALITY_AND_RELEASE.md
+  status: ACTIVE
+  summary: '[REACT_PATHOLOGY] Rule: Refine CLI argument parsers, flatten skill directory
+    layout, and provide clear help flags.'
+  applies_when: src/iwish/cli.py
+  tags: []
+  token_estimate: 256
+  defines_anchors: []
+  links_to: []
+  linked_from: []
+  legacy_id: HEUR-48956c743f68
 - id: LESSON-GATE-001
   short_title: Enforce Zero-Hardcode and Zero-Hardlink Purity across all templates,
     skil...
@@ -91,3 +144,57 @@ entries:
   links_to: []
   linked_from: []
   legacy_id: LES-d3b510c161
+- id: LES-MCP-ASSIGNING-EVENTS-NEXT-SEQ
+  short_title: Assigning events_next_seq before trimming coordination_events silently
+    sk...
+  title: '[SECURITY-AND-PROTOCOL] Assigning events_next_seq before trimming coordination_events
+    silently skipped p'
+  domain: MCP
+  canonical_scope: L3_project_local
+  path: .iwish/memory/lessons-ledger.jsonl
+  hub: QUALITY_AND_RELEASE.md
+  status: ACTIVE
+  summary: '[SECURITY-AND-PROTOCOL] Falsified Premise: Assigning events_next_seq before
+    trimming coordination_events silently skipped popped events, and narrowing JSON
+    u64 as u8 let hop_count=256 bypass MAX_COORDINATION_HOPS=2. | Rule: Always recompute
+    next_seq/nextCursor from the last retained event after payload budget trimming,
+    and parse security-ceiling JSON integers strictly without as u8 truncation or
+    unwrap_or(0) fallbacks.'
+  applies_when: src/**, specs/**
+  tags:
+  - rust
+  - mcp
+  - coordination
+  - events
+  token_estimate: 389
+  defines_anchors: []
+  links_to: []
+  linked_from: []
+  legacy_id: LES-10cd2f7af4
+- id: LES-MCP-OVERSIZED-SINGLE-EVENTS-CAUSED
+  short_title: Oversized single events caused events/poll livelocks, validate_db_overrid...
+  title: '[RELIABILITY-AND-SECURITY] Oversized single events caused events/poll livelocks,
+    validate_db_override_repo '
+  domain: MCP
+  canonical_scope: L3_project_local
+  path: .iwish/memory/lessons-ledger.jsonl
+  hub: QUALITY_AND_RELEASE.md
+  status: ACTIVE
+  summary: '[RELIABILITY-AND-SECURITY] Falsified Premise: Oversized single events
+    caused events/poll livelocks, validate_db_override_repo used exists() bypassing
+    dangling symlinks, and delta.db omitted store_meta.repo_id. | Rule: On paginated
+    pull streams guarantee hasMore => nextCursor > since_seq with a single-event truncated
+    stub; inspect symlink_metadata before validating DB overrides and ensure every
+    DB writer sets store_meta.repo_id.'
+  applies_when: src/**, specs/**
+  tags:
+  - rust
+  - mcp
+  - sqlite
+  - overlay
+  - events
+  token_estimate: 409
+  defines_anchors: []
+  links_to: []
+  linked_from: []
+  legacy_id: LES-84f347c7e5

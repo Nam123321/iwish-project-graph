@@ -233,6 +233,35 @@ pub fn detect_git_delta(worktree_root: &Path, base_sha: &str) -> Result<GitDelta
     })
 }
 
+/// Opens and exclusively locks `coordinator.lock` using `O_NOFOLLOW`, `0o600`, and post-open
+/// regular-file / hardlink rejection.
+pub fn open_coordinator_lock(lock_path: &Path) -> Result<std::fs::File, WorktreeError> {
+    let mut lock_opts = OpenOptions::new();
+    lock_opts.create(true).read(true).write(true).truncate(false);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        lock_opts
+            .mode(0o600)
+            .custom_flags(pg_core::portable_io::unix_o_nofollow_flag());
+    }
+    let lock_file = lock_opts.open(lock_path)?;
+    let lock_meta = lock_file.metadata()?;
+    if !lock_meta.is_file() || pg_core::is_hardlinked_regular_file(&lock_meta) {
+        return Err(WorktreeError::Core(pg_core::CoreError::PathEscape(format!(
+            "refusing to lock non-regular or hardlinked coordinator lock: {}",
+            lock_path.display()
+        ))));
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        lock_file.set_permissions(fs::Permissions::from_mode(0o600))?;
+    }
+    lock_file.lock()?;
+    Ok(lock_file)
+}
+
 /// Materializes `wt-<id>.delta.db` by recording tombstones for BOTH deleted and modified
 /// base paths, running `index_fn` over `delta.added_or_modified`, and sealing cleanly to `DELETE` mode.
 pub fn materialize_delta_overlay_with<F>(
@@ -261,13 +290,7 @@ where
         fs::create_dir_all(parent)?;
     }
 
-    let lock_file = OpenOptions::new()
-        .create(true)
-        .read(true)
-        .write(true)
-        .truncate(false)
-        .open(&paths.coordinator_lock_path)?;
-    lock_file.lock()?;
+    let _lock_file = open_coordinator_lock(&paths.coordinator_lock_path)?;
 
     let seq = DELTA_TMP_SEQ.fetch_add(1, Ordering::Relaxed);
     let tmp_name = format!(
@@ -286,12 +309,18 @@ where
         .join(tmp_name);
     let tmp_lock_path = PathBuf::from(format!("{}.writer.lock", tmp_delta_path.display()));
 
-    let base_build_id = if paths.base_db_path.is_file() {
+    let (base_build_id, base_repo_id) = if paths.base_db_path.is_file() {
         pg_store::GraphReader::open_immutable_readonly(&paths.base_db_path)
             .ok()
-            .and_then(|r| r.get_meta("base_build_id").ok().flatten())
+            .map(|r| {
+                (
+                    r.get_meta("base_build_id").ok().flatten(),
+                    r.get_meta("repo_id").ok().flatten(),
+                )
+            })
+            .unwrap_or((None, None))
     } else {
-        None
+        (None, None)
     };
 
     let build_res = (|| -> Result<(usize, usize), WorktreeError> {
@@ -317,6 +346,11 @@ where
         )?;
         if let Some(ref bid) = base_build_id {
             writer.set_meta("base_build_id", bid)?;
+        }
+        if let Some(ref rid) = base_repo_id {
+            if !rid.is_empty() {
+                writer.set_meta("repo_id", rid)?;
+            }
         }
         writer.seal_to_delete_mode()?;
         drop(writer);
@@ -370,13 +404,7 @@ where
     if let Some(parent) = lock_path.parent() {
         fs::create_dir_all(parent)?;
     }
-    let lock_file = OpenOptions::new()
-        .create(true)
-        .read(true)
-        .write(true)
-        .truncate(false)
-        .open(lock_path)?;
-    lock_file.lock()?;
+    let _lock_file = open_coordinator_lock(lock_path)?;
     f()
 }
 

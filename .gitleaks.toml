@@ -1,0 +1,14 @@
+title = "iwish-project-graph gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allow synthetic redaction-test fixtures and verified non-secret baseline hashes/rubrics"
+paths = [
+  '''^crates/pg-core/tests/core_invariants\.rs$''',
+  '''^crates/pg-vault/tests/coordination_invariants\.rs$''',
+  '''^crates/pg-vault/tests/vault_invariants\.rs$''',
+  '''^\.iwish/framework-manifest\.lock\.json$''',
+  '''^\.(agents|claude)/skills/viz-spec/references/project-spec-storytelling-rubric\.md$''',
+]

@@ -1300,3 +1300,417 @@ fn e11_pg_context_vault_session_and_tags_filters_plus_freshness_and_portable_pat
         "expected portable_path on vault_hit: {after_pack}"
     );
 }
+
+#[test]
+fn e12_coordination_leases_handoffs_sep3415_events_and_readonly_pep() {
+    let _env_guard = ENV_LOCK.lock().unwrap();
+    let repo = TempDir::new().unwrap();
+    init_sample_repo(repo.path());
+    let cache_dir = TempDir::new().unwrap();
+    let vault_dir = TempDir::new().unwrap();
+    std::env::set_var("PG_CACHE_DIR", cache_dir.path());
+    std::env::set_var("PG_VAULT_DIR", vault_dir.path());
+
+    let mut server = McpServer::new(McpServerConfig::new(repo.path().to_path_buf(), false));
+
+    // initialize advertises SEP-3415 poll extension, exact 11 tools, compact instructions.
+    let init_resps = send_ndjson(
+        &mut server,
+        &[
+            json!({ "jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {} }),
+            json!({ "jsonrpc": "2.0", "id": 2, "method": "tools/list" }),
+            json!({ "jsonrpc": "2.0", "id": 3, "method": "events/list" }),
+        ],
+    );
+    assert_eq!(
+        init_resps[0]["result"]["capabilities"]["extensions"]["io.modelcontextprotocol/events"],
+        json!({ "modes": ["poll"] })
+    );
+    let instr = init_resps[0]["result"]["instructions"].as_str().unwrap();
+    assert!(
+        instr.chars().count() <= 1_500,
+        "instructions exceeded 1500 chars: {}",
+        instr.chars().count()
+    );
+    assert_eq!(init_resps[1]["result"]["tools"].as_array().unwrap().len(), 11);
+    assert_eq!(init_resps[2]["result"]["events"].as_array().unwrap().len(), 9);
+
+    // Index sample repo so 1-hop neighbor overlap works (handle_request -> process_order).
+    let _ = parse_tool_payload(&call_tool(&mut server, 4, "pg_index", json!({})));
+    let id = pg_core::resolve_repo_identity(repo.path()).unwrap();
+    let sha_key: String = id.head_sha.chars().take(12).collect();
+    let paths = pg_core::resolve_storage_paths(&id, &sha_key, None, None);
+    let reader = pg_store::GraphReader::open_immutable_readonly(&paths.base_db_path).unwrap();
+    let handle_qn = reader
+        .search_nodes("handle_request", 5)
+        .unwrap()
+        .into_iter()
+        .next()
+        .unwrap()
+        .qualified_name;
+    let process_qn = reader
+        .search_nodes("process_order", 5)
+        .unwrap()
+        .into_iter()
+        .next()
+        .unwrap()
+        .qualified_name;
+    drop(reader);
+
+    // Session A leases handle_request; Session B leases 1-hop neighbor process_order -> warning!
+    let claim_a = parse_tool_payload(&call_tool(
+        &mut server,
+        5,
+        "pg_checkpoint",
+        json!({
+            "pattern": "lease",
+            "lease_action": "claim",
+            "harness_id": "claude_code",
+            "session_id": "s-coord-a",
+            "touched_symbols": [handle_qn],
+            "ttl_secs": 1800
+        }),
+    ));
+    assert_eq!(claim_a["ok"], json!(true));
+    assert_eq!(claim_a["active_claims_count"], json!(1));
+
+    let claim_b = parse_tool_payload(&call_tool(
+        &mut server,
+        6,
+        "pg_checkpoint",
+        json!({
+            "pattern": "lease",
+            "lease_action": "claim",
+            "harness_id": "codex",
+            "session_id": "s-coord-b",
+            "touched_symbols": [process_qn],
+            "ttl_secs": 1800
+        }),
+    ));
+    assert_eq!(claim_b["ok"], json!(true));
+    assert!(
+        !claim_b["blast_radius_warnings"].as_array().unwrap().is_empty(),
+        "expected 1-hop blast_radius_warnings: {claim_b}"
+    );
+
+    // Handoff loop-breaker rejects hop_count > 2.
+    let loop_resp = call_tool(
+        &mut server,
+        7,
+        "pg_checkpoint",
+        json!({
+            "pattern": "handoff",
+            "handoff_action": "enqueue",
+            "harness_id": "codex",
+            "session_id": "s-coord-b",
+            "hop_count": 3,
+            "title": "Runaway loop"
+        }),
+    );
+    assert_eq!(loop_resp["result"]["isError"], json!(true));
+    assert!(loop_resp["result"]["content"][0]["text"]
+        .as_str()
+        .unwrap()
+        .contains("LOOP_BREAKER_EXCEEDED"));
+
+    // Valid handoff with idempotency_key dedups cleanly.
+    let ho1 = parse_tool_payload(&call_tool(
+        &mut server,
+        8,
+        "pg_checkpoint",
+        json!({
+            "pattern": "handoff",
+            "handoff_action": "enqueue",
+            "harness_id": "codex",
+            "session_id": "s-coord-b",
+            "to_harness": "claude_code",
+            "to_session": "s-coord-a",
+            "handoff_id": "HO-mcp-1",
+            "idempotency_key": "mcp-idem-1",
+            "hop_count": 1,
+            "title": "Review order flow"
+        }),
+    ));
+    let ho2 = parse_tool_payload(&call_tool(
+        &mut server,
+        9,
+        "pg_checkpoint",
+        json!({
+            "pattern": "handoff",
+            "handoff_action": "enqueue",
+            "harness_id": "codex",
+            "session_id": "s-coord-b",
+            "handoff_id": "HO-mcp-2",
+            "idempotency_key": "mcp-idem-1",
+            "hop_count": 1,
+            "title": "Duplicate retry"
+        }),
+    ));
+    assert_eq!(ho1["handoff"]["handoff_id"], ho2["handoff"]["handoff_id"]);
+
+    // pg_context(include_coordination: true) returns leases, handoffs, events within cap.
+    let ctx_resp = call_tool(
+        &mut server,
+        10,
+        "pg_context",
+        json!({
+            "task": "handle_request",
+            "include_coordination": true,
+            "since_seq": 0
+        }),
+    );
+    let ctx_text = ctx_resp["result"]["content"][0]["text"].as_str().unwrap();
+    assert!(ctx_text.chars().count() <= 5_000, "pg_context exceeded 5000 char cap");
+    let ctx_val: Value = serde_json::from_str(ctx_text).unwrap();
+    assert!(!ctx_val["active_leases"].as_array().unwrap().is_empty());
+    assert!(!ctx_val["open_handoffs"].as_array().unwrap().is_empty());
+    assert!(!ctx_val["coordination_events"].as_array().unwrap().is_empty());
+    assert!(ctx_val["events_next_seq"].as_u64().unwrap() >= 3);
+
+    // Read-only server allows events/list & events/poll pagination, denies pg_checkpoint with -32003.
+    let mut ro_server = McpServer::new(McpServerConfig::new(repo.path().to_path_buf(), true));
+    let ro_resps = send_ndjson(
+        &mut ro_server,
+        &[
+            json!({ "jsonrpc": "2.0", "id": 11, "method": "events/list" }),
+            json!({ "jsonrpc": "2.0", "id": 12, "method": "events/poll", "params": { "cursor": "0", "limit": 2 } }),
+            json!({
+                "jsonrpc": "2.0",
+                "id": 13,
+                "method": "tools/call",
+                "params": { "name": "pg_checkpoint", "arguments": { "pattern": "lease", "lease_action": "release" } }
+            }),
+        ],
+    );
+    assert_eq!(ro_resps[0]["result"]["events"].as_array().unwrap().len(), 9);
+    let poll_page = &ro_resps[1]["result"];
+    assert_eq!(poll_page["occurrences"].as_array().unwrap().len(), 2);
+    assert_eq!(poll_page["hasMore"], json!(true));
+    assert_eq!(poll_page["occurrences"][0]["data"]["untrusted_data"], json!(true));
+    let cursor_1 = poll_page["nextCursor"].as_str().unwrap().to_string();
+    let page2 = send_ndjson(
+        &mut ro_server,
+        &[json!({
+            "jsonrpc": "2.0",
+            "id": 14,
+            "method": "events/poll",
+            "params": { "cursor": cursor_1, "limit": 10 }
+        })],
+    );
+    assert!(!page2[0]["result"]["occurrences"].as_array().unwrap().is_empty());
+    assert_eq!(ro_resps[2]["error"]["code"], json!(-32003));
+
+    // Auditor regressions: hop_count truncation/type bypass, invalid lease_action, symbol-only release,
+    // invalid events/poll cursor, and pg_context budget pop keeping events_next_seq consistent.
+    for bad_hop in [json!(256), json!(-1), json!("3"), json!(1.5)] {
+        let r = call_tool(
+            &mut server,
+            20,
+            "pg_checkpoint",
+            json!({
+                "pattern": "handoff",
+                "handoff_action": "enqueue",
+                "harness_id": "codex",
+                "session_id": "s-bad-hop",
+                "hop_count": bad_hop,
+                "title": "Bypass attempt"
+            }),
+        );
+        assert_eq!(r["result"]["isError"], json!(true), "bad hop_count {bad_hop} must fail closed");
+    }
+
+    let bad_action = call_tool(
+        &mut server,
+        21,
+        "pg_checkpoint",
+        json!({
+            "pattern": "lease",
+            "lease_action": "bogus",
+            "harness_id": "codex",
+            "session_id": "s-coord-b",
+            "touched_symbols": [process_qn]
+        }),
+    );
+    assert_eq!(bad_action["result"]["isError"], json!(true));
+
+    // Symbol-only release removes only handle_qn, keeping any sibling symbol.
+    let _ = parse_tool_payload(&call_tool(
+        &mut server,
+        22,
+        "pg_checkpoint",
+        json!({
+            "pattern": "lease",
+            "lease_action": "claim",
+            "harness_id": "claude_code",
+            "session_id": "s-coord-a",
+            "touched_symbols": [handle_qn, "sym::sibling"],
+            "ttl_secs": 1800
+        }),
+    ));
+    let sym_rel = parse_tool_payload(&call_tool(
+        &mut server,
+        23,
+        "pg_checkpoint",
+        json!({
+            "pattern": "lease",
+            "lease_action": "release",
+            "harness_id": "claude_code",
+            "session_id": "s-coord-a",
+            "touched_symbols": [handle_qn]
+        }),
+    ));
+    assert!(sym_rel["remaining_claims_count"].as_u64().unwrap() >= 2);
+    let claims_after = pg_vault::read_vault_sessions(&paths.vault_root).unwrap().claims;
+    let owner_a = claims_after
+        .iter()
+        .find(|c| c.session_id == "s-coord-a")
+        .expect("s-coord-a sibling lease must survive symbol-only release");
+    assert_eq!(owner_a.symbols, vec!["sym::sibling".to_string()]);
+
+    // events/poll rejects invalid/negative cursor with JSON-RPC -32602.
+    for bad_cur in [json!("-1"), json!("abc"), json!(-5)] {
+        let r = send_ndjson(
+            &mut ro_server,
+            &[json!({
+                "jsonrpc": "2.0",
+                "id": 24,
+                "method": "events/poll",
+                "params": { "cursor": bad_cur }
+            })],
+        );
+        assert_eq!(r[0]["error"]["code"], json!(-32602), "expected -32602 for cursor {bad_cur}");
+    }
+
+    // pg_context tight budget keeps events_next_seq == last retained event seq (or 0 if all dropped).
+    let tight_ctx = parse_tool_payload(&call_tool(
+        &mut server,
+        25,
+        "pg_context",
+        json!({
+            "task": "handle_request",
+            "include_coordination": true,
+            "since_seq": 0,
+            "max_chars": 1600
+        }),
+    ));
+    let retained_seq = tight_ctx["coordination_events"]
+        .as_array()
+        .and_then(|a| a.last())
+        .and_then(|ev| ev["seq"].as_u64())
+        .unwrap_or(0);
+    assert_eq!(
+        tight_ctx["events_next_seq"].as_u64().unwrap(),
+        retained_seq,
+        "events_next_seq must never advance past budget-dropped events: {tight_ctx}"
+    );
+
+    // Explicit empty filter arrays on lease release must be refused instead of wiping all leases.
+    let empty_rel = call_tool(
+        &mut server,
+        26,
+        "pg_checkpoint",
+        json!({
+            "pattern": "lease",
+            "lease_action": "release",
+            "harness_id": "claude_code",
+            "session_id": "s-coord-a",
+            "touched_files": [],
+            "touched_symbols": []
+        }),
+    );
+    assert_eq!(empty_rel["result"]["isError"], json!(true));
+
+    // pg_context(include_coordination=true) without since_seq returns the newest events.
+    let latest_ctx = parse_tool_payload(&call_tool(
+        &mut server,
+        27,
+        "pg_context",
+        json!({
+            "task": "handle_request",
+            "include_coordination": true
+        }),
+    ));
+    let latest_seqs: Vec<u64> = latest_ctx["coordination_events"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|ev| ev["seq"].as_u64())
+        .collect();
+    assert!(!latest_seqs.is_empty());
+    assert_eq!(
+        *latest_seqs.last().unwrap(),
+        latest_ctx["events_next_seq"].as_u64().unwrap()
+    );
+
+    // Single oversized event (> 5000 chars) injected directly into events.jsonl must emit a
+    // truncated stub with strictly advancing nextCursor (zero infinite polling livelock).
+    let huge_path = paths.vault_root.join("events.jsonl");
+    let mut raw_log = fs::read_to_string(&huge_path).unwrap_or_default();
+    let huge_seq = 9000u64;
+    let huge_ev = json!({
+        "seq": huge_seq,
+        "event_id": "evt-00009000",
+        "kind": "symbol_mutated",
+        "repo_id": "r",
+        "harness_id": "codex",
+        "session_id": "s-huge",
+        "worktree_id": "wt",
+        "branch": "main",
+        "git_sha": "sha",
+        "correlation_id": "c-huge",
+        "hop_count": 0,
+        "summary": "x".repeat(400),
+        "touched_files": (0..25).map(|i| format!("src/{}/{}", "a".repeat(120), i)).collect::<Vec<_>>(),
+        "touched_symbols": (0..25).map(|i| format!("sym::{}::{i}", "b".repeat(120))).collect::<Vec<_>>(),
+        "impacted_sessions": [],
+        "created_at": "2026-12-23T12:00:00Z",
+        "untrusted_data": true
+    });
+    raw_log.push_str(&serde_json::to_string(&huge_ev).unwrap());
+    raw_log.push('\n');
+    fs::write(&huge_path, raw_log).unwrap();
+
+    let stub_poll = send_ndjson(
+        &mut ro_server,
+        &[json!({
+            "jsonrpc": "2.0",
+            "id": 28,
+            "method": "events/poll",
+            "params": { "cursor": "8999", "limit": 5 }
+        })],
+    );
+    let stub_res = &stub_poll[0]["result"];
+    assert_eq!(stub_res["nextCursor"], json!("9000"), "cursor must strictly advance past oversized event: {stub_res}");
+    assert_eq!(stub_res["occurrences"].as_array().unwrap().len(), 1);
+    assert_eq!(stub_res["occurrences"][0]["data"]["truncated"], json!(true));
+    assert_eq!(stub_res["occurrences"][0]["data"]["untrusted_data"], json!(true));
+
+    // events/poll error isolation: symlinked events.jsonl returns -32603 without crashing MCP loop.
+    #[cfg(unix)]
+    {
+        let err_repo = TempDir::new().unwrap();
+        init_sample_repo(err_repo.path());
+        let err_id = pg_core::resolve_repo_identity(err_repo.path()).unwrap();
+        let err_sha: String = err_id.head_sha.chars().take(12).collect();
+        let err_paths = pg_core::resolve_storage_paths(&err_id, &err_sha, None, None);
+        fs::create_dir_all(&err_paths.vault_root).unwrap();
+        let outside = TempDir::new().unwrap();
+        let target = outside.path().join("bad.jsonl");
+        fs::write(&target, "").unwrap();
+        let sym_path = err_paths.vault_root.join("events.jsonl");
+        let _ = fs::remove_file(&sym_path);
+        std::os::unix::fs::symlink(&target, &sym_path).unwrap();
+
+        let mut err_srv = McpServer::new(McpServerConfig::new(err_repo.path().to_path_buf(), true));
+        let resps = send_ndjson(
+            &mut err_srv,
+            &[
+                json!({ "jsonrpc": "2.0", "id": 29, "method": "events/poll", "params": { "cursor": "0" } }),
+                json!({ "jsonrpc": "2.0", "id": 30, "method": "ping" }),
+            ],
+        );
+        assert_eq!(resps.len(), 2, "MCP server must survive events/poll error");
+        assert_eq!(resps[0]["error"]["code"], json!(-32603));
+        assert!(resps[1].get("result").is_some(), "subsequent ping must still succeed");
+    }
+}

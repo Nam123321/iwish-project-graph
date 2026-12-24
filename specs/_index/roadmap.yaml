@@ -716,21 +716,22 @@ entries:
   tags:
   - roadmap
   - epic
-  token_estimate: 1308
+  token_estimate: 1314
   defines_anchors:
   - '[@epic:E10]'
   - '[@adr:ADR-09]'
+  references_anchors:
+  - '[@lib:dna-spannercg]'
   - '[@entity:SourceSlice]'
   - '[@entity:EnclosingSymbolHit]'
   - '[@entity:CorpusCensusReport]'
-  references_anchors:
-  - '[@lib:dna-spannercg]'
   links_to:
   - '[@lib:dna-spannercg]'
+  - '[@entity:SourceSlice]'
+  - '[@entity:EnclosingSymbolHit]'
+  - '[@entity:CorpusCensusReport]'
   linked_from:
   - specs/epics/E10/stories/E10-S01/story.md
-  - specs/epics/E10/stories/E10-S02/story.md
-  - specs/epics/E10/stories/E10-S03/story.md
   readme_status: USER_CONFIRMED
 - id: E10-S01
   title: Read-Equivalent Verbatim Line-Numbered Source Provider & Adaptive Inline
@@ -837,16 +838,17 @@ entries:
   tags:
   - roadmap
   - epic
-  token_estimate: 1233
+  token_estimate: 1241
   defines_anchors:
   - '[@epic:E11]'
   - '[@adr:ADR-10]'
+  references_anchors:
   - '[@entity:PortableVaultCapsule]'
   - '[@entity:VaultRoutingIndex]'
-  references_anchors: []
-  links_to: []
-  linked_from:
-  - specs/epics/E11/stories/E11-S02/story.md
+  links_to:
+  - '[@entity:PortableVaultCapsule]'
+  - '[@entity:VaultRoutingIndex]'
+  linked_from: []
   readme_status: USER_CONFIRMED
 - id: E11-S01
   title: Hardened Redaction Gate (5-Bypass Closure), Write-Time Cap & 0600 Export
@@ -934,6 +936,119 @@ entries:
   references_anchors: []
   links_to: []
   linked_from: []
+- id: E12
+  title: 'Graph-Grounded Coordination: Symbol TTL Leases, Typed Event Feed, SEP-3415
+    events/poll & CLI vault events/watch'
+  path: specs/epics/E12/epic.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: 'Graph-Grounded Coordination: Symbol TTL Leases, Typed Event Feed, SEP-3415
+    events/poll & CLI vault events/watch (specs/epics/E12/epic.md)'
+  applies_when: Working on roadmap or epic
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - epic
+  token_estimate: 1387
+  defines_anchors:
+  - '[@epic:E12]'
+  - '[@adr:ADR-11]'
+  references_anchors:
+  - '[@entity:SymbolLease]'
+  - '[@entity:GraphCoordinationEvent]'
+  links_to:
+  - '[@entity:SymbolLease]'
+  - '[@entity:GraphCoordinationEvent]'
+  linked_from: []
+  readme_status: USER_CONFIRMED
+- id: E12-S01
+  title: Symbol-Scoped TTL Leases & 1-Hop Blast-Radius Overlap Detection
+  path: specs/epics/E12/stories/E12-S01/story.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: Symbol-Scoped TTL Leases & 1-Hop Blast-Radius Overlap Detection (specs/epics/E12/stories/E12-S01/story.md)
+  applies_when: Working on roadmap or story
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - story
+  token_estimate: 445
+  defines_anchors: []
+  references_anchors:
+  - '[@entity:SymbolLease]'
+  links_to:
+  - '[@entity:SymbolLease]'
+  linked_from: []
+- id: E12-S02
+  title: Monotonic Typed Graph Event Feed (events.jsonl) & Loop-Breaker Handoff Hardening
+  path: specs/epics/E12/stories/E12-S02/story.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: Monotonic Typed Graph Event Feed (events.jsonl) & Loop-Breaker Handoff
+    Hardening (specs/epics/E12/stories/E12-S02/story.md)
+  applies_when: Working on roadmap or story
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - story
+  token_estimate: 493
+  defines_anchors: []
+  references_anchors:
+  - '[@entity:GraphCoordinationEvent]'
+  links_to:
+  - '[@entity:GraphCoordinationEvent]'
+  linked_from: []
+- id: E12-S03
+  title: Pull-Only Coordination in pg_context/pg_checkpoint & SEP-3415 events/list
+    + events/poll
+  path: specs/epics/E12/stories/E12-S03/story.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: Pull-Only Coordination in pg_context/pg_checkpoint & SEP-3415 events/list
+    + events/poll (specs/epics/E12/stories/E12-S03/story.md)
+  applies_when: Working on roadmap or story
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - story
+  token_estimate: 518
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from: []
+- id: E12-S04
+  title: CLI vault claim --symbol --ttl, vault events, vault watch NDJSON & Phase-2
+    Bridge Contract
+  path: specs/epics/E12/stories/E12-S04/story.md
+  hub: ROADMAP.md
+  status: ACTIVE
+  task_status: completed
+  summary: CLI vault claim --symbol --ttl, vault events, vault watch NDJSON & Phase-2
+    Bridge Contract (specs/epics/E12/stories/E12-S04/story.md)
+  applies_when: Working on roadmap or story
+  apply_to_globs:
+  - specs/epics/**
+  - specs/roadmap/**
+  tags:
+  - roadmap
+  - story
+  token_estimate: 439
+  defines_anchors: []
+  references_anchors: []
+  links_to: []
+  linked_from: []
 - id: epic-dependency-dag
   title: epic-dependency-dag
   path: specs/roadmap/epic-dependency-dag.yaml
@@ -948,8 +1063,46 @@ entries:
   tags:
   - roadmap
   - epic-dependency-dag
-  token_estimate: 891
-  defines_anchors: []
+  token_estimate: 1634
+  defines_anchors:
+  - '[@entity:Annotation]'
+  - '[@entity:Diagnostic]'
+  - '[@entity:FileHash]'
+  - '[@entity:GraphEdge]'
+  - '[@entity:GraphNode]'
+  - '[@entity:IndexConfig]'
+  - '[@entity:IndexCoverage]'
+  - '[@entity:LspSurface]'
+  - '[@entity:ObservedCall]'
+  - '[@entity:RepoIdentity]'
+  - '[@entity:DeltaTombstone]'
+  - '[@entity:WorktreeManifest]'
+  - '[@entity:VaultDocument]'
+  - '[@entity:VaultLink]'
+  - '[@entity:CanonicalGraphIR]'
+  - '[@entity:McpToolSurface]'
+  - '[@entity:EdgeConfidence]'
+  - '[@entity:GodNode]'
+  - '[@entity:LeidenCommunity]'
+  - '[@entity:ArtifactBridgePointer]'
+  - '[@entity:VaultPattern]'
+  - '[@entity:CorpusCensusReport]'
+  - '[@entity:EnclosingSymbolHit]'
+  - '[@entity:SourceSlice]'
+  - '[@entity:PortableVaultCapsule]'
+  - '[@entity:VaultRoutingIndex]'
+  - '[@entity:GraphCoordinationEvent]'
+  - '[@entity:Sep3415EventCursor]'
+  - '[@entity:SymbolLease]'
   references_anchors: []
   links_to: []
-  linked_from: []
+  linked_from:
+  - specs/epics/E10/epic.md
+  - specs/epics/E10/stories/E10-S01/story.md
+  - specs/epics/E10/stories/E10-S02/story.md
+  - specs/epics/E10/stories/E10-S03/story.md
+  - specs/epics/E11/epic.md
+  - specs/epics/E11/stories/E11-S02/story.md
+  - specs/epics/E12/epic.md
+  - specs/epics/E12/stories/E12-S01/story.md
+  - specs/epics/E12/stories/E12-S02/story.md

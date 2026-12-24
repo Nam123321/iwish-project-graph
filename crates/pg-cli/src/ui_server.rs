@@ -227,6 +227,7 @@ fn read_bounded_line(
 
 fn read_http_request(stream: &mut TcpStream) -> Result<Option<HttpRequest>, ParseError> {
     let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
+    let _ = stream.set_write_timeout(Some(Duration::from_secs(5)));
     let mut reader = BufReader::new(stream);
     let Some(req_bytes) = read_bounded_line(&mut reader, MAX_HEADER_BYTES)? else {
         return Ok(None);
@@ -285,6 +286,13 @@ fn read_http_request(stream: &mut TcpStream) -> Result<Option<HttpRequest>, Pars
                 return Err(ParseError::BadRequest("duplicate Content-Length header"));
             }
             content_len_seen = Some(parsed_len);
+        }
+        if matches!(
+            key.as_str(),
+            "host" | "origin" | "sec-fetch-site" | "x-pg-token"
+        ) && headers.contains_key(&key)
+        {
+            return Err(ParseError::BadRequest("duplicate security header"));
         }
         headers.insert(key, val);
     }

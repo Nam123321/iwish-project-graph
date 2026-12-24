@@ -232,6 +232,7 @@ fn query_links_sqlite(
     target_ref: &str,
     link_kind: Option<&str>,
 ) -> Result<Option<Vec<ProvenanceEnvelope<VaultLinkHit>>>, VaultError> {
+    pg_store::disable_sqlite_memstatus()?;
     let conn = Connection::open_with_flags(
         db_path,
         OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,

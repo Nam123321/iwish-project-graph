@@ -1,0 +1,17 @@
+{
+  "arm_id": "open-code-review",
+  "status": "SKIPPED",
+  "passed": true,
+  "exit_code": 0,
+  "duration_ms": 0.0,
+  "transport": "none",
+  "stdout_tail": "",
+  "stderr_tail": "",
+  "token_usage": {},
+  "reason": "ocr_binary_not_installed_fallback_native_coverage",
+  "git_tree_sha": "a7da21a2ac9ee6020741d018a9b9ba1f0563106d",
+  "tree_hash": "a7da21a2ac9ee602",
+  "schema_version": "3.0",
+  "recorded_at": "2026-12-23T14:20:02.517632+00:00",
+  "hmac_sha256": "c495143436973c9508276598176fb39bcda87dc30e5db8e2a8115fbb0c294066"
+}

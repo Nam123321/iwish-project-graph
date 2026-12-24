@@ -170,6 +170,11 @@ impl McpServer {
                         "capabilities": {
                             "tools": {
                                 "listChanged": false
+                            },
+                            "extensions": {
+                                "io.modelcontextprotocol/events": {
+                                    "modes": ["poll"]
+                                }
                             }
                         },
                         "serverInfo": {
@@ -182,6 +187,19 @@ impl McpServer {
                 )
             }
             "ping" => jsonrpc_ok(id, json!({})),
+            "events/list" => jsonrpc_ok(
+                id,
+                json!({ "events": pg_vault::sep3415_event_catalog() }),
+            ),
+            "events/poll" => match self.handle_events_poll(id.clone(), params) {
+                Ok(v) => v,
+                Err(err) => jsonrpc_error(
+                    id,
+                    -32603,
+                    redact_secrets_and_paths(&err.to_string()),
+                    None,
+                ),
+            },
             "tools/list" => {
                 let tools = tools_for_session(self.config.read_only);
                 jsonrpc_ok(id, json!({ "tools": tools }))
@@ -196,6 +214,129 @@ impl McpServer {
         };
 
         Ok(Some(response))
+    }
+
+    fn handle_events_poll(&self, id: Value, params: Option<&Value>) -> Result<Value, McpError> {
+        let p_obj = params.and_then(|v| v.as_object());
+        let name_opt = p_obj
+            .and_then(|o| o.get("name").or_else(|| o.get("kind")))
+            .and_then(|v| v.as_str())
+            .map(str::trim)
+            .filter(|s| !s.is_empty());
+        let kind_filter = match name_opt {
+            None => None,
+            Some(raw) => match pg_vault::GraphEventKind::from_filter_str(raw) {
+                Some(k) => Some(k),
+                None => {
+                    return Ok(jsonrpc_error(
+                        id,
+                        ERR_INVALID_PARAMS,
+                        format!("unknown event name/kind: {raw}"),
+                        None,
+                    ));
+                }
+            },
+        };
+        let since_seq: u64 = match p_obj.and_then(|o| o.get("cursor").or_else(|| o.get("since_seq"))) {
+            None => 0,
+            Some(v) => match v
+                .as_u64()
+                .or_else(|| v.as_str().and_then(|s| s.trim().parse::<u64>().ok()))
+            {
+                Some(n) => n,
+                None => {
+                    return Ok(jsonrpc_error(
+                        id,
+                        ERR_INVALID_PARAMS,
+                        "events/poll cursor/since_seq must be a non-negative integer",
+                        None,
+                    ));
+                }
+            },
+        };
+        let limit: usize = p_obj
+            .and_then(|o| o.get("limit"))
+            .and_then(|v| v.as_u64())
+            .unwrap_or(20)
+            .clamp(1, 100) as usize;
+
+        let identity = pg_core::resolve_repo_identity(&self.config.project_root)?;
+        let sha_key: String = identity.head_sha.chars().take(12).collect();
+        let paths = pg_core::resolve_storage_paths(&identity, &sha_key, None, None);
+        let polled = pg_vault::read_events_since(&paths.vault_root, since_seq, kind_filter, limit)?;
+
+        let mut occurrences: Vec<Value> = polled
+            .occurrences
+            .into_iter()
+            .map(|ev| {
+                let cursor = ev.seq.to_string();
+                json!({
+                    "eventId": ev.event_id,
+                    "name": ev.kind.sep3415_name(),
+                    "timestamp": ev.created_at,
+                    "cursor": cursor,
+                    "data": ev
+                })
+            })
+            .collect();
+
+        let mut has_more = polled.has_more;
+        let mut next_cursor = polled.next_seq.to_string();
+        let oldest_cursor = polled.oldest_seq.map(|s| s.to_string());
+        let gap_detected = polled.gap_detected;
+        loop {
+            let candidate = json!({
+                "occurrences": occurrences,
+                "nextCursor": next_cursor,
+                "hasMore": has_more,
+                "oldestCursor": oldest_cursor,
+                "gapDetected": gap_detected
+            });
+            if serde_json::to_string(&candidate)?.chars().count() <= safety::MAX_MCP_PAYLOAD_CHARS
+            {
+                return Ok(jsonrpc_ok(id, candidate));
+            }
+            if occurrences.len() == 1 {
+                // Single event still exceeds payload cap: emit a minimal truncated stub so
+                // nextCursor strictly advances and polling clients never livelock.
+                let only = &occurrences[0];
+                let ev_cursor = only
+                    .get("cursor")
+                    .and_then(|c| c.as_str())
+                    .unwrap_or("0")
+                    .to_string();
+                let stub = json!({
+                    "occurrences": [{
+                        "eventId": only.get("eventId").cloned().unwrap_or(Value::Null),
+                        "name": only.get("name").cloned().unwrap_or(Value::Null),
+                        "timestamp": only.get("timestamp").cloned().unwrap_or(Value::Null),
+                        "cursor": ev_cursor,
+                        "data": {
+                            "seq": only.pointer("/data/seq").cloned().unwrap_or(Value::Null),
+                            "event_id": only.pointer("/data/event_id").cloned().unwrap_or(Value::Null),
+                            "kind": only.pointer("/data/kind").cloned().unwrap_or(Value::Null),
+                            "truncated": true,
+                            "untrusted_data": true
+                        }
+                    }],
+                    "nextCursor": ev_cursor,
+                    "hasMore": has_more,
+                    "oldestCursor": oldest_cursor,
+                    "gapDetected": gap_detected
+                });
+                return Ok(jsonrpc_ok(id, stub));
+            }
+            if occurrences.is_empty() {
+                return Ok(jsonrpc_ok(id, candidate));
+            }
+            occurrences.pop();
+            has_more = true;
+            next_cursor = occurrences
+                .last()
+                .and_then(|item| item.get("cursor").and_then(|c| c.as_str()))
+                .map(ToString::to_string)
+                .unwrap_or_else(|| since_seq.to_string());
+        }
     }
 
     fn handle_tools_call(&self, id: Value, params: Option<&Value>) -> Result<Value, McpError> {

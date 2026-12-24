@@ -77,6 +77,7 @@ pub struct VaultSearchHit {
 }
 
 pub(crate) fn open_vault_sqlite_rw(jail: &WorkspaceJail) -> Result<(Connection, PathBuf), VaultError> {
+    pg_store::disable_sqlite_memstatus()?;
     let db_path = ensure_no_symlink_child(jail, Path::new("vault-index.sqlite"))?;
     let conn = Connection::open(&db_path)?;
     conn.execute_batch(
@@ -253,6 +254,7 @@ fn try_search_sqlite(
     filters: &VaultSearchFilters,
     cap: usize,
 ) -> Result<Option<Vec<ProvenanceEnvelope<VaultSearchHit>>>, VaultError> {
+    pg_store::disable_sqlite_memstatus()?;
     let conn = Connection::open_with_flags(
         db_path,
         OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,

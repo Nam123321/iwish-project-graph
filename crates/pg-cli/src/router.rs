@@ -19,14 +19,17 @@ use pg_extract::{index_files_with_reader, index_workspace};
 use pg_mcp::{run_stdio_server, tools::execute_tool, McpServerConfig};
 use pg_store::{classify_edge_props, GraphReader, GraphWriter};
 use pg_vault::{
-    bridge_native_artifacts_with_axis, claim_paths, create_checkpoint_with_options,
-    enqueue_handoff, evaluate_freshness, link_vault_to_graph, list_pattern_entries,
-    pack_portable_capsules, publish_pattern_entry, publish_session_capsule, query_vault_links_filtered,
-    read_artifact_bridge, read_handoff_queue, read_portable_capsule, read_timeline_enveloped,
-    read_vault_sessions, rebuild_vault_routing_index, release_paths, scan_native_artifacts,
-    search_vault, snapshot_code_refs, supersede_pattern_entry, sync_vault_index, transition_handoff,
-    validate_safe_id, CheckpointInput, HandoffRecord, HandoffStatus, PathClaim, SessionCapsule,
-    VaultPatternEntry, VaultPatternKind, VaultSearchFilters, DEFAULT_ROUTING_INDEX_MAX_BYTES,
+    bridge_native_artifacts_with_axis, claim_paths_and_detect_overlaps,
+    create_checkpoint_with_options, enqueue_handoff, evaluate_freshness, link_vault_to_graph,
+    list_pattern_entries, pack_portable_capsules, publish_pattern_entry, publish_session_capsule,
+    query_vault_links_filtered, read_artifact_bridge, read_events_since, read_handoff_queue,
+    read_portable_capsule, read_timeline_enveloped, read_vault_sessions,
+    rebuild_vault_routing_index, release_lease, scan_native_artifacts, search_vault,
+    snapshot_code_refs, supersede_pattern_entry, sync_vault_index,
+    transition_handoff_with_result, validate_safe_id, CheckpointInput, GraphEventKind,
+    HandoffRecord, HandoffStatus, PathClaim, SessionCapsule, VaultPatternEntry, VaultPatternKind,
+    VaultSearchFilters, DEFAULT_LEASE_TTL_SECS, DEFAULT_ROUTING_INDEX_MAX_BYTES,
+    MAX_COORDINATION_HOPS,
 };
 use pg_worktree::{
     analyze_overlay_with_repo, build_swarm_env_descriptor, compare_overlays, compute_nongit_delta,
@@ -110,7 +113,7 @@ pub fn help_text() -> &'static str {
         "  compare <base_wt> <head_wt>\n",
         "  export --format json|mermaid|dot|html|markdown-vault [--summary] [--embed] [--output <path>] [--limit <n>] [--entry <symbol>]\n",
         "  ui [--port <n>] [--no-open]\n",
-        "  vault <publish|search|sync|pack|read|claim|release|handoff-enqueue|handoff-transition|timeline|links|pattern|bridge>\n",
+        "  vault <publish|search|sync|pack|read|claim|release|events|watch|handoff-enqueue|handoff-transition|timeline|links|pattern|bridge>\n",
         "  context <task> [--files <csv>] [--harness <id>] [--max-chars <n>]\n",
         "  checkpoint --harness <id> --session <id> --goal <text> [--files <csv>] [--native-artifact <path>]\n",
         "  ingest <calls|sarif|annotations|scip> <file>\n",
@@ -1664,6 +1667,9 @@ fn handle_vault(opts: &mut GlobalOptions, args: &[String]) -> Result<String, Cli
             let mut worktree_id: Option<String> = None;
             let mut claimed_at = utc_now_rfc3339();
             let mut claim_list = Vec::new();
+            let mut symbol_list: Vec<String> = Vec::new();
+            let mut ttl_secs = DEFAULT_LEASE_TTL_SECS;
+            let mut owner_pid: Option<u32> = None;
 
             let mut iter = rest.iter();
             while let Some(arg) = iter.next() {
@@ -1676,6 +1682,20 @@ fn handle_vault(opts: &mut GlobalOptions, args: &[String]) -> Result<String, Cli
                     "--worktree" => worktree_id = Some(next_flag_value("--worktree", &mut iter)?.into()),
                     "--at" => claimed_at = next_flag_value("--at", &mut iter)?.into(),
                     "--path" => claim_list.push(next_flag_value("--path", &mut iter)?.into()),
+                    "--symbol" => symbol_list.push(next_flag_value("--symbol", &mut iter)?.into()),
+                    "--ttl" => {
+                        let raw = next_flag_value("--ttl", &mut iter)?;
+                        ttl_secs = raw
+                            .parse::<u64>()
+                            .map_err(|_| CliError::InvalidArgs(format!("invalid --ttl: {raw}")))?;
+                    }
+                    "--pid" => {
+                        let raw = next_flag_value("--pid", &mut iter)?;
+                        owner_pid = Some(
+                            raw.parse::<u32>()
+                                .map_err(|_| CliError::InvalidArgs(format!("invalid --pid: {raw}")))?,
+                        );
+                    }
                     other if other.starts_with('-') => {
                         return Err(CliError::InvalidArgs(format!(
                             "unexpected flag for vault claim: {other}"
@@ -1686,34 +1706,81 @@ fn handle_vault(opts: &mut GlobalOptions, args: &[String]) -> Result<String, Cli
             }
 
             require_writable(opts, "vault claim")?;
-            if claim_list.is_empty() {
+            if claim_list.is_empty() && symbol_list.is_empty() {
                 return Err(CliError::InvalidArgs(
-                    "vault claim requires at least one path".into(),
+                    "vault claim requires at least one --path or --symbol".into(),
                 ));
             }
             let (identity, _, paths) = resolve_context(&opts.root, None, true)?;
-            let state = claim_paths(
+            let h_id = harness_id
+                .ok_or_else(|| CliError::InvalidArgs("vault claim requires --harness".into()))?;
+            let s_id = session_id
+                .ok_or_else(|| CliError::InvalidArgs("vault claim requires --session".into()))?;
+            let wt_id = worktree_id.unwrap_or_else(|| identity.worktree_id.clone());
+
+            let neighbor_map = if !symbol_list.is_empty() && paths.base_db_path.is_file() {
+                let mut triples = Vec::new();
+                if let Ok(overlay) = OverlayReader::open(&paths) {
+                    for sym in &symbol_list {
+                        let trimmed = sym.trim();
+                        if trimmed.is_empty() {
+                            continue;
+                        }
+                        if let Ok(outbound) = overlay.get_neighbors(trimmed, None, true) {
+                            for hit in outbound {
+                                triples.push((trimmed.to_string(), hit.target_qn, hit.edge_type));
+                            }
+                        }
+                        if let Ok(inbound) = overlay.get_neighbors(trimmed, None, false) {
+                            for hit in inbound {
+                                triples.push((trimmed.to_string(), hit.source_qn, hit.edge_type));
+                            }
+                        }
+                    }
+                }
+                triples
+            } else {
+                Vec::new()
+            };
+            let (state, blast_radius_warnings) = claim_paths_and_detect_overlaps(
                 &paths.vault_root,
                 &PathClaim {
-                    harness_id: harness_id
-                        .ok_or_else(|| CliError::InvalidArgs("vault claim requires --harness".into()))?,
-                    session_id: session_id
-                        .ok_or_else(|| CliError::InvalidArgs("vault claim requires --session".into()))?,
-                    worktree_id: worktree_id.unwrap_or_else(|| identity.worktree_id.clone()),
+                    harness_id: h_id,
+                    session_id: s_id,
+                    worktree_id: wt_id,
                     paths: claim_list,
+                    symbols: symbol_list,
+                    ttl_secs,
+                    expires_at: String::new(),
+                    owner_pid,
                     claimed_at,
                 },
+                &neighbor_map,
+                &identity.repo_id,
+                &identity.branch,
+                &identity.head_sha,
             )?;
             if opts.json {
-                Ok(serde_json::to_string_pretty(&state)?)
-            } else {
+                Ok(serde_json::to_string_pretty(&serde_json::json!({
+                    "claims": state.claims,
+                    "blast_radius_warnings": blast_radius_warnings,
+                    "untrusted_data": true,
+                }))?)
+            } else if blast_radius_warnings.is_empty() {
                 Ok(format!("active claims: {}", state.claims.len()))
+            } else {
+                Ok(format!(
+                    "active claims: {} (blast_radius_warnings: {})",
+                    state.claims.len(),
+                    blast_radius_warnings.len()
+                ))
             }
         }
         "release" => {
             let mut harness_id: Option<String> = None;
             let mut session_id: Option<String> = None;
             let mut release_list = Vec::new();
+            let mut symbol_list: Vec<String> = Vec::new();
 
             let mut iter = rest.iter();
             while let Some(arg) = iter.next() {
@@ -1724,6 +1791,7 @@ fn handle_vault(opts: &mut GlobalOptions, args: &[String]) -> Result<String, Cli
                     "--harness" => harness_id = Some(next_flag_value("--harness", &mut iter)?.into()),
                     "--session" => session_id = Some(next_flag_value("--session", &mut iter)?.into()),
                     "--path" => release_list.push(next_flag_value("--path", &mut iter)?.into()),
+                    "--symbol" => symbol_list.push(next_flag_value("--symbol", &mut iter)?.into()),
                     other if other.starts_with('-') => {
                         return Err(CliError::InvalidArgs(format!(
                             "unexpected flag for vault release: {other}"
@@ -1739,12 +1807,17 @@ fn handle_vault(opts: &mut GlobalOptions, args: &[String]) -> Result<String, Cli
                 .ok_or_else(|| CliError::InvalidArgs("vault release requires --harness".into()))?;
             let s = session_id
                 .ok_or_else(|| CliError::InvalidArgs("vault release requires --session".into()))?;
-            let filter = if release_list.is_empty() {
+            let path_filter = if release_list.is_empty() {
                 None
             } else {
                 Some(release_list.as_slice())
             };
-            let state = release_paths(&paths.vault_root, &h, &s, filter)?;
+            let sym_filter = if symbol_list.is_empty() {
+                None
+            } else {
+                Some(symbol_list.as_slice())
+            };
+            let state = release_lease(&paths.vault_root, &h, &s, path_filter, sym_filter)?;
             if opts.json {
                 Ok(serde_json::to_string_pretty(&state)?)
             } else {
@@ -1756,6 +1829,10 @@ fn handle_vault(opts: &mut GlobalOptions, args: &[String]) -> Result<String, Cli
             let mut from_harness: Option<String> = None;
             let mut from_session: Option<String> = None;
             let mut to_harness: Option<String> = None;
+            let mut to_session: Option<String> = None;
+            let mut correlation_id: Option<String> = None;
+            let mut hop_count: u8 = 0;
+            let mut idempotency_key: Option<String> = None;
             let mut branch: Option<String> = None;
             let mut worktree_id: Option<String> = None;
             let mut story_id = String::new();
@@ -1781,6 +1858,27 @@ fn handle_vault(opts: &mut GlobalOptions, args: &[String]) -> Result<String, Cli
                     }
                     "--to-harness" => {
                         to_harness = Some(next_flag_value("--to-harness", &mut iter)?.into())
+                    }
+                    "--to-session" => {
+                        to_session = Some(next_flag_value("--to-session", &mut iter)?.into())
+                    }
+                    "--correlation-id" => {
+                        correlation_id = Some(next_flag_value("--correlation-id", &mut iter)?.into())
+                    }
+                    "--hop-count" => {
+                        let raw = next_flag_value("--hop-count", &mut iter)?;
+                        hop_count = raw.parse::<u8>().map_err(|_| {
+                            CliError::InvalidArgs(format!("invalid --hop-count: {raw}"))
+                        })?;
+                        if hop_count > MAX_COORDINATION_HOPS {
+                            return Err(CliError::InvalidArgs(format!(
+                                "--hop-count {hop_count} exceeds MAX_COORDINATION_HOPS ({MAX_COORDINATION_HOPS})"
+                            )));
+                        }
+                    }
+                    "--idempotency-key" => {
+                        idempotency_key =
+                            Some(next_flag_value("--idempotency-key", &mut iter)?.into())
                     }
                     "--branch" => branch = Some(next_flag_value("--branch", &mut iter)?.into()),
                     "--worktree" => worktree_id = Some(next_flag_value("--worktree", &mut iter)?.into()),
@@ -1818,6 +1916,11 @@ fn handle_vault(opts: &mut GlobalOptions, args: &[String]) -> Result<String, Cli
                         )
                     })?,
                     to_harness,
+                    to_session,
+                    correlation_id,
+                    hop_count,
+                    idempotency_key,
+                    result_capsule_id: None,
                     branch: branch.unwrap_or_else(|| identity.branch.clone()),
                     worktree_id: worktree_id.unwrap_or_else(|| identity.worktree_id.clone()),
                     story_id,
@@ -1846,6 +1949,7 @@ fn handle_vault(opts: &mut GlobalOptions, args: &[String]) -> Result<String, Cli
             let mut status: Option<HandoffStatus> = None;
             let mut harness: Option<String> = None;
             let mut session: Option<String> = None;
+            let mut result_capsule_id: Option<String> = None;
             let mut updated_at = utc_now_rfc3339();
 
             let mut iter = rest.iter();
@@ -1860,6 +1964,10 @@ fn handle_vault(opts: &mut GlobalOptions, args: &[String]) -> Result<String, Cli
                     }
                     "--harness" => harness = Some(next_flag_value("--harness", &mut iter)?.into()),
                     "--session" => session = Some(next_flag_value("--session", &mut iter)?.into()),
+                    "--result-capsule" => {
+                        result_capsule_id =
+                            Some(next_flag_value("--result-capsule", &mut iter)?.into())
+                    }
                     "--at" => updated_at = next_flag_value("--at", &mut iter)?.into(),
                     other => {
                         return Err(CliError::InvalidArgs(format!(
@@ -1871,7 +1979,7 @@ fn handle_vault(opts: &mut GlobalOptions, args: &[String]) -> Result<String, Cli
 
             require_writable(opts, "vault handoff-transition")?;
             let (_, _, paths) = resolve_context(&opts.root, None, true)?;
-            let updated = transition_handoff(
+            let updated = transition_handoff_with_result(
                 &paths.vault_root,
                 &handoff_id.ok_or_else(|| {
                     CliError::InvalidArgs("vault handoff-transition requires --id".into())
@@ -1886,6 +1994,7 @@ fn handle_vault(opts: &mut GlobalOptions, args: &[String]) -> Result<String, Cli
                     CliError::InvalidArgs("vault handoff-transition requires --session".into())
                 })?,
                 &updated_at,
+                result_capsule_id.as_deref(),
             )?;
             if opts.json {
                 Ok(serde_json::to_string_pretty(&updated)?)
@@ -1896,6 +2005,156 @@ fn handle_vault(opts: &mut GlobalOptions, args: &[String]) -> Result<String, Cli
                     updated.status.as_str()
                 ))
             }
+        }
+        "events" => {
+            let mut since_seq: u64 = 0;
+            let mut kind_filter: Option<GraphEventKind> = None;
+            let mut limit: usize = 50;
+            let mut iter = rest.iter();
+            while let Some(arg) = iter.next() {
+                if try_consume_global_flag(arg, &mut iter, opts)? {
+                    continue;
+                }
+                match arg.as_str() {
+                    "--since" => {
+                        let raw = next_flag_value("--since", &mut iter)?;
+                        since_seq = raw.parse::<u64>().map_err(|_| {
+                            CliError::InvalidArgs(format!("invalid --since: {raw}"))
+                        })?;
+                    }
+                    "--kind" => {
+                        let raw = next_flag_value("--kind", &mut iter)?;
+                        kind_filter = Some(GraphEventKind::from_filter_str(raw).ok_or_else(
+                            || CliError::InvalidArgs(format!("invalid --kind: {raw}")),
+                        )?);
+                    }
+                    "--limit" => {
+                        let raw = next_flag_value("--limit", &mut iter)?;
+                        limit = raw.parse::<usize>().map_err(|_| {
+                            CliError::InvalidArgs(format!("invalid --limit: {raw}"))
+                        })?;
+                    }
+                    other => {
+                        return Err(CliError::InvalidArgs(format!(
+                            "unexpected arg for vault events: {other}"
+                        )))
+                    }
+                }
+            }
+            let (_, _, paths) = resolve_context(&opts.root, None, true)?;
+            let polled = read_events_since(&paths.vault_root, since_seq, kind_filter, limit)?;
+            if opts.json {
+                Ok(serde_json::to_string_pretty(&polled)?)
+            } else if polled.occurrences.is_empty() {
+                Ok(format!("no events after seq {since_seq}"))
+            } else {
+                let mut out = String::new();
+                for ev in &polled.occurrences {
+                    let _ = writeln!(
+                        &mut out,
+                        "#{} [{}] {} ({}/{}) hop={} :: {}",
+                        ev.seq,
+                        ev.created_at,
+                        ev.kind.sep3415_name(),
+                        ev.harness_id,
+                        ev.session_id,
+                        ev.hop_count,
+                        ev.summary
+                    );
+                }
+                let _ = writeln!(
+                    &mut out,
+                    "next_seq={} has_more={}",
+                    polled.next_seq, polled.has_more
+                );
+                Ok(out.trim_end().to_string())
+            }
+        }
+        "watch" => {
+            let mut cursor: u64 = 0;
+            let mut kind_filter: Option<GraphEventKind> = None;
+            let mut interval_ms: u64 = 250;
+            let mut max_events: Option<usize> = None;
+            let mut timeout_secs: u64 = 30;
+            let mut iter = rest.iter();
+            while let Some(arg) = iter.next() {
+                if try_consume_global_flag(arg, &mut iter, opts)? {
+                    continue;
+                }
+                match arg.as_str() {
+                    "--since" => {
+                        let raw = next_flag_value("--since", &mut iter)?;
+                        cursor = raw.parse::<u64>().map_err(|_| {
+                            CliError::InvalidArgs(format!("invalid --since: {raw}"))
+                        })?;
+                    }
+                    "--kind" => {
+                        let raw = next_flag_value("--kind", &mut iter)?;
+                        kind_filter = Some(GraphEventKind::from_filter_str(raw).ok_or_else(
+                            || CliError::InvalidArgs(format!("invalid --kind: {raw}")),
+                        )?);
+                    }
+                    "--interval-ms" => {
+                        let raw = next_flag_value("--interval-ms", &mut iter)?;
+                        interval_ms = raw
+                            .parse::<u64>()
+                            .map_err(|_| {
+                                CliError::InvalidArgs(format!("invalid --interval-ms: {raw}"))
+                            })?
+                            .clamp(50, 5_000);
+                    }
+                    "--max-events" => {
+                        let raw = next_flag_value("--max-events", &mut iter)?;
+                        max_events = Some(raw.parse::<usize>().map_err(|_| {
+                            CliError::InvalidArgs(format!("invalid --max-events: {raw}"))
+                        })?);
+                    }
+                    "--timeout-secs" => {
+                        let raw = next_flag_value("--timeout-secs", &mut iter)?;
+                        timeout_secs = raw
+                            .parse::<u64>()
+                            .map_err(|_| {
+                                CliError::InvalidArgs(format!("invalid --timeout-secs: {raw}"))
+                            })?
+                            .clamp(1, 3_600);
+                    }
+                    other => {
+                        return Err(CliError::InvalidArgs(format!(
+                            "unexpected arg for vault watch: {other}"
+                        )))
+                    }
+                }
+            }
+            let (_, _, paths) = resolve_context(&opts.root, None, true)?;
+            if max_events == Some(0) {
+                return Ok(String::new());
+            }
+            let deadline =
+                std::time::Instant::now() + std::time::Duration::from_secs(timeout_secs);
+            let mut emitted: usize = 0;
+            let mut stdout = std::io::stdout();
+            loop {
+                let batch_limit = max_events
+                    .map(|m| m.saturating_sub(emitted).clamp(1, 200))
+                    .unwrap_or(50);
+                let polled = read_events_since(&paths.vault_root, cursor, kind_filter, batch_limit)?;
+                for ev in polled.occurrences {
+                    cursor = cursor.max(ev.seq);
+                    let line = serde_json::to_string(&ev)?;
+                    use std::io::Write as _;
+                    writeln!(stdout, "{line}")?;
+                    stdout.flush()?;
+                    emitted += 1;
+                    if max_events.is_some_and(|m| emitted >= m) {
+                        return Ok(String::new());
+                    }
+                }
+                if std::time::Instant::now() >= deadline {
+                    break;
+                }
+                std::thread::sleep(std::time::Duration::from_millis(interval_ms));
+            }
+            Ok(String::new())
         }
         "timeline" => {
             let mut limit: Option<usize> = None;

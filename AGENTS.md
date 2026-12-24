@@ -28,8 +28,8 @@
 <!-- BEGIN PROJECT-REALITY (Auto-synced from `iwish.config.yaml` & `specs/index.yaml` via `iwish sync`) -->
 ## 2. Project-Specific Context & Live Hub Routing: `iwish-project-graph`
 - **Project Mission:** Standalone-first headless Rust polyglot code graph, multi-worktree Base+Delta overlay, and federated cross-harness knowledge vault MCP/CLI plugin. (`mode: greenfield`)
-- **Context Index (Read First):** [specs/index.yaml](specs/index.yaml) (`95` specs, `143` anchors)
-- **Memory & Lessons Shard:** [specs/_index/memory.yaml](specs/_index/memory.yaml) (`4` active rules — auto-matched via Slot 4 JIT)
+- **Context Index (Read First):** [specs/index.yaml](specs/index.yaml) (`100` specs, `153` anchors)
+- **Memory & Lessons Shard:** [specs/_index/memory.yaml](specs/_index/memory.yaml) (`9` active rules — auto-matched via Slot 4 JIT)
 - **Active Portals:** `cli` (`chromeless`), `mcp` (`chromeless`)
 - **Live Interactive Visual Workbenches:**
   - 🖥️ **Architecture Phasing & Bottleneck Simulator:** `specs/architecture/visuals/architecture-phasing-simulator.html` *(Status: `NOT_GENERATED`)*

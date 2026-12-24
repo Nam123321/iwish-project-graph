@@ -85,7 +85,7 @@ impl ProjectGraphConfig {
             let safe_p = jail.resolve(Path::new(name))?;
             let raw = fs::read_to_string(&safe_p)?;
             return if is_yaml {
-                serde_yaml::from_str(&raw).map_err(|e| CoreError::Config(format!("{name}: {e}")))
+                serde_saphyr::from_str(&raw).map_err(|e| CoreError::Config(format!("{name}: {e}")))
             } else {
                 serde_json::from_str(&raw).map_err(|e| CoreError::Config(format!("{name}: {e}")))
             };

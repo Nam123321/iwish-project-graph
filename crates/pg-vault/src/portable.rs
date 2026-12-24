@@ -732,7 +732,7 @@ fn render_portable_markdown(capsule: &CollectedCapsule) -> Result<String, VaultE
         truncated: was_truncated,
         untrusted_data: true,
     };
-    let yaml = serde_yaml::to_string(&fm)?;
+    let yaml = serde_saphyr::to_string(&fm)?;
     let yaml_body = yaml.strip_prefix("---\n").unwrap_or(&yaml);
     let yaml_trimmed = yaml_body.trim_end_matches('\n');
     Ok(format!("---\n{yaml_trimmed}\n---\n\n{fenced_body}\n"))
@@ -789,17 +789,17 @@ fn rebuild_routing_index_locked(
         capsules: entries,
     };
 
-    let mut yaml = serde_yaml::to_string(&index)?;
+    let mut yaml = serde_saphyr::to_string(&index)?;
     while yaml.len() > max_bytes && !index.capsules.is_empty() {
         index.capsules.pop();
         index.truncated = true;
-        yaml = serde_yaml::to_string(&index)?;
+        yaml = serde_saphyr::to_string(&index)?;
     }
     if yaml.len() > max_bytes {
         index.repo_id = cap_write_time_text(&index.repo_id, 64).0;
         index.updated_at = cap_write_time_text(&index.updated_at, 32).0;
         index.truncated = true;
-        yaml = serde_yaml::to_string(&index)?;
+        yaml = serde_saphyr::to_string(&index)?;
     }
     if yaml.len() > max_bytes {
         return Err(VaultError::InvalidId(format!(
@@ -853,7 +853,7 @@ pub fn read_vault_routing_index(
                 )));
             }
             let text = fs::read_to_string(&target)?;
-            let parsed: VaultRoutingIndex = serde_yaml::from_str(&text)?;
+            let parsed: VaultRoutingIndex = serde_saphyr::from_str(&text)?;
             Ok(Some(parsed))
         }
     }

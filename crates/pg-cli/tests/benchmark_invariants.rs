@@ -6,7 +6,7 @@ use pg_store::{GraphReader, GraphWriter};
 use pg_worktree::{
     materialize_delta_overlay_with, GitDelta, OverlayReader, WorktreeError, DELTA_BUDGET_BYTES,
 };
-use serde_yaml::Value as YamlValue;
+use serde_json::Value as YamlValue;
 use std::fs;
 use std::path::Path;
 use std::sync::{Arc, Barrier};
@@ -476,9 +476,9 @@ fn benchmark_16_agent_concurrent_lock_free_reads() {
 
 fn collect_uses_refs(val: &YamlValue, out: &mut Vec<String>) {
     match val {
-        YamlValue::Mapping(map) => {
+        YamlValue::Object(map) => {
             for (k, v) in map {
-                if k.as_str() == Some("uses") {
+                if k == "uses" {
                     if let Some(s) = v.as_str() {
                         out.push(s.to_string());
                     }
@@ -486,7 +486,7 @@ fn collect_uses_refs(val: &YamlValue, out: &mut Vec<String>) {
                 collect_uses_refs(v, out);
             }
         }
-        YamlValue::Sequence(seq) => {
+        YamlValue::Array(seq) => {
             for item in seq {
                 collect_uses_refs(item, out);
             }
@@ -515,16 +515,15 @@ fn verify_release_workflow_and_standalone_purity() {
         fs::read_to_string(&release_yml_path).expect(".github/workflows/release.yml must exist");
 
     let doc: YamlValue =
-        serde_yaml::from_str(&release_raw).expect("release.yml must be valid YAML");
+        serde_saphyr::from_str(&release_raw).expect("release.yml must be valid YAML");
 
     let on_block = doc
         .get("on")
-        .or_else(|| doc.get(YamlValue::Bool(true)))
         .expect("release.yml must define `on:` trigger");
     let tags = on_block
         .get("push")
         .and_then(|p| p.get("tags"))
-        .and_then(|t| t.as_sequence())
+        .and_then(|t| t.as_array())
         .expect("release.yml must trigger on push.tags");
     assert!(
         tags.iter().any(|t| t.as_str() == Some("v*")),
